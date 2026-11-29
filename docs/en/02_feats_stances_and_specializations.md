@@ -57,7 +57,7 @@ Every weapon in the game now belongs to one of **8 families** (4 melee, 4 ranged
 | **Assassin Fire** | Hold-out blaster, Disruptor pistol, Disruptor rifle | **Sneak Attack `+2d6`** *(grants Sneak Attack even if your class doesn't have it)* | **Critical multiplier `+1`** *(e.g., ×2 → ×3, ×3 → ×4)* |
 
 > **What about Unarmed Combat?**
-> Unarmed strikes belong to the **Impact Weapons** family (gaining access to *Impact Weapon Specialization I–III* and Knockdown). Unarmed builds also use the **Dueling** stance (fists count as 1H), the automatic **Unarmed Specialist I–III** progression (`+1d4 / +2d4 / +3d4` at Levels 4 / 12 / 19 or Prestige 4), unarmed gloves, and optionally the **Matukai Mastery** attribute tree.
+> Unarmed strikes belong to the **Impact Weapons** family (gaining access to *Impact Weapon Specialization I–III* and Knockdown). Unarmed builds also use the **Dueling** stance (fists count as 1H), the automatic **Unarmed Specialist I–III** progression (`+1d4 / +2d4 / +3d4` at Levels 4 / 12 / 19 or Prestige 4), unarmed gloves, and optionally the **Ithorian Serenity** attribute tree.
 
 ---
 
@@ -71,10 +71,10 @@ The mod adds **6 specialization trees** — one for each attribute (**STR, DEX, 
 | :--- | :--- | :--- | :--- |
 | **Gamorrean Refinement** *(STR)* | **+1 STR**<br>Adds **1/2 STR mod** as bonus ranks to **all skills** | **+2 STR**<br>Grants the **Gamorrean Adapter** *(unlimited-use item, usable out of combat)*: lets you use a **workbench at any time** and convert any **2H** or **HR** weapon (melee and ranged) between **one-handed (1H)** and 2H/HR handling *(an HR weapon converted to 1H keeps +1 attack/round in the main hand only, with no AC penalty; converted 1H weapons require Gamorrean Refinement II to equip; it may take a few seconds after equipping a weapon for it to be detected by the adapter)* | **+3 STR**<br>**Immunity to Mind-Affecting effects** |
 | **Echani Techniques** *(DEX)* | **+1 DEX**<br>Uses **DEX instead of STR** for **melee attack rolls** *(if DEX > STR)* | **+2 DEX**<br>Uses **DEX instead of STR** for **melee damage** *(if DEX > STR)* | **+3 DEX**<br>**Removes the Max DEX cap on all armor** |
-| **Way of the Krayt Dragon** *(CON)* | **+1 CON**<br>**DR `+ 1/2 CON mod`** *(rounded up)* | **+2 CON**<br>**Transfusion**: every 6 s, converts **5% max VP into 5% max FP** if FP < 50% *(stops if VP drops to 75%)* | **+3 CON**<br>Adds **CON mod to all saving throws** |
+| **Zabrak Resilience** *(CON)* | **+1 CON**<br>**DR `+ 1/2 CON mod`** *(rounded up)* | **+2 CON**<br>**Transfusion**: every 6 s, converts **5% max VP into 5% max FP** if FP < 50% *(stops if VP drops to 75%)* | **+3 CON**<br>Adds **CON mod to all saving throws** |
 | **Gand Findsman** *(INT)* | **+1 INT**<br>**Grenades and mines deal `+5%` damage per total Demolitions rank** | **+2 INT**<br>Uses **INT instead of DEX** for **ranged attack & damage** *(if INT > DEX)* | **+3 INT**<br>**Master Sapper**: grenade radius **4 m → 6 m**, pierces *Total Evasion* (min half damage), **50% chance** not to consume the grenade |
-| **Matukai Mastery** *(WIS)* | **+1 WIS**<br>**Adds** WIS mod to **attack rolls** *(on top of your primary weapon attribute)* | **+2 WIS**<br>Saves **`+ 1/2 WIS mod`**; **succeeding on a saving throw** deals your WIS mod as direct damage to the attacker | **+3 WIS**<br>**WIS replaces DEX for AC**; any enemy that **misses you** takes your WIS mod as direct damage |
-| **Legacy of Nomi** *(CHA)* | **+1 CHA**<br>**Companions earn 100% XP** | **+2 CHA**<br>**Entire party** gains **`+ CHA mod`** to all saving throws | **+3 CHA**<br>**Defense (AC) `+ CHA mod`** |
+| **Ithorian Serenity** *(WIS)* | **+1 WIS**<br>**Adds** WIS mod to **attack rolls** *(on top of your primary weapon attribute)* | **+2 WIS**<br>Saves **`+ 1/2 WIS mod`**; **succeeding on a saving throw** deals your WIS mod as direct damage to the attacker | **+3 WIS**<br>**WIS replaces DEX for AC**; any enemy that **misses you** takes your WIS mod as direct damage |
+| **Twi'lek Grace** *(CHA)* | **+1 CHA**<br>**Companions earn 100% XP** | **+2 CHA**<br>**Entire party** gains **`+ CHA mod`** to all saving throws | **+3 CHA**<br>**Defense (AC) `+ CHA mod`** |
 
 ---
 

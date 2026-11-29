@@ -39,7 +39,7 @@ Characters who remain in non-Jedi classes **can select** the **Tier III** martia
 ### 2. Story Companion Exceptions
 - **Kreia (Level 15+)**: counts as a **Jedi Master** for selectable feats at level-up, granting full access to **Force Awakening** (including Tier III).
 - **Visas Marr (Level 15+)**: counts as a **Sith Assassin** for selectable feats at level-up, unlocking *Tactical Armor III*, *Ballistic Evasion III*, and *Total Evasion*.
-- **Handmaiden (Echani sparring reward)**: *Battle Precognition* (which added Wisdom to Defense) is replaced by **`+10%` melee evasion** *(avoiding overlap with the new Matukai Wisdom specialization)*.
+- **Handmaiden (Echani sparring reward)**: *Battle Precognition* (which added Wisdom to Defense) is replaced by **`+10%` melee evasion** *(avoiding overlap with the new Ithorian Serenity Wisdom specialization)*.
 
 ---
 

@@ -20,4 +20,4 @@ Chef développeur du mod sur l'Odyssey Engine : implémenter toute fonctionnalit
 ## One-off tasks
 
 - Implémenter le calcul `max(CHA, DEX)` sur la CA de la Tenue de danse (`g_danceroutfit`, baseitem `100`) dans `Ov_RefreshPassives()` (`tools/build_scripts.py`), couvrir ce cas dans `tools/verify_overhaul.py`, puis notifier `Distribution` via `inbox.md` pour resynchroniser l'installateur.
-- Confirmer en jeu par VFX/log la fiabilité de la détection des attaques manquées (test moteur T3 de la punition de *Maîtrise Matukai III*).
+- Confirmer en jeu par VFX/log la fiabilité de la détection des attaques manquées (test moteur T3 de la punition de *Sérénité Ithorienne III*).

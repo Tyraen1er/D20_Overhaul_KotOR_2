@@ -39,7 +39,7 @@ Les personnages qui ne choisissent pas une classe Jedi **peuvent sélectionner**
 ### 2. Exceptions dédiées à l'histoire
 - **Kreia (à partir du niveau 15)** : bien qu'elle ne prenne pas de classe de prestige, elle est considérée comme un **Maître Jedi** lors de ses passages de niveau. Elle a donc accès à **tout l'Éveil de Force**, y compris les Rangs III.
 - **Visas Marr (à partir du niveau 15)** : considérée comme un **Assassin Sith** lors de ses passages de niveau. Elle accède ainsi à *Armure Tactique III*, *Esquive Balistique III* et *Esquive Totale*.
-- **La Servante (récompense d'entraînement Echani)** : le don d'histoire *Prémonition du combat* (qui ajoutait la Sagesse à la Défense) est remplacé par **`+10 %` d'esquive en mêlée** *(pour éviter tout doublon avec le nouvel arbre de caractéristique Matukai)*.
+- **La Servante (récompense d'entraînement Echani)** : le don d'histoire *Prémonition du combat* (qui ajoutait la Sagesse à la Défense) est remplacé par **`+10 %` d'esquive en mêlée** *(pour éviter tout doublon avec le nouvel arbre de caractéristique Sérénité Ithorienne)*.
 
 ---
 

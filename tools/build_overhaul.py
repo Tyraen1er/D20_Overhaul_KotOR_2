@@ -273,12 +273,24 @@ def _allowed_classes_for_new_feat(label: str, cat: str, prereq_txt: str) -> tupl
 
 # Icônes custom (assets/icones_dons/*.png -> Override/<resref>.tga, <= 16 car.)
 CUSTOM_FEAT_ICONS: dict[str, tuple[str, str]] = {
-    "MOD_GAMORREAN_1": ("gamorrean01.png", "if_gamorrean01"),
-    "MOD_GAMORREAN_2": ("gamorrean02.png", "if_gamorrean02"),
-    "MOD_GAMORREAN_3": ("gamorrean03.png", "if_gamorrean03"),
-    "MOD_ECHANI_1":    ("echani01.png",    "if_echani01"),
-    "MOD_ECHANI_2":    ("echani02.png",    "if_echani02"),
-    "MOD_ECHANI_3":    ("echani03.png",    "if_echani03"),
+    "MOD_GAMORREAN_1":   ("gamorrean01.png", "if_gamorrean01"),
+    "MOD_GAMORREAN_2":   ("gamorrean02.png", "if_gamorrean02"),
+    "MOD_GAMORREAN_3":   ("gamorrean03.png", "if_gamorrean03"),
+    "MOD_ECHANI_1":      ("echani01.png",    "if_echani01"),
+    "MOD_ECHANI_2":      ("echani02.png",    "if_echani02"),
+    "MOD_ECHANI_3":      ("echani03.png",    "if_echani03"),
+    "MOD_KRAITH_CON_1":  ("zabrak01.png",    "if_zabrak01"),
+    "MOD_KRAITH_CON_2":  ("zabrak02.png",    "if_zabrak02"),
+    "MOD_KRAITH_CON_3":  ("zabrak03.png",    "if_zabrak03"),
+    "MOD_GAND_1":        ("gand01.png",      "if_gand01"),
+    "MOD_GAND_2":        ("gand02.png",      "if_gand02"),
+    "MOD_GAND_3":        ("gand03.png",      "if_gand03"),
+    "MOD_MATUKAI_SAG_1": ("ithorian01.png",  "if_ithorian01"),
+    "MOD_MATUKAI_SAG_2": ("ithorian02.png",  "if_ithorian02"),
+    "MOD_MATUKAI_SAG_3": ("ithorian03.png",  "if_ithorian03"),
+    "MOD_NOMI_1":        ("twilek01.png",    "if_twilek01"),
+    "MOD_NOMI_2":        ("twilek02.png",    "if_twilek02"),
+    "MOD_NOMI_3":        ("twilek03.png",    "if_twilek03"),
 }
 
 

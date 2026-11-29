@@ -55,10 +55,10 @@ Ordre canonique : `FOR, DEX, CON, INT, SAG, CHA`. Le **premier Rang I acquis** f
 | :--- | :--- | :--- | :--- |
 | **Raffinement Gamorréen** (`FOR`) | `+1 FOR` ; `+½ mod. FOR` toutes compétences | `+2 FOR` ; **Adaptateur Gamorréen** (établi portatif + bascule `2M/HC ↔ 1M`, mêlée & distance) ; arme `HC 1M` en main droite = `+1 atq/rd` (`0` CA, rien en main gauche) ; **n'interdit plus** les postures `2M`/`HC` | `+3 FOR` ; immunité au mental |
 | **Techniques Echanis** (`DEX`) | `+1 DEX` ; Atq mêlée `FOR/DEX` | `+2 DEX` ; Dég mêlée `FOR/DEX` | `+3 DEX` ; supprime le plafond DEX des armures |
-| **Voie du dragon Krayt** (`CON`) | `+1 CON` ; `RD +½ mod. CON` (sup.) | `+2 CON` ; transfusion : toutes les `6 s`, `5 % PV max → 5 % PF max` si `PF < 50 %` (jamais sous `75 % PV`, rituel complet `25 % ↔ 25 %`) | `+3 CON` ; toutes saves `+mod. CON` |
+| **Résilience Zabrak** (`CON`) | `+1 CON` ; `RD +½ mod. CON` (sup.) | `+2 CON` ; transfusion : toutes les `6 s`, `5 % PV max → 5 % PF max` si `PF < 50 %` (jamais sous `75 % PV`, rituel complet `25 % ↔ 25 %`) | `+3 CON` ; toutes saves `+mod. CON` |
 | **Chasseur de prime Gand** (`INT`) | `+1 INT` ; grenades & mines `+5 %` dég / rang total Démolition | `+2 INT` ; Atq & Dég distance `DEX/INT` | `+3 INT` ; rayon grenades `4 → 6 m`, perce *Esquive Totale*, `50 %` non-consommation |
-| **Maîtrise Matukai** (`SAG`) | `+1 SAG` ; **ajoute** `mod. SAG` à l'attaque | `+2 SAG` ; saves `+½ SAG` ; réussir une save inflige `SAG` dégâts à l'attaquant | `+3 SAG` ; `SAG` remplace `DEX` pour la CA ; ennemi qui rate subit `SAG` dégâts (contournent RD, pas de crit) |
-| **Héritage de Nomi** (`CHA`) | `+1 CHA` ; compagnons `100 % XP` | `+2 CHA` ; groupe : saves `+mod. CHA` | `+3 CHA` ; `CA +mod. CHA` |
+| **Sérénité Ithorienne** (`SAG`) | `+1 SAG` ; **ajoute** `mod. SAG` à l'attaque | `+2 SAG` ; saves `+½ SAG` ; réussir une save inflige `SAG` dégâts à l'attaquant | `+3 SAG` ; `SAG` remplace `DEX` pour la CA ; ennemi qui rate subit `SAG` dégâts (contournent RD, pas de crit) |
+| **Grâce twi'lek** (`CHA`) | `+1 CHA` ; compagnons `100 % XP` | `+2 CHA` ; groupe : saves `+mod. CHA` | `+3 CHA` ; `CA +mod. CHA` |
 
 ## 5. Dons transversaux & Pouvoirs de la Force
 

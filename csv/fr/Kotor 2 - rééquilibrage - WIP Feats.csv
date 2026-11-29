@@ -568,92 +568,92 @@ nouveau (245+),MOD_GAMORREAN_1,Raffinement Gamorréen I,SPÉCIALISATIONS CARACT�
 
 Effets : +1 FOR ; + ½ mod. FOR en rangs sur toutes les compétences ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet)
 
-Inspirée de la puissance brute des guerriers de Gamorr, cette voie fait de la Force physique le socle de toute prouesse martiale, jusqu'à manier d'une seule main des armes colossales."
+Inspiré par l'école de pensée gamorréenne, vous appliquez cette « finesse » à tous les domaines : un verrou plié, une console gentiment secouée ou un interlocuteur convaincu par la taille de vos biceps valent bien tous les manuels de la République."
 nouveau (245+),MOD_GAMORREAN_2,Raffinement Gamorréen II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,"+2 FOR ; octroie l'Adaptateur Gamorréen (objet à usage illimité, utilisable en posture hors combat) permettant d'ouvrir un établi d'amélioration à tout moment (quelle que soit l'arme équipée) et de convertir toute arme 2M ou HC (mêlée ET distance) entre maniement 2M/HC et 1M ; une arme haute cadence (1M) tenue en main principale conserve +1 atq/round (0 CA, aucun bonus en main gauche) ; n'interdit plus les postures Arme Lourde (2M) et Arme haute cadence (HC)","Validé en jeu (25/11) : T1/T2 OK (baseitems.2da 104-123 avec equipableslots=0x00030, weaponwield=2/4, weaponsize=3, reqfeat0=MOD_GAMORREAN_2 + Use_Limitation_Feat prop 57) ; 69 jumeaux exacts ov1m_*.uti (mêlée et distance, dont Péragus) + Adaptateur Gamorréen (ov_gam_adapt.uti bi=54 + ov_gam_conv.dlg : établi portatif toujours accessible + conversion 2M/HC - 1M, GetIsInCombat bOnlyCountReal=TRUE). Option B validée : +1 atq main principale (EffectModifyAttacks, 0 CA) sur les armes haute cadence 1M en main droite uniquement (0 bonus en main gauche). Les postures Arme Lourde et Arme haute cadence restent pleinement utilisables.","[Mod D20-Overhaul]
 
 Effets : +2 FOR ; octroie l'Adaptateur Gamorréen (objet à usage illimité, utilisable en posture hors combat) permettant d'ouvrir un établi d'amélioration à tout moment (indépendamment de l'arme équipée) et de convertir toute arme à deux mains (2M) ou haute cadence (HC) (mêlée et distance) entre maniement 2M/HC et maniement à une main (1M). Une arme haute cadence adaptée en 1M conserve +1 attaque supplémentaire par round uniquement en main principale (aucun bonus d'attaque en main gauche, sans malus de CA). Les armes converties en 1M requièrent Raffinement Gamorréen II pour être équipées.
 
-Inspirée de la puissance brute des guerriers de Gamorr, cette voie fait de la Force physique le socle de toute prouesse martiale, jusqu'à manier d'une seule main des armes colossales."
+Sur Gamorr, les guerriers passent leur vie à forger et rafistoler des armes colossales entre deux guerres de clans. Inspiré par ce pragmatisme de terrain, vous improvisez un établi d'amélioration n'importe où et rééquilibrez votre arsenal ; quant à manier d'une seule main des armes à deux mains, doubles ou à répétition, c'est une prouesse que seule votre puissance physique hors du commun rend possible."
 nouveau (245+),MOD_GAMORREAN_3,Raffinement Gamorréen III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 FOR ; immunité au mental,,"[Mod D20-Overhaul]
 
 Effets : +3 FOR ; immunité au mental
 
-Inspirée de la puissance brute des guerriers de Gamorr, cette voie fait de la Force physique le socle de toute prouesse martiale, jusqu'à manier d'une seule main des armes colossales."
+Vous avez enfin atteint le sommet de la sagesse gamorréenne : une tête si dure que même la Force y renonce. À force de ramener chaque situation à sa plus simple expression physique, votre esprit devient un mur de duracier sur lequel peur, illusions et manipulations mentales viennent s'écraser sans laisser de trace."
 nouveau (245+),MOD_ECHANI_1,Techniques Echanis I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 DEX ; attaque mêlée : FOR/DEX (si DEX > FOR) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
 
 Effets : +1 DEX ; attaque mêlée : FOR/DEX (si DEX > FOR) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet)
 
-Art martial ancestral des Echanis, pour qui le combat est un langage de grâce et d'anticipation où la Dextérité surpasse la force brute et libère le mouvement sous armure."
+Vous vous appropriez les fondements de la discipline martiale echanie, pour laquelle le combat est un langage de vérité. En apprenant à lire les appuis, le souffle et l'intention de l'adversaire, vous remplacez la force brute par la précision et l'anticipation pour porter vos coups au but."
 nouveau (245+),MOD_ECHANI_2,Techniques Echanis II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 DEX ; dégâts mêlée : FOR/DEX (si DEX > FOR),,"[Mod D20-Overhaul]
 
 Effets : +2 DEX ; dégâts mêlée : FOR/DEX (si DEX > FOR)
 
-Art martial ancestral des Echanis, pour qui le combat est un langage de grâce et d'anticipation où la Dextérité surpasse la force brute et libère le mouvement sous armure."
+Les Echanis utilisent le combat comme un véritable moyen de dialoguer : si vos premiers pas vous ont permis d'en saisir la syntaxe, vous maîtrisez désormais la portée de chaque geste. Tel un philosophe du duel, vous frappez avec suffisamment de justesse pour briser la garde et abattre votre adversaire sans jamais forcer."
 nouveau (245+),MOD_ECHANI_3,Techniques Echanis III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 DEX ; supprime le plafond de DEX des armures,,"[Mod D20-Overhaul]
 
 Effets : +3 DEX ; supprime le plafond de DEX des armures
 
-Art martial ancestral des Echanis, pour qui le combat est un langage de grâce et d'anticipation où la Dextérité surpasse la force brute et libère le mouvement sous armure."
-nouveau (245+),MOD_KRAITH_CON_1,Voie du dragon Krayt I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 CON ; RD + ½ mod. CON (arrondi sup.) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
+Si les duels rituels d'Eshan se mènent sans armure, les forges echanies produisent pourtant certains des blindages les plus prisés de la galaxie, conçus pour accompagner le geste plutôt que le brider. En faisant vôtre ce paradoxe, votre équilibre et votre souffle sont si parfaitement maîtrisés que même l'armure la plus lourde prolonge votre corps comme une seconde peau, sans jamais entraver vos réflexes."
+nouveau (245+),MOD_KRAITH_CON_1,Résilience Zabrak I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 CON ; RD + ½ mod. CON (arrondi sup.) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
 
 Effets : +1 CON ; RD + ½ mod. CON (arrondi sup.) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet)
 
-Discipline d'endurance nommée d'après le légendaire dragon krayt de Tatooine : le corps s'endurcit contre les coups et puise dans sa propre vitalité pour nourrir la Force."
-nouveau (245+),MOD_KRAITH_CON_2,Voie du dragon Krayt II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 CON ; toutes les 6 s : convertit 5 % des PV max en 5 % des PF max si PF < 50 % (jamais sous 75 % PV),,"[Mod D20-Overhaul]
+Sur Iridonia, entre bassins d'acide, canyons escarpés et prédateurs féroces, la survie ne pardonne aucune faiblesse — chaque Zabrak en porte d'ailleurs la mémoire dans ses tatouages faciaux. En faisant vôtre cette rigueur d'endurcissement, vous apprenez à encaisser les coups et à rester debout là où d'autres s'effondreraient."
+nouveau (245+),MOD_KRAITH_CON_2,Résilience Zabrak II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 CON ; toutes les 6 s : convertit 5 % des PV max en 5 % des PF max si PF < 50 % (jamais sous 75 % PV),,"[Mod D20-Overhaul]
 
 Effets : +2 CON ; toutes les 6 s : convertit 5 % des PV max en 5 % des PF max si PF < 50 % (jamais sous 75 % PV)
 
-Discipline d'endurance nommée d'après le légendaire dragon krayt de Tatooine : le corps s'endurcit contre les coups et puise dans sa propre vitalité pour nourrir la Force."
-nouveau (245+),MOD_KRAITH_CON_3,Voie du dragon Krayt III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 CON ; toutes les sauvegardes + mod. CON,,"[Mod D20-Overhaul]
+Célèbres pour leurs deux cœurs et une tolérance à la douleur hors du commun, les Zabraks traitent la souffrance non comme une limite, mais comme un carburant. En maîtrisant cette discipline farouche du souffle et de l'effort, vous apprenez à puiser dans votre propre vitalité pour raviver votre énergie intérieure et nourrir votre lien à la Force au cœur du combat."
+nouveau (245+),MOD_KRAITH_CON_3,Résilience Zabrak III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 CON ; toutes les sauvegardes + mod. CON,,"[Mod D20-Overhaul]
 
 Effets : +3 CON ; toutes les sauvegardes + mod. CON
 
-Discipline d'endurance nommée d'après le légendaire dragon krayt de Tatooine : le corps s'endurcit contre les coups et puise dans sa propre vitalité pour nourrir la Force."
+À l'âge adulte, chaque Zabrak affronte le Res Selenoren, un rite d'épreuves physiques et mentales conçu pour prouver que rien ne peut le briser. Vous incarnez désormais l'esprit de cette ordalie : poisons, ondes de choc, peur et assauts psychiques se heurtent à une ténacité forgée pour conquérir l'adversité plutôt que la subir."
 nouveau (245+),MOD_GAND_1,Chasseur de prime Gand I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 INT ; dommages des grenades et mines +5 % par rang total de Démolition ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres gérée par garde-fou scripté (LocalNumber). Scaling grenade/mine via GetSkillRank(SKILL_DEMOLITIONS, OBJECT_SELF) dans k_sup_grenade.nss / scripts mines.","[Mod D20-Overhaul]
 
 Effets : +1 INT ; dommages des grenades et mines +5 % par rang total de Démolition ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet)
 
-Héritée des Trouveurs Gand, cette école associe sens tactique, démolition de précision et calcul balistique pour compenser l'instinct par l'Intelligence pure."
+Dans les épaisses brumes d'ammoniac de Gand, où l'on ne voit pas à deux pas, les Trouveurs compensent l'aveuglement par la méthode : étudier le terrain, anticiper le passage de la proie et placer ses charges au millimètre. Inspiré par leur rigueur, vous transformez chaque mine et chaque grenade en piège d'une précision chirurgicale."
 nouveau (245+),MOD_GAND_2,Chasseur de prime Gand II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 INT ; attaque et dégâts distance : DEX/INT (si INT > DEX),,"[Mod D20-Overhaul]
 
 Effets : +2 INT ; attaque et dégâts distance : DEX/INT (si INT > DEX)
 
-Héritée des Trouveurs Gand, cette école associe sens tactique, démolition de précision et calcul balistique pour compenser l'instinct par l'Intelligence pure."
+Chez les Gands, la traque est une affaire de calcul autant que de patience : nul besoin de réflexes fulgurants quand on sait déjà où la cible va se trouver. En appliquant cette discipline analytique au tir à distance, vous remplacez l'instinct par la balistique pure — trajectoire, angle et point faible sont résolus avant même de presser la détente."
 nouveau (245+),MOD_GAND_3,Chasseur de prime Gand III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 INT ; rayon des grenades 4 m → 6 m ; perce Esquive Totale (demi-dégâts min) ; 50 % de chance de ne pas consommer la grenade,"Implémentable 100 % dans k_sup_grenade.nss : rayon 6.0f, bypass du check FEAT_EVASION, et d2()==1 -> CreateItemOnObject pour restituer la grenade.","[Mod D20-Overhaul]
 
 Effets : +3 INT ; rayon des grenades 4 m -> 6 m ; perce Esquive Totale (demi-dégâts min) ; 50 % de chance de ne pas consommer la grenade
 
-Héritée des Trouveurs Gand, cette école associe sens tactique, démolition de précision et calcul balistique pour compenser l'instinct par l'Intelligence pure."
-nouveau (245+),MOD_MATUKAI_SAG_1,Maîtrise Matukai I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 SAG ; ajoute le mod. de SAG à l'attaque (s'ajoute à la carac directrice) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
+Un Gand ne gagne le droit de porter son nom et de dire « je » qu'en accédant au rang de janwuine, par des exploits que nul ne peut égaler. Votre maîtrise des explosifs atteint ce niveau légendaire : charges optimisées à l'extrême, souffle qui rattrape même les adversaires les plus agiles, et un sens de la récupération qui vous permet souvent de préserver votre stock pour la proie suivante."
+nouveau (245+),MOD_MATUKAI_SAG_1,Sérénité Ithorienne I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 SAG ; ajoute le mod. de SAG à l'attaque (s'ajoute à la carac directrice) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
 
 Effets : +1 SAG ; ajoute le mod. de SAG à l'attaque (s'ajoute à la carac directrice) ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet)
 
-Voie des adeptes Matukai, qui unissent discipline corporelle et Sagesse intérieure pour guider chaque frappe, esquiver par intuition et punir instantanément les attaques adverses."
-nouveau (245+),MOD_MATUKAI_SAG_2,Maîtrise Matukai II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 SAG ; sauvegardes + ½ mod. SAG ; réussir une sauvegarde inflige le mod. de SAG en dégâts directs à l'attaquant,"Limitation : punition sur sauvegarde hookable uniquement pour les sauvegardes scriptées (k_inc_force, grenades) ; les saves internes moteur (iprp_onhit, ex. sonique DD 14) n'offrent aucune prise.","[Mod D20-Overhaul]
+Sur les Vaisseaux-Troupeaux d'Ithor, guérisseurs, botanistes et diplomates apprennent à observer la structure profonde d'un être ou d'une situation avant d'agir, afin de ne jamais gaspiller un geste. Appliquée au combat, cette patience analytique vous permet de lire le rythme, la posture et les points de rupture de votre cible : votre coup, lame ou blaster, trouve sa faille avec une justesse qui s'ajoute à votre technique habituelle."
+nouveau (245+),MOD_MATUKAI_SAG_2,Sérénité Ithorienne II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 SAG ; sauvegardes + ½ mod. SAG ; réussir une sauvegarde inflige le mod. de SAG en dégâts directs à l'attaquant,"Limitation : punition sur sauvegarde hookable uniquement pour les sauvegardes scriptées (k_inc_force, grenades) ; les saves internes moteur (iprp_onhit, ex. sonique DD 14) n'offrent aucune prise.","[Mod D20-Overhaul]
 
 Effets : +2 SAG ; sauvegardes + ½ mod. SAG ; réussir une sauvegarde inflige le mod. de SAG en dégâts directs à l'attaquant
 
-Voie des adeptes Matukai, qui unissent discipline corporelle et Sagesse intérieure pour guider chaque frappe, esquiver par intuition et punir instantanément les attaques adverses."
-nouveau (245+),MOD_MATUKAI_SAG_3,Maîtrise Matukai III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 SAG ; la SAG remplace la DEX pour la CA ; tout ennemi vous ratant subit le mod. de SAG en dégâts directs par attaque échouée,"TODO test moteur T3 : détection des ratés — l'événement 1005 (OnAttacked) doit se déclencher à CHAQUE attaque subie (sinon reconstruction impossible) ; punition = compte(1005) - compte(1006) par attaquant, régularisée au 1003 ; ordre des événements non garanti. Validé (23/11, T4) : EffectACIncrease ne se cumule pas entre effets séparés -> tous les bonus de CA custom sont sommés dans un unique EffectACIncrease.","[Mod D20-Overhaul]
+Les prêtres et diplomates d'Ithor, gardiens de la Jungle-Mère, pratiquent une discipline du souffle et de l'esprit conçue pour rester impassible face aux toxines, aux pressions psychiques et au chaos. Grâce à cet ancrage intérieur, toute agression qui échoue à vous atteindre rebondit aussitôt contre celui qui l'a lancée."
+nouveau (245+),MOD_MATUKAI_SAG_3,Sérénité Ithorienne III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 SAG ; la SAG remplace la DEX pour la CA ; tout ennemi vous ratant subit le mod. de SAG en dégâts directs par attaque échouée,"TODO test moteur T3 : détection des ratés — l'événement 1005 (OnAttacked) doit se déclencher à CHAQUE attaque subie (sinon reconstruction impossible) ; punition = compte(1005) - compte(1006) par attaquant, régularisée au 1003 ; ordre des événements non garanti. Validé (23/11, T4) : EffectACIncrease ne se cumule pas entre effets séparés -> tous les bonus de CA custom sont sommés dans un unique EffectACIncrease.","[Mod D20-Overhaul]
 
 Effets : +3 SAG ; la SAG remplace la DEX pour la CA ; tout ennemi vous ratant subit le mod. de SAG en dégâts directs par attaque échouée
 
-Voie des adeptes Matukai, qui unissent discipline corporelle et Sagesse intérieure pour guider chaque frappe, esquiver par intuition et punir instantanément les attaques adverses."
-nouveau (245+),MOD_NOMI_1,Héritage de Nomi I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 CHA ; les compagnons gagnent 100 % de l'XP ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
+Fidèle à la sagesse des Ithoriens, vous refusez de céder au cycle de la violence et aux extrêmes qui aveuglent tant de combattants. Ce calme inaltérable remplace la précipitation : vous lisez chaque assaut avec une lucidité qui le laisse passer dans le vide, et chaque bataille que vous refusez de nourrir force l'adversaire à encaisser de plein fouet l'absurdité de sa propre rage."
+nouveau (245+),MOD_NOMI_1,Grâce twi'lek I,SPÉCIALISATIONS CARACTÉRISTIQUE,Niv. 1+ (ouvert à tous),,+1 CHA ; les compagnons gagnent 100 % de l'XP ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet),"Validé en jeu (23/11) : exclusion de feat.2da = KO -> mutualité des 6 arbres carac gérée par garde-fou scripté (premier arbre acquis enregistré en LocalNumber, les autres ignorés).","[Mod D20-Overhaul]
 
 Effets : +1 CHA ; les compagnons gagnent 100 % de l'XP ; fixe l'arbre actif (les 5 autres arbres restent sélectionnables mais sans effet)
 
-Inspirée de la légendaire Maître Jedi Nomi Sunrider, cette voie rayonne par la présence et le Charisme, inspirant les alliés et déviant les coups par la seule force de conviction."
-nouveau (245+),MOD_NOMI_2,Héritage de Nomi II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 CHA ; groupe : jets de sauvegarde + mod. CHA,,"[Mod D20-Overhaul]
+Inspiré par l'art twi'lek de la diplomatie, où les gestes et les silences comptent autant que les mots, vous savez lire vos compagnons, mettre leurs talents en valeur et tirer le meilleur de chacun : à vos côtés, nul ne reste en retrait et tous progressent à votre rythme."
+nouveau (245+),MOD_NOMI_2,Grâce twi'lek II,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang I ; Niv. 8+,,+2 CHA ; groupe : jets de sauvegarde + mod. CHA,,"[Mod D20-Overhaul]
 
 Effets : +2 CHA ; groupe : jets de sauvegarde + mod. CHA
 
-Inspirée de la légendaire Maître Jedi Nomi Sunrider, cette voie rayonne par la présence et le Charisme, inspirant les alliés et déviant les coups par la seule force de conviction."
-nouveau (245+),MOD_NOMI_3,Héritage de Nomi III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 CHA ; CA + mod. CHA,"Validé (23/11, T4) : EffectACIncrease ne se cumule pas entre effets séparés -> bonus de CA sommé dans un unique EffectACIncrease. (Note : Prémonition du combat a été remplacé par +10 % esquive mêlée dans Spé Pouvoirs.csv.)","[Mod D20-Overhaul]
+Un vieux proverbe de Ryloth enseigne qu'« on ne vainc pas une tempête de chaleur, on la chevauche » : face à un péril trop grand, la survie appartient à ceux qui savent plier sans rompre plutôt que de résister de front. Vous transmettez cette souplesse d'esprit à tout votre groupe, rendant vos alliés bien plus difficiles à ébranler face aux pièges, aux toxines et aux assauts mentaux."
+nouveau (245+),MOD_NOMI_3,Grâce twi'lek III,SPÉCIALISATIONS CARACTÉRISTIQUE,Rang II ; Niv. 15+,,+3 CHA ; CA + mod. CHA,"Validé (23/11, T4) : EffectACIncrease ne se cumule pas entre effets séparés -> bonus de CA sommé dans un unique EffectACIncrease. (Note : Prémonition du combat a été remplacé par +10 % esquive mêlée dans Spé Pouvoirs.csv.)","[Mod D20-Overhaul]
 
 Effets : +3 CHA ; CA + mod. CHA
 
-Inspirée de la légendaire Maître Jedi Nomi Sunrider, cette voie rayonne par la présence et le Charisme, inspirant les alliés et déviant les coups par la seule force de conviction."
+Bien loin des clichés des cantinas de la Bordure Extérieure, les danses traditionnelles des clans twi'leks de Ryloth sont un art exigeant de dignité, d'équilibre et de présence. En transposant cette grâce fluide et ce port assuré au combat, vous déstabilisez l'adversaire par votre seule prestance et faites dévier les coups qui auraient dû vous atteindre."
 ,,══ PASSIFS DE PRESTIGE — Spé Pouvoirs.csv ══,,,,,,
 nouveau (245+),MOD_UNBOUND_FORCE_1,Affranchi de la Force I,Caché — pouvoir de prestige,Jedi Protecteur (auto niv. 1 de prestige),CUSTOM — absent du jeu vanilla,"Passif toutes armures : +1 par tranche de 8 rangs combinés sur 4 paires — Attaque (Informatique+Sécurité), Dégâts (Démolition+Réparation), CA (Vigilance+Discrétion), Sauvegardes (Persuasion+Premiers soins) ; plafond +3/axe",Remplace Camouflage de Force pour le Jedi Protecteur (cf. Spé Pouvoirs.csv).,"[Mod D20-Overhaul]
 

@@ -25,7 +25,7 @@
 
 ## 3. Garde-fous de conception (décisions écartées à ne pas rouvrir sans raison forte)
 
-- **Pas de branche Mains nues dédiée** (*Arts Martiaux* supprimé) : une seule série par caractéristique, et l'identité mains nues est déjà portée par Impact + Duel + Spécialiste mains nues R1–R3 + Matukai.
+- **Pas de branche Mains nues dédiée** (*Arts Martiaux* supprimé) : une seule série par caractéristique, et l'identité mains nues est déjà portée par Impact + Duel + Spécialiste mains nues R1–R3 + Sérénité Ithorienne.
 - **Pas de Chambrage sur *Tir d'Assaut*** : combiné au `+1 atq/rd` de Spé III, le Chambrage écraserait *Tir Pénétrant*.
 - **Pas de cumul de deux postures via *Gamorréen II*** (*Amb + HC* ou *Amb + Arme Lourde* fait chuter le TTK sous 4 rounds) ; l'arme `HC 1M` en main droite garde `+1 atq/rd` (`0` CA) mais rien en main gauche.
 - **Pas d'exception d'armures « Force-friendly »** : *Ubese* et *Zeison Sha / Jal Shey* suivent les restrictions des armures légères standard ; seules les bures autorisent tous les pouvoirs.

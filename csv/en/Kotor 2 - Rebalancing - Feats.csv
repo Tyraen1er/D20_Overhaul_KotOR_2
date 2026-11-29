@@ -568,92 +568,92 @@ new (245+),MOD_GAMORREAN_1,Gamorrean Refinement I,ATTRIBUTE SPECIALIZATIONS,Lvl 
 
 Effects: +1 STR ; adds ½ STR mod as bonus ranks to all skills ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
-Inspired by the brute strength of Gamorr's warriors, this path makes physical might the foundation of every martial feat, up to wielding colossal weapons single-handed."
+Inspired by the Gamorrean school of thought, you apply this ""finesse"" to every field: a bent lock, a gently shaken console, or a bystander convinced by the size of your biceps are worth every manual in the Republic."
 new (245+),MOD_GAMORREAN_2,Gamorrean Refinement II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,"+2 STR ; grants the Gamorrean Adapter (unlimited-use item, usable out of combat) that opens an upgrade workbench at any time (regardless of the equipped weapon) and converts any 2H or HR weapon (melee AND ranged) between 2H/HR and 1H handling ; a high-rate (1H) weapon held in the main hand keeps +1 attack/round (0 AC, no bonus in the off hand) ; no longer locks out the Heavy Weapon (2H) and High-Rate Weapon (HR) stances","Validated in game (25/11): T1/T2 OK (baseitems.2da 104-123 with equipableslots=0x00030, weaponwield=2/4, weaponsize=3, reqfeat0=MOD_GAMORREAN_2 + Use_Limitation_Feat prop 57) ; 69 exact twins ov1m_*.uti (melee and ranged, incl. Peragus) + Gamorrean Adapter (ov_gam_adapt.uti bi=54 + ov_gam_conv.dlg: portable workbench always accessible + 2H/HR - 1H conversion, GetIsInCombat bOnlyCountReal=TRUE). Option B validated: +1 main-hand attack (EffectModifyAttacks, 0 AC) on 1H high-rate weapons in the right hand only (0 bonus in the left hand). The Heavy Weapon and High-Rate Weapon stances remain fully usable.","[Mod D20-Overhaul]
 
 Effects: +2 STR ; grants the Gamorrean Adapter (unlimited-use item, usable out of combat) that opens an upgrade workbench at any time (regardless of the equipped weapon) and converts any two-handed (2H) or high-rate (HR) weapon (melee and ranged) between 2H/HR and one-handed (1H) handling. An adapted high-rate (1H) weapon keeps +1 extra attack per round in the main hand only (no attack bonus in the off hand, no AC penalty). 1H-converted weapons require Gamorrean Refinement II to equip.
 
-Inspired by the brute strength of Gamorr's warriors, this path makes physical might the foundation of every martial feat, up to wielding colossal weapons single-handed."
+On Gamorr, warriors spend their lives forging and patching up colossal weapons between clan wars. Inspired by that field pragmatism, you improvise an upgrade workbench anywhere and rebalance your arsenal; as for wielding two-handed, double, or repeating weapons in one hand, that is a feat only your extraordinary physical might makes possible."
 new (245+),MOD_GAMORREAN_3,Gamorrean Refinement III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 STR ; immunity to mind-affecting effects,,"[Mod D20-Overhaul]
 
 Effects: +3 STR ; immunity to mind-affecting effects
 
-Inspired by the brute strength of Gamorr's warriors, this path makes physical might the foundation of every martial feat, up to wielding colossal weapons single-handed."
+You have finally reached the pinnacle of Gamorrean wisdom: a head so hard that even the Force gives up on it. By reducing every situation to its simplest physical terms, your mind becomes a wall of durasteel against which fear, illusions, and mental intrusions shatter without leaving a trace."
 new (245+),MOD_ECHANI_1,Echani Precision I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 DEX ; melee attack: STR/DEX (if DEX > STR) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
 
 Effects: +1 DEX ; melee attack: STR/DEX (if DEX > STR) ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
-An ancestral martial art of the Echani, for whom combat is a language of grace and anticipation where Dexterity outshines brute strength and frees movement under armor."
+You embrace the foundations of the Echani martial discipline, for whom combat is a language of truth. By learning to read an opponent's footing, breathing, and intent, you replace brute strength with precision and anticipation to guide every strike home."
 new (245+),MOD_ECHANI_2,Echani Precision II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 DEX ; melee damage: STR/DEX (if DEX > STR),,"[Mod D20-Overhaul]
 
 Effects: +2 DEX ; melee damage: STR/DEX (if DEX > STR)
 
-An ancestral martial art of the Echani, for whom combat is a language of grace and anticipation where Dexterity outshines brute strength and frees movement under armor."
+The Echani use combat as a true means of dialogue: where your first steps taught you its syntax, you now command the weight of every gesture. Like a philosopher of the duel, you strike with enough accuracy to break the guard and bring down any opponent without ever forcing a blow."
 new (245+),MOD_ECHANI_3,Echani Precision III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 DEX ; removes the Max DEX cap on armor,,"[Mod D20-Overhaul]
 
 Effects: +3 DEX ; removes the Max DEX cap on armor
 
-An ancestral martial art of the Echani, for whom combat is a language of grace and anticipation where Dexterity outshines brute strength and frees movement under armor."
-new (245+),MOD_KRAITH_CON_1,Way of the Krayt Dragon I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
+Though Eshan's ritual duels are fought unarmored, Echani forges nonetheless craft some of the most sought-after armor in the galaxy, built to follow motion rather than restrict it. Embracing that paradox, your balance and breathing are so thoroughly mastered that even the heaviest plating extends your body like a second skin, never hindering your reflexes."
+new (245+),MOD_KRAITH_CON_1,Zabrak Resilience I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
 
 Effects: +1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
-An endurance discipline named after the legendary krayt dragon of Tatooine: the body hardens against blows and draws on its own vitality to feed the Force."
-new (245+),MOD_KRAITH_CON_2,Way of the Krayt Dragon II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP),,"[Mod D20-Overhaul]
+Forged amid Iridonia's acid pools, craggy canyons, and fierce predators, survival forgives no weakness - a memory every Zabrak carries in their facial tattoos. By adopting this discipline of physical hardening, you learn to absorb blows and stay standing where others would collapse."
+new (245+),MOD_KRAITH_CON_2,Zabrak Resilience II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP),,"[Mod D20-Overhaul]
 
 Effects: +2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP)
 
-An endurance discipline named after the legendary krayt dragon of Tatooine: the body hardens against blows and draws on its own vitality to feed the Force."
-new (245+),MOD_KRAITH_CON_3,Way of the Krayt Dragon III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CON ; all saving throws + CON mod,,"[Mod D20-Overhaul]
+Renowned for their two hearts and an extraordinary tolerance for pain, Zabraks treat suffering not as a limit, but as fuel. By mastering this fierce discipline of breath and endurance, you learn to draw on your own vitality to rekindle your inner energy and feed your connection to the Force in the thick of battle."
+new (245+),MOD_KRAITH_CON_3,Zabrak Resilience III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CON ; all saving throws + CON mod,,"[Mod D20-Overhaul]
 
 Effects: +3 CON ; all saving throws + CON mod
 
-An endurance discipline named after the legendary krayt dragon of Tatooine: the body hardens against blows and draws on its own vitality to feed the Force."
+Upon reaching adulthood, every Zabrak faces the Res Selenoren, a rite of physical and mental trials meant to prove that nothing can break them. You now embody the spirit of that ordeal: poisons, shockwaves, fear, and psychic assaults crash against a tenacity forged to conquer adversity rather than endure it."
 new (245+),MOD_GAND_1,Gand Findsman I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 INT ; grenade and mine damage +5% per total Demolitions rank ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 trees handled by a scripted guard (LocalNumber). Grenade/mine scaling via GetSkillRank(SKILL_DEMOLITIONS, OBJECT_SELF) in k_sup_grenade.nss / mine scripts.","[Mod D20-Overhaul]
 
 Effects: +1 INT ; grenade and mine damage +5% per total Demolitions rank ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
-Inherited from the Gand Findsmen, this school combines tactical sense, precision demolition, and ballistic calculation to offset instinct with pure Intelligence."
+In the thick ammonia mists of Gand, where sight reaches barely two paces, Findsmen offset blindness with method: studying the terrain, predicting the quarry's path, and placing every charge to the millimeter. Inspired by their rigor, you turn every mine and grenade into a trap of surgical precision."
 new (245+),MOD_GAND_2,Gand Findsman II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 INT ; ranged attack and damage: DEX/INT (if INT > DEX),,"[Mod D20-Overhaul]
 
 Effects: +2 INT ; ranged attack and damage: DEX/INT (if INT > DEX)
 
-Inherited from the Gand Findsmen, this school combines tactical sense, precision demolition, and ballistic calculation to offset instinct with pure Intelligence."
+Among the Gand, the hunt is as much a matter of calculation as patience: there is no need for lightning reflexes when you already know where the target will be. Applying this analytical discipline to ranged combat, you replace instinct with pure ballistics - trajectory, angle, and weak point are solved before you even pull the trigger."
 new (245+),MOD_GAND_3,Gand Findsman III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 INT ; grenade radius 4 m → 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade,"100% implementable in k_sup_grenade.nss: 6.0f radius, bypass of the FEAT_EVASION check, and d2()==1 -> CreateItemOnObject to restore the grenade.","[Mod D20-Overhaul]
 
-Effects: +3 INT ; grenade radius 4 m → 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade
+Effects: +3 INT ; grenade radius 4 m -> 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade
 
-Inherited from the Gand Findsmen, this school combines tactical sense, precision demolition, and ballistic calculation to offset instinct with pure Intelligence."
-new (245+),MOD_MATUKAI_SAG_1,Matukai Discipline I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
+A Gand earns the right to bear a personal name and say ""I"" only by reaching the rank of janwuine through unmatched deeds. Your mastery of explosives reaches that legendary standard: finely tuned charges, a blast wave that catches even the nimblest foes, and a knack for salvage that often preserves your stock for the next quarry."
+new (245+),MOD_MATUKAI_SAG_1,Ithorian Serenity I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
 
 Effects: +1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
-The way of the Matukai adepts, who unite bodily discipline and inner Wisdom to guide every strike, evade by intuition, and instantly punish enemy attacks."
-new (245+),MOD_MATUKAI_SAG_2,Matukai Discipline II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker,"Limitation: save-based punishment hooks only for scripted saves (k_inc_force, grenades) ; engine-internal saves (iprp_onhit, e.g. sonic DC 14) offer no handle.","[Mod D20-Overhaul]
+Aboard Ithor's Herdships, healers, botanists, and diplomats learn to observe the deep structure of a being or situation before acting, so as never to waste a motion. Applied to combat, this analytical patience lets you read your target's rhythm, stance, and breaking points: blade or blaster, your strike finds its opening with an accuracy added to your usual technique."
+new (245+),MOD_MATUKAI_SAG_2,Ithorian Serenity II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker,"Limitation: save-based punishment hooks only for scripted saves (k_inc_force, grenades) ; engine-internal saves (iprp_onhit, e.g. sonic DC 14) offer no handle.","[Mod D20-Overhaul]
 
 Effects: +2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker
 
-The way of the Matukai adepts, who unite bodily discipline and inner Wisdom to guide every strike, evade by intuition, and instantly punish enemy attacks."
-new (245+),MOD_MATUKAI_SAG_3,Matukai Discipline III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack,"T3 engine test TODO: miss detection — event 1005 (OnAttacked) must fire on EVERY attack received (otherwise reconstruction impossible) ; punishment = count(1005) - count(1006) per attacker, regularized at 1003 ; event order not guaranteed. Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> all custom AC bonuses are summed into a single EffectACIncrease.","[Mod D20-Overhaul]
+Ithor's priests and diplomats, guardians of the Mother Jungle, practice a discipline of breath and mind designed to stay unmoved by toxins, psychic pressure, and chaos. Through this inner grounding, any aggression that fails to break you rebounds immediately against whoever unleashed it."
+new (245+),MOD_MATUKAI_SAG_3,Ithorian Serenity III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack,"T3 engine test TODO: miss detection — event 1005 (OnAttacked) must fire on EVERY attack received (otherwise reconstruction impossible) ; punishment = count(1005) - count(1006) per attacker, regularized at 1003 ; event order not guaranteed. Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> all custom AC bonuses are summed into a single EffectACIncrease.","[Mod D20-Overhaul]
 
 Effects: +3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack
 
-The way of the Matukai adepts, who unite bodily discipline and inner Wisdom to guide every strike, evade by intuition, and instantly punish enemy attacks."
-new (245+),MOD_NOMI_1,Nomi's Aura I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
+True to Ithorian wisdom, you refuse to give in to the cycle of violence and the extremes that blind so many fighters. This unshakable calm replaces haste: you read every assault with a clarity that lets it pass into empty air, and every battle you refuse to feed forces your opponent to take the full brunt of the absurdity of their own rage."
+new (245+),MOD_NOMI_1,Twi'lek Grace I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
 
 Effects: +1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
-Inspired by the legendary Jedi Master Nomi Sunrider, this path radiates through presence and Charisma, inspiring allies and deflecting blows through sheer force of conviction."
-new (245+),MOD_NOMI_2,Nomi's Aura II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CHA ; party: saving throws + CHA mod,,"[Mod D20-Overhaul]
+Inspired by the Twi'lek art of diplomacy, where gestures and silences carry as much weight as words, you know how to read your companions, bring out their strengths, and draw the best from each of them: at your side, no one falls behind and everyone grows at your pace."
+new (245+),MOD_NOMI_2,Twi'lek Grace II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CHA ; party: saving throws + CHA mod,,"[Mod D20-Overhaul]
 
 Effects: +2 CHA ; party: saving throws + CHA mod
 
-Inspired by the legendary Jedi Master Nomi Sunrider, this path radiates through presence and Charisma, inspiring allies and deflecting blows through sheer force of conviction."
-new (245+),MOD_NOMI_3,Nomi's Aura III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CHA ; AC + CHA mod,"Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> AC bonus summed into a single EffectACIncrease. (Note: Battle Precognition was replaced by +10% melee dodge in Force Powers CSV.)","[Mod D20-Overhaul]
+An old Ryloth proverb teaches that ""one cannot defeat a heat storm, one must ride it"": against an overwhelming threat, survival belongs to those who bend without breaking rather than resisting head-on. You pass this mental flexibility on to your entire party, making your allies far harder to shake against traps, toxins, and mental assaults."
+new (245+),MOD_NOMI_3,Twi'lek Grace III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CHA ; AC + CHA mod,"Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> AC bonus summed into a single EffectACIncrease. (Note: Battle Precognition was replaced by +10% melee dodge in Force Powers CSV.)","[Mod D20-Overhaul]
 
 Effects: +3 CHA ; AC + CHA mod
 
-Inspired by the legendary Jedi Master Nomi Sunrider, this path radiates through presence and Charisma, inspiring allies and deflecting blows through sheer force of conviction."
+Far from the clichés of Outer Rim cantinas, the traditional dances of Ryloth's Twi'lek clans are a demanding art of dignity, balance, and presence. Carrying this fluid grace and assured bearing into combat, you unsettle opponents by poise alone and turn aside blows that should have struck home."
 ,,══ PRESTIGE PASSIVES — Spé Pouvoirs.csv ══,,,,,,
 new (245+),MOD_UNBOUND_FORCE_1,Unbound by the Force I,Hidden — prestige power,Jedi Watchman (auto at prestige level 1),CUSTOM — not present in the vanilla game,"Passive, all armors: +1 per 8 combined ranks across 4 skill pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap +3/axis",Replaces Force Camouflage for the Jedi Watchman (see Force Powers CSV).,"[Mod D20-Overhaul]
 

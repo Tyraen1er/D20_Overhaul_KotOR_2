@@ -35,7 +35,8 @@ Toutes les commandes utilisent l'environnement virtuel local `.venv` (Python 3.1
 .\.venv\Scripts\python.exe tools\build_scripts.py     # Compile les .nss -> .ncs (nwnnsscomp C++)
 .\.venv\Scripts\python.exe tools\build_enemies.py     # Applique les profils ennemis (.utc)
 .\.venv\Scripts\python.exe tools\build_installer.py   # Assemble l'installateur TSLPatcher + archive dist/
-.\.venv\Scripts\python.exe tools\verify_overhaul.py   # Suite de vérification complète (187 tests)
+.\.venv\Scripts\python.exe tools\verify_overhaul.py   # Suite de vérification technique complète (193 tests)
+.\.venv\Scripts\python.exe tools\verify_coherence.py  # Contrôle de cohérence pré-release (CSV, guides, PDF, dist)
 ```
 
 Simulateur d'équilibrage DPR :

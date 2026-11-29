@@ -988,7 +988,7 @@
         }
       },
       "kraith": {
-        "label": "Voie du dragon Kraith",
+        "label": "Résilience Zabrak",
         "stat": "CON",
         "stat_mod_by_rank": {
           "1": 0,
@@ -996,8 +996,13 @@
           "3": 1
         },
         "aliases": [
+          "resilience zabrak",
+          "zabrak resilience",
+          "zabrak",
+          "voie du dragon krayt",
           "voie du dragon kraith",
           "kraith",
+          "krayt",
           "mod_kraith_con",
           "mod_kraith"
         ],
@@ -1030,7 +1035,7 @@
         "rank3": {}
       },
       "matukai": {
-        "label": "Maîtrise Matukai",
+        "label": "Sérénité Ithorienne",
         "stat": "SAG",
         "stat_mod_by_rank": {
           "1": 0,
@@ -1038,6 +1043,10 @@
           "3": 1
         },
         "aliases": [
+          "serenite ithorienne",
+          "ithorian serenity",
+          "ithorienne",
+          "ithorien",
           "maitrise matukai",
           "mod_matukai_sag",
           "matukai"
@@ -1054,7 +1063,7 @@
         }
       },
       "nomi": {
-        "label": "Héritage de Nomi",
+        "label": "Grâce twi'lek",
         "stat": "CHA",
         "stat_mod_by_rank": {
           "1": 0,
@@ -1062,6 +1071,11 @@
           "3": 1
         },
         "aliases": [
+          "grace twi lek",
+          "grace twilek",
+          "twi lek grace",
+          "twilek grace",
+          "twilek",
           "heritage de nomi",
           "nomi",
           "mod_nomi"

@@ -1,9 +1,11 @@
 # Plan — Distribution
 
-Aucune publication immédiate en attente : les PDF, l'installateur `installer/` et l'archive `dist/` sont synchronisés et `verify_overhaul.py` est à 100 % (`192 PASSED, 0 FAILED`).
+Aucune publication immédiate en attente : les PDF, l'installateur `installer/` et l'archive `dist/` sont synchronisés et `verify_overhaul.py` est à 100 % (`193 PASSED, 0 FAILED`).
 
 À la prochaine demande de release (notifiée via `inbox.md` par `Mod-Moteur`, `Rédacteur-en-chef` ou `Utilitaire`) :
 
 1. Régénérer les PDF si les guides Markdown ont changé (`.\.venv\Scripts\python.exe tools\build_pdf.py`).
 2. Reconstruire l'installateur et l'archive finale (`.\.venv\Scripts\python.exe tools\build_installer.py -z`).
-3. Vérifier `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`0 FAILED`) et contrôler le contenu de l'archive dans `dist/`.
+3. Exécuter la double porte de sortie obligatoire :
+   - `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`0 FAILED`) ;
+   - `.\.venv\Scripts\python.exe tools\verify_coherence.py` (code de sortie `0` obligatoire : parité CSV FR/EN, CP1252, noms dans les guides, fraîcheur PDF/archive, `.tga` et liens Markdown). En cas d'échec, bloquer la release et notifier le nid responsable via `inbox.md`.

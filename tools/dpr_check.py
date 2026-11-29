@@ -1333,7 +1333,7 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
     dpr_weapons = n_main * e_main + n_off * e_off
 
     # ---- procs de contrôle (Impact / Tactique) et Ébranlement (Résonance) -----
-    # Le DD utilise uniquement la caractéristique directrice de l'arme (sans +SAG de Matukai I)
+    # Le DD utilise uniquement la caractéristique directrice de l'arme (sans +SAG de Sérénité Ithorienne I)
     p_no_ctrl = 1.0
     ctrl_dur = 0
     ctrl_dc = 10 + char.level + gov_stat
@@ -1482,7 +1482,7 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
     if mut_debuff > 0:
         procs.append(f"Mutilation −{mut_debuff:.1f} Atq/Dég ennemi")
     if thorn_dpr > 0:
-        procs.append(f"riposte Matukai +{thorn_dpr:.1f} DPR")
+        procs.append(f"riposte Sérénité Ithorienne +{thorn_dpr:.1f} DPR")
 
     return {
         "cfg": cfg,
@@ -1855,7 +1855,7 @@ def selftest() -> None:
     assert a_h["native_rd"] > a_m["native_rd"] >= a_l["native_rd"]
     assert a_l["max_dex"] > a_m["max_dex"] > a_h["max_dex"]
     c_heavy = build_char(data, "late", "gardien", {}, "auto", armor_tier="lourde")
-    f_jugg = parse_feats(data, "Juggernaut 3, Robustesse 2, Voie du dragon Kraith 1")
+    f_jugg = parse_feats(data, "Juggernaut 3, Robustesse 2, Résilience Zabrak 1")
     r_jugg = evaluate(Config("lightsaber", None, "single", "none"), data, f_jugg, c_heavy, "late", boss_late, "mod", 0, 0.0)
     assert r_jugg["player_rd"] == a_h["native_rd"] + a_h["upg_rd_by_phase"]["late"] + 5 + 2 + 3, r_jugg
     assert abs(r_jugg["player_imm"] - (0.30 + a_h["upg_imm_by_phase"]["late"])) < 1e-9, r_jugg

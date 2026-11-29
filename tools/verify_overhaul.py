@@ -460,23 +460,40 @@ check("nTree == 1 && GetIsObjectValid(oRight) && Ov_IsDouble1MMirrorBaseItem(nBI
 check(not list(OVR.glob("m_w_*_1m.uti")), "Zero obsolete m_w_*_1m.uti ghost files")
 
 # =========================================================================
-# CUSTOM FEAT ICONS (Gamorrean I-III & Echani I-III)
+# CUSTOM FEAT ICONS & RENAMED STAT SPECIALIZATIONS (18 feats, 6 trees)
 # =========================================================================
 expected_custom_icons = {
-    "MOD_GAMORREAN_1": "if_gamorrean01",
-    "MOD_GAMORREAN_2": "if_gamorrean02",
-    "MOD_GAMORREAN_3": "if_gamorrean03",
-    "MOD_ECHANI_1":    "if_echani01",
-    "MOD_ECHANI_2":    "if_echani02",
-    "MOD_ECHANI_3":    "if_echani03",
+    "MOD_GAMORREAN_1":   ("if_gamorrean01", "Raffinement Gamorréen I"),
+    "MOD_GAMORREAN_2":   ("if_gamorrean02", "Raffinement Gamorréen II"),
+    "MOD_GAMORREAN_3":   ("if_gamorrean03", "Raffinement Gamorréen III"),
+    "MOD_ECHANI_1":      ("if_echani01",    "Techniques Echanis I"),
+    "MOD_ECHANI_2":      ("if_echani02",    "Techniques Echanis II"),
+    "MOD_ECHANI_3":      ("if_echani03",    "Techniques Echanis III"),
+    "MOD_KRAITH_CON_1":  ("if_zabrak01",    "Résilience Zabrak I"),
+    "MOD_KRAITH_CON_2":  ("if_zabrak02",    "Résilience Zabrak II"),
+    "MOD_KRAITH_CON_3":  ("if_zabrak03",    "Résilience Zabrak III"),
+    "MOD_GAND_1":        ("if_gand01",      "Chasseur de prime Gand I"),
+    "MOD_GAND_2":        ("if_gand02",      "Chasseur de prime Gand II"),
+    "MOD_GAND_3":        ("if_gand03",      "Chasseur de prime Gand III"),
+    "MOD_MATUKAI_SAG_1": ("if_ithorian01",  "Sérénité Ithorienne I"),
+    "MOD_MATUKAI_SAG_2": ("if_ithorian02",  "Sérénité Ithorienne II"),
+    "MOD_MATUKAI_SAG_3": ("if_ithorian03",  "Sérénité Ithorienne III"),
+    "MOD_NOMI_1":        ("if_twilek01",    "Grâce twi'lek I"),
+    "MOD_NOMI_2":        ("if_twilek02",    "Grâce twi'lek II"),
+    "MOD_NOMI_3":        ("if_twilek03",    "Grâce twi'lek III"),
 }
 custom_icons_2da_ok = all(
     len(resref) <= 16 and ft.get_row(fids[lbl]).get_string("icon") == resref
-    for lbl, resref in expected_custom_icons.items()
+    for lbl, (resref, _nm) in expected_custom_icons.items()
 )
-check(custom_icons_2da_ok, "feat.2da binds MOD_GAMORREAN_1..3 & MOD_ECHANI_1..3 to custom icons (if_gamorrean01..03, if_echani01..03, <=16 chars)")
+check(custom_icons_2da_ok, "feat.2da binds all 18 stat-tree feats to custom icons (if_gamorrean/echani/zabrak/gand/ithorian/twilek 01..03, <=16 chars)")
+custom_names_tlk_ok = all(
+    tlk.get(int(ft.get_row(fids[lbl]).get_string("name"))).text == exp_nm
+    for lbl, (_resref, exp_nm) in expected_custom_icons.items()
+)
+check(custom_names_tlk_ok, "dialog.tlk has all 18 updated FR stat-tree names (Gamorréen, Echanis, Zabrak, Gand, Ithorienne, twi'lek)")
 custom_icons_tga_ok = True
-for resref in expected_custom_icons.values():
+for resref, _nm in expected_custom_icons.values():
     tga_path = OVR / f"{resref}.tga"
     if not tga_path.exists():
         custom_icons_tga_ok = False
@@ -486,7 +503,7 @@ for resref in expected_custom_icons.values():
     if not (len(hdr) == 18 and hdr[2] == 2 and hdr[16] == 32 and hdr[17] == 0x08 and tpc_obj.dimensions() == (32, 32)):
         custom_icons_tga_ok = False
         break
-check(custom_icons_tga_ok, "All 6 custom feat .tga icons exist in Override/ as valid 32x32 32-bit uncompressed BGRA TGAs (KotOR 2 & KSE safe)")
+check(custom_icons_tga_ok, "All 18 custom feat .tga icons exist in Override/ as valid 32x32 32-bit uncompressed BGRA TGAs (KotOR 2 & KSE safe)")
 
 # =========================================================================
 # CRAFTABLE WEAPON PRICES & ADD_COST INTEGRITY
