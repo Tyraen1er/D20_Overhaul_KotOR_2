@@ -1,0 +1,5 @@
+# Dépendances de l'utilitaire externe KotOR 2 D20-Overhaul (Conversion & Respec)
+# À installer dans le .venv commun du dépôt SANS réinstaller ni mettre à jour pykotor
+# (le .venv contient 5 correctifs locaux sur pykotor 2.3.12).
+PySide6-Essentials==6.12.0
+pyinstaller==6.22.3

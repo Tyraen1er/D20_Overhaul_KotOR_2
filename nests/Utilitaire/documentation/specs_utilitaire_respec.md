@@ -22,19 +22,23 @@ Fournir aux joueurs un outil graphique simple et sûr permettant :
 - **Sécurité obligatoire :** création automatique d'un **backup complet horodaté** de la sauvegarde avant toute écriture.
 
 ### Étape 2 — Choix de l'action
-Trois boutons principaux :
-1. **Conversion → D20-Overhaul** :
-   - Adapte une sauvegarde vanilla au mod : retire les dons supprimés par le mod (`DUELING`, `TWO_WEAPON_FIGHTING`, `WEAPON_FOCUS/SPEC`, `FINESSE_*`…), recalibre les quotas (dons/pouvoirs) et ouvre directement l'assistant de respec en mode **D20-Overhaul** pour réallouer proprement les points libérés.
-2. **Conversion → Vanilla** :
-   - Adapte une sauvegarde D20-Overhaul pour revenir au jeu vanilla : retire les dons custom (`ID 245+`), nettoie les variables locales spécifiques au mod et ouvre l'assistant de respec en mode **Vanilla** pour reconstruire un personnage 100 % compatible vanilla.
-3. **Respec** :
+Trois modes principaux :
+1. **Conversion de sauvegarde** (`Vanilla → D20-Overhaul` ou `D20-Overhaul → Vanilla`) :
+   - Automatise au maximum la conversion en s'appuyant sur l'historique `LvlStatList` (en conservant par défaut le niveau exact de prise de la classe de prestige lorsqu'il est enregistré).
+   - Retire les dons/pouvoirs/variables incompatibles avec le mode cible et recalibre les quotas.
+   - **Dons non convertibles :** tous les dons non convertibles sont mis en suspens et soumis à l'utilisateur dans l'outil pour qu'il choisisse un don de remplacement. **Règle de cascade :** si le nouveau don choisi à un niveau donné avait déjà été pris à un niveau ultérieur, ce choix ultérieur est libéré et devient à son tour un créneau supplémentaire à choisir.
+   - **Objets custom (`D20-Overhaul → Vanilla`) :** remplacés par leur équivalent vanilla s'il existe (ex. `ov1m_*` → arme à deux mains d'origine), sinon supprimés avec **remboursement de leur prix d'achat en crédits** ; un récapitulatif détaillant les objets convertis, les objets supprimés et les crédits remboursés est affiché avant confirmation.
+2. **Respec** :
    - Détecte automatiquement si la sauvegarde courante est en **D20-Overhaul** ou en **Vanilla** (avec possibilité de confirmer le mode détecté), puis applique les tables et règles correspondantes (`feat.2da`, `featgain.2da`, `classpowergain.2da`, `spells.2da`).
+   - Permet de **gagner ou perdre des niveaux** (choix du niveau cible) **sans modifier `Experience`** (permettant ainsi au joueur de remonter ses niveaux en jeu après une perte de niveau).
+3. **Conversion + Respec (les deux à la fois)** :
+   - Enchaîne la conversion de profil avec un parcours complet de Respec dans le mode cible (y compris la possibilité d'ajuster le niveau sans toucher à l'XP).
 
 ---
 
 ## 3. Fonctionnement de l'assistant de Respec
 
-L'utilitaire reproduit un parcours complet de création + montée de niveau, du **Niveau 1** jusqu'au **niveau actuel** du personnage (XP total, inventaire, alignement, apparence et état des quêtes intégralement conservés) :
+L'utilitaire reproduit un parcours complet de création + montée de niveau, du **Niveau 1** jusqu'au **niveau cible** choisi par l'utilisateur (niveau actuel par défaut, ou plus haut / plus bas — **`Experience` n'est jamais modifié**, de même que l'inventaire, l'alignement, l'apparence et l'état des quêtes) :
 
 ### A. Base du personnage (Niveau 1)
 - **Répartition des caractéristiques de départ** (budget standard de création, modificateurs et coûts d20 respectés).
@@ -55,12 +59,12 @@ Pour chaque niveau :
 ### D. Pré-sélection par défaut des choix précédents
 - **Principe clé :** par défaut, toutes les options (caractéristiques de départ, classe, compétences, dons, pouvoirs, niveau de multiclassage) sont **pré-sélectionnées avec les choix que le joueur avait déjà faits** sur sa sauvegarde.
   - *Exemple :* si le joueur avait pris *Robustesse* au niveau 5, *Robustesse* apparaît déjà pré-sélectionnée à l'étape du niveau 5 dans l'utilitaire ; valider toutes les étapes sans rien changer restitue un personnage identique à l'original.
-- **Note technique sur l'ordre historique :** le format `.utc` de KotOR 2 stocke la liste globale des dons/pouvoirs acquis mais pas le niveau exact auquel chacun a été choisi. L'outil reconstruira donc automatiquement une affectation niveau par niveau **déterministe et valide** (respectant l'ordre des prérequis et niveaux minimums de chaque don/pouvoir existant), de sorte que tous les dons/pouvoirs déjà possédés soient pré-cochés à des niveaux légaux et prêts à être conservés ou remplacés en un clic.
+- **Note technique sur l'ordre historique (`LvlStatList`) :** le format `.utc` de KotOR 2 enregistre bien une liste `LvlStatList` niveau par niveau pour l'Exilé (et les niveaux gagnés après recrutement par les compagnons) contenant la classe prise (`LvlStatClass`, donc le niveau exact de prise de la classe de prestige), les dons (`FeatList`), les compétences (`SkillList`/`SkillPoints`), les PV et les PF. En revanche, les pouvoirs de la Force (`ClassList[].KnownList0`) ne figurent pas dans `LvlStatList`, et les niveaux pré-recrutement des compagnons n'y sont pas enregistrés (`LvlStatList` vide à l'arrivée). L'outil lit donc `LvlStatList` **en priorité**, et utilise une reconstruction déterministe légale en repli pour les pouvoirs et les niveaux sans historique.
 
 ---
 
 ## 4. Architecture technique envisagée
 
-- **Langage & librairies :** Python 3 + `pykotor` (lecture/écriture native des sauvegardes `SAVEGAME.sav`, `PARTYTABLE.res`, `GLOBALVARS.res`, `.utc`, `.2da`, `dialog.tlk`) + interface graphique légère (`CustomTkinter` ou `PySide6`).
+- **Langage & librairies :** Python 3 + `pykotor` (lecture/écriture native des sauvegardes `SAVEGAME.sav`, `PARTYTABLE.res`, `GLOBALVARS.res`, `.utc`, `.2da`, `dialog.tlk`) + interface graphique `PySide6` (Qt Widgets).
 - **Détection Overhaul vs Vanilla :** basée sur la présence de dons `ID >= 245` dans le `.utc` du personnage et/ou la présence des fichiers Overhaul dans `Override/` (avec sélecteur manuel de secours).
 - **Distribution :** compilé en exécutable autonome Windows (`.exe`) via `PyInstaller` (`--onefile --windowed`), livré à part du dossier `Override/`.

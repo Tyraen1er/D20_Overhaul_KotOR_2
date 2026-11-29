@@ -1,0 +1,4 @@
+# Sorties PyInstaller locales (l'exécutable final est livré à Distribution)
+build/
+dist/
+*.spec

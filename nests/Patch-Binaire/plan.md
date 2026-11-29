@@ -1,5 +1,5 @@
 # Plan — Patch-Binaire
 
-1. Relever la version exacte, l'architecture (PE32) et le hash SHA-256 du `swkotor2.exe` local, et lister avec l'utilisateur les premiers éléments hardcodés prioritaires à patcher.
-2. Mettre en place un socle de patch binaire sûr et réversible (backup automatique, vérification SHA-256 + signature d'octets avant/après, mode `--dry-run` et `--restore`).
-3. Analyser, patcher et tester en jeu les cibles validées une par une, en documentant chaque offset vérifié et en notifiant `Mod-Moteur` (et `Distribution` le cas échéant) via leur `inbox.md`.
+1. Appliquer `--patch combat_log_all` sur le `swkotor2.exe` local (avec backup automatique `.orig` + horodaté) et tester en jeu les 5 modules (historique 512, `combat_log.txt`, coloration `LB_COMBAT`, préfixes FR, mini-journal HUD `LBL_CMBTMODEMSG`).
+2. Ajuster si besoin (ex. largeur/durée HUD ou mots-clés FR supplémentaires) d'après les retours de test en jeu.
+3. Notifier `Mod-Moteur`, `Equilibrage` (export `combat_log.txt` pour analyse DPR) et `Organisateur` (promotion éventuelle dans `tools/`) via leur `inbox.md`.

@@ -396,18 +396,24 @@ def _pick_real_icon(label: str, cat: str) -> str:
     if lbl in CUSTOM_FEAT_ICONS:
         return CUSTOM_FEAT_ICONS[lbl][1]
     rank = "03" if lbl.endswith("_3") else ("02" if lbl.endswith("_2") else "01")
-    if "AMBIDEXTRY" in lbl or "DOUBLE_WEAPON" in lbl:
+    if "AMBIDEXTRY" in lbl:
         return f"if_2weap{rank}"
+    if "DOUBLE_WEAPON" in lbl:
+        return f"if_sfoc2wep{rank}"
     if "DUEL" in lbl:
         return f"if_duel{rank}"
     if "HEAVY_WEAPON" in lbl:
         return f"if_pattack{rank}"
     if "SPEC_LASER" in lbl:
-        return f"if_jedidef{rank}"
+        return f"if_sfoclsab{rank}"
+    if "SPEC_PRIM" in lbl:
+        return f"if_mcraftwp{rank}"
     if any(k in lbl for k in ("SPEC_ASSAULT", "SPEC_HEAVY", "SPEC_TAC", "SPEC_ASSASSIN")):
         return f"if_preshot{rank}"
     if "SPEC_" in lbl:
         return f"if_pattack{rank}"
+    if "ARMOR_MED" in lbl:
+        return f"if_mcraftar{rank}"
     if "ARMOR_" in lbl:
         return f"if_armprof{rank}"
     if "META_EMPOWER" in lbl:

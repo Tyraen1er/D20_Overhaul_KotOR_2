@@ -1,7 +1,6 @@
-# Handoff — Utilitaire (session du 28/11/2026)
+# Handoff — Utilitaire (session du 29/11/2026)
 
-- Session d'initialisation demandée par `Organisateur` : aucun code écrit, aucune modification hors du nid, hormis une note dans `nests/Mod-Moteur/inbox.md`.
-- Lu : les 6 fichiers du nid, le cahier des charges, `pieges_pykotor_et_odyssey.md` §2, la documentation d'`Organisateur`.
-- Préparé dans `choices.md` : 4 choix d'amorçage ([D1] framework graphique, [D2] langue de l'interface, [D3] objets custom au retour en Vanilla, [D4] emplacement du code et `.venv`), référencés dans `plan.md` (étape 1 pour D1, D2 et D4 ; étape 7 pour D3).
-- Constats notés dans `documentation.md` : `pykotor 2.3.12` n'a aucun support dédié des sauvegardes ; sur la machine de l'utilisateur les sauvegardes sont dans `cloudsaves/<identifiant>/` et non dans `saves/` ; l'Overhaul n'indique pas de correspondance vanilla pour `ov_crys_*` et `ov_hide_*`.
-- En attente : l'utilisateur ouvre la conversation et tranche D1, D2 et D4 (puis D4 se fait valider par `Organisateur`), avant de démarrer à l'étape 2 du plan.
+- Vérifié en lecture seule sur les sauvegardes locales (`cloudsaves/*/SAVEGAME.sav`) : `pc.utc` contient bien `LvlStatList` (`LvlStatClass`, `FeatList`, `SkillList`, `SkillPoints`, `LvlStatHitDie`, `LvlStatForce`), mais pas les pouvoirs (`ClassList[].KnownList0` uniquement) ; `availnpc8.utc` (niv. 3 non encore monté) a `LvlStatList` vide (`len=0`).
+- Toutes les décisions d'amorçage (D1, D2, D3) sont tranchées et reportées dans `intent.md`, `plan.md`, `documentation.md` et `specs_utilitaire_respec.md` (`choices.md` est vide).
+- Socle `tools/utilitaire/` monté et validé : `PySide6-Essentials 6.12.0` + `pyinstaller 6.22.3` installés dans `.venv` sans toucher `pykotor`, `i18n.py` FR/EN, `MainWindow`, smoke test UI FR/EN OK, build de contrôle `PyInstaller --onefile --windowed` OK (`tools/utilitaire/dist/Kotor2_D20_Overhaul_Utilitaire.exe`, 36,1 Mo).
+- Prochaine étape (`plan.md` §1) : implémenter la couche d'accès aux sauvegardes en lecture seule (détection `saves/` et `cloudsaves/*/`, lecture `SAVEGAME.sav` / `PARTYTABLE.res` / `.utc`, détection auto `Vanilla` vs `D20-Overhaul`) et valider l'aller-retour lecture/écriture à l'identique sur des copies de travail.

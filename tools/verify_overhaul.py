@@ -505,6 +505,18 @@ for resref, _nm in expected_custom_icons.values():
         break
 check(custom_icons_tga_ok, "All 18 custom feat .tga icons exist in Override/ as valid 32x32 32-bit uncompressed BGRA TGAs (KotOR 2 & KSE safe)")
 
+expected_reassigned_vanilla_icons = {
+    "MOD_DOUBLE_WEAPON_1": "if_sfoc2wep01", "MOD_DOUBLE_WEAPON_2": "if_sfoc2wep02", "MOD_DOUBLE_WEAPON_3": "if_sfoc2wep03",
+    "MOD_SPEC_LASER_1":    "if_sfoclsab01", "MOD_SPEC_LASER_2":    "if_sfoclsab02", "MOD_SPEC_LASER_3":    "if_sfoclsab03",
+    "MOD_ARMOR_MED_1":     "if_mcraftar01", "MOD_ARMOR_MED_2":     "if_mcraftar02", "MOD_ARMOR_MED_3":     "if_mcraftar03",
+    "MOD_SPEC_PRIM_1":     "if_mcraftwp01", "MOD_SPEC_PRIM_2":     "if_mcraftwp02", "MOD_SPEC_PRIM_3":     "if_mcraftwp03",
+}
+reassigned_vanilla_ok = all(
+    ft.get_row(fids[lbl]).get_string("icon") == resref
+    for lbl, resref in expected_reassigned_vanilla_icons.items()
+)
+check(reassigned_vanilla_ok, "feat.2da binds 4 deduplicated vanilla 3-rank icon triplets (sfoc2wep, sfoclsab, mcraftar, mcraftwp)")
+
 # =========================================================================
 # CRAFTABLE WEAPON PRICES & ADD_COST INTEGRITY
 # =========================================================================

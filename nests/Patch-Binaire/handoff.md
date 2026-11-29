@@ -1,8 +1,9 @@
 # Handoff — Patch-Binaire
 
 ## Session courante
-- Relevé en lecture seule des métadonnées PE32 du `swkotor2.exe` local (Steam Aspyr Remaster `1.0.2`, SHA-256 `7751F7D8B06C63A21EACBEF6E5DED6CB4F497FA960CCA6A6CF645552701DC04F`, `ASLR=False`, `0x158` octets de padding fin `.text`) et des xrefs de base du HUD cible (`LBL_NAME`, `LBL_NAMEBG`, `LBL_HEALTHBG`, `mipc28x6_p`, `TooltipDelay Sec`).
-- Étude de faisabilité remise à l'utilisateur (via demande relayée par `Retours-Utilisateurs`) sur l'affichage du type d'armure/arme d'un ennemi au survol ou à la sélection (patch binaire vs proxy DLL vs approche mod/script/UTC). Aucune modification de binaire ou de mod effectuée.
+- Mesuré au pixel près sur le screenshot `20261129190538_1.jpg` la vraie cause des deux écarts simultanés (grand vide de `63` px en haut + débordement de `11` px en bas) : le contrôle `+0x71e4` (`LBL_CMBTACTIVE`) possède un **décalage vertical interne de `+57` px** par rapport à `+0x709c` (`LBL_CMBTMSGBG`).
+- Compensé directement sur `txt_rect` : **`top -= 52`**, `height -= 16`, `left += 10`, `width -= 20` (remonte tout le bloc texte de `58` px pour remplir le haut du cadre et rentrer proprement la ligne basse à l'intérieur du bord rouge).
+- Restauré `swkotor2.exe.orig`, validé `selftest` Capstone (11/11 stubs OK) et ré-appliqué `combat_log_all` (SHA-256 `A6F127EC...`).
 
 ## En attente
-- Retour utilisateur sur la suite éventuelle (et plus largement, priorisation des premières cibles hardcodées dans `swkotor2.exe`).
+- Vérification en jeu du centrage vertical parfait après compensation `top -= 52`.
