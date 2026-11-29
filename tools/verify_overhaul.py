@@ -2,11 +2,13 @@
 import configparser
 import json
 import re
+import sys
 from pathlib import Path
 from pykotor.common.language import Gender, Language
 from pykotor.resource.formats.gff import read_gff
 from pykotor.resource.generics.dlg import read_dlg
 from pykotor.resource.formats.tlk import read_tlk
+from pykotor.resource.formats.tpc import read_tpc
 from pykotor.resource.formats.twoda import read_2da
 from pykotor.resource.generics.utc import read_utc
 from pykotor.resource.generics.uti import read_uti
@@ -457,10 +459,73 @@ check("nTree == 1 && GetIsObjectValid(oRight) && Ov_IsDouble1MMirrorBaseItem(nBI
       "Option B & Adaptateur Gamorréen gated by Ov_GetActiveCaracTree == 1 (strict 6-tree mutual exclusion)")
 check(not list(OVR.glob("m_w_*_1m.uti")), "Zero obsolete m_w_*_1m.uti ghost files")
 
+# =========================================================================
+# CUSTOM FEAT ICONS (Gamorrean I-III & Echani I-III)
+# =========================================================================
+expected_custom_icons = {
+    "MOD_GAMORREAN_1": "if_gamorrean01",
+    "MOD_GAMORREAN_2": "if_gamorrean02",
+    "MOD_GAMORREAN_3": "if_gamorrean03",
+    "MOD_ECHANI_1":    "if_echani01",
+    "MOD_ECHANI_2":    "if_echani02",
+    "MOD_ECHANI_3":    "if_echani03",
+}
+custom_icons_2da_ok = all(
+    len(resref) <= 16 and ft.get_row(fids[lbl]).get_string("icon") == resref
+    for lbl, resref in expected_custom_icons.items()
+)
+check(custom_icons_2da_ok, "feat.2da binds MOD_GAMORREAN_1..3 & MOD_ECHANI_1..3 to custom icons (if_gamorrean01..03, if_echani01..03, <=16 chars)")
+custom_icons_tga_ok = True
+for resref in expected_custom_icons.values():
+    tga_path = OVR / f"{resref}.tga"
+    if not tga_path.exists():
+        custom_icons_tga_ok = False
+        break
+    hdr = tga_path.read_bytes()[:18]
+    tpc_obj = read_tpc(tga_path)
+    if not (len(hdr) == 18 and hdr[2] == 2 and hdr[16] == 32 and hdr[17] == 0x08 and tpc_obj.dimensions() == (32, 32)):
+        custom_icons_tga_ok = False
+        break
+check(custom_icons_tga_ok, "All 6 custom feat .tga icons exist in Override/ as valid 32x32 32-bit uncompressed BGRA TGAs (KotOR 2 & KSE safe)")
+
+# =========================================================================
+# CRAFTABLE WEAPON PRICES & ADD_COST INTEGRITY
+# =========================================================================
+check(u_adapt.cost == 0 and u_adapt.add_cost == 0,
+      f"ov_gam_adapt.uti has cost=0 and add_cost=0 (got cost={u_adapt.cost}, add_cost={u_adapt.add_cost})")
+
+expected_craft_prices = {
+    "w_melee_05": 100, "w_blaste_05": 100, "w_blaste_06": 100,
+    "w_melee_06": 150, "w_melee_07": 150, "w_melee_09": 150, "w_melee_14": 150,
+    "w_melee_ww_base": 150, "w_brifle_05": 150, "w_brifle_10": 150,
+    "w_melee_15": 200, "w_brifle_13": 200, "w_brifle_hr_base": 200,
+}
+ic_tbl = read_2da(OVR / "itemcreate.2da")
+ic_weapons = [
+    ic_tbl.get_row(i).get_string("label").strip().lower()
+    for i in range(len(ic_tbl))
+    if ic_tbl.get_row(i).get_string("label").strip().lower().startswith(("w_melee", "w_blaste", "w_brifle"))
+]
+all_ic_cost_synced = (
+    len(ic_weapons) == 28
+    and all(
+        (OVR / f"{rr}.uti").exists()
+        and read_uti(OVR / f"{rr}.uti").cost == read_uti(OVR / f"{rr}.uti").add_cost
+        for rr in ic_weapons
+    )
+)
+check(all_ic_cost_synced, f"All {len(ic_weapons)} craftable weapons in itemcreate.2da have cost == add_cost in Override/")
+all_13_prices_ok = all(
+    read_uti(OVR / f"{rr}.uti").cost == price and read_uti(OVR / f"{rr}.uti").add_cost == price
+    for rr, price in expected_craft_prices.items()
+)
+check(all_13_prices_ok, "All 13 harmonized Niv. 1 craftable base weapons match exact cost == add_cost grid (100/150/200 cr)")
+
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:
     print("FAILURES:")
     for e in errors:
         print("  [FAIL]", e)
+    sys.exit(1)
 else:
     print("ALL CHECKS PASSED 100%!")

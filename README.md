@@ -17,7 +17,8 @@ Refonte complète d20 de **Star Wars: Knights of the Old Republic II — The Sit
 | Dossier | Rôle |
 | :--- | :--- |
 | [`csv/fr/`](csv/fr/) & [`csv/en/`](csv/en/) | Tables CSV de référence (couche utilisateur FR et localisation EN) |
-| [`tools/`](tools/) | Pipeline Python de build, simulation DPR (`dpr_check.py`), génération PDF, vérification (`verify_passes123.py`) et chemins centralisés (`paths.py`) |
+| [`assets/`](assets/) | Assets personnels du mod (ex. icônes custom de dons dans `assets/icones_dons/`) |
+| [`tools/`](tools/) | Pipeline Python de build, simulation DPR (`dpr_check.py`), génération PDF, vérification (`verify_overhaul.py`) et chemins centralisés (`paths.py`) |
 | [`docs/`](docs/) | Guides du joueur FR/EN (Markdown + PDF) et ressources visuelles (`docs/assets/`) |
 | [`installer/`](installer/) & [`dist/`](dist/) | Installateur multilingue TSLPatcher (`namespaces.ini`) et archives de distribution |
 | [`mods/`](mods/) | Sorties de build locales (`mods/overhaul/`) et tables d'IDs générées |
@@ -34,7 +35,7 @@ Toutes les commandes utilisent l'environnement virtuel local `.venv` (Python 3.1
 .\.venv\Scripts\python.exe tools\build_scripts.py     # Compile les .nss -> .ncs (nwnnsscomp C++)
 .\.venv\Scripts\python.exe tools\build_enemies.py     # Applique les profils ennemis (.utc)
 .\.venv\Scripts\python.exe tools\build_installer.py   # Assemble l'installateur TSLPatcher + archive dist/
-.\.venv\Scripts\python.exe tools\verify_passes123.py  # Suite de vérification complète (177 tests)
+.\.venv\Scripts\python.exe tools\verify_overhaul.py   # Suite de vérification complète (187 tests)
 ```
 
 Simulateur d'équilibrage DPR :

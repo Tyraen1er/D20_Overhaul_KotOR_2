@@ -1,19 +1,12 @@
-# Handoff — Session du 28/11/2026
+# Handoff — Session en cours
 
 ## Ce qui a été fait
 
-- Initialisation du nid, puis corrections demandées par l'utilisateur (relais `Organisateur`), toutes réalisées et vérifiées :
-  - `docs/HOW_TO_TRANSLATE.md` : chemin `csv/en/` corrigé (l.82) et 6 réponses au menu gamorréen au lieu de 3 (l.47) ;
-  - description EN de *Fury* : `≤` remplacé par `<=` dans le CSV EN, et `sanitize_tlk` appliqué aux chaînes EN de `append_en.tlk` dans `tools/build_installer.py` (garde anti-récidive) ;
-  - écran d'accueil de l'installateur (`generate_info_rtf()`, EN et FR) : 6 pouvoirs de classe de prestige refondus dont 2 inédits, comme dans les guides ;
-  - installateur et archive `dist/` resynchronisés par `tools\build_installer.py -z`.
-- Vérifications : archive de 1008 fichiers tous identiques au dépôt ; parité FR/EN intacte (232 chaînes TLK, 51 + 9 nœuds de dialogue traduits) ; `verify_passes123.py` inchangé (179 réussites, les 6 mêmes échecs, suivis par `Mod-Moteur`).
-- PDF non régénérés : ils étaient déjà postérieurs à la dernière modification des Markdown.
-- Le problème d'encodage ne touchait qu'une cellule : bilan fait sur les colonnes lues par l'installateur dans les 9 CSV EN et sur les textes de `tools/build_installer.py`.
+- Validation par l'utilisateur de 5 des 6 textes d'ambiance (**Raffinement Gamorréen I & III** et **Techniques Echanis I, II & III**) et proposition révisée pour **Raffinement Gamorréen II** (en attente de feu vert final).
+- Consultation des icônes existantes dans `assets/icones_dons/` (`echani01-03.png`, `gamorrean01-03.png`) : style monochrome turquoise/vert KotOR 2, portrait de face + 1 à 3 barres de rang blanches en bas à gauche.
+- Proposition d'idées de logos minimalistes (lisibles en basse résolution) pour les 4 autres spécialisations de caractéristique : **Voie du dragon Krayt**, **Chasseur de prime Gand**, **Maîtrise Matukai** et **Héritage de Nomi**.
 
-## État pour la suite
+## En attente
 
-- Aucune tâche en cours. `intent.md` volontairement inchangé.
-- Fichiers modifiés, non commités : `csv/en/Kotor 2 - Rebalancing - Force Powers.csv`, `docs/HOW_TO_TRANSLATE.md`, `tools/build_installer.py`, 5 fichiers d'`installer/` (`HOW_TO_TRANSLATE.md`, `Readme.rtf`, `tslpatchdata/append_en.tlk`, `info_en.rtf`, `info_fr.rtf`) et `dist/KotOR2_D20_Overhaul_v1.0.zip`.
-- La chaîne `build_installer.py -z` a été validée pour la première fois depuis la migration des chemins (`tools/paths.py`).
-- L'utilisateur attend qu'un nid reste dans le périmètre demandé.
+- Validation finale de **Raffinement Gamorréen II** (si intégration souhaitée dans les CSV FR/EN + notification `Mod-Moteur` / `Distribution`).
+- Retour éventuel sur les idées d'icônes des 4 autres spécialisations de caractéristique.

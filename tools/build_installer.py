@@ -10,7 +10,7 @@ Crée une distribution complète de l'installateur dans `installer/` :
   - `tslpatchdata/append_en.tlk` & `append_fr.tlk` (232 chaînes TLK)
   - `tslpatchdata/kreia_en.dlg` / `kreia_fr.dlg` & `ov_gam_conv_en.dlg` / `ov_gam_conv_fr.dlg`
   - `tslpatchdata/*.2da` (les 10 tables TSLRCM de base requises par TSLPatcher)
-  - `tslpatchdata/*.uti`, `*.utc`, `*.ncs`, `*.utp` (fichiers communs ; `.uti` bilingues EN+FR natifs)
+  - `tslpatchdata/*.uti`, `*.utc`, `*.ncs`, `*.utp`, `*.tga` (fichiers communs ; `.uti` bilingues EN+FR natifs)
 
 Garanties de compatibilité TSLPatcher classique (`INSTALL.exe`) & HoloPatcher :
   - Utilise uniquement des directives nativement supportées par `INSTALL.exe` (`namespaces.ini`, `!SourceFile`, `!SaveAs`, `Replace`).
@@ -747,7 +747,7 @@ def build_installer() -> None:
     gff_baseitem_patches: list[tuple[str, list[tuple[str, str]]]] = []
 
     for f in sorted(OVR_DIR.iterdir()):
-        if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".ncs", ".dlg", ".utp"}:
+        if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".ncs", ".dlg", ".utp", ".tga"}:
             continue
         ext = f.suffix.lower()
         if ext == ".dlg":

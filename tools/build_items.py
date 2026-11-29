@@ -843,7 +843,7 @@ def build_gamorrean_adapter_item_and_dlg(inst: Installation) -> tuple[int, int, 
     uti.resref.set_data("ov_gam_adapt")
     uti.tag = "ov_gam_adapt"
     uti.cost = 0
-    uti.additional_cost = 0
+    uti.add_cost = 0
     uti.stack_size = 1
     uti.charges = 1
     uti.plot = False  # plot=False indispensable pour apparaitre en barre d'action HUD & onglet Consommables !
@@ -1372,6 +1372,26 @@ def build_mining_lasers_k2cp(inst: Installation) -> int:
     return count
 
 
+CRAFTABLE_BASE_WEAPON_PRICES: dict[str, int] = {
+    # 1M de base -> 100 cr (5 comp)
+    "w_melee_05":       100,  # Vibro-lame
+    "w_blaste_05":      100,  # Pistolet désintégrateur
+    "w_blaste_06":      100,  # Blaster lourd
+    # 2M / Double / Répétition de base -> 150 cr (7 comp)
+    "w_melee_06":       150,  # Vibro-épée
+    "w_melee_07":       150,  # Double-lame
+    "w_melee_09":       150,  # Hache de guerre gamorréenne
+    "w_melee_14":       150,  # Pique de Force
+    "w_melee_ww_base":  150,  # Lame de guerre wookiee
+    "w_brifle_05":      150,  # Arbalète laser
+    "w_brifle_10":      150,  # Fusil blaster à répétition
+    # Bases lourdes / disrupteur / double vibro -> 200 cr (10 comp)
+    "w_melee_15":       200,  # Vibro-double-lame
+    "w_brifle_13":      200,  # Fusil désintégrateur
+    "w_brifle_hr_base": 200,  # Blaster lourd à répétition
+}
+
+
 def build_craftable_base_weapons(inst: Installation) -> int:
     """Génère les 2 armes de base craftables ajoutées dans Craft.csv / itemcreate.2da
     qui n'ont pas de modèle de base propre dans vanilla :
@@ -1408,8 +1428,9 @@ def build_craftable_base_weapons(inst: Installation) -> int:
         uti.base_item = bi_id
         uti.upgrade_level = ulvl
         uti.properties = []
-        uti.cost = 100
-        uti.additional_cost = 0
+        price = CRAFTABLE_BASE_WEAPON_PRICES[dst_rr]
+        uti.cost = price
+        uti.add_cost = price
         uti.resref.set_data(dst_rr)
         uti.tag = dst_rr
         ls_name = LocalizedString.from_invalid()
@@ -1419,6 +1440,20 @@ def build_craftable_base_weapons(inst: Installation) -> int:
         set_uti_desc(uti, desc_fr, desc_en)
         write_uti(uti, OVR_DIR / f"{dst_rr}.uti")
         count += 1
+    # Harmoniser les prix (cost == add_cost) des autres armes de base craftables Niv. 1
+    for rr, price in CRAFTABLE_BASE_WEAPON_PRICES.items():
+        if rr in {"w_melee_ww_base", "w_brifle_hr_base"}:
+            continue
+        p_uti = OVR_DIR / f"{rr}.uti"
+        if p_uti.exists():
+            u = read_uti(p_uti)
+        else:
+            res = inst.resource(rr, ResourceType.UTI, order=[SearchLocation.CHITIN]) or inst.resource(rr, ResourceType.UTI)
+            assert res, f"{rr}.uti introuvable"
+            u = read_uti(res.data)
+        u.cost = price
+        u.add_cost = price
+        write_uti(u, p_uti)
     return count
 
 

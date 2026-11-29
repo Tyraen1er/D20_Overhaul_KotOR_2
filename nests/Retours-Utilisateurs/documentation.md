@@ -4,6 +4,7 @@
 
 - **[Equilibrage](../Equilibrage/intent.md)** : valeurs chiffrées, scripts de test de builds (`dpr_check.py`), courbes DPR/TTK, durées des boss, budgets et statistiques d'armes/armures/ennemis.
 - **[Mod-Moteur](../Mod-Moteur/intent.md)** : chef développeur — bugs en jeu, scripts `.ncs`, générateurs `.2da`/`.uti`/`.utc`/`.dlg`, prérequis, compatibilité TSLRCM.
+- **[Patch-Binaire](../Patch-Binaire/intent.md)** : édition binaire de `swkotor2.exe` (éléments hardcodés, offsets et scripts de patch binaire).
 - **[Rédacteur-en-chef](../Rédacteur-en-chef/intent.md)** : descriptions ambiguës ou erronées en jeu (`dialog.tlk`), ton et cohérence lore Star Wars / KotOR, traductions EN, guides joueur Markdown.
 - **[Distribution](../Distribution/intent.md)** : responsable du produit fini — génération des PDF FR/EN, installateur `INSTALL.exe` / TSLPatcher, dépendances de packaging et archive `dist/`.
 - **[Utilitaire](../Utilitaire/intent.md)** : dev externe — outils hors-jeu (conversion de sauvegardes `Vanilla ↔ Overhaul`, respec, scripts d'édition de sauvegardes).

@@ -10,7 +10,7 @@ Rédacteur et gardien du lore Star Wars / KotOR : écrire les descriptions en je
 
 ## Working rules
 
-- Périmètre strictement éditorial et narratif : ne jamais modifier le code de génération du mod (`build_overhaul/items/scripts/enemies.py`, `verify_passes123.py`), l'installateur (`build_installer.py`, `installer/`) ni `dist/`. Exception assumée : `Rédacteur-en-chef` est autorisé à modifier `tools/build_pdf.py` pour des besoins éditoriaux (mise en page, typographie, rendu des guides), en laissant à `Distribution` la régénération et le packaging final.
+- Périmètre strictement éditorial et narratif : ne jamais modifier le code de génération du mod (`build_overhaul/items/scripts/enemies.py`, `verify_overhaul.py`), l'installateur (`build_installer.py`, `installer/`) ni `dist/`. Exception assumée : `Rédacteur-en-chef` est autorisé à modifier `tools/build_pdf.py` pour des besoins éditoriaux (mise en page, typographie, rendu des guides), en laissant à `Distribution` la régénération et le packaging final.
 - Frontière avec `Equilibrage` : `Rédacteur-en-chef` gouverne la plume, le lore, les descriptions, les guides et les traductions ; ne jamais modifier une valeur mécanique dans les CSV sans validation d'`Equilibrage` et de l'utilisateur.
 - Principe d'écriture impératif : « les synergies doivent être trouvées, pas décrites » — aucune description en jeu ne cite le nom ou les rangs d'un autre don.
 - Respecter systématiquement la notation en dés (`1d6`, `2d8`...), l'ordre canonique `FOR, DEX, CON, INT, SAG, CHA` et le jeu de caractères Windows-1252 (ex. `<=` au lieu de `≤`) dans les textes destinés au jeu.

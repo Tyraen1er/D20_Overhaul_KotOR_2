@@ -57,12 +57,12 @@ Ce document répertorie l'architecture de l'espace de travail ainsi que les **d�
    .\.venv\Scripts\python.exe tools\build_items.py       # (si CSV items modifiés) regenere les .uti/.dlg -> mods/overhaul/Override
    .\.venv\Scripts\python.exe tools\build_scripts.py     # compile les .nss -> .ncs (nwnnsscomp C++) -> mods/overhaul/Override
    .\.venv\Scripts\python.exe tools\build_installer.py   # assemble l'installateur TSLPatcher -> installer/
-   .\.venv\Scripts\python.exe tools\verify_passes123.py  # suite de verification complete (doit afficher ALL CHECKS PASSED 100%!)
+   .\.venv\Scripts\python.exe tools\verify_overhaul.py  # suite de verification complete (doit afficher ALL CHECKS PASSED 100%!)
    .\.venv\Scripts\python.exe tools\install_to_game.py   # copie dialog.tlk + Override -> dossier Steam + verif post-copie
    ```
-   * [`tools/verify_passes123.py`](../../../tools/verify_passes123.py) est la **suite de vérification de référence** (Passes 1–3 : `spells/feat/itemcreate/baseitems.2da`, `.uti`, `.dlg`, TLK, mutualité des 6 arbres de Spé Carac, système Gamorréen II, peaux de bêtes, RD exactes…) — tout doit afficher `ALL CHECKS PASSED 100%!` avant toute installation.
+   * [`tools/verify_overhaul.py`](../../../tools/verify_overhaul.py) est la **suite de vérification de référence** (Passes 1–3 : `spells/feat/itemcreate/baseitems.2da`, `.uti`, `.dlg`, TLK, mutualité des 6 arbres de Spé Carac, système Gamorréen II, peaux de bêtes, RD exactes…) — tout doit afficher `ALL CHECKS PASSED 100%!` avant toute installation.
    * [`tools/install_to_game.py`](../../../tools/install_to_game.py) sert aux **tests en jeu rapides** (copie directe + nettoyage des anciens fichiers fantômes `m_w_*_1m.uti` / `ov_gam_a_*`) ; la **distribution publique** passe par l'`INSTALL.exe` de `installer/`.
-   * ⚠️ **Retiré :** `tools/verify_mod.py` (vestige du Jalon 0 : vérifications pazaak/cantine de la première itération du mod, fichiers cibles disparus) a été supprimé du dépôt — la suite de référence est `verify_passes123.py`.
+   * ⚠️ **Retiré :** `tools/verify_mod.py` (vestige du Jalon 0 : vérifications pazaak/cantine de la première itération du mod, fichiers cibles disparus) a été supprimé du dépôt — la suite de référence est `verify_overhaul.py`.
 * **Ressources de référence extraites (`_reference/`) :**
   * `_reference/scripts/` : Contient les 638 scripts `.nss` du jeu (`nwscript.nss`, `k_inc_force.nss`, `k_ai_master.nss`, `k_sp1_generic.nss`, etc.).
   * `_reference/2da/` : Contient les fichiers `.2da` et `.csv` de référence (`feat.2da`, `spells.2da`, `baseitems.2da`, `iprp_damagecost.2da`, `iprp_onhit.2da`).
@@ -143,7 +143,7 @@ Ce document répertorie l'architecture de l'espace de travail ainsi que les **d�
    * Supprimer ou décaler des index vanilla dans `feat.2da` rend les sauvegardes existantes incompatibles. Toujours **ajouter** les nouveaux dons à la fin (`245+`) et masquer les dons retirés en mettant `allclassescanuse = "0"` et leurs colonnes `*_list` à `"4"` (cf. Bug #8 — jamais `""`, qui laisse le don visible au level-up) plutôt qu'en supprimant la ligne.
 5. **`prereqfeat1` = rang précédent uniquement ; tout prérequis externe va dans `prereqfeat2` :**
     * Le GUI de montée de niveau utilise `prereqfeat1` pour **grouper les rangs d'un don sur une même ligne** (convention vanilla : `SUPER_WEAPON_FOCUS_LIGHTSABER_I` et `PRECISE_SHOT_IV` ont `prereqfeat1` vide et leur prérequis en `prereqfeat2`). Un prérequis externe placé en `prereqfeat1` entre en conflit avec ce GUI : les rangs I `MOD_ARMOR_*_1` / `MOD_SPEC_*_1` (port d'armure, maîtrise d'arme) et `EVASION` (ligne `125`, `MOD_PRESTIGE_HYBRID`) portent donc le leur en `prereqfeat2` (commit `40416c6`).
-    * Chaînage appliqué par `build_overhaul.py` et contrôlé par `verify_passes123.py` : rang I → `prereqfeat1` vide ; rang II → `prereqfeat1` = rang I ; rang III → `prereqfeat1` = rang I et `prereqfeat2` = rang II.
+    * Chaînage appliqué par `build_overhaul.py` et contrôlé par `verify_overhaul.py` : rang I → `prereqfeat1` vide ; rang II → `prereqfeat1` = rang I ; rang III → `prereqfeat1` = rang I et `prereqfeat2` = rang II.
 
 ### B. Fonctionnement de `EffectDamageIncrease` vs `DAMAGE_BONUS_*`
 * **Piège classique :** Dans `nwscript.nss`, le commentaire au-dessus de `EffectDamageIncrease(int nBonus, ...)` mentionne `DAMAGE_BONUS_*` (qui sont les constantes de la table `iprp_damagecost.2da` où `1..5` = `+1..+5`, `6` = `1d4`, `10` = `2d6`).
@@ -177,5 +177,9 @@ Ce document répertorie l'architecture de l'espace de travail ainsi que les **d�
   * **Ne jamais faire d'auto-dialogue créature → soi-même (`ActionStartConversation(oUser, ...)` exécuté par `oUser`)** : le moteur échoue silencieusement. Créer un **placeable invisible temporaire** (`ov_gam_term.utp`, cloné de `plc_invis`) qui lance `ActionStartConversation(oLead, "ov_gam_conv", FALSE, CONVERSATION_TYPE_COMPUTER, TRUE)` puis s'autodétruit sur `EndConversation` / `EndConverAbort` (`ov_gam_end.ncs`), et planifier tout `DelayCommand` (ex. `ShowUpgradeScreen`, `ActionEquipItem`) sur `oPC`/`oUser` — jamais sur le placeable temporaire.
   * **Classification d'établi (`CSWSItem::GetUpgradeCategory`, `swkotor2.exe`)** : les armes custom ajoutées dans `baseitems.2da` (`104..123`) sont nativement reconnues par `ShowUpgradeScreen` dès lors que `UpgradeLevel > 0` et que `itemtype` vaut `0/1/2` (Mêlée), `3/4/5` (Distance), `39/40/41` (Sabre) ou `31..38` (Armure).
 * **`iprp_resistcost.2da` étendue (validé 25/11/2026) :** lignes `7..11` ajoutées (`2/-`, `3/-`, `4/-`, `6/-`, `12/-`) pour respecter exactement les plafonds RD d'équipement et des peaux de bêtes.
+* **`DisplayMessageBox(nStrRef)` + `<CUSTOM>` & action 0-round (validé en jeu 29/11/2026) :**
+  * `DisplayMessageBox(nStrRef)` met automatiquement le jeu en pause **et résout les tokens `<CUSTOMxxxx>`** posés par `SetCustomToken()`.
+  * **Piège critique :** ne **jamais** utiliser `<CUSTOM0>` / `<CUSTOM1>` (ex. StrRef vanilla `1401`) : le moteur les écrase à chaque tick par ses propres messages de combat/horloge avant le rendu. Utiliser un StrRef dédié avec indices hauts (ex. `<CUSTOM9010>\n<CUSTOM9011>`).
+  * Un objet infini `BaseItem = 54` (`Unlimited_Use`, catégorie `0x1808`) activé depuis l'**Inventaire** s'exécute bien en **0 round** (action libre, limite vanilla 1 objet d'inventaire/round), tandis que son activation depuis la barre rapide HUD consomme 1 round.
 
 

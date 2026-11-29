@@ -35,7 +35,12 @@ REF_SCRIPTS = REF_DIR / "scripts"
 REF_TLK_DIR = REF_DIR / "tlk"
 BASE_TLK = REF_TLK_DIR / "dialog.tlk.bak"
 REF_ANALYSES_KOTOR = REF_DIR / "analyses_kotor"
+REF_ASSETS_KOTOR = REF_DIR / "assets_kotor"
 REF_JDR = REF_DIR / "jdr"
+
+# Assets personnels du mod (sources graphiques custom)
+ASSETS_DIR = ROOT / "assets"
+ASSETS_FEAT_ICONS_DIR = ASSETS_DIR / "icones_dons"
 
 # Sorties de build, documentation et distribution
 OUT_MOD = ROOT / "mods" / "overhaul"

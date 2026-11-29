@@ -202,13 +202,13 @@ g_i_progspike01,"Programme d'intrusion, ordinateur",Établi,"Utilitaires, armes 
 g_i_secspike01,Programme de sécurité,Établi,"Utilitaires, armes & roquettes",Sécurité,5,—,—,100,
 w_brifle_04,Fusil blaster,Établi,"Utilitaires, armes & roquettes",Réparation,7,—,—,100,Niv. 1 (arme de base craftable)
 G_I_DRDREPEQP002,Trousse de réparation améliorée,Établi,"Utilitaires, armes & roquettes",Réparation,10,—,—,50,
-w_melee_06,Vibro-épée,Établi,"Utilitaires, armes & roquettes",Réparation,10,—,—,285,Niv. 1 (arme de base craftable)
+w_melee_06,Vibro-épée,Établi,"Utilitaires, armes & roquettes",Réparation,10,—,—,150,Niv. 1 (arme de base craftable ; coût 285 → 150)
 a_shield_04,Bouclier Echani,Établi,"Utilitaires, armes & roquettes",Sécurité,11,—,—,125,Niv. 10
 w_blaste_07,Pistolet d'éclaireur,Établi,"Utilitaires, armes & roquettes",Réparation,11,—,—,500,Niv. 1 (arme de base craftable)
-w_brifle_10,Fusil blaster à répétition,Établi,"Utilitaires, armes & roquettes",Réparation,13,—,—,1750,Niv. 1 (arme de base craftable)
-w_brifle_13,Fusil désintégrateur,Établi,"Utilitaires, armes & roquettes",Réparation,16,—,—,2535,Niv. 1 (arme de base craftable)
+w_brifle_10,Fusil blaster à répétition,Établi,"Utilitaires, armes & roquettes",Réparation,13,—,—,150,Niv. 1 (arme de base craftable ; coût 1750 → 150)
+w_brifle_13,Fusil désintégrateur,Établi,"Utilitaires, armes & roquettes",Réparation,16,—,—,200,Niv. 1 (arme de base craftable ; coût 2535 → 200)
 a_shield_06,Bouclier de duel Echani,Établi,"Utilitaires, armes & roquettes",Sécurité,19,—,—,400,Niv. 15
-w_melee_15,Vibro-double-lame,Établi,"Utilitaires, armes & roquettes",Réparation,19,—,—,3585,Niv. 1 (arme de base craftable)
+w_melee_15,Vibro-double-lame,Établi,"Utilitaires, armes & roquettes",Réparation,19,—,—,200,Niv. 1 (arme de base craftable ; coût 3585 → 200)
 G_I_DRDREPEQP003,Trousse de reconstruction,Établi,"Utilitaires, armes & roquettes",Réparation,20,—,—,100,
 w_blaste_18,Blaster de vigile,Établi,"Utilitaires, armes & roquettes",Réparation,22,—,—,7600,Niv. 1 (arme de base craftable)
 w_melee_19,Epée de Ryyk,Établi,"Utilitaires, armes & roquettes",Réparation,23,—,—,9000,Niv. 1 (arme de base craftable)
@@ -222,21 +222,21 @@ w_rocket_05,Roquette à plasma,Établi (Mira),"Utilitaires, armes & roquettes",R
 w_melee_01,Epée courte,Établi,Armes de base (ajouts mod),Réparation,2,—,—,25,Ajout mod — Niv. 1 (seuil Réparation 2)
 w_melee_03,Matraque à énergie,Établi,Armes de base (ajouts mod),Réparation,3,—,—,75,Ajout mod — Niv. 1 (seuil Réparation 3)
 w_melee_04,Bâton,Établi,Armes de base (ajouts mod),Réparation,2,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 2)
-w_melee_05,Vibro-lame,Établi,Armes de base (ajouts mod),Réparation,4,—,—,190,Ajout mod — Niv. 1 (seuil Réparation 4)
-w_melee_07,Double-lame,Établi,Armes de base (ajouts mod),Réparation,5,—,—,475,Ajout mod — Niv. 1 (seuil Réparation 5)
-w_melee_09,Hache de guerre gamorréenne,Établi,Armes de base (ajouts mod),Réparation,6,—,—,800,Ajout mod — Niv. 1 (seuil Réparation 6)
-w_melee_14,Pique de Force,Établi,Armes de base (ajouts mod),Réparation,6,—,—,3000,Ajout mod — Niv. 1 (seuil Réparation 6)
-w_melee_ww_base,Lame de guerre wookiee (base mod),Établi,Armes de base (ajouts mod),Réparation,6,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 6)
+w_melee_05,Vibro-lame,Établi,Armes de base (ajouts mod),Réparation,4,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 4 ; coût 190 → 100)
+w_melee_07,Double-lame,Établi,Armes de base (ajouts mod),Réparation,5,—,—,150,Ajout mod — Niv. 1 (seuil Réparation 5 ; coût 475 → 150)
+w_melee_09,Hache de guerre gamorréenne,Établi,Armes de base (ajouts mod),Réparation,6,—,—,150,Ajout mod — Niv. 1 (seuil Réparation 6 ; coût 800 → 150)
+w_melee_14,Pique de Force,Établi,Armes de base (ajouts mod),Réparation,6,—,—,150,Ajout mod — Niv. 1 (seuil Réparation 6 ; coût 3000 → 150)
+w_melee_ww_base,Lame de guerre wookiee (base mod),Établi,Armes de base (ajouts mod),Réparation,6,—,—,150,Ajout mod — Niv. 1 (seuil Réparation 6 ; coût 150)
 w_blaste_01,Pistolet blaster,Établi,Armes de base (ajouts mod),Réparation,2,—,—,25,Ajout mod — Niv. 1 (seuil Réparation 2)
 w_blaste_02,Blaster à ions,Établi,Armes de base (ajouts mod),Réparation,4,—,—,50,Ajout mod — Niv. 1 (seuil Réparation 4)
 w_blaste_04,Pistolet sonique,Établi,Armes de base (ajouts mod),Réparation,4,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 4)
-w_blaste_05,Pistolet désintégrateur,Établi,Armes de base (ajouts mod),Réparation,6,—,—,200,Ajout mod — Niv. 1 (seuil Réparation 6)
-w_blaste_06,Blaster lourd,Établi,Armes de base (ajouts mod),Réparation,5,—,—,300,Ajout mod — Niv. 1 (seuil Réparation 5)
+w_blaste_05,Pistolet désintégrateur,Établi,Armes de base (ajouts mod),Réparation,6,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 6 ; coût 200 → 100)
+w_blaste_06,Blaster lourd,Établi,Armes de base (ajouts mod),Réparation,5,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 5 ; coût 300 → 100)
 w_brifle_01,Fusil blaster automatique,Établi,Armes de base (ajouts mod),Réparation,4,—,—,35,Ajout mod — Niv. 1 (seuil Réparation 4)
 w_brifle_02,Fusil automatique à ions,Établi,Armes de base (ajouts mod),Réparation,5,—,—,65,Ajout mod — Niv. 1 (seuil Réparation 5)
 w_brifle_03,Fusil automatique sonique,Établi,Armes de base (ajouts mod),Réparation,5,—,—,95,Ajout mod — Niv. 1 (seuil Réparation 5)
-w_brifle_05,Arbalète laser,Établi,Armes de base (ajouts mod),Réparation,6,—,—,250,Ajout mod — Niv. 1 (seuil Réparation 6)
-w_brifle_hr_base,Blaster lourd à répétition (base mod),Établi,Armes de base (ajouts mod),Réparation,8,—,—,100,Ajout mod — Niv. 1 (seuil Réparation 8)
+w_brifle_05,Arbalète laser,Établi,Armes de base (ajouts mod),Réparation,6,—,—,150,Ajout mod — Niv. 1 (seuil Réparation 6 ; coût 250 → 150)
+w_brifle_hr_base,Blaster lourd à répétition (base mod),Établi,Armes de base (ajouts mod),Réparation,8,—,—,200,Ajout mod — Niv. 1 (seuil Réparation 8 ; coût 200)
 LABORATOIRE — MÉDIPACS & IMPLANTS,,,,,,,,,
 g_i_medeqpmnt01,Trousse de soins,Laboratoire,Médipacs & Implants,Premiers secours,1,—,—,40,
 e_imp2_01,Implant de combat rétinien,Laboratoire,Médipacs & Implants,Premiers secours,5,—,—,75,

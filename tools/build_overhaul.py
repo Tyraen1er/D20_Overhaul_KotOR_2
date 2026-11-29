@@ -24,13 +24,16 @@ from __future__ import annotations
 import csv
 import json
 import re
+import struct
 import unicodedata
+import zlib
 from pathlib import Path
 
 from pykotor.resource.formats.tlk import read_tlk, write_tlk
 from pykotor.resource.formats.twoda import TwoDA, read_2da, write_2da
 
 from paths import (
+    ASSETS_FEAT_ICONS_DIR,
     BASE_TLK,
     CSV_ARMORS,
     CSV_CRAFT,
@@ -268,9 +271,118 @@ def _allowed_classes_for_new_feat(label: str, cat: str, prereq_txt: str) -> tupl
     return ALL_LIST_COLS, 0
 
 
+# Icônes custom (assets/icones_dons/*.png -> Override/<resref>.tga, <= 16 car.)
+CUSTOM_FEAT_ICONS: dict[str, tuple[str, str]] = {
+    "MOD_GAMORREAN_1": ("gamorrean01.png", "if_gamorrean01"),
+    "MOD_GAMORREAN_2": ("gamorrean02.png", "if_gamorrean02"),
+    "MOD_GAMORREAN_3": ("gamorrean03.png", "if_gamorrean03"),
+    "MOD_ECHANI_1":    ("echani01.png",    "if_echani01"),
+    "MOD_ECHANI_2":    ("echani02.png",    "if_echani02"),
+    "MOD_ECHANI_3":    ("echani03.png",    "if_echani03"),
+}
+
+
+def _read_png_rgba(path: Path) -> tuple[int, int, bytes]:
+    """Décode un PNG 8-bit RGB/RGBA non entrelacé en buffer RGBA top-to-bottom (stdlib uniquement)."""
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"Fichier PNG invalide : {path}")
+    pos = 8
+    idat = bytearray()
+    w = h = bd = ct = 0
+    while pos < len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        tag = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if tag == b"IHDR":
+            w, h, bd, ct, comp, flt, inter = struct.unpack(">IIBBBBB", chunk)
+            if bd != 8 or ct not in (2, 6) or comp != 0 or flt != 0 or inter != 0:
+                raise ValueError(f"Format PNG non supporté ({w}x{h}, bd={bd}, ct={ct}) : {path}")
+        elif tag == b"IDAT":
+            idat.extend(chunk)
+        elif tag == b"IEND":
+            break
+    bpp = 4 if ct == 6 else 3
+    stride = w * bpp
+    raw = zlib.decompress(bytes(idat))
+    out = bytearray(w * h * 4)
+    prev = bytearray(stride)
+    idx = 0
+    for y in range(h):
+        ftype = raw[idx]
+        idx += 1
+        row = bytearray(raw[idx:idx + stride])
+        idx += stride
+        if ftype == 1:
+            for i in range(bpp, stride):
+                row[i] = (row[i] + row[i - bpp]) & 0xFF
+        elif ftype == 2:
+            for i in range(stride):
+                row[i] = (row[i] + prev[i]) & 0xFF
+        elif ftype == 3:
+            for i in range(stride):
+                a = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((a + prev[i]) >> 1)) & 0xFF
+        elif ftype == 4:
+            for i in range(stride):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                row[i] = (row[i] + pr) & 0xFF
+        prev = row
+        if bpp == 4:
+            out[y * w * 4:(y + 1) * w * 4] = row
+        else:
+            for x in range(w):
+                dst = (y * w + x) * 4
+                out[dst:dst + 3] = row[x * 3:x * 3 + 3]
+                out[dst + 3] = 255
+    return w, h, bytes(out)
+
+
+def _write_tga_bgra32(path: Path, width: int, height: int, rgba_top_to_bottom: bytes) -> None:
+    """Écrit un TGA 32-bit BGRA non compressé (origine bas-gauche, desc=0x08) compatible KotOR 2 & KSE."""
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 0x08)
+    stride = width * 4
+    bgra = bytearray(width * height * 4)
+    dst = 0
+    for y in range(height - 1, -1, -1):
+        row_start = y * stride
+        for x in range(0, stride, 4):
+            r, g, b, a = rgba_top_to_bottom[row_start + x:row_start + x + 4]
+            bgra[dst] = b
+            bgra[dst + 1] = g
+            bgra[dst + 2] = r
+            bgra[dst + 3] = a
+            dst += 4
+    path.write_bytes(header + bytes(bgra))
+
+
+def build_custom_feat_icons() -> list[str]:
+    """Convertit les icônes PNG de `assets/icones_dons/` en `.tga` 32-bit dans `Override/`."""
+    generated: list[str] = []
+    for feat_lbl, (png_name, resref) in CUSTOM_FEAT_ICONS.items():
+        if len(resref) > 16:
+            raise ValueError(f"ResRef d'icône > 16 caractères : {resref} ({feat_lbl})")
+        src_png = ASSETS_FEAT_ICONS_DIR / png_name
+        if not src_png.exists():
+            raise FileNotFoundError(f"Icône custom introuvable : {src_png}")
+        w, h, rgba = _read_png_rgba(src_png)
+        _write_tga_bgra32(OVR_DIR / f"{resref}.tga", w, h, rgba)
+        generated.append(f"{resref}.tga")
+    print(f"[OK] {len(generated)} icônes custom converties en .tga -> Override/ ({', '.join(generated)})")
+    return generated
+
+
 def _pick_real_icon(label: str, cat: str) -> str:
-    """Choisit une vraie icône vanilla existante (évite carré gris en jeu et crash KSE TPC.pm)."""
+    """Choisit une icône custom (si fournie) ou une vraie icône vanilla existante (évite carré gris et crash KSE)."""
     lbl = label.upper()
+    if lbl in CUSTOM_FEAT_ICONS:
+        return CUSTOM_FEAT_ICONS[lbl][1]
     rank = "03" if lbl.endswith("_3") else ("02" if lbl.endswith("_2") else "01")
     if "AMBIDEXTRY" in lbl or "DOUBLE_WEAPON" in lbl:
         return f"if_2weap{rank}"
@@ -1225,6 +1337,7 @@ def main() -> None:
     build_featgain()
     build_classpowergain()
     _, feat_ids = build_feats_and_tlk()
+    build_custom_feat_icons()
     build_baseitems(feat_ids)
     build_spells()
     build_itemcreate()

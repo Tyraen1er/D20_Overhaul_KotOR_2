@@ -5,7 +5,7 @@
 ## 1. Armes, Établi & Cloisonnement des améliorations
 
 - **Plafonds de dégâts moyens des upgrades d'armes** (226 pièces dans *Améliorations.csv*) : Early (`Niv. 1–10`, Mk I) **`+2`** · Mid (`Niv. 11–18`, Mk II) **`+5`** · Late (`Niv. 19+`, Mk III) **`+10`** *(pour une arme disposant de tous ses slots)*.
-- **Verrou de niveau du Craft (`itemcreate.2da`)** : **`Mk I = Niv. 1 / Mk II = Niv. 10 / Mk III = Niv. 15 / Mk IV-T5 = Niv. 20`** (`1 / 10 / 18` sur lignées 3 tiers). Toutes les armes de base non-laser sont craftables dès le Niv. 1. *Bâton Gaffi* retiré.
+- **Verrou de niveau du Craft (`itemcreate.2da`)** : **`Mk I = Niv. 1 / Mk II = Niv. 10 / Mk III = Niv. 15 / Mk IV-T5 = Niv. 20`** (`1 / 10 / 18` sur lignées 3 tiers). Toutes les armes de base non-laser sont craftables dès le Niv. 1, avec prix harmonisés (`Cost = AddCost` : `25–100` cr / `1–5` comp en 1M ; `35–200` cr / `1–10` comp en 2M/Double/Répétition/Disrupteur). *Bâton Gaffi* retiré.
 - **Hiérarchie des slots par famille (`UpgradeLevel`) & cloisonnement strict** *(1 seul slot à dégâts bruts réguliers par catégorie)* :
   - **Mêlée (`Poignée 1 < Lame 2 < Cellule 3`)** : *Mains nues* (0) · *Impact* (1 : Poignée) · *Traditionnelle* (2 : Poignée, Lame) · *Résonance* (3 : Poignée, Lame, Cellule).
     - *Poignée* : `+Atq` / `+CA` (`0` dégât) · *Lame* : `Acéré`, `Critiques massifs`, *On-Hit* scalés, `vs Droïdes` (`0` dégât brut) · ***Cellule*** *(Résonance seule)* : **seul slot à dégâts réguliers**.

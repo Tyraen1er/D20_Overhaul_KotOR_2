@@ -9,8 +9,10 @@ Juger de la pertinence des retours des joueurs (bugs, équilibrage, suggestions)
 ## Working rules
 
 - Ne jamais expédier une demande de changement aux autres nids sans avoir d'abord débattu de la pertinence du retour avec l'utilisateur et obtenu sa validation.
+- **Jamais de modification binaire pour le mod** : ne jamais proposer, valider ni demander de patch binaire de `swkotor2.exe` (ni de proxy DLL) pour répondre à un retour joueur.
 - Décomposer tout retour joueur composite en actions atomiques adressées au bon nid via son `inbox.md` (10 lignes max par message, avec date et émetteur `Retours-Utilisateurs`) :
   - Bug de code/script, `.2da`, `.uti`, `.utc` ou comportement moteur -> `Mod-Moteur`.
+  - Limitation hardcodée de `swkotor2.exe` (diagnostic uniquement, jamais de modification binaire pour le mod) -> `Patch-Binaire`.
   - Viabilité de build, ressenti de difficulté, DPR/TTK, coût PF, statistique chiffrée -> `Equilibrage`.
   - Coquille, clarté d'une description, cohérence lore Star Wars/KotOR, traduction EN ou guide Markdown -> `Rédacteur-en-chef`.
   - Problème d'installateur TSLPatcher, de PDF ou d'archive `dist/` -> `Distribution`.
