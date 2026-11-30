@@ -5,7 +5,8 @@ Cinq modules indépendants et cumulables, enregistrés dans `k2_injector.PATCH_R
   2. `combat_log_export`  : export temps réel dans `combat_log.txt` avec horodatage `[HH:MM:SS]`.
   3. `combat_log_colors`  : coloration RGB par type d'événement FR dans `LB_COMBAT`.
   4. `combat_log_enrich`  : préfixes catégoriels FR (`[CRIT]`, `[RATÉ]`, `[PARADE]`, `[RD/RÉS]`, `[SOURN.]`, `[FORCE]`).
-  5. `combat_log_hud`     : mini-journal « live » dans `LBL_CMBTMODEMSG` sur le HUD en jeu.
+  5. `combat_log_hud`     : mini-journal « live » sous la minimap (5 événements, 2 couches cyan / blanc sombre,
+                            hauteur du cadre ajustée au nombre de lignes, fade-out 8 s).
 """
 
 from __future__ import annotations
@@ -49,7 +50,11 @@ OFF_INGAME_CMBTMODEMSG = 0x6F54
 OFF_INGAME_CMBTMSGBG = 0x709C
 OFF_INGAME_CMBTACTIVE = 0x71E4  # Bandeau actif affiché pendant le combat (0x752e10)
 OFF_CTRL_FLAGS = 0x48
-OFF_LABEL_TEXT = 0xF0  # +0xd8 (CGuiText) + 0x18 (buffer) -> +0x72d4 pour +0x71e4
+OFF_LABEL_TEXT = 0xF0  # CGuiText du label
+OFF_TEXT_SPRITE = 0xEC  # label+0xD8 = objet de rendu texte EMBARQUÉ ; son champ +0x14 = sprite de texte
+OFF_SPRITE_WIDTH = 0x0C  # largeur du Rect du sprite (celle utilisée par la mise en page)
+OFF_SPRITE_LENS = 0x48  # sprite+0x48 = pointeur vers int lens[] (longueur de chaque ligne)
+OFF_SPRITE_COUNT = 0x4C  # sprite+0x4C = nombre de lignes
 
 NUM_CATEGORIES = 12  # 0..11
 
@@ -163,6 +168,18 @@ class X86Builder:
     def ja(self, target: str | int) -> "X86Builder":
         return self._rel32(b"\x0F\x87", target)
 
+    def jl(self, target: str | int) -> "X86Builder":
+        return self._rel32(b"\x0F\x8C", target)
+
+    def jge(self, target: str | int) -> "X86Builder":
+        return self._rel32(b"\x0F\x8D", target)
+
+    def jg(self, target: str | int) -> "X86Builder":
+        return self._rel32(b"\x0F\x8F", target)
+
+    def jns(self, target: str | int) -> "X86Builder":
+        return self._rel32(b"\x0F\x89", target)
+
     def call_iat(self, iat_va: int) -> "X86Builder":
         return self.emit(b"\xFF\x15" + struct.pack("<I", iat_va))
 
@@ -190,6 +207,62 @@ class X86Builder:
         actual_va = arena.alloc_bytes(label, code, align=16)
         assert actual_va == va
         return actual_va
+
+
+# ---------------------------------------------------------------------------
+# Petits helpers d'encodage x86 (registre 32 bits <-> [adresse] / [ebp+disp8])
+# ---------------------------------------------------------------------------
+
+_X86_REG = {"eax": 0, "ecx": 1, "edx": 2, "ebx": 3, "esp": 4, "ebp": 5, "esi": 6, "edi": 7}
+
+
+def _mov_r_imm(asm: X86Builder, reg: str, imm: int) -> None:
+    """mov reg32, imm32"""
+    asm.emit(bytes([0xB8 + _X86_REG[reg]]) + struct.pack("<I", imm & 0xFFFFFFFF))
+
+
+def _mov_r_mem(asm: X86Builder, reg: str, va: int) -> None:
+    """mov reg32, [va]"""
+    asm.emit(bytes([0x8B, (_X86_REG[reg] << 3) | 5]) + struct.pack("<I", va))
+
+
+def _mov_mem_imm(asm: X86Builder, va: int, imm: int) -> None:
+    """mov dword [va], imm32"""
+    asm.emit(b"\xC7\x05" + struct.pack("<II", va, imm & 0xFFFFFFFF))
+
+
+def _mov_mem_r(asm: X86Builder, va: int, reg: str) -> None:
+    """mov [va], reg32"""
+    asm.emit(bytes([0x89, (_X86_REG[reg] << 3) | 5]) + struct.pack("<I", va))
+
+
+def _st_local(asm: X86Builder, reg: str, disp: int) -> None:
+    """mov [ebp+disp8], reg32  (disp négatif)"""
+    assert -128 <= disp <= -1
+    asm.emit(bytes([0x89, (_X86_REG[reg] << 3) | 0x45]) + struct.pack("<b", disp))
+
+
+def _ld_local(asm: X86Builder, reg: str, disp: int) -> None:
+    """mov reg32, [ebp+disp8]  (disp négatif)"""
+    assert -128 <= disp <= -1
+    asm.emit(bytes([0x8B, (_X86_REG[reg] << 3) | 0x45]) + struct.pack("<b", disp))
+
+
+def _mov_local_imm(asm: X86Builder, disp: int, imm: int) -> None:
+    """mov dword [ebp+disp8], imm32"""
+    assert -128 <= disp <= -1
+    asm.emit(b"\xC7\x45" + struct.pack("<bI", disp, imm & 0xFFFFFFFF))
+
+
+def _cmp_local_r(asm: X86Builder, disp: int, reg: str) -> None:
+    """cmp [ebp+disp8], reg32"""
+    assert -128 <= disp <= -1
+    asm.emit(bytes([0x39, (_X86_REG[reg] << 3) | 0x45]) + struct.pack("<b", disp))
+
+
+def _disp8(disp: int) -> bytes:
+    assert -128 <= disp <= -1
+    return struct.pack("<b", disp)
 
 
 # ---------------------------------------------------------------------------
@@ -662,53 +735,366 @@ def _apply_combat_log_enrich(pe: PE32Image, arena: PatchArena, _build: Dict[str,
 
 
 # ---------------------------------------------------------------------------
-# Module 5 : `combat_log_hud` (encadré réservé sous minimap, 5 lignes propres au premier plan, fade-out 8s)
+# Module 5 : `combat_log_hud` (encadré sous la minimap, 2 couches de texte, hauteur ajustée, fade-out 8 s)
 # ---------------------------------------------------------------------------
+
+# Géométrie du texte `ov_hudfont` mesurée sur captures 2560x1600 (voir documentation.md) :
+#   pas de ligne 24 px, haut de capitale 15 px sous le haut du rectangle, bas de descendante 12 px.
+#   Valeurs exprimées en fraction de screen_h (24/1600, 16/1600) pour suivre la résolution.
+HUD_LINE_PITCH = (3, 200)        # pas de ligne = screen_h * 3 / 200
+HUD_FRAME_BASE_DEN = 100         # marge haute + basse = screen_h / 100 (15 + 12 + 13 px à 1600p)
+HUD_FRAME_WIDTH_MIN = 360
+HUD_FRAME_WIDTH_PCT = 26
+HUD_FRAME_INSET_X = 10           # retrait gauche / droite du cadre dans la largeur calculée
+HUD_FRAME_GAP_BOTTOM = 44        # cadre.top = bas de LBL_MAPBORDER - 44
+HUD_ALIGN_TOP_LEFT = 0x09        # TOP (0x08) | LEFT (0x01)
+HUD_SPRITE_WIDTH_TOLERANCE = 16  # écart admis entre la largeur du sprite et celle du cadre
+HUD_MAX_EVENT_CHARS = 95
+HUD_SLOT_SIZE = 128              # octets par événement du ring ; byte [127] = parité (0 = cyan, 1 = blanc)
+HUD_PARITY_OFFSET = 127
+
+# Couleurs : avant = cyan KotOR ; arrière = blanc pur, assombri (~70 %) par le fond translucide du cadre
+HUD_COLOR_FG = (0.25, 0.90, 1.00)
+HUD_COLOR_DIM = (1.00, 1.00, 1.00)
+
+
+def _lea_local(asm: X86Builder, reg: str, disp: int) -> None:
+    """lea reg32, [ebp+disp8]  (disp négatif)"""
+    assert -128 <= disp <= -1
+    asm.emit(bytes([0x8D, (_X86_REG[reg] << 3) | 0x45]) + struct.pack("<b", disp))
+
+
+def _inc_local(asm: X86Builder, disp: int) -> None:
+    """inc dword [ebp+disp8]"""
+    asm.emit(b"\xFF\x45" + _disp8(disp))
+
+
+def _add_local_r(asm: X86Builder, disp: int, reg: str) -> None:
+    """add [ebp+disp8], reg32"""
+    asm.emit(bytes([0x01, (_X86_REG[reg] << 3) | 0x45]) + _disp8(disp))
+
+
+def _sub_r_local(asm: X86Builder, reg: str, disp: int) -> None:
+    """sub reg32, [ebp+disp8]"""
+    asm.emit(bytes([0x2B, (_X86_REG[reg] << 3) | 0x45]) + _disp8(disp))
+
+
+def _build_hud_relayout(arena: PatchArena, hud: Dict[str, int]) -> int:
+    """Assemble `hud_relayout(CSWGuiInGame* pInGame)` (__stdcall, ret 4).
+
+    a. concatène les événements du ring dans FULL en mémorisant l'adresse de départ de chacun ;
+    b. SetText(FULL) sur +0x71e4 : le moteur recalcule sa mise en page (lignes coupées) de façon
+       synchrone dans le sprite de texte [label+0xEC] (objet de rendu embarqué en +0xD8, champ
+       +0x14) -> tableau lens[] (+0x48), count (+0x4c) ; accepté seulement si sa largeur est
+       proche de celle du cadre (sinon : sprite du bandeau vanilla / jamais rendu => repli) ;
+    c. redistribue chaque ligne mise en page à sa couche (cyan ou blanc) selon la parité de l'événement ;
+    d. SetText des deux couches, puis SetExtent identique (même largeur de coupe, même origine)
+       avec hauteur = N * pas + marges.
+    Si le sprite n'existe pas encore (1er message), chaque événement vaut 1 ligne et hud_dirty=1 :
+    le hook par frame relance hud_relayout à l'image suivante.
+    """
+    FG_LABEL, DIM_LABEL = OFF_INGAME_CMBTACTIVE, OFF_INGAME_CMBTMSGBG
+    L_FG, L_DIM = -0x34, -0x38          # CGuiLabel* couche avant / arrière
+    L_COUNT, L_N, L_LENS = -0x14, -0x20, -0x30
+    L_LEN, L_EV, L_POS, L_J = -0x24, -0x28, -0x18, -0x1C
+    L_END = -0x3C                        # adresse du '\0' de FULL (borne du balayage)
+    L_SRC, L_REM = -0x58, -0x5C
+    L_RECT = -0x50                      # Rect {left, top, width, height} (16 o)
+
+    def text_ptr(reg: str, label_local: int) -> None:
+        """mov reg, [ebp+label_local] ; add reg, OFF_LABEL_TEXT"""
+        _ld_local(R, reg, label_local)
+        R.emit(bytes([0x81, 0xC0 | _X86_REG[reg]]) + struct.pack("<I", OFF_LABEL_TEXT))
+
+    R = X86Builder()
+    R.emit(b"\x55\x89\xE5\x81\xEC\x60\x00\x00\x00")  # push ebp; mov ebp, esp; sub esp, 0x60
+    R.emit(b"\x53\x56\x57")                          # push ebx; push esi; push edi
+    R.emit(b"\x8B\x5D\x08")                          # mov ebx, [ebp+8] (pInGame)
+    R.emit(b"\x8D\x83" + struct.pack("<I", FG_LABEL))
+    _st_local(R, "eax", L_FG)
+    R.emit(b"\x8D\x83" + struct.pack("<I", DIM_LABEL))
+    _st_local(R, "eax", L_DIM)
+
+    # 0. Rect commun (hors hauteur) : left = map.left + inset ; top = map.bottom - gap ;
+    #    width = max(360, screen_w * 26 %) - 2*inset. La largeur sert aussi à valider le sprite.
+    R.emit(b"\x8B\x83" + struct.pack("<I", OFF_INGAME_MAPBORDER + 4))
+    R.emit(b"\x83\xC0" + bytes([HUD_FRAME_INSET_X]))
+    _st_local(R, "eax", L_RECT)
+    R.emit(b"\x8B\x83" + struct.pack("<I", OFF_INGAME_MAPBORDER + 8))
+    R.emit(b"\x03\x83" + struct.pack("<I", OFF_INGAME_MAPBORDER + 16))
+    R.emit(b"\x83\xE8" + bytes([HUD_FRAME_GAP_BOTTOM]))
+    _st_local(R, "eax", L_RECT + 4)
+    R.emit(b"\x6B\x43\x0C" + bytes([HUD_FRAME_WIDTH_PCT]))   # imul eax, [ebx+0xc], 26
+    R.emit(b"\x99\xB9\x64\x00\x00\x00\xF7\xF9")              # cdq ; mov ecx, 100 ; idiv ecx
+    R.emit(b"\x3D" + struct.pack("<I", HUD_FRAME_WIDTH_MIN)).jae("w_ok")
+    _mov_r_imm(R, "eax", HUD_FRAME_WIDTH_MIN)
+    R.label("w_ok")
+    R.emit(b"\x83\xE8" + bytes([2 * HUD_FRAME_INSET_X]))
+    _st_local(R, "eax", L_RECT + 8)
+
+    # a. FULL + STARTS
+    _mov_r_imm(R, "edi", hud["full"])
+    R.emit(b"\x31\xF6")                              # xor esi, esi (i = 0)
+    _mov_r_mem(R, "ecx", hud["count"])
+    _st_local(R, "ecx", L_COUNT)
+    R.label("b_loop")
+    R.emit(b"\x39\xCE").jae("b_done")                # cmp esi, ecx
+    R.emit(b"\x89\x3C\xB5" + struct.pack("<I", hud["starts"]))  # mov [starts+esi*4], edi
+    R.emit(b"\x85\xF6").je("no_sep")
+    R.emit(b"\xC6\x07\x0A\x47")                      # '\n' ; inc edi
+    R.label("no_sep")
+    R.emit(b"\x8B\xD6\xC1\xE2\x07")                  # mov edx, esi ; shl edx, 7
+    R.emit(b"\x81\xC2" + struct.pack("<I", hud["ring"]))
+    R.label("s_copy")
+    R.emit(b"\x8A\x02\x84\xC0").je("s_done")         # mov al, [edx] ; test al, al
+    R.emit(b"\x88\x07\x42\x47").jmp("s_copy")        # mov [edi], al ; inc edx ; inc edi
+    R.label("s_done")
+    R.emit(b"\x46").jmp("b_loop")                    # inc esi
+    R.label("b_done")
+    R.emit(b"\xC6\x07\x00")                          # *edi = 0
+    _st_local(R, "edi", L_END)
+
+    # b. police + alignement de la couche avant, puis SetText(FULL) pour déclencher la mise en page
+    text_ptr("ecx", L_FG)
+    R.push_imm32(hud["font"])
+    R.call(VA_CGUITEXT_SETFONT)
+    text_ptr("ecx", L_FG)
+    R.push_imm8(HUD_ALIGN_TOP_LEFT)
+    R.call(VA_CGUITEXT_SETALIGN)
+    R.push_imm32(hud["full"])
+    R.emit(b"\x8D\x4D\xF8")                          # lea ecx, [ebp-8]
+    R.call(VA_CEXOSTRING_CTOR_CSTR)
+    R.emit(b"\x8D\x45\xF8\x50")
+    text_ptr("ecx", L_FG)
+    R.call(VA_CGUITEXT_SETTEXT)
+    R.emit(b"\x8D\x4D\xF8")
+    R.call(VA_CEXOSTRING_DTOR)
+
+    # sprite de texte : champ direct [fg + OFF_TEXT_SPRITE] (l'objet de rendu est embarqué en +0xD8).
+    # lens = [sprite+0x48], N = [sprite+0x4c]. Un sprite absent, vide ou dimensionné sur un autre
+    # Rect (bandeau vanilla / 0×0 avant le premier rendu avec notre cadre) => repli + hud_dirty.
+    # Tolérance : le Rect du sprite est une intersection, il peut être un peu plus étroit.
+    _ld_local(R, "eax", L_FG)
+    R.emit(b"\x8B\x80" + struct.pack("<I", OFF_TEXT_SPRITE))  # mov eax, [eax+OFF_TEXT_SPRITE]
+    R.emit(b"\x85\xC0").je("fallback")
+    R.emit(b"\x8B\x50" + bytes([OFF_SPRITE_WIDTH]))   # mov edx, [eax+0xc]  (largeur du sprite)
+    _sub_r_local(R, "edx", L_RECT + 8)                # sub edx, largeur du cadre
+    R.emit(b"\x83\xFA" + bytes([HUD_SPRITE_WIDTH_TOLERANCE])).jg("fallback")
+    R.emit(b"\x83\xFA" + struct.pack("<b", -HUD_SPRITE_WIDTH_TOLERANCE)).jl("fallback")
+    R.emit(b"\x8B\x48" + bytes([OFF_SPRITE_COUNT]))  # mov ecx, [eax+0x4c]
+    R.emit(b"\x85\xC9").je("fallback")
+    R.emit(b"\x8B\x50" + bytes([OFF_SPRITE_LENS]))   # mov edx, [eax+0x48]
+    R.emit(b"\x85\xD2").je("fallback")
+    _st_local(R, "ecx", L_N)
+    _st_local(R, "edx", L_LENS)
+    _mov_mem_imm(R, hud["dirty"], 0)
+    R.jmp("have_layout")
+    R.label("fallback")
+    _ld_local(R, "eax", L_COUNT)
+    _st_local(R, "eax", L_N)                         # 1 ligne par événement
+    _mov_local_imm(R, L_LENS, 0)                     # pas de lens : balayage de FULL jusqu'à '\n'
+    _mov_mem_imm(R, hud["dirty"], 1)
+    R.label("have_layout")
+
+    # c. construit F (couche cyan, esi) et D (couche blanche, edi) ligne par ligne
+    _mov_r_imm(R, "esi", hud["f"])
+    _mov_r_imm(R, "edi", hud["d"])
+    _mov_local_imm(R, L_POS, hud["full"])
+    _mov_local_imm(R, L_EV, 0)
+    _mov_local_imm(R, L_J, 0)
+    R.label("L_loop")
+    _ld_local(R, "eax", L_N)
+    _cmp_local_r(R, L_J, "eax")
+    R.jae("L_done")
+    _ld_local(R, "eax", L_POS)
+    R.emit(b"\x3B\x45" + _disp8(L_END))              # cmp eax, [ebp+L_END]
+    R.ja("L_done")                                   # pos > fin de FULL : mise en page incohérente
+    _ld_local(R, "eax", L_LENS)
+    R.emit(b"\x85\xC0").je("len_scan")
+    _ld_local(R, "ecx", L_J)
+    R.emit(b"\x8B\x04\x88")                          # mov eax, [eax+ecx*4]  (lens[j])
+    R.jns("len_have")
+    R.emit(b"\xF7\xD8")                              # neg eax (coupure sur trait d'union)
+    R.jmp("len_have")
+    R.label("len_scan")                              # fallback : longueur jusqu'au prochain '\n'
+    _ld_local(R, "ecx", L_POS)
+    R.emit(b"\x31\xC0")                              # xor eax, eax
+    R.label("scan_loop")
+    R.emit(b"\x80\x39\x00").je("scan_end")
+    R.emit(b"\x80\x39\x0A").je("scan_end")
+    R.emit(b"\x41\x40").jmp("scan_loop")             # inc ecx ; inc eax
+    R.label("scan_end")
+    R.label("len_have")
+    _st_local(R, "eax", L_LEN)
+    # borne : pos + len <= fin de FULL (une mise en page périmée ne peut pas faire déborder F / D)
+    _ld_local(R, "eax", L_POS)
+    R.emit(b"\x03\x45" + _disp8(L_LEN))              # add eax, [ebp+L_LEN]
+    R.emit(b"\x3B\x45" + _disp8(L_END))              # cmp eax, [ebp+L_END]
+    R.jbe("len_ok")
+    _ld_local(R, "eax", L_END)
+    R.emit(b"\x2B\x45" + _disp8(L_POS))              # sub eax, [ebp+L_POS]
+    _st_local(R, "eax", L_LEN)
+    R.label("len_ok")
+    # avance l'index d'événement jusqu'à celui qui contient pos
+    R.label("E_loop")
+    _ld_local(R, "eax", L_EV)
+    R.emit(b"\x40")                                  # inc eax
+    _cmp_local_r(R, L_COUNT, "eax")
+    R.jbe("E_done")                                  # ev + 1 >= count : dernier événement
+    R.emit(b"\x8B\x04\x85" + struct.pack("<I", hud["starts"]))  # mov eax, [starts+eax*4]
+    _cmp_local_r(R, L_POS, "eax")
+    R.jb("E_done")
+    _inc_local(R, L_EV)
+    R.jmp("E_loop")
+    R.label("E_done")
+    _ld_local(R, "eax", L_EV)
+    R.emit(b"\xC1\xE0\x07")
+    R.emit(b"\x05" + struct.pack("<I", hud["ring"]))
+    R.emit(b"\x0F\xB6\x40" + bytes([HUD_PARITY_OFFSET]))  # parité = ring[ev][127]
+    _ld_local(R, "ecx", L_POS)
+    _st_local(R, "ecx", L_SRC)
+    _ld_local(R, "edx", L_LEN)
+    _st_local(R, "edx", L_REM)
+    R.emit(b"\x85\xC0").jne("copy_d")
+    R.label("copy_f")                                # ligne cyan -> F (esi)
+    _ld_local(R, "edx", L_REM)
+    R.emit(b"\x85\xD2").je("c_done")
+    _ld_local(R, "ecx", L_SRC)
+    R.emit(b"\x8A\x01\x88\x06\x41\x46")              # mov al,[ecx] ; mov [esi],al ; inc ecx ; inc esi
+    _st_local(R, "ecx", L_SRC)
+    _ld_local(R, "edx", L_REM)
+    R.emit(b"\x4A")                                  # dec edx
+    _st_local(R, "edx", L_REM)
+    R.jmp("copy_f")
+    R.label("copy_d")                                # ligne blanche -> D (edi)
+    _ld_local(R, "edx", L_REM)
+    R.emit(b"\x85\xD2").je("c_done")
+    _ld_local(R, "ecx", L_SRC)
+    R.emit(b"\x8A\x01\x88\x07\x41\x47")              # mov al,[ecx] ; mov [edi],al ; inc ecx ; inc edi
+    _st_local(R, "ecx", L_SRC)
+    _ld_local(R, "edx", L_REM)
+    R.emit(b"\x4A")
+    _st_local(R, "edx", L_REM)
+    R.jmp("copy_d")
+    R.label("c_done")
+    _ld_local(R, "eax", L_N)
+    R.emit(b"\x83\xE8\x01")                          # dec eax
+    _cmp_local_r(R, L_J, "eax")
+    R.jae("no_nl")
+    R.emit(b"\xC6\x06\x0A\x46\xC6\x07\x0A\x47")      # '\n' dans F et D
+    R.label("no_nl")
+    _ld_local(R, "eax", L_LEN)
+    _add_local_r(R, L_POS, "eax")
+    _ld_local(R, "eax", L_POS)
+    R.emit(b"\x0F\xB6\x00\x3C\x0A").je("skip_c")     # *pos == '\n' ?
+    R.emit(b"\x3C\x20").jne("skip_done")             # *pos == ' ' (espace de coupure) ?
+    R.label("skip_c")
+    _inc_local(R, L_POS)
+    R.label("skip_done")
+    _inc_local(R, L_J)
+    R.jmp("L_loop")
+    R.label("L_done")
+    R.emit(b"\xC6\x06\x00\xC6\x07\x00")              # *esi = 0 ; *edi = 0
+
+    # d. applique F (cyan) sur +0x71e4 et D (blanc) sur +0x709c
+    R.push_imm32(hud["f"])
+    R.emit(b"\x8D\x4D\xF8")
+    R.call(VA_CEXOSTRING_CTOR_CSTR)
+    R.emit(b"\x8D\x45\xF8\x50")
+    text_ptr("ecx", L_FG)
+    R.call(VA_CGUITEXT_SETTEXT)
+    R.emit(b"\x8D\x4D\xF8")
+    R.call(VA_CEXOSTRING_DTOR)
+    R.push_imm32(hud["rgb_fg"])
+    text_ptr("ecx", L_FG)
+    R.call(VA_CGUITEXT_SETCOLOR)
+
+    text_ptr("ecx", L_DIM)
+    R.push_imm32(hud["font"])
+    R.call(VA_CGUITEXT_SETFONT)
+    text_ptr("ecx", L_DIM)
+    R.push_imm8(HUD_ALIGN_TOP_LEFT)
+    R.call(VA_CGUITEXT_SETALIGN)
+    R.push_imm32(hud["d"])
+    R.emit(b"\x8D\x4D\xF8")
+    R.call(VA_CEXOSTRING_CTOR_CSTR)
+    R.emit(b"\x8D\x45\xF8\x50")
+    text_ptr("ecx", L_DIM)
+    R.call(VA_CGUITEXT_SETTEXT)
+    R.emit(b"\x8D\x4D\xF8")
+    R.call(VA_CEXOSTRING_DTOR)
+    R.push_imm32(hud["rgb_dim"])
+    text_ptr("ecx", L_DIM)
+    R.call(VA_CGUITEXT_SETCOLOR)
+
+    # e. hauteur du Rect = N * (screen_h * 3 / 200) + screen_h / 100  (left/top/width : étape 0)
+    R.emit(b"\x8B\x43\x10\x99")                              # mov eax, [ebx+0x10] (screen_h) ; cdq
+    _mov_r_imm(R, "edi", HUD_FRAME_BASE_DEN)
+    R.emit(b"\xF7\xFF\x89\xC7")                              # idiv edi ; mov edi, eax  (base)
+    R.emit(b"\x8B\x43\x10")                                  # mov eax, [ebx+0x10]
+    R.emit(b"\x6B\xC0" + bytes([HUD_LINE_PITCH[0]]))         # imul eax, eax, 3
+    R.emit(b"\x99")
+    _mov_r_imm(R, "esi", HUD_LINE_PITCH[1])
+    R.emit(b"\xF7\xFE")                                      # cdq ; mov esi, 200 ; idiv esi  (pas)
+    R.emit(b"\x0F\xAF\x45" + _disp8(L_N))                    # imul eax, [ebp+L_N]
+    R.emit(b"\x03\xC7")                                      # add eax, edi
+    _st_local(R, "eax", L_RECT + 12)
+    # Rect de référence mémorisé : le hook par frame le repose si le moteur déplace une couche
+    _lea_local(R, "esi", L_RECT)
+    R.emit(b"\xBF" + struct.pack("<I", hud["rect"]))  # mov edi, hud_rect
+    R.emit(b"\xB9\x10\x00\x00\x00\xFC\xF3\xA4")       # mov ecx, 16 ; cld ; rep movsb
+    for label_local in (L_FG, L_DIM):
+        _lea_local(R, "eax", L_RECT)
+        R.emit(b"\x50")                                      # push eax
+        _ld_local(R, "ecx", label_local)
+        R.call(VA_CGUILABEL_SETEXTENT)
+    R.emit(b"\x5F\x5E\x5B\x89\xEC\x5D\xC2\x04\x00")          # pop edi ; pop esi ; pop ebx ; mov esp, ebp ; pop ebp ; ret 4
+    return R.alloc_in(arena, "fn_hud_relayout")
+
 
 def _apply_combat_log_hud(pe: PE32Image, arena: PatchArena, _build: Dict[str, object]) -> List[str]:
     pipe = _get_or_init_add_msg_pipeline(pe, arena)
 
     # État statique dans `.ovpatch` :
-    #   hud_ring  : 5 slots * 128 octets (640 o) — chaque slot = char text[128] préfixé par "• "
-    #   hud_count : uint32 (0..5)
-    #   hud_tick  : uint32 (GetTickCount() du dernier message ; 0 = masqué)
-    hud_ring_va = arena.alloc_zero("hud_ring_5x128", 5 * 128, align=16)
-    hud_count_va = arena.alloc_zero("hud_line_count", 4, align=4)
-    hud_tick_va = arena.alloc_zero("hud_last_tick", 4, align=4)
-    hud_color_va = arena.alloc_bytes(
-        "hud_sober_rgb", struct.pack("<fff", 0.94, 0.97, 1.00), align=4
-    )
-    # consts : [0]=1500.0f fade ms, [1]=0.85f alpha fond (+0x709c), [2]=0.96f alpha texte (+0x71e4)
-    hud_consts_va = arena.alloc_bytes(
-        "hud_fade_consts", struct.pack("<fff", 1500.0, 0.85, 0.96), align=4
-    )
-    hud_font_va = arena.alloc_bytes(
-        "hud_font_resref", b"ov_hudfont".ljust(16, b"\x00"), align=4
-    )
-    hud_seq_va = arena.alloc_zero("hud_event_seq", 4, align=4)
-    hud_decomp_pat_va = arena.alloc_cstr("hud_decomp_pat", "d\xE9composition ")
-    hud_empty_va = arena.alloc_cstr("hud_empty", "")
+    #   hud_ring  : 5 slots * 128 o — char text (≤ 95 car. + "..."), byte [127] = parité
+    #   hud_count : uint32 (0..5)   hud_seq : compteur d'événements (parité = seq & 1)
+    #   hud_tick  : GetTickCount() du dernier message (0 = masqué)   hud_dirty : relayout requis
+    hud = {
+        "ring": arena.alloc_zero("hud_ring_5x128", 5 * HUD_SLOT_SIZE, align=16),
+        "count": arena.alloc_zero("hud_event_count", 4, align=4),
+        "seq": arena.alloc_zero("hud_event_seq", 4, align=4),
+        "tick": arena.alloc_zero("hud_last_tick", 4, align=4),
+        "dirty": arena.alloc_zero("hud_dirty", 4, align=4),
+        # Tampons de travail : texte complet (1 passe de mise en page moteur), puis texte cyan / blanc
+        "full": arena.alloc_zero("hud_text_full", 1024, align=16),
+        "f": arena.alloc_zero("hud_text_fg", 1024, align=16),
+        "d": arena.alloc_zero("hud_text_dim", 1024, align=16),
+        "starts": arena.alloc_zero("hud_event_starts", 5 * 4, align=4),
+        "rect": arena.alloc_zero("hud_rect_ref", 16, align=4),
+        "rgb_fg": arena.alloc_bytes("hud_rgb_fg", struct.pack("<fff", *HUD_COLOR_FG), align=4),
+        "rgb_dim": arena.alloc_bytes("hud_rgb_dim", struct.pack("<fff", *HUD_COLOR_DIM), align=4),
+        # consts : [0]=1500.0f durée fade ms, [1]=1.00f alpha couche arrière (+0x709c),
+        #          [2]=0.96f alpha cadre + texte avant (+0x71e4)
+        "consts": arena.alloc_bytes("hud_fade_consts", struct.pack("<fff", 1500.0, 1.00, 0.96), align=4),
+        "font": arena.alloc_bytes("hud_font_resref", b"ov_hudfont".ljust(16, b"\x00"), align=4),
+        "decomp": arena.alloc_cstr("hud_decomp_pat", "d\xE9composition "),
+    }
+    relay_va = _build_hud_relayout(arena, hud)
 
     # 1) fn_update_hud_live(CSWGuiManager* pMgr, CExoString* pMsg) (__stdcall, ret 8)
-    # Architecture 100 % premier plan (prouvée par captures) :
-    #   - +0x709c (LBL_CMBTMSGBG) = cadre bordure rouge + fond noir (texte vidé, jamais de texte assombri)
-    #   - +0x71e4 (LBL_CMBTACTIVE) = texte au premier plan (au-dessus du fond, jamais touché par les menus),
-    #     avec Rect intérieur (left+8, top+6, width-16, height-26) pour supprimer tout débordement bas.
-    # Stack frame (0x360 = 864 o) :
-    #   [ebp - 0x08]  : CExoString tmp (8 o)
-    #   [ebp - 0x18]  : Rect {left, top, width, height} (16 o)
-    #   [ebp - 0x350] : char joined[816]
+    #    Filtre les lignes « Décomposition », insère l'événement dans le ring (parité = seq & 1),
+    #    relance la mise en page, réaffiche les 2 couches et arme le timer de 8 s.
+    L_PARITY, L_SLOT = -0x10, -0x14
     asm = X86Builder()
-    asm.emit(b"\x55\x89\xE5\x81\xEC\x60\x03\x00\x00")  # push ebp; mov ebp, esp; sub esp, 0x360
-    asm.emit(b"\x53\x56\x57")                          # push ebx; push esi; push edi
-
-    asm.emit(b"\x8B\x45\x08")                          # mov eax, [ebp+8]  (pMgr)
+    asm.emit(b"\x55\x89\xE5\x83\xEC\x20")            # push ebp; mov ebp, esp; sub esp, 0x20
+    asm.emit(b"\x53\x56\x57")                        # push ebx; push esi; push edi
+    asm.emit(b"\x8B\x45\x08")                        # mov eax, [ebp+8]  (pMgr)
     asm.emit(b"\x85\xC0").je("done")
     asm.emit(b"\x8B\x98" + struct.pack("<I", OFF_GUIMGR_GUIINGAME))  # mov ebx, [eax+0x98] (pGuiInGame)
     asm.emit(b"\x85\xDB").je("done")
-    asm.emit(b"\x8B\x75\x0C")                          # mov esi, [ebp+0xc] (CExoString* pMsg)
+    asm.emit(b"\x8B\x75\x0C")                        # mov esi, [ebp+0xc] (CExoString* pMsg)
     asm.emit(b"\x85\xF6").je("done")
-    asm.emit(b"\x8B\x36")                              # mov esi, [esi] (const char* s)
+    asm.emit(b"\x8B\x36")                            # mov esi, [esi] (const char* s)
     asm.emit(b"\x85\xF6").je("done")
 
     # Filtre strictement toute ligne contenant "décomposition " (même si taggée [CRIT] !)
@@ -717,7 +1103,7 @@ def _apply_combat_log_hud(pe: PE32Image, arena: PatchArena, _build: Dict[str, ob
     asm.emit(b"\x8A\x06")
     asm.emit(b"\x84\xC0").je("dc_not_found")
     asm.emit(b"\x56")
-    asm.emit(b"\xBA" + struct.pack("<I", hud_decomp_pat_va))
+    asm.emit(b"\xBA" + struct.pack("<I", hud["decomp"]))
     asm.label("dc_cmp")
     asm.emit(b"\x8A\x22")
     asm.emit(b"\x84\xE4").je("dc_matched")
@@ -737,138 +1123,51 @@ def _apply_combat_log_hud(pe: PE32Image, arena: PatchArena, _build: Dict[str, ob
     asm.label("dc_matched")
     asm.emit(b"\x5E\x5E").jmp("done")
     asm.label("dc_not_found")
-    asm.emit(b"\x5E")                                  # restaure esi (const char* s)
+    asm.emit(b"\x5E")                                # restaure esi (const char* s)
 
-    # 1. Insère dans le ring-buffer de 5 événements (préfixé par "· " = 0xB7 0x20 pour repérer chaque event)
-    asm.emit(b"\xA1" + struct.pack("<I", hud_count_va))
+    # Parité de l'événement (stable par événement : les lignes gardent leur couleur en défilant)
+    _mov_r_mem(asm, "eax", hud["seq"])
+    asm.emit(b"\x8B\xC8\x40")                        # mov ecx, eax ; inc eax
+    _mov_mem_r(asm, hud["seq"], "eax")
+    asm.emit(b"\x83\xE1\x01")                        # and ecx, 1
+    _st_local(asm, "ecx", L_PARITY)
+
+    # Insertion dans le ring de 5 événements (décalage des slots quand plein)
+    _mov_r_mem(asm, "eax", hud["count"])
     asm.emit(b"\x83\xF8\x05").jb("no_shift")
     asm.emit(b"\x56")
-    asm.emit(b"\xBF" + struct.pack("<I", hud_ring_va))
-    asm.emit(b"\xBE" + struct.pack("<I", hud_ring_va + 128))
-    asm.emit(b"\xB9\x80\x00\x00\x00\xFC\xF3\xA5")
+    _mov_r_imm(asm, "edi", hud["ring"])
+    _mov_r_imm(asm, "esi", hud["ring"] + HUD_SLOT_SIZE)
+    asm.emit(b"\xB9\x80\x00\x00\x00\xFC\xF3\xA5")    # mov ecx, 128 ; cld ; rep movsd
     asm.emit(b"\x5E")
     asm.emit(b"\xB8\x04\x00\x00\x00").jmp("write_slot")
     asm.label("no_shift")
     asm.emit(b"\x8D\x48\x01")
-    asm.emit(b"\x89\x0D" + struct.pack("<I", hud_count_va))
-
+    asm.emit(b"\x89\x0D" + struct.pack("<I", hud["count"]))
     asm.label("write_slot")
-    asm.emit(b"\xC1\xE0\x07")
-    asm.emit(b"\x8D\xB8" + struct.pack("<I", hud_ring_va))  # edi = slot_va
-    # Alternance visuelle '> ' / '- ' un événement sur deux (100 % premier plan, zéro assombrissement)
-    asm.emit(b"\xFF\x05" + struct.pack("<I", hud_seq_va))
-    asm.emit(b"\xF6\x05" + struct.pack("<I", hud_seq_va) + b"\x01")
-    asm.je("alt_even")
-    asm.emit(b"\xC6\x07\x3E\xC6\x47\x01\x20").jmp("alt_done")  # "> "
-    asm.label("alt_even")
-    asm.emit(b"\xC6\x07\x2D\xC6\x47\x01\x20")                  # "- "
-    asm.label("alt_done")
-    asm.emit(b"\x83\xC7\x02")
-    asm.emit(b"\xB9\x5F\x00\x00\x00")                  # max 95 caractères
+    asm.emit(b"\xC1\xE0\x07")                        # shl eax, 7
+    asm.emit(b"\x8D\xB8" + struct.pack("<I", hud["ring"]))  # lea edi, [eax + ring]
+    _st_local(asm, "edi", L_SLOT)
+    asm.emit(b"\xB9" + struct.pack("<I", HUD_MAX_EVENT_CHARS))
     asm.label("copy_line")
     asm.emit(b"\x8A\x06")
     asm.emit(b"\x84\xC0").je("copy_line_end")
     asm.emit(b"\x88\x07\x46\x47")
     asm.emit(b"\x49").jne("copy_line")
-    asm.emit(b"\xC7\x07\x2E\x2E\x2E\x00").jmp("build_joined")
+    asm.emit(b"\xC7\x07\x2E\x2E\x2E\x00").jmp("copy_done")
     asm.label("copy_line_end")
     asm.emit(b"\xC6\x07\x00")
+    asm.label("copy_done")
+    _ld_local(asm, "eax", L_SLOT)
+    _ld_local(asm, "ecx", L_PARITY)
+    asm.emit(b"\x88\x48" + bytes([HUD_PARITY_OFFSET]))  # mov [eax+127], cl
+    asm.emit(b"\x53")                                # push ebx (pInGame)
+    asm.call(relay_va)                               # hud_relayout (stdcall, ret 4)
 
-    # 2. Concatène les `hud_count` lignes avec '\n' dans [ebp - 0x350]
-    asm.label("build_joined")
-    asm.emit(b"\x8D\xBD\xB0\xFC\xFF\xFF")              # lea edi, [ebp-0x350]
-    asm.emit(b"\x31\xD2")                              # xor edx, edx (i = 0)
-    asm.label("join_loop")
-    asm.emit(b"\x3B\x15" + struct.pack("<I", hud_count_va))
-    asm.jae("join_done")
-    asm.emit(b"\x85\xD2").je("no_nl")
-    asm.emit(b"\xC6\x07\x0A\x47")                      # '\n'
-    asm.label("no_nl")
-    asm.emit(b"\x89\xD0\xC1\xE0\x07")
-    asm.emit(b"\x8D\xB0" + struct.pack("<I", hud_ring_va))
-    asm.label("join_copy")
-    asm.emit(b"\x8A\x06")
-    asm.emit(b"\x84\xC0").je("join_next")
-    asm.emit(b"\x88\x07\x46\x47").jmp("join_copy")
-    asm.label("join_next")
-    asm.emit(b"\x42").jmp("join_loop")
-    asm.label("join_done")
-    asm.emit(b"\xC6\x07\x00")
-
-    # 3. Positionne et dimensionne le cadre (+0x709c) proportionnellement à la résolution HUD
-    asm.emit(b"\x8B\x83" + struct.pack("<I", OFF_INGAME_MAPBORDER + 4))
-    asm.emit(b"\x89\x45\xE8")                          # bg.left = map.left
-    asm.emit(b"\x8B\x83" + struct.pack("<I", OFF_INGAME_MAPBORDER + 8))
-    asm.emit(b"\x03\x83" + struct.pack("<I", OFF_INGAME_MAPBORDER + 16))
-    asm.emit(b"\x83\xC0\x08")
-    asm.emit(b"\x89\x45\xEC")                          # bg.top = map.bottom + 8
-    asm.emit(b"\x6B\x43\x0C\x1A")                      # width = max(360, screen_w * 26 / 100)
-    asm.emit(b"\x99\xB9\x64\x00\x00\x00\xF7\xF9")
-    asm.emit(b"\x3D" + struct.pack("<I", 360)).jae("w_ok")
-    asm.emit(b"\xB8" + struct.pack("<I", 360))
-    asm.label("w_ok")
-    asm.emit(b"\x89\x45\xF0")
-    asm.emit(b"\x6B\x43\x10\x18")                      # height = max(190, screen_h * 24 / 100)
-    asm.emit(b"\x99\xB9\x64\x00\x00\x00\xF7\xF9")
-    asm.emit(b"\x3D" + struct.pack("<I", 190)).jae("h_ok")
-    asm.emit(b"\xB8" + struct.pack("<I", 190))
-    asm.label("h_ok")
-    asm.emit(b"\x89\x45\xF4")
-
-    # Applique bg_rect sur le cadre +0x709c et vide son texte
-    asm.emit(b"\x8D\x45\xE8\x50")
-    asm.emit(b"\x8D\x8B" + struct.pack("<I", OFF_INGAME_CMBTMSGBG))
-    asm.call(VA_CGUILABEL_SETEXTENT)
-    asm.push_imm32(hud_empty_va)
-    asm.emit(b"\x8D\x4D\xF8")
-    asm.call(VA_CEXOSTRING_CTOR_CSTR)
-    asm.emit(b"\x8D\xBB" + struct.pack("<I", OFF_INGAME_CMBTMSGBG + OFF_LABEL_TEXT))
-    asm.emit(b"\x8D\x45\xF8\x50\x89\xF9")
-    asm.call(VA_CGUITEXT_SETTEXT)
-    asm.emit(b"\x89\xF9")
-    asm.call(VA_CGUITEXT_UPDATE)
-    asm.emit(b"\x8D\x4D\xF8")
-    asm.call(VA_CEXOSTRING_DTOR)
-
-    # Rect intérieur pour le texte premier plan +0x71e4 :
-    #   Mesuré sur screenshot : +0x71e4 a un décalage vertical interne de +57 px par rapport à +0x709c !
-    #   Donc top -= 52 (0x34) -> dessine à bg.top + 5 px (supprime le grand vide du haut)
-    #   et height -= 16 (0x10) -> ancre basse à bg.bottom - 11 px (supprime tout débordement bas) !
-    asm.emit(b"\x83\x45\xE8\x0A\x83\x6D\xEC\x34\x83\x6D\xF0\x14\x83\x6D\xF4\x10")
-    asm.emit(b"\x8D\x45\xE8\x50")
-    asm.emit(b"\x8D\x8B" + struct.pack("<I", OFF_INGAME_CMBTACTIVE))
-    asm.call(VA_CGUILABEL_SETEXTENT)
-
-    # 4. Applique police ov_hudfont, alignement BOTTOM|LEFT (0x21), texte & couleur sobre sur +0x71e4
-    asm.emit(b"\x8D\x85\xB0\xFC\xFF\xFF\x50")
-    asm.emit(b"\x8D\x4D\xF8")
-    asm.call(VA_CEXOSTRING_CTOR_CSTR)
-
-    asm.emit(b"\x8D\xBB" + struct.pack("<I", OFF_INGAME_CMBTACTIVE + OFF_LABEL_TEXT))
-    asm.push_imm32(hud_font_va)
-    asm.emit(b"\x89\xF9")
-    asm.call(VA_CGUITEXT_SETFONT)
-    asm.push_imm8(0x21)                                # BOTTOM (0x20) | LEFT (0x01)
-    asm.emit(b"\x89\xF9")
-    asm.call(VA_CGUITEXT_SETALIGN)
-    asm.emit(b"\x8D\x45\xF8\x50\x89\xF9")
-    asm.call(VA_CGUITEXT_SETTEXT)
-    asm.emit(b"\x89\xF9")
-    asm.call(VA_CGUITEXT_UPDATE)
-    asm.push_imm32(hud_color_va)
-    asm.emit(b"\x89\xF9")
-    asm.call(VA_CGUITEXT_SETCOLOR)
-
-    asm.emit(b"\x8D\x4D\xF8")
-    asm.call(VA_CEXOSTRING_DTOR)
-
-    # 5. Rend visibles +0x709c (cadre) et +0x71e4 (texte premier plan) et remet les alphas
-    for ctrl_off, alpha_off in (
-        (OFF_INGAME_CMBTMSGBG, 4),
-        (OFF_INGAME_CMBTACTIVE, 8),
-    ):
+    # Rend visibles les 2 couches et remet leurs alphas
+    for ctrl_off, alpha_off in ((OFF_INGAME_CMBTMSGBG, 4), (OFF_INGAME_CMBTACTIVE, 8)):
         asm.emit(b"\x83\x8B" + struct.pack("<I", ctrl_off + OFF_CTRL_FLAGS) + b"\x02")
-        asm.emit(b"\xFF\x35" + struct.pack("<I", hud_consts_va + alpha_off))
+        asm.emit(b"\xFF\x35" + struct.pack("<I", hud["consts"] + alpha_off))
         asm.emit(b"\x8D\x8B" + struct.pack("<I", ctrl_off))
         asm.call(VA_CGUILABEL_SETALPHA)
 
@@ -877,55 +1176,75 @@ def _apply_combat_log_hud(pe: PE32Image, arena: PatchArena, _build: Dict[str, ob
     asm.emit(b"\x85\xC0").jne("store_tick")
     asm.emit(b"\x40")
     asm.label("store_tick")
-    asm.emit(b"\xA3" + struct.pack("<I", hud_tick_va))
-
+    asm.emit(b"\xA3" + struct.pack("<I", hud["tick"]))
     asm.label("done")
     asm.emit(b"\x5F\x5E\x5B")
-    asm.emit(b"\x89\xEC\x5D\xC2\x08\x00")
-
+    asm.emit(b"\x89\xEC\x5D\xC2\x08\x00")            # mov esp, ebp ; pop ebp ; ret 8
     fn_va = asm.alloc_in(arena, "fn_update_hud_live")
     pe.write_va(pipe["slots_va"] + 8, struct.pack("<I", fn_va))
 
-    # 2) Hook par frame sur CSWGuiInGame (0x0074C320) pour le fade-out synchronisé après 8 s
+    # 2) Hook par frame sur CSWGuiInGame::Update (0x0074C320) :
+    #    relayout si demandé, puis visible 0-8 s, fade-out 8-9,5 s, masqué au-delà (et forcé tant que
+    #    hud_tick == 0 : le moteur peut réafficher +0x709c / +0x71e4 de lui-même).
     fasm = X86Builder()
-    fasm.emit(b"\x60\x9C")
-    fasm.emit(b"\x89\xCB")
-    fasm.emit(b"\xA1" + struct.pack("<I", hud_tick_va))
-    fasm.emit(b"\x85\xC0").je("fade_ret")
-    fasm.emit(b"\x89\xC6")
+    fasm.emit(b"\x60\x9C")                           # pushad ; pushfd
+    fasm.emit(b"\x89\xCB")                           # mov ebx, ecx
+    _mov_r_mem(fasm, "eax", hud["dirty"])
+    fasm.emit(b"\x85\xC0").je("no_relayout")
+    fasm.emit(b"\x53")                               # push ebx
+    fasm.call(relay_va)
+    fasm.label("no_relayout")
+    _mov_r_mem(fasm, "eax", hud["tick"])
+    fasm.emit(b"\x85\xC0").je("hide_box")
+    fasm.emit(b"\x89\xC6")                           # mov esi, eax
     fasm.call_iat(IAT_GET_TICK_COUNT)
-    fasm.emit(b"\x29\xF0")
+    fasm.emit(b"\x29\xF0")                           # sub eax, esi
     fasm.emit(b"\x3D" + struct.pack("<I", 8000)).jb("keep_visible")
     fasm.emit(b"\x3D" + struct.pack("<I", 9500)).jae("hide_box")
 
     fasm.emit(b"\xBA" + struct.pack("<I", 9500))
-    fasm.emit(b"\x29\xC2\x52")
-    fasm.emit(b"\xDB\x04\x24")
-    fasm.emit(b"\xD8\x35" + struct.pack("<I", hud_consts_va + 0))
-    fasm.emit(b"\xD9\x1C\x24\x5F")
+    fasm.emit(b"\x29\xC2\x52")                       # sub edx, eax ; push edx
+    fasm.emit(b"\xDB\x04\x24")                       # fild dword [esp]
+    fasm.emit(b"\xD8\x35" + struct.pack("<I", hud["consts"] + 0))  # fdiv 1500.0
+    fasm.emit(b"\xD9\x1C\x24\x5F")                   # fstp dword [esp] ; pop edi
     for ctrl_off, alpha_off in (
         (OFF_INGAME_CMBTMSGBG, 4),
         (OFF_INGAME_CMBTACTIVE, 8),
     ):
-        fasm.emit(b"\x57\xD9\x04\x24")
-        fasm.emit(b"\xD8\x0D" + struct.pack("<I", hud_consts_va + alpha_off))
+        fasm.emit(b"\x57\xD9\x04\x24")               # push edi ; fld dword [esp]
+        fasm.emit(b"\xD8\x0D" + struct.pack("<I", hud["consts"] + alpha_off))
         fasm.emit(b"\xD9\x1C\x24")
+        fasm.emit(b"\x83\x8B" + struct.pack("<I", ctrl_off + OFF_CTRL_FLAGS) + b"\x02")  # visible
         fasm.emit(b"\x8D\x8B" + struct.pack("<I", ctrl_off))
         fasm.call(VA_CGUILABEL_SETALPHA)
-    fasm.jmp("fade_ret")
+    fasm.jmp("guard")
 
     fasm.label("keep_visible")
     for ctrl_off in (OFF_INGAME_CMBTMSGBG, OFF_INGAME_CMBTACTIVE):
         fasm.emit(b"\x83\x8B" + struct.pack("<I", ctrl_off + OFF_CTRL_FLAGS) + b"\x02")
+    fasm.jmp("guard")
+
+    # Garde-fou : si le moteur a déplacé/redimensionné une couche, repose le Rect de référence
+    fasm.label("guard")
+    for ctrl_off in (OFF_INGAME_CMBTMSGBG, OFF_INGAME_CMBTACTIVE):
+        fasm.emit(b"\x8D\xB3" + struct.pack("<I", ctrl_off + 4))              # lea esi, [ebx+ctrl+4]
+        _mov_r_imm(fasm, "edi", hud["rect"])
+        fasm.emit(b"\xB9\x04\x00\x00\x00\xFC\xF3\xA7")                        # mov ecx, 4 ; cld ; rep cmpsd
+        fasm.emit(b"\x85\xC9").je(f"guard_ok_{ctrl_off:x}")                  # ecx == 0 : identiques
+        fasm.push_imm32(hud["rect"])
+        fasm.emit(b"\x8D\x8B" + struct.pack("<I", ctrl_off))
+        fasm.call(VA_CGUILABEL_SETEXTENT)
+        fasm.label(f"guard_ok_{ctrl_off:x}")
     fasm.jmp("fade_ret")
 
     fasm.label("hide_box")
     for ctrl_off in (OFF_INGAME_CMBTMSGBG, OFF_INGAME_CMBTACTIVE):
         fasm.emit(b"\x83\xA3" + struct.pack("<I", ctrl_off + OFF_CTRL_FLAGS) + b"\xFD")
-    fasm.emit(b"\xC7\x05" + struct.pack("<I", hud_tick_va) + struct.pack("<I", 0))
+    _mov_mem_imm(fasm, hud["tick"], 0)
+    _mov_mem_imm(fasm, hud["dirty"], 0)             # masqué : pas de relayout à relancer
 
     fasm.label("fade_ret")
-    fasm.emit(b"\x9D\x61")
+    fasm.emit(b"\x9D\x61")                           # popfd ; popad
     fasm.emit(b"\x55\x8B\xEC\x81\xEC\xF8\x00\x00\x00")
     fasm.jmp(VA_GUIINGAME_FRAME + 9)
 
@@ -938,9 +1257,9 @@ def _apply_combat_log_hud(pe: PE32Image, arena: PatchArena, _build: Dict[str, ob
     )
 
     return [
-        f"Encadré HUD réservé sous minimap (5 lignes premier plan +0x71e4, cadre +0x709c, fade-out 8s) @ 0x{fn_va:08x} & 0x{fade_va:08x}."
+        f"Mini-journal HUD 2 couches (cadre+cyan +0x71e4, blanc sombre +0x709c, alignement haut, "
+        f"hauteur ajustée au nombre de lignes, fade-out 8 s) @ 0x{fn_va:08x} / relayout 0x{relay_va:08x} / 0x{fade_va:08x}."
     ]
-
 
 # ---------------------------------------------------------------------------
 # Enregistrement dans k2_injector.PATCH_REGISTRY
@@ -979,7 +1298,10 @@ def register_all_combat_log_patches() -> None:
         PatchSpec(
             patch_id="combat_log_hud",
             name="Mini-journal live sur le HUD",
-            description="Affiche en direct la dernière ligne du journal de combat dans LBL_CMBTMODEMSG.",
+            description=(
+                "Affiche les 5 derniers événements du journal de combat sous la minimap "
+                "(alternance cyan / blanc sombre par événement, cadre ajusté au texte, fade-out 8 s)."
+            ),
             target_builds=["steam_aspyr_1_0_2"],
             apply_fn=_apply_combat_log_hud,
         ),

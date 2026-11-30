@@ -6,6 +6,7 @@ Analyser et éditer le binaire swkotor2.exe (reverse engineering, patchs ciblés
 
 - [x] Les patchs binaires sur `swkotor2.exe` sont reproductibles par script, réversibles (backup automatique avant écriture) et protégés par vérification de hash SHA-256 ou de signature d'octets exacte (`content/k2_injector.py`, vérifié par `selftest`).
 - [x] Les offsets, structures et fonctions identifiés dans `swkotor2.exe` sont documentés de façon claire et vérifiable dans le nid.
+- [x] Les 5 modules du journal de combat sont installés et validés en jeu (FR) : historique 512 entrées, export `combat_log.txt`, couleurs par type d'événement, préfixes FR, mini-journal HUD sous la minimap (alternance cyan KotOR / blanc assombli par événement, cadre épousant le texte, fondu 8 s). Toute modification de `content/combat_log_patches.py` passe par `content/emu_hud_test.py` puis `selftest` avant installation.
 
 ## Working rules
 
@@ -17,11 +18,4 @@ Analyser et éditer le binaire swkotor2.exe (reverse engineering, patchs ciblés
 
 ## One-off tasks
 
-- Implémenter les 5 améliorations du journal de combat (FR uniquement pour l'instant) comme modules indépendants dans `content/k2_injector.py` :
-  1. Export temps réel sur disque (`combat_log.txt`) avec horodatage.
-  2. Augmentation de la capacité de l'historique en jeu (`PT_COM_MSG_LIST` / `LB_COMBAT`).
-  3. Coloration par type d'événement dans `LB_COMBAT`.
-  4. Enrichissement FR des lignes de décomposition (`0x823000`–`0x829000`).
-  5. Mini-journal « live » directement sur le HUD.
-- Valider l'ensemble en jeu (après `--dry-run` et `selftest`).
 - Décider avec l'utilisateur si d'autres éléments hardcodés de `swkotor2.exe` (établi, formules de combat, détection de critique) doivent suivre dans le même outil.

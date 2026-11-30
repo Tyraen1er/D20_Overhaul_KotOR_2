@@ -13,7 +13,9 @@ Socle réversible et sûr pour `swkotor2.exe` :
 - `scan --pattern "..."` : recherche de signatures d'octets avec wildcards `??` dans `.text`.
 - `apply --patch <id|combat_log_all> [--dry-run]` : vérifie le SHA-256 + chaque signature d'octets avant écriture, crée la section `.ovpatch` (`PatchArena`), backup `.orig` + horodaté.
 - `restore` : restaure `swkotor2.exe.orig` avec vérification SHA-256.
-- `selftest` : valide toute la chaîne (ajout `.ovpatch`, 5 modules journal de combat, vérification Capstone à 100 % des 10 stubs x86 générés, IAT, rejet sur signature invalide, backup/restore) sur une copie temporaire sans toucher au vrai binaire.
+- `selftest` : valide toute la chaîne (ajout `.ovpatch`, 5 modules journal de combat, vérification Capstone à 100 % des 12 stubs x86 générés, IAT, rejet sur signature invalide, backup/restore) sur une copie temporaire sans toucher au vrai binaire. Lancer avec `--exe <jeu>\swkotor2.exe.orig` (le build patché n'est pas dans `KNOWN_BUILDS`).
+
+Procédure d'installation sur le poste de dev : jeu fermé → `restore` → `selftest` (sur `.orig`) → `apply --patch combat_log_all` → noter le nouveau SHA-256 dans le handoff.
 
 ### Modules journal de combat implémentés (`content/combat_log_patches.py`, FR, Steam Aspyr `1.0.2`)
 
@@ -21,11 +23,29 @@ Socle réversible et sûr pour `swkotor2.exe` :
 2. **`combat_log_export`** (`combat_log.txt`) : hook via dispatcher partagé `0x7be25f` → écrit `[HH:MM:SS] <msg>\r\n` + `FlushFileBuffers` via IAT `KERNEL32.dll`.
 3. **`combat_log_colors`** (11 catégories RGB FR dans `LB_COMBAT`) : hook `0x759c89` dans `CSWGuiInGameMessages::SetCombatMessages` (**après** `item->SetHighlight(0)` à `0x759c87 -> 0x419be0`, qui sinon réinitialise la couleur par défaut — bug vanilla qui rendait `LB_COMBAT` monochrome) → Or (Critique), Vert émeraude (Kill), Vert clair (Touche), Rouge (Raté/`" rate "`/`"Miss :"`), Cyan (Parade), Violet (RD/Rés/Immunité), Orange (Sournoise), Saumon (Dégâts infligés), Jaune (Sauvegarde Réflexes/Vigueur/Volonté), Bleu Force (Force), Gris-bleu (Décomposition).
 4. **`combat_log_enrich`** (préfixes FR) : hook slot 0 du dispatcher `0x7be25f` → préfixe `[CRIT] `, `[RATÉ] `, `[PARADE] `, `[RD/RÉS] `, `[SOURN.] `, `[FORCE] `, `[KILL] `, `[SAUV.] ` via l'allocateur `CExoString` natif (`0x733570` / `0x7337c0` / `0x733780`), anti-double-préfixe sur `'['`.
-5. **`combat_log_hud`** (encadré HUD réservé sous la minimap, 5 lignes sobres, fade-out 8 s) :
-   - Hook slot 2 du dispatcher `0x7be25f` → architecture **100 % premier plan** (prouvée par captures : le fond noir de `+0x709c` `LBL_CMBTMSGBG` se dessine par-dessus `+0x6f54` ET par-dessus son propre texte, seul `+0x71e4` est dessiné au premier plan et jamais touché par les menus) :
-     - `+0x709c` (`LBL_CMBTMSGBG`) = cadre bordure rouge + fond noir uniquement (`SetText("")`, `left = map.left`, `top = map.top + map.height + 8`, `width = max(360, 26 % screen_w)`, `height = max(190, 24 % screen_h)`).
-     - `+0x71e4` (`LBL_CMBTACTIVE`) = buffer circulaire **5 × 128 o** (filtre strict anti-`"Décomposition "`, alternance `> ` / `- ` un événement sur deux, troncature 95 car. + `...`), `Rect` compensé (`left + 10`, **`top - 52`** pour annuler le décalage vertical interne de `+57` px mesuré sur `+0x71e4` par rapport à `+0x709c`, `width - 20`, `height - 16`), police **`ov_hudfont`** (`Override/ov_hudfontb.tpc`, issue de `dialogfont10x10b` à `fontheight 0.115`), alignement `0x21` (`BOTTOM | LEFT`), texte blanc-cyan `(0.94, 0.97, 1.00)` pleine luminosité.
-   - Hook par frame sur `CSWGuiInGame` (`0x0074c320`, 9 o prologue) → `GetTickCount()` (`0x9860c4`) : visible `0–8 s`, fade-out fluide synchronisé des 2 contrôles (`+0x709c`, `+0x71e4`) `8–9,5 s`, masquage au-delà de `9,5 s`.
+5. **`combat_log_hud`** (mini-journal sous la minimap, 5 événements, fade-out 8 s) — deux `CGuiLabel` natifs :
+   - `+0x71e4` = cadre (bordure rouge + fond translucide) **et** couche avant : texte **cyan KotOR** `(0.25, 0.90, 1.00)` ; alpha 0.96.
+   - `+0x709c` = couche arrière, dessinée **sous** le fond du cadre : texte **blanc pur**, ressort assombri (≈70 %). Jamais réécrite par le moteur (seulement masquée/affichée par lui).
+   - Alternance **par événement** (`seq & 1`) : chaque événement garde sa couleur en défilant ; plus de préfixes `>` / `-`.
+   - Alignement **haut-gauche** (`0x09`) sur les deux couches → la ligne *k* est au même *y* sur les deux, quelle que soit la hauteur. Principe : une seule mise en page moteur sur le texte complet (`SetText(FULL)` sur `+0x71e4`, relue dans le sprite de texte **`[label+0xEC]`** : `lens[]` `+0x48`, compte `+0x4c`), puis chaque ligne est redistribuée à sa couche (`fn_hud_relayout`). Sprite absent ou dimensionné sur un autre Rect (bandeau vanilla, 0×0 avant le premier rendu) : 1 ligne par événement + `hud_dirty`, le hook par frame relance le relayout à l'image suivante.
+   - Rect commun : `left = map.left + 10`, `top = map.bottom − 44`, `width = max(360, 26 %) − 20`, **hauteur = N × pas + marges** (`24·N + 16` px à 1600 p, en fractions de `screen_h`) : le cadre épouse le texte, plus de vide ni de débordement.
+   - Hook par frame sur `CSWGuiInGame::Update` `0x74c320` : relayout si `hud_dirty` ; visible 0–8 s, fondu 8–9,5 s, masqué ensuite **et tant que `hud_tick == 0`** (le moteur peut réafficher ces contrôles) ; repose le Rect de référence si une couche a été déplacée.
+   - Tout le modèle moteur derrière ces choix (ancrage du texte, ordre de dessin, rôles des contrôles, format de police) : [`documentation/odyssey_text_layout.md`](documentation/odyssey_text_layout.md). À lire avant de toucher à la géométrie.
+
+### Tests hors jeu
+
+- `content/emu_hud_test.py` (Unicorn) : émule les stubs `combat_log_hud` avec de faux objets moteur et une reproduction de la mise en page d'Odyssey, sur les vraies lignes de `combat_log.txt` ; vérifie les deux couches contre une référence Python, le Rect, les drapeaux, le fondu, le garde-fou et les débordements de tampons. **À lancer après toute modification du module HUD**, avant `selftest` et l'installation.
+- `content/measure_hud.py` (Pillow) : mesure une capture (cadre, lignes, pas, vide haut / débordement bas). Sert à recalibrer `HUD_*` si la résolution ou la police change.
+- Dépendances `unicorn` / `pillow` absentes du `.venv` : `pip install --target <dossier> unicorn pillow` puis `K2_PYLIBS=<dossier>`.
+
+### Pièges connus
+
+- Alignement bas (`0x21`) : le moteur ancre `N × fontheight` mais dessine avec un pas plus grand et un décalage de glyphe → la dernière ligne pend toujours sous le cadre ; aucun réglage de `top`/`height` ne le corrige (trois itérations perdues là-dessus).
+- `+0x6f54` (`LBL_CMBTMODEMSG`) est repris par le moteur pour ses messages de combat et cachée à l'ouverture des menus : ne pas l'utiliser comme couche.
+- Les lignes vides d'un texte comptent pour une ligne entière dans la mise en page ; un `\n` final n'en crée pas.
+- L'objet de rendu texte est **embarqué** en `label+0xD8` (`add ecx, 0xd8` dans le rendu) : le sprite est le champ direct `[label+0xEC]`, pas `[[label+0xD8]+0x14]` (qui lit le vtable → adresses de fonction → plantage immédiat, build `4F674600`).
+- Le Rect du sprite de texte est une **intersection** (`0x40E360`), il peut être un peu plus étroit que l'étendue : comparer avec une tolérance (`HUD_SPRITE_WIDTH_TOLERANCE`).
+- Toute locale du stub relue sur un chemin conditionnel doit être initialisée sur tous les chemins (`L_LENS` non initialisé dans le repli = pointeur de déchet de pile). L'émulateur empoisonne désormais la pile sous `esp` pour les révéler.
 
 ### Imports IAT `KERNEL32.dll` disponibles directement (Steam Aspyr `1.0.2`)
 
