@@ -24,7 +24,7 @@
   - Lignes utiles : *Condition physique* `13/21/22` · *Esquive Totale* `125` · *Course furtive* `197` · *Camouflage personnel* `201` (seul don de furtivité actif sous armure, contrairement à `97/141/142`).
   - Formule PF max (`classes.2da`) : `Σ (forcedie + mod. SAG + mod. CHA)` avec `forcedie` = Gardien `4`, Sentinelle/Maître d'Armes/Maraudeur `6`, Consulaire/Protecteur/Assassin `8`, Maître Jedi/Seigneur Sith `10`.
 - **`baseitems.2da` (`104..123`, Gamorréen II)** : `equipableslots = 0x00030` + `weaponwield = 2` (mêlée) ou `4` (distance, jamais `5`) + `weaponsize = 3` + `reqfeat0 = MOD_GAMORREAN_2` (complété par `Use_Limitation_Feat` prop `57` sur les 69 jumeaux `ov1m_*.uti`). Les repeating ont `weaponwield = 6 ≠ 3`.
-- **`forceshields.2da` & `iprp_resistcost.2da`** : lignes dupliquées `amount ×2 / ×3` dans `forceshields.2da` pour *Armure Tactique II–III* (`k_sup_bands.nss`) ; lignes `7..11` ajoutées à `iprp_resistcost.2da` pour les RD exactes `2/3/4/6/12/-`.
+- **`forceshields.2da` & `iprp_resistcost.2da`** : lignes dupliquées `amount ×1,5 / ×2` dans `forceshields.2da` pour *Armure Tactique II–III* (Variante C3, + `×1,25` Affranchi II dans `k_sup_bands.nss`) ; lignes `7..11` ajoutées à `iprp_resistcost.2da` pour les RD exactes `2/3/4/6/12/-`.
 
 ## 3. Leviers scripts & ennemis
 

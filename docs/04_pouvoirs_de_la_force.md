@@ -19,7 +19,7 @@
 | Pouvoir | Armure max | Coût PF (R1/R2/R3) | Ce qui change par rapport au jeu de base |
 | :--- | :---: | :---: | :--- |
 | **Aura / Bouclier / Armure de Force** | Bure uniquement | `15 / 25 / 35` | Effets inchangés (`+2 / +4 / +6` Défense et sauvegardes, 20 s). Coût PF ajusté. |
-| **Barrière de Force** *(I / II / III)* | **Armure intermédiaire** | `15 / 25 / 35` | RD physique ajustée à **`4 / 8 / 12`** (personnel, **60 s** à tous les rangs) et désormais utilisable en **armure intermédiaire**. |
+| **Barrière de Force** *(I / II / III)* | **Armure intermédiaire** | `15 / 25 / 35` | RD physique ajustée à **`2 / 4 / 6`** (personnel, **60 s** à tous les rangs) et désormais utilisable en **armure intermédiaire**. |
 | **Talent de Force** *(I / II / III)* | **Armure légère** | `15 / 30 / 45` | Bonus ajusté à **`+2 / +3 / +4`** aux 6 caractéristiques (groupe) + immunité Poison aux rangs II et III. Désormais utilisable en **armure légère**. |
 | **Guérison / Soins améliorés / de maître** | Armure intermédiaire | `20 / 35 / 50` | Effets inchangés. Coût PF ajusté. |
 | **Revitalisation** *(I / II / III)* | Armure intermédiaire | `35 / 50 / 65` | **Buffé :** ranime avec **`10 %`** PV (allié le plus proche en R1), **`20 %`** PV (les 2 plus proches en R2), **`30 %`** PV (tout le groupe en R3). |
@@ -34,8 +34,8 @@
 | :--- | :---: | :---: | :--- |
 | **Influence / Domination** | Armure lourde | `0` | Inchangé (options de dialogue). |
 | **Méditation de combat** *(I / II / III)* | Armure intermédiaire | `25 / 35 / 50` | **Indexée sur le Charisme :**<br>• **R1 :** groupe **`+ mod. CHA`** (Atq, Dég, Vol + régén. PV, non plafonné).<br>• **R2 :** ajoute un malus **`- mod. CHA`** aux ennemis à 10 m *(Volonté annule)*.<br>• **R3 :** **`+2`** supplémentaires au bonus et au malus, portée étendue à **15 m** *(Volonté annule)*. |
-| **Pointe de vitesse / Vitesse de chevalier / de maître** | Bure uniquement | `15 / 30 / 45` | Effets inchangés (`+2/+4/+4` CA et `0/+1/+2` attaques/round). Coût PF ajusté. |
-| **Résistance à l'énergie** *(I / II / III)* | **Armure intermédiaire** | `15 / 25 / 35` | Aligné sur *Barrière* : **RD `4 / 8 / 12`** (énergie, sonique, feu, froid, électricité), **personnel uniquement**, durée **60 s**. Plus d'effet de groupe ni d'immunité Poison. |
+| **Pointe de vitesse / Vitesse de chevalier / de maître** | **Armure légère (R1–R2)** / Bure uniquement (R3) | `15 / 30 / 45` | Effets inchangés (`+2/+4/+4` CA et `0/+1/+2` attaques/round). **R1–R2 autorisés jusqu'en armure légère** (`+1 atq/rd`) ; **R3 réservé à la bure** (`+2 atq/rd`). Coût PF ajusté. |
+| **Résistance à l'énergie** *(I / II / III)* | **Armure intermédiaire** | `15 / 25 / 35` | Aligné sur *Barrière* : **RD `2 / 4 / 6`** (énergie, sonique, feu, froid, électricité), **personnel uniquement**, durée **60 s**. Plus d'effet de groupe ni d'immunité Poison. |
 | **Corps de Force** *(I / II / III)* | Armure lourde | `0` | **Buffé :** en plus de payer 50/40/30 % du coût des pouvoirs en PV, ajoute **`+2 / +4 / +6` au DD** des pouvoirs utilisables sous armure ! |
 | **Parade / Renvoi grâce à la Force** | Armure lourde | `0` | **Buffé :** en plus de parer/renvoyer les tirs sans sabre, octroie **`+2 / +4` Défense contre les attaques à distance**. |
 | **Poussée / Tourbillon / Vague de Force** | Armure intermédiaire | `15 / 25 / 40` | • **R2 (*Tourbillon*, 1 cible) :** un jet de Réflexes réussi inflige désormais **½ dégâts immédiats** (`1 × Niv`) au lieu de tout annuler.<br>• **R3 (*Vague de Force*) :** transformé en **Tourbillon de zone (6 m, 12 s)** infligeant `1/3 Niv` toutes les 2 s *(total `2 × Niv` ; Réflexes réussi = ½ dégâts immédiats et cible non soulevée)*. |

@@ -722,14 +722,14 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
 # ============================================================================
 
 ARMOR_BASEITEM_MAP = {
-    "Armor_Class_4": (4, 16),
-    "Armor_Class_5": (5, 14),
-    "Armor_Class_6": (6, 4),
-    "Armor_Class_7": (7, 3),
+    "Armor_Class_4": (5, 10),
+    "Armor_Class_5": (6, 8),
+    "Armor_Class_6": (7, 5),
+    "Armor_Class_7": (8, 4),
     "Armor_Class_8": (10, 1),
     "Armor_Class_9": (11, 0),
-    "Armor_Armd_Flight_Suit": (5, 15),
-    "Armor_Zeison_Sha": (4, 16),
+    "Armor_Armd_Flight_Suit": (6, 8),
+    "Armor_Zeison_Sha": (5, 10),
 }
 
 GAMORREAN_MIRROR_LABELS = [
@@ -938,6 +938,13 @@ ARMOR_MASK_MAP = [
     (("armure moyenne", "intermediaire", "moyenne"), "0x0030"),
     (("armure lourde", "lourde"), "0x0000"),
 ]
+
+# Overrides de masque par rang (Variante C3 : Vitesse L1-L2 autorisée en Armure légère, L3 Bure uniquement)
+PER_SPELL_ARMOR_MASK: dict[str, str] = {
+    "FORCE_POWER_SPEED_BURST":   "0x003c",
+    "FORCE_POWER_KNIGHT_SPEED":  "0x003c",
+    "FORCE_POWER_SPEED_MASTERY": "0x003f",
+}
 
 ALL_SPELL_CLASS_COLS = (
     "guardian", "consular", "sentinel",
@@ -1213,8 +1220,9 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
                     tlk.add(sanitize_tlk(desc_mod))
                 for tier_i, slbl in enumerate(spell_labels):
                     srow = sp.get_row(by_label[slbl])
-                    if mask is not None:
-                        srow.set_string("forbiditemmask", mask)
+                    eff_mask = PER_SPELL_ARMOR_MASK.get(slbl, mask)
+                    if eff_mask is not None:
+                        srow.set_string("forbiditemmask", eff_mask)
                     if pf_vals:
                         cost = pf_vals[min(tier_i, len(pf_vals) - 1)]
                         srow.set_string("forcepoints", str(cost))
@@ -1314,13 +1322,13 @@ def build_itemcreatemira() -> TwoDA:
 
 def build_forceshields() -> TwoDA:
     """Duplique les 21 boucliers vanilla en 5 blocs (+21 chacun) pour Armure Tactique II–III
-    et Affranchi de la Force II (+25 %) :
+    (Variante C3 : ×1,5 / ×2) et Affranchi de la Force II (+25 %) :
       - rows   0..20 : base (×1.00)
       - rows  21..41 : Affranchi II (+25 % -> ×1.25)
-      - rows  42..62 : Armure Tactique II (×2.00)
-      - rows  63..83 : Armure Tactique II + Affranchi II (×2.50)
-      - rows  84..104 : Armure Tactique III (×3.00)
-      - rows 105..125 : Armure Tactique III + Affranchi II (×3.75)"""
+      - rows  42..62 : Armure Tactique II (×1.50)
+      - rows  63..83 : Armure Tactique II + Affranchi II (×1.875)
+      - rows  84..104 : Armure Tactique III (×2.00)
+      - rows 105..125 : Armure Tactique III + Affranchi II (×2.50)"""
     fs = read_2da(REF_2DA / "forceshields_tslrcm.2da")
     base_len = len(fs)
     assert base_len == 21, f"forceshields_tslrcm.2da attendu 21 lignes, trouvé {base_len}"
@@ -1329,10 +1337,10 @@ def build_forceshields() -> TwoDA:
 
     tiers = [
         ("OV_UNB2_",       1.25),
-        ("OV_TACT2_",      2.00),
-        ("OV_TACT2_UNB2_", 2.50),
-        ("OV_TACT3_",      3.00),
-        ("OV_TACT3_UNB2_", 3.75),
+        ("OV_TACT2_",      1.50),
+        ("OV_TACT2_UNB2_", 1.875),
+        ("OV_TACT3_",      2.00),
+        ("OV_TACT3_UNB2_", 2.50),
     ]
     for prefix, mult in tiers:
         for base_d in base_rows:
@@ -1344,7 +1352,7 @@ def build_forceshields() -> TwoDA:
 
     assert_no_literal_stars(fs, "forceshields.2da")
     write_2da(fs, OVR_DIR / "forceshields.2da")
-    print(f"[OK] forceshields.2da ({len(fs)} rows: 21 base + 5 blocs ×1.25/×2/×2.5/×3/×3.75)")
+    print(f"[OK] forceshields.2da ({len(fs)} rows: 21 base + 5 blocs ×1.25/×1.5/×1.875/×2/×2.5)")
     return fs
 
 

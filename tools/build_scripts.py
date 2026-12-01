@@ -635,24 +635,24 @@ void Ov_RefreshPassives(object oTarget)
     if (nTier == 2) nTotalRD += 2;
     else if (nTier == 3) nTotalRD += 4;
 
-    // 2. Arbres d'armures
+    // 2. Arbres d'armures (Variante C3)
     if (nTier == 1)
     {{
-        if (GetHasFeat(OV_ARM_L3, oTarget)) {{ nTotalAC += 3; nTotalDodge += 30; }}
-        else if (GetHasFeat(OV_ARM_L2, oTarget)) {{ nTotalAC += 2; nTotalDodge += 20; }}
-        else if (GetHasFeat(OV_ARM_L1, oTarget)) {{ nTotalAC += 1; nTotalDodge += 10; }}
+        if (GetHasFeat(OV_ARM_L3, oTarget)) {{ nTotalAC += 4; nTotalDodge += 25; }}
+        else if (GetHasFeat(OV_ARM_L2, oTarget)) {{ nTotalAC += 3; nTotalDodge += 20; }}
+        else if (GetHasFeat(OV_ARM_L1, oTarget)) {{ nTotalAC += 2; nTotalDodge += 10; }}
     }}
     else if (nTier == 2)
     {{
-        if (GetHasFeat(OV_ARM_M3, oTarget)) {{ nTotalAC += 3; nTotalRD += 5; }}
-        else if (GetHasFeat(OV_ARM_M2, oTarget)) {{ nTotalAC += 2; nTotalRD += 4; }}
-        else if (GetHasFeat(OV_ARM_M1, oTarget)) {{ nTotalAC += 1; nTotalRD += 3; }}
+        if (GetHasFeat(OV_ARM_M3, oTarget)) {{ nTotalAC += 3; nTotalRD += 3; }}
+        else if (GetHasFeat(OV_ARM_M2, oTarget)) {{ nTotalAC += 2; nTotalRD += 2; }}
+        else if (GetHasFeat(OV_ARM_M1, oTarget)) {{ nTotalAC += 1; nTotalRD += 1; }}
     }}
     else if (nTier == 3)
     {{
-        if (GetHasFeat(OV_ARM_H3, oTarget)) {{ nTotalRD += 5; nTotalImm += 30; }}
-        else if (GetHasFeat(OV_ARM_H2, oTarget)) {{ nTotalRD += 4; nTotalImm += 20; }}
-        else if (GetHasFeat(OV_ARM_H1, oTarget)) {{ nTotalRD += 3; nTotalImm += 10; }}
+        if (GetHasFeat(OV_ARM_H3, oTarget)) {{ nTotalRD += 3; nTotalImm += 15; }}
+        else if (GetHasFeat(OV_ARM_H2, oTarget)) {{ nTotalRD += 2; nTotalImm += 10; }}
+        else if (GetHasFeat(OV_ARM_H1, oTarget)) {{ nTotalRD += 1; nTotalImm += 5; }}
     }}
 
     // 3. Armes equipees -> Postures, Scaling Distance/2M & Specialisations d'arme
@@ -1578,10 +1578,10 @@ void Ov_SithDrainForceCheck()
 
 def build_support_scripts() -> None:
     """Compile k_sup_bands, k_sup_healing, k_trp_generic, k_sup_grenade et a_addcombatpre."""
-    # 1. k_sup_bands.nss : Armure Tactique I (+100% duree), II/III (x2/x3 absorption) + Affranchi II (+25%)
+    # 1. k_sup_bands.nss : Armure Tactique I (+100% duree), II/III (x1.5/x2 absorption, C3) + Affranchi II (+25%)
     bands = (REF_SCRIPTS / "k_sup_bands.nss").read_text(encoding="latin1")
     bands = bands.replace('#include "k_inc_debug"', '#include "k_inc_debug"\n#include "ov_inc_core"', 1)
-    bands_hook = '''    // Overhaul : Armure Tactique I-III (duree x2, absorption x2/x3) + Affranchi II (+25%)
+    bands_hook = '''    // Overhaul : Armure Tactique I-III (duree x2, absorption x1.5/x2) + Affranchi II (+25%)
     int nOvArmTier = Ov_GetArmorTier(OBJECT_SELF);
     if (nOvArmTier == 2 && GetHasFeat(OV_ARM_M1, OBJECT_SELF))
     {
@@ -2676,10 +2676,10 @@ int Ov_HandleCustomPower(int nSpell)
         return TRUE;
     }}
 
-    // 7. BARRIERE DE FORCE & RESISTANCE A L'ENERGIE (CORRIGE : 42 = L1 RD 4, 40 = L2 RD 8, 133 = L3 RD 12!)
+    // 7. BARRIERE DE FORCE & RESISTANCE A L'ENERGIE (Variante C3 : L1 RD 2, L2 RD 4, L3 RD 6)
     if (nSpell == FORCE_POWER_FORCE_BARRIER || nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER || nSpell == FORCE_POWER_MASTER_FORCE_BARRIER)
     {{
-        int nRD = (nSpell == FORCE_POWER_FORCE_BARRIER) ? 4 : ((nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER) ? 8 : 12);
+        int nRD = (nSpell == FORCE_POWER_FORCE_BARRIER) ? 2 : ((nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER) ? 4 : 6);
         effect eB = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLUDGEONING, nRD), EffectDamageResistance(DAMAGE_TYPE_PIERCING, nRD));
         eB = EffectLinkEffects(eB, EffectDamageResistance(DAMAGE_TYPE_SLASHING, nRD));
         float fDur = Sp_CalcDuration(60.0);
@@ -2690,7 +2690,7 @@ int Ov_HandleCustomPower(int nSpell)
     if (nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC || nSpell == FORCE_POWER_RESIST_COLD_HEAT_ENERGY || nSpell == FORCE_POWER_MASTER_ENERGY_RESISTANCE)
     {{
         // nwscript.nss : 42 (RESIST_POISON_DISEASE_SONIC) = RESIST_ENERGY_1 (L1) ; 40 (RESIST_COLD_HEAT_ENERGY) = RESIST_ENERGY_2 (L2)
-        int nRD = (nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC) ? 4 : ((nSpell == FORCE_POWER_RESIST_COLD_HEAT_ENERGY) ? 8 : 12);
+        int nRD = (nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC) ? 2 : ((nSpell == FORCE_POWER_RESIST_COLD_HEAT_ENERGY) ? 4 : 6);
         effect eE = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLASTER, nRD), EffectDamageResistance(DAMAGE_TYPE_FIRE, nRD));
         eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_COLD, nRD));
         eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_ELECTRICAL, nRD));
@@ -3025,14 +3025,14 @@ int Ov_HandleCustomPower(int nSpell)
 
         if (GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) || GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) || GetHasSpellEffect(FORCE_POWER_FORCE_BARRIER, oCaster))
         {{
-            int nRD = GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) ? 12 : (GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) ? 8 : 4);
+            int nRD = GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) ? 6 : (GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) ? 4 : 2);
             effect eB = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLUDGEONING, nRD), EffectDamageResistance(DAMAGE_TYPE_PIERCING, nRD));
             eB = EffectLinkEffects(eB, EffectDamageResistance(DAMAGE_TYPE_SLASHING, nRD));
             Ov_MirrorBuffViaEcho(oCaster, eB, fDur);
         }}
         if (GetHasSpellEffect(FORCE_POWER_MASTER_ENERGY_RESISTANCE, oCaster) || GetHasSpellEffect(FORCE_POWER_RESIST_COLD_HEAT_ENERGY, oCaster) || GetHasSpellEffect(FORCE_POWER_RESIST_POISON_DISEASE_SONIC, oCaster))
         {{
-            int nRD = GetHasSpellEffect(FORCE_POWER_MASTER_ENERGY_RESISTANCE, oCaster) ? 12 : (GetHasSpellEffect(FORCE_POWER_RESIST_COLD_HEAT_ENERGY, oCaster) ? 8 : 4);
+            int nRD = GetHasSpellEffect(FORCE_POWER_MASTER_ENERGY_RESISTANCE, oCaster) ? 6 : (GetHasSpellEffect(FORCE_POWER_RESIST_COLD_HEAT_ENERGY, oCaster) ? 4 : 2);
             effect eE = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLASTER, nRD), EffectDamageResistance(DAMAGE_TYPE_FIRE, nRD));
             eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_COLD, nRD));
             eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_ELECTRICAL, nRD));

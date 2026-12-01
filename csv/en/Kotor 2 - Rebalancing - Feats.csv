@@ -478,49 +478,49 @@ Effects: critical multiplier +1
 
 The doctrine of hitmen and snipers using discreet or disruptor weapons to exploit the slightest opening on a surprised or neutralized target."
 ,,"══ ARMOR — 3 trees (§8.B, finalized) ══",,,,,,
-new (245+),MOD_ARMOR_LIGHT_1,Ballistic Evasion I,ARMOR,Lvl 1+ ; Light Armor Proficiency + light armor equipped,CUSTOM — not present in the vanilla game,Dodge +10% ; +1 AC,,"[Mod D20-Overhaul]
+new (245+),MOD_ARMOR_LIGHT_1,Ballistic Evasion I,ARMOR,Lvl 1+ ; Light Armor Proficiency + light armor equipped,CUSTOM — not present in the vanilla game,Dodge +10% ; +2 AC,,"[Mod D20-Overhaul]
 
-Effects: dodge +10% ; +1 AC
-
-Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
-new (245+),MOD_ARMOR_LIGHT_2,Ballistic Evasion II,ARMOR,Lvl 8+ ; Rank I + light armor equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD),CUSTOM — not present in the vanilla game,Dodge +20% ; +2 AC,,"[Mod D20-Overhaul]
-
-Effects: dodge +20% ; +2 AC
+Effects: dodge +10% ; +2 AC
 
 Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
-new (245+),MOD_ARMOR_LIGHT_3,Ballistic Evasion III,ARMOR,Lvl 15+ ; Rank II + light armor equipped ; Weapon Master / Sith Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD Lvl 15+ ; Visas Lvl 15+),CUSTOM — not present in the vanilla game,Dodge +30% ; +3 AC,,"[Mod D20-Overhaul]
+new (245+),MOD_ARMOR_LIGHT_2,Ballistic Evasion II,ARMOR,Lvl 8+ ; Rank I + light armor equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD),CUSTOM — not present in the vanilla game,Dodge +20% ; +3 AC,,"[Mod D20-Overhaul]
 
-Effects: dodge +30% ; +3 AC
+Effects: dodge +20% ; +3 AC
 
 Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
-new (245+),MOD_ARMOR_MED_1,Tactical Armor I,ARMOR,Lvl 1+ ; Medium Armor Proficiency + medium armor equipped,CUSTOM — not present in the vanilla game,DR 3/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor,,"[Mod D20-Overhaul]
+new (245+),MOD_ARMOR_LIGHT_3,Ballistic Evasion III,ARMOR,Lvl 15+ ; Rank II + light armor equipped ; Weapon Master / Sith Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD Lvl 15+ ; Visas Lvl 15+),CUSTOM — not present in the vanilla game,Dodge +25% ; +4 AC,,"[Mod D20-Overhaul]
 
-Effects: DR 3/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor
+Effects: dodge +25% ; +4 AC
 
-Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
-new (245+),MOD_ARMOR_MED_2,Tactical Armor II,ARMOR,Lvl 8+ ; Rank I + medium armor ; Sentinel / Jedi Watchman / Sith Assassin (or SCT/SCD/TEC),CUSTOM — not present in the vanilla game,DR 4/- ; +2 AC ; doubled shield absorption ; access to Stealth Run under medium armor,,"[Mod D20-Overhaul]
+Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
+new (245+),MOD_ARMOR_MED_1,Tactical Armor I,ARMOR,Lvl 1+ ; Medium Armor Proficiency + medium armor equipped,CUSTOM — not present in the vanilla game,DR 1/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor,,"[Mod D20-Overhaul]
 
-Effects: DR 4/- ; +2 AC ; doubled shield absorption ; access to Stealth Run under medium armor
-
-Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
-new (245+),MOD_ARMOR_MED_3,Tactical Armor III,ARMOR,Lvl 15+ ; Rank II + medium armor ; Jedi Watchman / Sith Assassin (or SCT/SCD/TEC Lvl 15+ ; Visas Lvl 15+),CUSTOM — not present in the vanilla game,DR 5/- ; +3 AC ; tripled shield absorption,,"[Mod D20-Overhaul]
-
-Effects: DR 5/- ; +3 AC ; tripled shield absorption
+Effects: DR 1/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor
 
 Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
-new (245+),MOD_ARMOR_HEAVY_1,Juggernaut I,ARMOR,Lvl 1+ ; Heavy Armor Proficiency + heavy armor equipped,CUSTOM — not present in the vanilla game,DR 3/- ; damage immunity +10%,,"[Mod D20-Overhaul]
+new (245+),MOD_ARMOR_MED_2,Tactical Armor II,ARMOR,Lvl 8+ ; Rank I + medium armor ; Sentinel / Jedi Watchman / Sith Assassin (or SCT/SCD/TEC),CUSTOM — not present in the vanilla game,DR 2/- ; +2 AC ; shield absorption +50% (×1.5) ; access to Stealth Run under medium armor,,"[Mod D20-Overhaul]
 
-Effects: DR 3/- ; damage immunity +10%
+Effects: DR 2/- ; +2 AC ; shield absorption +50% (×1.5) ; access to Stealth Run under medium armor
+
+Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
+new (245+),MOD_ARMOR_MED_3,Tactical Armor III,ARMOR,Lvl 15+ ; Rank II + medium armor ; Jedi Watchman / Sith Assassin (or SCT/SCD/TEC Lvl 15+ ; Visas Lvl 15+),CUSTOM — not present in the vanilla game,DR 3/- ; +3 AC ; doubled shield absorption (×2),,"[Mod D20-Overhaul]
+
+Effects: DR 3/- ; +3 AC ; doubled shield absorption (×2)
+
+Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
+new (245+),MOD_ARMOR_HEAVY_1,Juggernaut I,ARMOR,Lvl 1+ ; Heavy Armor Proficiency + heavy armor equipped,CUSTOM — not present in the vanilla game,DR 1/- ; damage immunity +5%,,"[Mod D20-Overhaul]
+
+Effects: DR 1/- ; damage immunity +5%
 
 Reserved for assault troops and Mandalorian veterans, this discipline turns heavy armor into a mobile fortress able to absorb the worst onslaughts."
-new (245+),MOD_ARMOR_HEAVY_2,Juggernaut II,ARMOR,Lvl 8+ ; Rank I + heavy armor ; Guardian / Weapon Master / Marauder (or SOL),CUSTOM — not present in the vanilla game,DR 4/- ; damage immunity +20%,,"[Mod D20-Overhaul]
+new (245+),MOD_ARMOR_HEAVY_2,Juggernaut II,ARMOR,Lvl 8+ ; Rank I + heavy armor ; Guardian / Weapon Master / Marauder (or SOL),CUSTOM — not present in the vanilla game,DR 2/- ; damage immunity +10%,,"[Mod D20-Overhaul]
 
-Effects: DR 4/- ; damage immunity +20%
+Effects: DR 2/- ; damage immunity +10%
 
 Reserved for assault troops and Mandalorian veterans, this discipline turns heavy armor into a mobile fortress able to absorb the worst onslaughts."
-new (245+),MOD_ARMOR_HEAVY_3,Juggernaut III,ARMOR,Lvl 15+ ; Rank II + heavy armor ; Weapon Master / Sith Marauder (or SOL Lvl 15+),CUSTOM — not present in the vanilla game,DR 5/- ; damage immunity +30%,,"[Mod D20-Overhaul]
+new (245+),MOD_ARMOR_HEAVY_3,Juggernaut III,ARMOR,Lvl 15+ ; Rank II + heavy armor ; Weapon Master / Sith Marauder (or SOL Lvl 15+),CUSTOM — not present in the vanilla game,DR 3/- ; damage immunity +15%,,"[Mod D20-Overhaul]
 
-Effects: DR 5/- ; damage immunity +30%
+Effects: DR 3/- ; damage immunity +15%
 
 Reserved for assault troops and Mandalorian veterans, this discipline turns heavy armor into a mobile fortress able to absorb the worst onslaughts."
 ,,══ FORCE AWAKENING (Consular budget) ══,,,,,,

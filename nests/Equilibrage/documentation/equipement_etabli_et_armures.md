@@ -28,15 +28,15 @@
 | Catégorie | CA base | Plafond DEX | RD native (Phys & Én.) | Accès Établi (`UpgradeLevel`) |
 | :--- | :---: | :---: | :---: | :--- |
 | **Bure / Sans armure** | `0–1` | Illimité | `0` | `ulvl 0` (0 slot) |
-| **Légère** *(dont Ubese & Zeison Sha)* | **`4–5`** | **`+14` à `+16`** | `0` | **`ulvl 1`** (1 slot : 15 Sous-couches légères) |
-| **Intermédiaire** | **`6–7`** | **`+3` à `+4`** | **`RD 2/-`** | **`ulvl 6`** (2 slots : 30 Sous-couches + **30 Sur-couches exclusives renforcées**) |
+| **Légère** *(dont Ubese & Zeison Sha / Jal Shey)* | **`5–6`** | **`+8` à `+10`** | `0` | **`ulvl 1`** (1 slot : 15 Sous-couches légères) |
+| **Intermédiaire** | **`7–8`** | **`+4` à `+5`** | **`RD 2/-`** | **`ulvl 6`** (2 slots : 30 Sous-couches + **30 Sur-couches exclusives renforcées**) |
 | **Lourde** | **`10–11`** | **`+0` à `+1`** | **`RD 4/-`** | **`ulvl 2`** (1 slot : 30 Sous-couches complètes) |
 
-- **Hiérarchie CA** : *Nue* = Légère (`19–20`) > Lourde (`11`) > Intermédiaire (`10`) · *En jeu* = Légère (`+Esq. Bal.`) ≈ Bure *full buff* > Intermédiaire upgradée > Lourde (`RD 11/- + 30 % imm.`).
+- **Hiérarchie CA** : *Nue* = Légère (`14–15`) > Intermédiaire (`12`) > Lourde (`11`) · *Survie sans Barrière* = Bure < Légère < Intermédiaire + bouclier < Lourde · *TTK* = Bure (`+2` atq Vitesse L3) < Légère (`+1` atq Vitesse L2) < Intermédiaire ≈ Lourde.
 - **Exception *Tenue de danse* (`Slave_Outfit` / `g_danceroutfit`, ID `100`)** : classée Sans armure (`0` CA, `0` RD, `0` slot, tous pouvoirs), utilise **`max(CHA, DEX)`** pour son bonus de carac à la CA.
-- **Trois arbres d'armures (3 rangs)** :
-  - **Juggernaut** *(lourde)* : `RD 3/4/5/-` + immunité tous dégâts `10/20/30 %` *(cumul max avec native + Robustesse II = `RD 11/- + 30 %`, pas de cap global d'immunité)*.
-  - **Armure Tactique** *(interm.)* : `RD 3/4/5/-`, `+1/+2/+3 CA` ; R1 durée boucliers `+100 %` & furtivité sans ceinture ; R2 absorption boucliers `×2` & Course furtive ; R3 absorption boucliers `×3`.
-  - **Esquive Balistique** *(légère)* : Esquive `10/20/30 %` + `+1/+2/+3 CA base` (ne relève pas le plafond DEX).
-- **Dégradé de pouvoirs (`forbiditemmask`)** : **Bure** = tous · **Légère** = autorise *Talent*, *Suppression/Destruction*, *Terreur/Horreur/Insanité*, *Cri*, *Écrasement* + interm./lourde (bloque *Vitesse*, *Armure de Force*, *Stase*, *Tempête*, *Mise à mort*, *Absorption de vie* ; **aucune exception Force-friendly** sur Ubese / Zeison Sha) · **Interm.** = *Guérison/Soins*, *Revitalisation*, *Barrière*, *Résist. Énergie*, *Peste*, *Poussée/Tourbillon/Vague*, *Méditation*, *Destruction droïde*, *Subterfuge/Confusion*, *Spectre*, *Grâce LS* + lourde · **Lourde** = *Corps de Force*, *Lancer de sabre*, *Résist./Imm. Force*, *Absorption*, *Parade/Renvoi*, *Contrôle respiration* et 5 ultimes de prestige.
+- **Trois arbres d'armures (3 rangs — calibrage C3)** :
+  - **Juggernaut** *(lourde)* : `RD 1/2/3/-` + immunité tous dégâts `5/10/15 %` *(cumul max avec native + Robustesse II = `RD 9/-` + upgrades + `15 %` imm.)*.
+  - **Armure Tactique** *(interm.)* : `RD 1/2/3/-`, `+1/+2/+3 CA` ; R1 durée boucliers `+100 %` & furtivité sans ceinture ; R2 absorption boucliers `×1,5` & Course furtive ; R3 absorption boucliers `×2`.
+  - **Esquive Balistique** *(légère)* : Esquive `10/20/25 %` + `+2/+3/+4 CA base` (ne relève pas le plafond DEX).
+- **Dégradé de pouvoirs (`forbiditemmask`)** : **Bure** = tous (dont *Vitesse L3* `+2 atq/rd`) · **Légère** = autorise *Vitesse L1–L2* (`+1 atq/rd`), *Talent*, *Suppression/Destruction*, *Terreur/Horreur/Insanité*, *Cri*, *Écrasement* + interm./lourde (bloque *Vitesse L3*, *Armure de Force*, *Stase*, *Tempête*, *Mise à mort*, *Absorption de vie* ; **aucune exception Force-friendly** sur Ubese / Zeison Sha) · **Interm.** = *Guérison/Soins*, *Revitalisation*, *Barrière* (`RD 2/4/6`), *Résist. Énergie* (`RD 2/4/6`), *Peste*, *Poussée/Tourbillon/Vague*, *Méditation*, *Destruction droïde*, *Subterfuge/Confusion*, *Spectre*, *Grâce LS* + lourde · **Lourde** = *Corps de Force*, *Lancer de sabre*, *Résist./Imm. Force*, *Absorption*, *Parade/Renvoi*, *Contrôle respiration* et 5 ultimes de prestige.
 - ***Condition physique I–III*** : conservé vanilla (`+1/+2/+3` sauvegardes).

@@ -19,7 +19,7 @@
 | Power | Max Armor | FP Cost (T1/T2/T3) | Changes from Vanilla |
 | :--- | :---: | :---: | :--- |
 | **Force Aura / Shield / Armor** | Robes only | `15 / 25 / 35` | Effects unchanged (`+2 / +4 / +6` Defense & saves, 20 s). FP cost updated. |
-| **Force Barrier** *(I / II / III)* | **Medium Armor** | `15 / 25 / 35` | Physical DR adjusted to **`4 / 8 / 12`** (self only, **60 s** at all tiers) and now usable in **Medium armor**. |
+| **Force Barrier** *(I / II / III)* | **Medium Armor** | `15 / 25 / 35` | Physical DR adjusted to **`2 / 4 / 6`** (self only, **60 s** at all tiers) and now usable in **Medium armor**. |
 | **Force / Knight / Master Valor** | **Light Armor** | `15 / 30 / 45` | Bonus adjusted to **`+2 / +3 / +4`** to all 6 attributes (party) + Poison immunity at T2/T3. Now usable in **Light armor**. |
 | **Cure / Heal / Master Heal** | Medium Armor | `20 / 35 / 50` | Effects unchanged. FP cost updated. |
 | **Revitalize** *(I / II / III)* | Medium Armor | `35 / 50 / 65` | **Buffed:** revives with **`10%`** VP (nearest ally at T1), **`20%`** VP (2 nearest at T2), **`30%`** VP (entire party at T3). |
@@ -34,8 +34,8 @@
 | :--- | :---: | :---: | :--- |
 | **Affect Mind / Dominate Mind** | Heavy Armor | `0` | Unchanged (dialogue options). |
 | **Battle Meditation** *(I / II / III)* | Medium Armor | `25 / 35 / 50` | **Scales with Charisma:**<br>• **T1:** party **`+ CHA mod`** (Atk, Dmg, Will + VP regen, uncapped).<br>• **T2:** adds **`- CHA mod`** penalty to enemies within 10 m *(Will negates)*.<br>• **T3:** **`+2`** extra to both bonus and penalty, radius **15 m** *(Will negates)*. |
-| **Burst / Knight / Master Speed** | Robes only | `15 / 30 / 45` | Effects unchanged (`+2/+4/+4` AC and `0/+1/+2` attacks/round). FP cost updated. |
-| **Energy Resistance** *(I / II / III)* | **Medium Armor** | `15 / 25 / 35` | Aligned with *Force Barrier*: **DR `4 / 8 / 12`** (energy, sonic, fire, cold, electrical), **self only**, **60 s**. No longer party-wide or Poison-immune. |
+| **Burst / Knight / Master Speed** | **Light Armor (T1–T2)** / Robes only (T3) | `15 / 30 / 45` | Effects unchanged (`+2/+4/+4` AC and `0/+1/+2` attacks/round). **T1–T2 allowed up to Light armor** (`+1 atk/rd`); **T3 Robes only** (`+2 atk/rd`). FP cost updated. |
+| **Energy Resistance** *(I / II / III)* | **Medium Armor** | `15 / 25 / 35` | Aligned with *Force Barrier*: **DR `2 / 4 / 6`** (energy, sonic, fire, cold, electrical), **self only**, **60 s**. No longer party-wide or Poison-immune. |
 | **Force Body** *(I / II / III)* | Heavy Armor | `0` | **Buffed:** in addition to paying 50/40/30% of power costs with VP, adds **`+2 / +4 / +6` to the DC** of armor-compatible powers! |
 | **Force Deflection / Redirection** | Heavy Armor | `0` | **Buffed:** in addition to deflecting/redirecting blaster fire unarmed, grants **`+2 / +4` Defense against ranged attacks**. |
 | **Force Push / Whirlwind / Wave** | Medium Armor | `15 / 25 / 40` | • **T2 (*Whirlwind*, single target):** a successful Reflex save now still deals **half damage immediately** (`1 × Lvl`) instead of negating everything.<br>• **T3 (*Force Wave*):** transformed into an **AoE Whirlwind (6 m radius, 12 s)** dealing `1/3 Lvl` every 2 s *(total `2 × Lvl`; Reflex save = half immediate damage and not lifted)*. |

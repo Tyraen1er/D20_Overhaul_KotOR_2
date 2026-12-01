@@ -20,7 +20,7 @@
    - **Garde CP1252** : les chaînes anglaises de `append_en.tlk` passent par `sanitize_tlk` (importé de `build_overhaul.py`) afin qu'aucun caractère hors Windows-1252 (`≤`, `≥`, `→`) n'apparaisse en `?` en jeu.
    - Miniature de présentation : `docs/assets/D20 Overhaul Thumbnail.jpg`.
 3. **Double contrôle final obligatoire avant publication** :
-   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : `222 PASSED, 0 FAILED`).
+   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : `226 PASSED, 0 FAILED`).
    - Exécuter `.\.venv\Scripts\python.exe tools\verify_coherence.py` (porte de sortie transverse détenue par `Distribution`, code de sortie `1` en cas d'échec ; état actuel : `48 PASSED, 0 FAILED`) : vérifie la parité des 12 paires CSV FR/EN, l'encodage CP1252 des descriptions `.uti` EN, la présence des noms de Spé Carac dans les guides, la fraîcheur des 2 PDF et de l'archive `dist/` (y compris les 18 `.tga`), et l'intégrité des liens Markdown relatifs.
 
 ## Dépendances de packaging

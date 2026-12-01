@@ -13,8 +13,8 @@ In vanilla KotOR 2, wearing armor as a Jedi was almost always a trap: it blocked
 | Category | Base AC *(before → after)* | Max DEX *(before → after)* | Native DR *(Physical & Energy)* | Workbench Upgrade Slots | Allowed Force Powers |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Robes & Clothing** *(Unarmored)* | `0` *(unchanged)* | Unlimited *(except restrictive robes +5)* | **0** | None *(0 slots)* | **All powers** *(defense relies on temporary buffs: Force Armor, Speed, Valor)* |
-| **Light Armor** | `4–5` → **`4–5`** | `+4/+5` → **`+14 to +16`** | **0** | **1 slot**: Light Underlay only *(15 pieces)* | Light-compatible powers *(blocks Speed, Force Armor, Stasis, Storm, Kill, Drain Life)* |
-| **Medium Armor** | `6–7` → **`6–7`** | `+2/+3` → **`+3 to +4`** | **DR `2/-`** | **2 slots**: Full Underlay *(same as Heavy)* + **exclusive reinforced Overlay** *(30 pieces)* | Medium-compatible powers *(Heal, Revitalize, Barrier, Energy Resistance, Plague, Push/Wave, Battle Meditation, Enlightenment…)* |
+| **Light Armor** | `4–5` → **`5–6`** | `+4/+5` → **`+8 to +10`** | **0** | **1 slot**: Light Underlay only *(15 pieces)* | Light-compatible powers *(allows **Speed T1–T2** [`+1 atk/rd`] & Valor; blocks Speed T3, Force Armor, Stasis, Storm, Kill, Drain Life)* |
+| **Medium Armor** | `6–7` → **`7–8`** | `+2/+3` → **`+4 to +5`** | **DR `2/-`** | **2 slots**: Full Underlay *(same as Heavy)* + **exclusive reinforced Overlay** *(30 pieces)* | Medium-compatible powers *(Heal, Revitalize, Barrier, Energy Resistance, Plague, Push/Wave, Battle Meditation, Enlightenment…)* |
 | **Heavy Armor** | `8–9` → **`10–11`** | `0/+1` → **`+0 to +1`** | **DR `4/-`** | **1 slot**: Full Underlay *(30 pieces)* | Heavy-compatible powers *(Force Body, Throw Lightsaber, Force Resistance, Drain Force, Deflection, Prestige Ultimates)* |
 
 > **Free Starting Armor Proficiencies (Level 1):** Jedi classes now start with armor proficiencies automatically — **Jedi Guardian** (*Light, Medium, and Heavy*), **Jedi Sentinel** (*Light and Medium*), and **Jedi Consular** (*Light*).
@@ -45,30 +45,30 @@ Each armor category now has its own **3-tier feat tree** (Levels 1, 8, and 15). 
 
 | Tier | Prerequisites | Effect |
 | :---: | :--- | :--- |
-| **Ballistic Evasion I** | Lvl 1+, Light Armor Proficiency | **`+10%` evasion**, **`+1 AC`** |
-| **Ballistic Evasion II** | Lvl 8+, Tier I, Guardian / Sentinel / prestiges *(or Soldier/Scout/Scoundrel)* | **`+20%` evasion**, **`+2 AC`** |
-| **Ballistic Evasion III** | Lvl 15+, Tier II, Weapon Master / Marauder / Watchman / Assassin *(or Soldier/Scout/Scoundrel Lvl 15+; Visas Lvl 15+)* | **`+30%` evasion**, **`+3 AC`** |
+| **Ballistic Evasion I** | Lvl 1+, Light Armor Proficiency | **`+10%` evasion**, **`+2 AC`** |
+| **Ballistic Evasion II** | Lvl 8+, Tier I, Guardian / Sentinel / prestiges *(or Soldier/Scout/Scoundrel)* | **`+20%` evasion**, **`+3 AC`** |
+| **Ballistic Evasion III** | Lvl 15+, Tier II, Weapon Master / Marauder / Watchman / Assassin *(or Soldier/Scout/Scoundrel Lvl 15+; Visas Lvl 15+)* | **`+25%` evasion**, **`+4 AC`** |
 
 ### 2. Tactical Armor *(Medium Armor — Shields & Stealth)*
 *Ideal for engineers, hybrids, and stealth builds: supercharges energy shields and enables belt-free stealth in Medium armor.*
 
 | Tier | Prerequisites | Effect |
 | :---: | :--- | :--- |
-| **Tactical Armor I** | Lvl 1+, Medium Armor Proficiency | **`DR 3/-`**, **`+1 AC`**, **shield duration `+100%`**, **stealth without a stealth belt** *(while in Medium armor)* |
-| **Tactical Armor II** | Lvl 8+, Tier I, Sentinel / Watchman / Assassin *(or Scout/Scoundrel/Tech Specialist)* | **`DR 4/-`**, **`+2 AC`**, **shield absorption doubled (`×2`)**, grants **Stealth Run** *(while in Medium armor)* |
-| **Tactical Armor III** | Lvl 15+, Tier II, Watchman / Assassin *(or Scout/Scoundrel/Tech Specialist Lvl 15+; Visas Lvl 15+)* | **`DR 5/-`**, **`+3 AC`**, **shield absorption tripled (`×3`)** |
+| **Tactical Armor I** | Lvl 1+, Medium Armor Proficiency | **`DR 1/-`**, **`+1 AC`**, **shield duration `+100%`**, **stealth without a stealth belt** *(while in Medium armor)* |
+| **Tactical Armor II** | Lvl 8+, Tier I, Sentinel / Watchman / Assassin *(or Scout/Scoundrel/Tech Specialist)* | **`DR 2/-`**, **`+2 AC`**, **shield absorption `+50%` (`×1.5`)**, grants **Stealth Run** *(while in Medium armor)* |
+| **Tactical Armor III** | Lvl 15+, Tier II, Watchman / Assassin *(or Scout/Scoundrel/Tech Specialist Lvl 15+; Visas Lvl 15+)* | **`DR 3/-`**, **`+3 AC`**, **shield absorption doubled (`×2`)** |
 
 ### 3. Juggernaut *(Heavy Armor — Pure Tank)*
 *Ideal for frontline bruisers who want to shrug off punishment.*
 
 | Tier | Prerequisites | Effect |
 | :---: | :--- | :--- |
-| **Juggernaut I** | Lvl 1+, Heavy Armor Proficiency | **`DR 3/-`**, **`+10%` immunity to all damage** |
-| **Juggernaut II** | Lvl 8+, Tier I, Guardian / Weapon Master / Marauder *(or Soldier)* | **`DR 4/-`**, **`+20%` immunity to all damage** |
-| **Juggernaut III** | Lvl 15+, Tier II, Weapon Master / Marauder *(or Soldier Lvl 15+)* | **`DR 5/-`**, **`+30%` immunity to all damage** |
+| **Juggernaut I** | Lvl 1+, Heavy Armor Proficiency | **`DR 1/-`**, **`+5%` immunity to all damage** |
+| **Juggernaut II** | Lvl 8+, Tier I, Guardian / Weapon Master / Marauder *(or Soldier)* | **`DR 2/-`**, **`+10%` immunity to all damage** |
+| **Juggernaut III** | Lvl 15+, Tier II, Weapon Master / Marauder *(or Soldier Lvl 15+)* | **`DR 3/-`**, **`+15%` immunity to all damage** |
 
 > **How much can a Juggernaut soak?**
-> Combining native Heavy Armor DR (`4/-`), *Juggernaut III* (`5/-`), and *Improved Toughness* (`2/-`) gives **`DR 11/-` + `30%` immunity to all damage** (with no artificial cap on gear resistances). Against squads of regular enemies, you become virtually indestructible!
+> Combining native Heavy Armor DR (`4/-`), *Juggernaut III* (`3/-`), and *Improved Toughness* (`2/-`) gives **`DR 9/-` + `15%` immunity to all damage** (with no artificial cap on gear resistances). Against squads of regular enemies, you become virtually indestructible!
 
 ---
 

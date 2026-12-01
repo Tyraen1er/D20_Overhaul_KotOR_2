@@ -8,7 +8,7 @@ Toutes les commandes s'exécutent depuis la racine du projet avec `.venv\Scripts
 2. `tools/build_items.py` (+ `tools/weapon_taxonomy.py`) : génère les `.uti` rééquilibrés (équipements, armes avec mention FR/EN de famille de spécialisation et de tenue, 226 améliorations, 90 cristaux de l'Exilé, 69 jumeaux 1M `ov1m_*.uti` + `gamorrean_swap_map.json`) et le système d'Adaptateur Gamorréen (`ov_gam_adapt.uti`, `ov_gam_term.utp`, `ov_gam_conv.dlg`).
 3. `tools/build_scripts.py` : génère et compile les scripts NWScript (`ov_inc_core.nss`, `ov_inc_powers.nss`, `ov_inc_gamswap.nss`, scan tactique 0 PF PJ uniquement `ov_scan_use.ncs` + wrapper 4 lignes `ov_scan_msg.ncs` / `src/ov_scan_msg_tsl.nss` pour `[CompileList]` TSLPatcher, wrappers `k_def_*`/`k_hen_*`, `k_sp1_generic.ncs`, `k_sup_bands.ncs`, `k_sup_grenade.ncs`, `a_q_cryst_change.ncs`) via `nwnnsscomp.exe` dans `mods/overhaul/_compile_stage/`.
 4. `tools/build_enemies.py` : applique l'habillage et les profils aux templates `.utc` ennemis.
-5. `tools/verify_overhaul.py` : exécute les 222 tests de non-régression (affiche `ALL CHECKS PASSED 100%!`, code de sortie `0` si tout passe, `1` en cas d'échec).
+5. `tools/verify_overhaul.py` : exécute les 226 tests de non-régression (affiche `ALL CHECKS PASSED 100%!`, code de sortie `0` si tout passe, `1` en cas d'échec).
 6. `tools/install_to_game.py` : déploie dans le dossier Steam local pour test en jeu rapide.
 
 ## Références techniques essentielles (`documentation/`)

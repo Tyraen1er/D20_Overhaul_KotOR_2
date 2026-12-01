@@ -1,16 +1,16 @@
 # Handoff — Équilibrage
 
-## Session du 2026-11-28/29 — 2 audits, harmonisation craft livrée + 3 nouveaux outils d'audit créés
+## Session du 2026-12-01 — Variante C3 (Armures CA/DEX, dons d'armure & pouvoirs) validée, appliquée côté `Equilibrage` et transmise à `Organisateur`
 
-1. **Rapport Late Game sur les 3 actifs de combat** ([`content/rapport_actifs_combat_late_2026-11-28.md`](content/rapport_actifs_combat_late_2026-11-28.md)) :
-   - Rééquilibrage réussi en Bure + Vitesse sur 1M/2M (0–8 %) et synergies contrôle (*Impact* / *Tir Tactique*). Déséquilibres restants : *Déluge* en Armure 1M/2M (`+37–56 %`), *Puissance* en 2A/Double mêlée (`+14–52 %`), pic *Fusil disrupteur ×4 + Bure/Vit3* (`261,1 DPR`, TTK `2,5 rds`).
-2. **Audit et harmonisation économique des armes craftables** ([`content/audit_prix_armes_craftables_2026-11-29.md`](content/audit_prix_armes_craftables_2026-11-29.md)) — **terminé** :
-   - Grille appliquée dans `csv/fr/Kotor 2 - rééquilibrage - Craft.csv` ; `Mod-Moteur` a corrigé `uti.additional_cost` → `uti.add_cost`, harmonisé les 13 armes de base (et jumeaux `ov1m_*.uti`), vérifié (`192 PASSED, 0 FAILED`) et notifié `Distribution` via `nests/Distribution/inbox.md`.
-3. **3 nouveaux outils d'audit d'équilibrage créés et testés** (consignés dans `documentation.md`) :
-   - `tools/actives_audit.py` : comparateur 3 actifs × 27 scénarios × phases + sensibilité CA/RD, alertes dominances `> 25 %` et `TTK < 4` rds.
-   - `tools/force_audit.py` : simulation pouvoirs de Force (SR, saves, DPR/TTK avec *Éveil de Force*, autonomie PF) face aux familles d'ennemis.
-   - `tools/economy_audit.py` : audit Établi (28 armes + courbes upgrades par palier), Laboratoire (médipacs, implants, stims, mines, grenades) et 643 `.uti` d'`Override/` (détection `AddCost > 1,5× Cost` et outliers).
-4. **Rapport transmis à `Organisateur` & périmètre officialisé** : `Organisateur` valide le maintien dans `Equilibrage` (pas de 9e nid) et a actualisé son inventaire `tools/`. Avec accord utilisateur, `intent.md` (`Working rules`) a été mis à jour pour inclure `actives_audit.py`, `force_audit.py` et `economy_audit.py`.
-5. **Avis game design (« scanner d'ennemis ») & renommage des 3 Spé Carac (Étape 2/4)** :
-   - Avis remis à `Retours-Utilisateurs` : recommandation d'un pouvoir gratuit HUD (`0 PF`, toutes armures/compagnons) avec sélection tactique chiffrée (PV, CA, catégorie d'armure, RD/résistances/esquive, SR, Vig/Réf/Vol, immunités clés).
-   - Renommage appliqué dans `documentation/classes_dons_et_pouvoirs.md`, `documentation/contrat_mathematique.md`, `tools/dpr_data.json` (labels + alias FR/EN + compatibilité anciens alias), `tools/dpr_check.py` et `tools/dpr_review.py` : *Résilience Zabrak* (`CON`), *Sérénité Ithorienne* (`SAG`), *Grâce twi'lek* (`CHA`). `tools/dpr_check.py --selftest` + `dpr_review.py --phase late` validés.
+- **Fait (validé par l'utilisateur)** :
+  1. Projet en attente #1 (Armures CA + DEX, cas Jal Shey `4/+16`) traité, simulé ([`content/audit_armures_ca_dex_2026-12-01.md`](content/audit_armures_ca_dex_2026-12-01.md), [`content/proposition_option_c_armures_2026-12-01.md`](content/proposition_option_c_armures_2026-12-01.md)) et retiré de `choices.md`.
+  2. **Variante C3 appliquée dans le périmètre `Equilibrage`** :
+     - `csv/fr/Kotor 2 - rééquilibrage - Armures.csv` : Légère `5/+10` & `6/+8`, Intermédiaire `7/+5` & `8/+4`, Lourde `10/+1` & `11/+0`.
+     - `csv/fr/Kotor 2 - rééquilibrage - WIP Feats.csv` : *Esquive Balistique* `+2/+3/+4 CA` & `10/20/25 %`, *Armure Tactique* `RD 1/2/3` & boucliers `×1/×1,5/×2`, *Juggernaut* `RD 1/2/3` & `5/10/15 %` immunité.
+     - `csv/fr/Kotor 2 - rééquilibrage - Spé Pouvoirs.csv` : *Vitesse* L1–L2 autorisée en Armure légère (`+1 atq/rd`) et L3 Bure uniquement (`+2 atq/rd`) ; *Barrière* & *Résist. Énergie* `RD 2/4/6`.
+     - `tools/dpr_data.json` & `tools/dpr_check.py` mis à jour (`--selftest` **OK**).
+     - `documentation/equipement_etabli_et_armures.md` & `classes_dons_et_pouvoirs.md` mis à jour.
+  3. **Transmis à `Organisateur`** via Trieste (`send_message`) pour coordination de `Rédacteur-en-chef`, `Mod-Moteur` et `Distribution`.
+- **Reste dans `choices.md` (`Projects on hold`)** :
+  - Projet #2 : créer plus de variantes d'armures pour tous les builds (LS/DS, 6 caracs) en respectant le lore.
+  - Projet #3 : vérifier l'équilibrage loot/achat (cas *Armure de conseiller Jal Shey* trouvée sur Péragus).

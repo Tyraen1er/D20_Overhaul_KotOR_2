@@ -12,13 +12,13 @@ R1 : +2 Défense et sauvegardes, 20 s R2 : +4 Défense et sauvegardes, 20 s (Niv
 "Force Barrier / Improved / Master (LS)
 Barrière de Force / améliorée / de maître",Armure intermédiaire,15 / 25 / 35,"L1 : RD 4 physique (tranchant, contondant, perforant), 30 s (Niv. 6)
 L2 : RD 8 physique, 45 s (Niv. 9)
-L3 : RD 15 physique, 60 s (Niv. 15)","RD 4 / 8 / 12 physique (personnel, 60 s)",Power selection,,"[Mod D20-Overhaul]
+L3 : RD 15 physique, 60 s (Niv. 15)","RD 2 / 4 / 6 physique (personnel, 60 s)",Power selection,,"[Mod D20-Overhaul]
 Armure maximale : Armure intermédiaire
 Coût en Points de Force : 15 / 25 / 35
 
 Une barrière cinétique dense absorbe une partie de l'énergie des chocs et des lames dirigés contre le lanceur.
 
-RD 4 / 8 / 12 physique (personnel, 60 s)"
+RD 2 / 4 / 6 physique (personnel, 60 s)"
 "Force Valor / Knight Valor / Master Valor (LS)
 Talent de Force / Talent de chevalier / Talent de maître",Armure légère,15 / 30 / 45,"L1 : +2 caracs physiques et sauvegardes, groupe, 20 s
 L2 : +3 et immunité Poison, groupe, 20 s (Niv. 9)
@@ -120,10 +120,10 @@ Art rare de coordination mentale qui galvanise la précision et le moral des all
 
 R1 : groupe +mod. CHA (Atq, Dég, Vol + régén. PV, non plafonné) ; R2 : ajoute malus ennemis -mod. CHA à 10 m (Volonté annule) ; R3 : +2 au bonus et au malus, portée 15 m (Volonté annule)"
 "Burst of Speed / Knight Speed / Master Speed (neutre)
-Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Armure interdite,15 / 30 / 45,"L1 : vitesse de déplacement ×2, +2 Défense, 36 s
+Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Armure légère (L1–L2) / Armure interdite (L3),15 / 30 / 45,"L1 : vitesse de déplacement ×2, +2 Défense, 36 s
 L2 : +4 Défense et +1 attaque/round (Niv. 9)
-L3 : +4 Défense et +2 attaques/round (Niv. 15)",,Power selection,,"[Mod D20-Overhaul]
-Armure maximale : Bure uniquement
+L3 : +4 Défense et +2 attaques/round (Niv. 15)","L1–L2 autorisés jusqu'en Armure légère (+1 atq/round) ; L3 réservé à la Bure uniquement (+2 atq/round)",Power selection,,"[Mod D20-Overhaul]
+Armure maximale : Armure légère (L1–L2) / Bure uniquement (L3)
 Coût en Points de Force : 15 / 30 / 45
 
 La Force accélère les réflexes et la vélocité du Jedi bien au-delà des limites biologiques normales.
@@ -132,13 +132,13 @@ R1 : vitesse de déplacement ×2, +2 Défense, 36 s R2 : +4 Défense et +1 attaq
 "Energy Resistance / Improved / Master (neutre)
 Résistance à l'énergie / améliorée / de maître",Armure intermédiaire,15 / 25 / 35,"L1 : RD 6 (énergie, sonique, feu, froid, électricité), 120 s
 L2 : RD 12 (Niv. 9)
-L3 : RD 20, tout le groupe (Niv. 17)","RD 4 / 8 / 12 (personnel, 60 s ; plus d'effet groupe ni d'immunité Poison)",Power selection,,"[Mod D20-Overhaul]
+L3 : RD 20, tout le groupe (Niv. 17)","RD 2 / 4 / 6 (personnel, 60 s ; plus d'effet groupe ni d'immunité Poison)",Power selection,,"[Mod D20-Overhaul]
 Armure maximale : Armure intermédiaire
 Coût en Points de Force : 15 / 25 / 35
 
 Un voile énergétique dissipe la chaleur, le froid, les décharges de blaster et les ondes soniques.
 
-RD 4 / 8 / 12 (personnel, 60 s ; plus d'effet groupe ni d'immunité Poison)"
+RD 2 / 4 / 6 (personnel, 60 s ; plus d'effet groupe ni d'immunité Poison)"
 "Force Body / Improved / Master (neutre)
 Corps de Force / amélioré / de maître",Armure lourde,0,"L1 : coûts payés 50 % PF / 50 % PV, 30 s
 L2 : 40 % / 40 % (Niv. 9)

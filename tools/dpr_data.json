@@ -1095,14 +1095,14 @@
         "max": 3,
         "armor_req": "lourde",
         "rd_by_rank": {
-          "1": 3,
-          "2": 4,
-          "3": 5
+          "1": 1,
+          "2": 2,
+          "3": 3
         },
         "immunity_by_rank": {
-          "1": 0.1,
-          "2": 0.2,
-          "3": 0.3
+          "1": 0.05,
+          "2": 0.1,
+          "3": 0.15
         },
         "aliases": [
           "juggernaut",
@@ -1116,9 +1116,9 @@
         "max": 3,
         "armor_req": "moyenne",
         "rd_by_rank": {
-          "1": 3,
-          "2": 4,
-          "3": 5
+          "1": 1,
+          "2": 2,
+          "3": 3
         },
         "ac_by_rank": {
           "1": 1,
@@ -1127,8 +1127,8 @@
         },
         "shield_mult_by_rank": {
           "1": 1.0,
-          "2": 2.0,
-          "3": 3.0
+          "2": 1.5,
+          "3": 2.0
         },
         "aliases": [
           "armure tactique",
@@ -1145,14 +1145,14 @@
         "max": 3,
         "armor_req": "legere",
         "ac_by_rank": {
-          "1": 1,
-          "2": 2,
-          "3": 3
+          "1": 2,
+          "2": 3,
+          "3": 4
         },
         "dodge_by_rank": {
           "1": 0.1,
           "2": 0.2,
-          "3": 0.3
+          "3": 0.25
         },
         "aliases": [
           "esquive ballistique",
@@ -1310,8 +1310,8 @@
       }
     },
     "legere": {
-      "base_ac": 4,
-      "max_dex": 16,
+      "base_ac": 5,
+      "max_dex": 10,
       "native_rd": 0,
       "slots": 1,
       "slot_type": "underlay (ulvl 1)",
@@ -1342,8 +1342,8 @@
       }
     },
     "moyenne": {
-      "base_ac": 6,
-      "max_dex": 4,
+      "base_ac": 7,
+      "max_dex": 5,
       "native_rd": 2,
       "slots": 2,
       "slot_type": "underlay (ulvl 2) + overlay exclusif (ulvl 6)",
@@ -1417,7 +1417,12 @@
   "force_buffs": {
     "vitesse": {
       "label": "Vitesse (Burst/Knight/Master Speed)",
-      "armor_max": "sans",
+      "armor_max": "legere",
+      "armor_max_by_rank": {
+        "1": "legere",
+        "2": "legere",
+        "3": "sans"
+      },
       "csv_key": "Burst of Speed",
       "aliases": [
         "burst of speed",
@@ -1467,9 +1472,9 @@
         "barriere"
       ],
       "rd_by_rank": {
-        "1": 4,
-        "2": 8,
-        "3": 12
+        "1": 2,
+        "2": 4,
+        "3": 6
       },
       "dmg_types": [
         "physique (tranchant, contondant, perforant)"
@@ -1486,9 +1491,9 @@
         "resistance energy"
       ],
       "rd_by_rank": {
-        "1": 4,
-        "2": 8,
-        "3": 12
+        "1": 2,
+        "2": 4,
+        "3": 6
       },
       "dmg_types": [
         "énergie, sonique, feu, froid, électricité"

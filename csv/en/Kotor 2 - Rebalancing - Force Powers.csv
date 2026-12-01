@@ -12,13 +12,13 @@ R1: +2 Defense and saves, 20 s R2: +4 Defense and saves, 20 s (Lvl 6) R3: +6 Def
 "Force Barrier / Improved / Master (LS)
 Barrière de Force / améliorée / de maître",Medium Armor,15 / 25 / 35,"R1: Physical DR 4 (slashing, bludgeoning, piercing), 30 s (Lvl 6)
 R2: Physical DR 8, 45 s (Lvl 9)
-R3: Physical DR 15, 60 s (Lvl 15)","Physical DR 4 / 8 / 12 (self only, 60 s)",Power selection,,"[Mod D20-Overhaul]
+R3: Physical DR 15, 60 s (Lvl 15)","Physical DR 2 / 4 / 6 (self only, 60 s)",Power selection,,"[Mod D20-Overhaul]
 Max Armor: Medium Armor
 Force Point Cost: 15 / 25 / 35
 
 A dense kinetic barrier absorbs part of the energy of the impacts and blades directed against the caster.
 
-Physical DR 4 / 8 / 12 (self only, 60 s)"
+Physical DR 2 / 4 / 6 (self only, 60 s)"
 "Force Valor / Knight Valor / Master Valor (LS)
 Talent de Force / Talent de chevalier / Talent de maître",Light Armor,15 / 30 / 45,"R1: +2 physical attributes and saves, party, 20 s
 R2: +3 and Poison immunity, party, 20 s (Lvl 9)
@@ -120,10 +120,10 @@ A rare art of mental coordination that galvanizes allies' precision and morale w
 
 R1: party +CHA mod (Atk, Dmg, Will + VP regen, uncapped) ; R2: adds a -CHA mod penalty to enemies within 10 m (Will negates) ; R3: +2 to both the bonus and the penalty, 15 m range (Will negates)"
 "Burst of Speed / Knight Speed / Master Speed (neutre)
-Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Robes only,15 / 30 / 45,"R1: movement speed ×2, +2 Defense, 36 s
+Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Light Armor (R1–R2) / Robes only (R3),15 / 30 / 45,"R1: movement speed ×2, +2 Defense, 36 s
 R2: +4 Defense and +1 attack/round (Lvl 9)
-R3: +4 Defense and +2 attacks/round (Lvl 15)",,Power selection,,"[Mod D20-Overhaul]
-Max Armor: Robes only
+R3: +4 Defense and +2 attacks/round (Lvl 15)","R1–R2 allowed up to Light Armor (+1 attack/round) ; R3 Robes only (+2 attacks/round)",Power selection,,"[Mod D20-Overhaul]
+Max Armor: Light Armor (R1–R2) / Robes only (R3)
 Force Point Cost: 15 / 30 / 45
 
 The Force quickens the Jedi's reflexes and speed far beyond normal biological limits.
@@ -132,13 +132,13 @@ R1: movement speed ×2, +2 Defense, 36 s R2: +4 Defense and +1 attack/round (Lvl
 "Energy Resistance / Improved / Master (neutre)
 Résistance à l'énergie / améliorée / de maître",Medium Armor,15 / 25 / 35,"R1: DR 6 (energy, sonic, fire, cold, electrical), 120 s
 R2: DR 12 (Lvl 9)
-R3: DR 20, entire party (Lvl 17)","DR 4 / 8 / 12 (self only, 60 s ; no more party effect or Poison immunity)",Power selection,,"[Mod D20-Overhaul]
+R3: DR 20, entire party (Lvl 17)","DR 2 / 4 / 6 (self only, 60 s ; no more party effect or Poison immunity)",Power selection,,"[Mod D20-Overhaul]
 Max Armor: Medium Armor
 Force Point Cost: 15 / 25 / 35
 
 An energy veil dissipates heat, cold, blaster discharges, and sonic waves.
 
-DR 4 / 8 / 12 (self only, 60 s ; no more party effect or Poison immunity)"
+DR 2 / 4 / 6 (self only, 60 s ; no more party effect or Poison immunity)"
 "Force Body / Improved / Master (neutre)
 Corps de Force / amélioré / de maître",Heavy Armor,0,"R1: costs paid 50% FP / 50% VP, 30 s
 R2: 40% / 40% (Lvl 9)

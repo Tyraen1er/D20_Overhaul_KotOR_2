@@ -324,8 +324,18 @@ def resolve_buffs(data: Data, buff_ranks: dict[str, int], armor_tier: str,
     src = []
     if buff_ranks.get("vitesse"):
         if buff_allowed(data, "vitesse", armor_tier):
-            vit_rank = min(buff_ranks["vitesse"], max_r)
-            src.append(f"Vitesse {vit_rank}")
+            vit_req = min(buff_ranks["vitesse"], max_r)
+            amap = fb["vitesse"].get("armor_max_by_rank", {})
+            vit_cap = max(
+                (int(rk) for rk in range(1, vit_req + 1)
+                 if TIER_ORDER[armor_tier] <= TIER_ORDER[amap.get(str(rk), fb["vitesse"]["armor_max"])]),
+                default=0,
+            )
+            if vit_cap > 0:
+                vit_rank = vit_cap
+                src.append(f"Vitesse {vit_rank}" + (" (plafonnée L2 sous légère)" if vit_cap < vit_req else ""))
+            else:
+                blocked.append(f"Vitesse (armure max : {fb['vitesse']['armor_max']})")
         else:
             blocked.append(f"Vitesse (armure max : {fb['vitesse']['armor_max']})")
     if granted.get("vitesse"):
@@ -422,7 +432,14 @@ def resolve_buffs(data: Data, buff_ranks: dict[str, int], armor_tier: str,
         elif vit_att or vit_ac:
             attacks, speed_ac = vit_att, vit_ac
         elif buff_allowed(data, "vitesse", armor_tier):
-            attacks = phase["speed_attacks"]
+            amap = fb["vitesse"].get("armor_max_by_rank", {})
+            max_allowed_rank = max(
+                (rk for rk in (1, 2, 3)
+                 if TIER_ORDER[armor_tier] <= TIER_ORDER[amap.get(str(rk), fb["vitesse"]["armor_max"])]),
+                default=0,
+            )
+            max_att_for_armor = fb["vitesse"]["attacks_by_rank"].get(str(max_allowed_rank), 0) if max_allowed_rank else 0
+            attacks = min(phase["speed_attacks"], max_att_for_armor)
             impl_rank = "2" if attacks == 1 else "3"
             speed_ac = fb["vitesse"].get("ac_by_rank", {}).get(impl_rank, 0) if attacks > 0 else 0
             if attacks:
@@ -1813,11 +1830,15 @@ def selftest() -> None:
     assert _armor_tier_from_type("Armor Armd Flight Suit", "g_a_armrdfsuit") == "legere"
     ranks, unk = parse_buffs(data, "Vitesse 3, Talent de Force 2, Illumination, Stigmate de Force 3")
     assert ranks == {"vitesse": 3, "valor": 2, "illumination": 1, "fureur": 3} and not unk, (ranks, unk)
-    assert not buff_allowed(data, "vitesse", "legere")       # interdite sous armure
+    assert buff_allowed(data, "vitesse", "legere")           # C3 : Vitesse L1-L2 autorisée sous armure légère (+1 atq max)
+    assert not buff_allowed(data, "vitesse", "moyenne")      # bloquée à partir d'intermédiaire
     assert buff_allowed(data, "vitesse", "sans")
     assert buff_allowed(data, "valor", "legere")
     assert buff_allowed(data, "illumination", "moyenne")
     assert buff_allowed(data, "fureur", "lourde")            # Spé Pouvoirs.csv : Stigmate de Force = Armure lourde
+    # vitesse L3 sous armure légère -> plafonnée L2 (+1 atq, +4 CA)
+    r_leg_vit = resolve_buffs(data, {"vitesse": 3}, "legere", data.phases["late"], "auto")
+    assert r_leg_vit["attacks"] == 1 and r_leg_vit["speed_ac"] == 4 and not r_leg_vit["blocked"], r_leg_vit
     # vitesse bloquée par armure lourde → 0 attaque bonus, talent bloqué
     r = resolve_buffs(data, {"vitesse": 3, "valor": 3}, "lourde", data.phases["late"], "auto")
     assert r["attacks"] == 0 and r["mod_all"] == 0 and len(r["blocked"]) == 2, r
@@ -1832,44 +1853,44 @@ def selftest() -> None:
     # Stigmate de Force en armure lourde → +1 atq, +3 FOR, +3 DEX
     r3 = resolve_buffs(data, {"fureur": 3}, "lourde", data.phases["late"], "auto")
     assert r3["attacks"] == 1 and r3["for_add"] == 3 and r3["dex_add"] == 3 and r3["speed_ac"] == 0, r3
-    # Barrière de Force 3 (Armure moyenne) → RD 12
+    # Barrière de Force 3 (Armure moyenne, C3) → RD 6
     r_bar = resolve_buffs(data, {"barriere": 3}, "moyenne", data.phases["late"], "auto")
-    assert r_bar["barrier_rd"] == 12, r_bar
-    # Résistance à l'énergie (RD 4/8/12 énergie/feu/froid/sonique/électrique, ≤ intermédiaire)
+    assert r_bar["barrier_rd"] == 6, r_bar
+    # Résistance à l'énergie (C3 : RD 2/4/6 énergie/feu/froid/sonique/électrique, ≤ intermédiaire)
     ranks_res, unk_res = parse_buffs(data, "Résistance à l'énergie 3")
     assert ranks_res == {"resistance_energie": 3} and not unk_res, (ranks_res, unk_res)
     r_res = resolve_buffs(data, {"resistance_energie": 2}, "sans", data.phases["late"], "auto")
-    assert r_res["barrier_rd"] == 8 and not r_res["blocked"], r_res
+    assert r_res["barrier_rd"] == 4 and not r_res["blocked"], r_res
     # Barrière (physique) + Résistance (énergie) = types disjoints → seul le pouvoir
-    # du type du boss s'applique → max retenu (12 ici, pas 24)
+    # du type du boss s'applique → max retenu (6 ici, pas 12)
     r_both = resolve_buffs(data, {"barriere": 3, "resistance_energie": 3}, "sans", data.phases["late"], "auto")
-    assert r_both["barrier_rd"] == 12 and any("disjoints" in n for n in r_both["notes"]), r_both
+    assert r_both["barrier_rd"] == 6 and any("disjoints" in n for n in r_both["notes"]), r_both
     # --- arbres d'armures, règle de CA, spé carac défensives & TTD ------------
     e_late = data.enemies["late"]
     boss_late = Enemy("boss", e_late["hp"], e_late["defense"], e_late["rd"],
                       enemy_fort_save(data, 26), e_late["attack"], e_late["dmg_hit"], e_late["attacks"],
                       e_late["will_save"], e_late["ref_save"])
-    # Règle CA actée : (Légère+DEX) > Lourde >= (Intermédiaire+DEX)
+    # Règle CA actée (C3) : (Légère+DEX) > (Intermédiaire+DEX) >= Lourde
     a_l, a_m, a_h = data.raw["armor_stats"]["legere"], data.raw["armor_stats"]["moyenne"], data.raw["armor_stats"]["lourde"]
-    assert (a_l["base_ac"] + a_l["max_dex"]) > (a_h["base_ac"] + a_h["max_dex"]) >= (a_m["base_ac"] + a_m["max_dex"])
+    assert (a_l["base_ac"] + a_l["max_dex"]) > (a_m["base_ac"] + a_m["max_dex"]) >= (a_h["base_ac"] + a_h["max_dex"])
     assert a_h["native_rd"] > a_m["native_rd"] >= a_l["native_rd"]
     assert a_l["max_dex"] > a_m["max_dex"] > a_h["max_dex"]
     c_heavy = build_char(data, "late", "gardien", {}, "auto", armor_tier="lourde")
     f_jugg = parse_feats(data, "Juggernaut 3, Robustesse 2, Résilience Zabrak 1")
     r_jugg = evaluate(Config("lightsaber", None, "single", "none"), data, f_jugg, c_heavy, "late", boss_late, "mod", 0, 0.0)
-    assert r_jugg["player_rd"] == a_h["native_rd"] + a_h["upg_rd_by_phase"]["late"] + 5 + 2 + 3, r_jugg
-    assert abs(r_jugg["player_imm"] - (0.30 + a_h["upg_imm_by_phase"]["late"])) < 1e-9, r_jugg
+    assert r_jugg["player_rd"] == a_h["native_rd"] + a_h["upg_rd_by_phase"]["late"] + 3 + 2 + 3, r_jugg
+    assert abs(r_jugg["player_imm"] - (0.15 + a_h["upg_imm_by_phase"]["late"])) < 1e-9, r_jugg
     assert r_jugg["boss_ttd"] > 0, r_jugg
     c_light = build_char(data, "late", "sentinelle", {}, "auto", armor_tier="legere")
     f_peau = parse_feats(data, "Seconde Peau 3, Techniques Echanis 3")
     r_peau = evaluate(Config("lightsaber", None, "single", "none"), data, f_peau, c_light, "late", boss_late, "mod", 0, 0.0)
-    assert abs(r_peau["player_dodge"] - 0.30) < 1e-9, r_peau
-    # Echani III supprime le plafond DEX (+9 + 1 = +10) ; base_ac légère = 5, item_ac = 3, upg_ac = 2
-    assert r_peau["player_ac"] == 10 + 10 + a_l["base_ac"] + a_l["item_ac_by_phase"]["late"] + a_l["upg_ac_by_phase"]["late"] + (9 + 1) + 3, r_peau
+    assert abs(r_peau["player_dodge"] - 0.25) < 1e-9, r_peau
+    # Echani III supprime le plafond DEX (+9 + 1 = +10) ; base_ac légère = 5, item_ac = 2, upg_ac = 0, EsqBal III = +4
+    assert r_peau["player_ac"] == 10 + 10 + a_l["base_ac"] + a_l["item_ac_by_phase"]["late"] + a_l["upg_ac_by_phase"]["late"] + (9 + 1) + 4, r_peau
     c_med = build_char(data, "late", "sentinelle", {}, "auto", armor_tier="moyenne")
     f_med = parse_feats(data, "Armure Tactique 3")
     r_med = evaluate(Config("lightsaber", None, "single", "none"), data, f_med, c_med, "late", boss_late, "mod", 0, 0.0)
-    assert r_med["shield_hp"] == 300 and r_med["player_rd"] == 2 + a_m["upg_rd_by_phase"]["late"] + 5, r_med
+    assert r_med["shield_hp"] == 200 and r_med["player_rd"] == 2 + a_m["upg_rd_by_phase"]["late"] + 3, r_med
     print("selftest OK")
 
 

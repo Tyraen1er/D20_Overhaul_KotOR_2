@@ -43,6 +43,8 @@ expected_spells = [
     ("FORCE_POWER_DROID_DISABLE", "0x0030", "20"),
     ("FORCE_POWER_DROID_DESTROY", "0x0030", "35"),
     ("FORCE_POWER_LIGHTNING", "0x003f", "30"),
+    ("FORCE_POWER_SPEED_BURST", "0x003c", "15"),
+    ("FORCE_POWER_KNIGHT_SPEED", "0x003c", "30"),
     ("FORCE_POWER_SPEED_MASTERY", "0x003f", "45"),
     ("FORCE_POWER_MASS_STASIS", "0x003f", "50"),
     ("FORCE_POWER_RESIST_ENERGY_1", "0x0030", "15"),
@@ -191,15 +193,25 @@ check(r_vib3.get_string("drc_list") == "4" and r_vib3.get_string("drx_list") == 
 r_ass3 = ft.get_row(fids["MOD_SPEC_ASSAULT_3"])
 check(r_ass3.get_string("drc_list") == "1" and r_ass3.get_string("drx_list") == "4", "Ranged R3 allows drc, blocks drx")
 
-# forceshields.2da
+# forceshields.2da (Variante C3 : x1 / x1.25 / x1.5 / x1.875 / x2 / x2.5)
 fs = read_2da(OVR / "forceshields.2da")
 check(len(fs) == 126 and fs.get_row(6).get_string("amount") == "40"
       and fs.get_row(27).get_string("amount") == "50"
-      and fs.get_row(48).get_string("amount") == "80"
-      and fs.get_row(69).get_string("amount") == "100"
-      and fs.get_row(90).get_string("amount") == "120"
-      and fs.get_row(111).get_string("amount") == "150",
-      f"forceshields.2da 126 rows with exact x1/x1.25/x2/x2.5/x3/x3.75 amounts")
+      and fs.get_row(48).get_string("amount") == "60"
+      and fs.get_row(69).get_string("amount") == "75"
+      and fs.get_row(90).get_string("amount") == "80"
+      and fs.get_row(111).get_string("amount") == "100",
+      f"forceshields.2da 126 rows with exact C3 x1/x1.25/x1.5/x1.875/x2/x2.5 amounts")
+
+# baseitems.2da — Variante C3 (CA / Plafond DEX)
+bi_c3 = read_2da(OVR / "baseitems.2da")
+c3_armor_expected = {38: ("5", "10"), 102: ("5", "10"), 39: ("6", "8"), 98: ("6", "8"),
+                     40: ("7", "5"), 41: ("8", "4"), 42: ("10", "1"), 43: ("11", "0")}
+c3_armor_ok = all(
+    bi_c3.get_row(bi_id).get_string("baseac") == ac and bi_c3.get_row(bi_id).get_string("dexbonus") == dx
+    for bi_id, (ac, dx) in c3_armor_expected.items()
+)
+check(c3_armor_ok, "baseitems.2da C3 armor AC / max DEX grid (38/102: 5/+10, 39/98: 6/+8, 40: 7/+5, 41: 8/+4, 42: 10/+1, 43: 11/+0)")
 
 # =========================================================================
 # PASS 3 & SCRIPTS CHECKS
@@ -224,7 +236,14 @@ check("LocalNumber(oAtk, 29)" not in core_txt and ", 29)" not in core_txt, "No i
 check("Ov_PartyTick6s" in core_txt and "GetTimeSecond()" in core_txt and "SetLocalNumber(oPC, 16, nSlot)" in core_txt, "1x/6s clock-based party tick gate active (save/load safe)")
 check("Ov_HasPersonalCrystal" in core_txt and "GetItemHasItemProperty(oR, 62)" in core_txt, "Personal crystal checks prop 62 mounted")
 check("Ov_IsRobeOnlyPower" not in sp1_txt, "Broken Ov_IsRobeOnlyPower removed from k_sp1_generic")
-check("(nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC) ? 4" in pow_txt, "Energy Resistance L1/L2 inversion fixed")
+check("(nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC) ? 2 : ((nSpell == FORCE_POWER_RESIST_COLD_HEAT_ENERGY) ? 4 : 6)" in pow_txt
+      and "(nSpell == FORCE_POWER_FORCE_BARRIER) ? 2 : ((nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER) ? 4 : 6)" in pow_txt
+      and "GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) ? 6 : (GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) ? 4 : 2)" in pow_txt,
+      "Force Barrier & Energy Resistance C3 RD 2/4/6 (cast + Echo mirror)")
+check("nTotalAC += 4; nTotalDodge += 25;" in core_txt
+      and "nTotalAC += 3; nTotalRD += 3;" in core_txt
+      and "nTotalRD += 3; nTotalImm += 15;" in core_txt,
+      "C3 armor feat trees in ov_inc_core (Light +2/+3/+4 CA 10/20/25%, Med RD 1/2/3, Heavy RD 1/2/3 5/10/15%)")
 check("SHAPE_SPELLCONE" in pow_txt and "16.0" in pow_txt, "Lightning restored to 16m cone")
 check("DAMAGE_TYPE_ACID" in pow_txt, "Force Crush & Saber Throw L2 use Unstoppable (ACID)")
 check("nSpell == 185 || (nSpell >= 190 && nSpell <= 199)" in gr_txt, "Rocket/Dart +2 DC fixed in k_sup_grenade")

@@ -13,8 +13,8 @@ Le mod redéfinit **chaque type d'armure** autour d'un rôle précis, avec une *
 | Catégorie | CA de base *(avant → après)* | Plafond DEX *(avant → après)* | RD native *(Physique & Énergie)* | Emplacements à l'établi | Pouvoirs de Force autorisés |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | **Bures & Tenues** *(sans armure)* | `0` *(inchangé)* | Illimité *(sauf bures restrictives +5)* | **0** | Aucun *(0 emplacement)* | **Tous les pouvoirs** *(défense dépendant des buffs temporaires : Armure de Force, Vitesse, Talent)* |
-| **Armure Légère** | `4–5` → **`4–5`** | `+4/+5` → **`+14 à +16`** | **0** | **1 emplacement** : Sous-couche légère uniquement *(15 pièces)* | Pouvoirs autorisés en légère *(bloque Vitesse, Armure de Force, Stase, Tempête, Mise à mort, Absorption de vie)* |
-| **Armure Intermédiaire** | `6–7` → **`6–7`** | `+2/+3` → **`+3 à +4`** | **RD `2/-`** | **2 emplacements** : Sous-couche complète *(identique Lourde)* + **Sur-couche exclusive renforcée** *(30 pièces)* | Pouvoirs autorisés en intermédiaire *(Soins, Revitalisation, Barrière, Résistance Énergie, Peste, Poussée/Vague, Méditation, Grâce LS…)* |
+| **Armure Légère** | `4–5` → **`5–6`** | `+4/+5` → **`+8 à +10`** | **0** | **1 emplacement** : Sous-couche légère uniquement *(15 pièces)* | Pouvoirs autorisés en légère *(autorise **Vitesse L1–L2** [`+1 atq/rd`] et Talent ; bloque Vitesse L3, Armure de Force, Stase, Tempête, Mise à mort, Absorption de vie)* |
+| **Armure Intermédiaire** | `6–7` → **`7–8`** | `+2/+3` → **`+4 à +5`** | **RD `2/-`** | **2 emplacements** : Sous-couche complète *(identique Lourde)* + **Sur-couche exclusive renforcée** *(30 pièces)* | Pouvoirs autorisés en intermédiaire *(Soins, Revitalisation, Barrière, Résistance Énergie, Peste, Poussée/Vague, Méditation, Grâce LS…)* |
 | **Armure Lourde** | `8–9` → **`10–11`** | `0/+1` → **`+0 à +1`** | **RD `4/-`** | **1 emplacement** : Sous-couche complète *(30 pièces)* | Pouvoirs autorisés en lourde *(Corps de Force, Lancer de sabre, Résistance Force, Absorption Force, Parade/Renvoi, Ultimes de prestige)* |
 
 > **Ports d'armure gratuits dès le niveau 1 :** pour éviter de dépenser des dons dès Péragus, les classes Jedi débutent désormais avec le **Gardien** équipé de tous les ports d'armure (*Légère, Intermédiaire et Lourde*), la **Sentinelle** avec *Légère et Intermédiaire*, et le **Consulaire** avec *Légère*.
@@ -45,30 +45,30 @@ Chaque type d'armure dispose désormais de son propre arbre de **3 dons** (Niv. 
 
 | Rang | Prérequis | Effet |
 | :---: | :--- | :--- |
-| **Esquive Balistique I** | Niv. 1+, Port d'armure légère | **`+10 %` d'esquive**, **`+1 CA`** |
-| **Esquive Balistique II** | Niv. 8+, Rang I, Gardien / Sentinelle / prestiges *(ou Soldat/Éclaireur/Voyou)* | **`+20 %` d'esquive**, **`+2 CA`** |
-| **Esquive Balistique III** | Niv. 15+, Rang II, Maître d'Armes / Maraudeur / Jedi Protecteur / Assassin *(ou Soldat/Éclaireur/Voyou Niv. 15+ ; Visas Niv. 15+)* | **`+30 %` d'esquive**, **`+3 CA`** |
+| **Esquive Balistique I** | Niv. 1+, Port d'armure légère | **`+10 %` d'esquive**, **`+2 CA`** |
+| **Esquive Balistique II** | Niv. 8+, Rang I, Gardien / Sentinelle / prestiges *(ou Soldat/Éclaireur/Voyou)* | **`+20 %` d'esquive**, **`+3 CA`** |
+| **Esquive Balistique III** | Niv. 15+, Rang II, Maître d'Armes / Maraudeur / Jedi Protecteur / Assassin *(ou Soldat/Éclaireur/Voyou Niv. 15+ ; Visas Niv. 15+)* | **`+25 %` d'esquive**, **`+4 CA`** |
 
 ### 2. Armure Tactique *(Armure Intermédiaire — Boucliers & Furtivité)*
 *Idéal pour les profils ingénieurs, hybrides et furtifs : transforme les boucliers d'avant-bras en véritables murs d'énergie et autorise la discrétion en armure intermédiaire.*
 
 | Rang | Prérequis | Effet |
 | :---: | :--- | :--- |
-| **Armure Tactique I** | Niv. 1+, Port d'armure intermédiaire | **`RD 3/-`**, **`+1 CA`**, **durée des boucliers `+100 %`**, **furtivité sans ceinture** *(en armure intermédiaire)* |
-| **Armure Tactique II** | Niv. 8+, Rang I, Sentinelle / Jedi Protecteur / Assassin *(ou Éclaireur/Voyou/Technicien)* | **`RD 4/-`**, **`+2 CA`**, **absorption des boucliers doublée (`×2`)**, accès à **Course furtive** *(en armure intermédiaire)* |
-| **Armure Tactique III** | Niv. 15+, Rang II, Jedi Protecteur / Assassin *(ou Éclaireur/Voyou/Technicien Niv. 15+ ; Visas Niv. 15+)* | **`RD 5/-`**, **`+3 CA`**, **absorption des boucliers triplée (`×3`)** |
+| **Armure Tactique I** | Niv. 1+, Port d'armure intermédiaire | **`RD 1/-`**, **`+1 CA`**, **durée des boucliers `+100 %`**, **furtivité sans ceinture** *(en armure intermédiaire)* |
+| **Armure Tactique II** | Niv. 8+, Rang I, Sentinelle / Jedi Protecteur / Assassin *(ou Éclaireur/Voyou/Technicien)* | **`RD 2/-`**, **`+2 CA`**, **absorption des boucliers `+50 %` (`×1,5`)**, accès à **Course furtive** *(en armure intermédiaire)* |
+| **Armure Tactique III** | Niv. 15+, Rang II, Jedi Protecteur / Assassin *(ou Éclaireur/Voyou/Technicien Niv. 15+ ; Visas Niv. 15+)* | **`RD 3/-`**, **`+3 CA`**, **absorption des boucliers doublée (`×2`)** |
 
 ### 3. Juggernaut *(Armure Lourde — Tank pur)*
 *Idéal pour les combattants en première ligne qui veulent encaisser les coups sans broncher.*
 
 | Rang | Prérequis | Effet |
 | :---: | :--- | :--- |
-| **Juggernaut I** | Niv. 1+, Port d'armure lourde | **`RD 3/-`**, **immunité à tous les dégâts `+10 %`** |
-| **Juggernaut II** | Niv. 8+, Rang I, Gardien / Maître d'Armes / Maraudeur *(ou Soldat)* | **`RD 4/-`**, **immunité à tous les dégâts `+20 %`** |
-| **Juggernaut III** | Niv. 15+, Rang II, Maître d'Armes / Maraudeur *(ou Soldat Niv. 15+)* | **`RD 5/-`**, **immunité à tous les dégâts `+30 %`** |
+| **Juggernaut I** | Niv. 1+, Port d'armure lourde | **`RD 1/-`**, **immunité à tous les dégâts `+5 %`** |
+| **Juggernaut II** | Niv. 8+, Rang I, Gardien / Maître d'Armes / Maraudeur *(ou Soldat)* | **`RD 2/-`**, **immunité à tous les dégâts `+10 %`** |
+| **Juggernaut III** | Niv. 15+, Rang II, Maître d'Armes / Maraudeur *(ou Soldat Niv. 15+)* | **`RD 3/-`**, **immunité à tous les dégâts `+15 %`** |
 
 > **Combien un Juggernaut peut-il encaisser ?**
-> En cumulant la RD native de l'armure lourde (`4/-`), *Juggernaut III* (`5/-`) et *Robustesse II* (`2/-`), vous atteignez **`RD 11/-` + `30 %` d'immunité à tous les dégâts** (sans plafond artificiel si vous ajoutez des résistances via votre équipement). Vous devenez pratiquement indestructible face aux escouades d'ennemis !
+> En cumulant la RD native de l'armure lourde (`4/-`), *Juggernaut III* (`3/-`) et *Robustesse II* (`2/-`), vous atteignez **`RD 9/-` + `15 %` d'immunité à tous les dégâts** (sans plafond artificiel si vous ajoutez des résistances via votre équipement). Vous devenez pratiquement indestructible face aux escouades d'ennemis !
 
 ---
 
