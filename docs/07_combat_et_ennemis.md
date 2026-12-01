@@ -34,4 +34,18 @@ Dans le jeu de base, presque tous les ennemis organiques combattaient « nus » 
 
 ---
 
+## Scanner tactique (pouvoir gratuit réservé au personnage joueur)
+
+Votre personnage dispose dès le départ du pouvoir **Scanner tactique** : **0 point de Force**, accessible à **toutes les classes** (Soldat, Éclaireur, Fripon comme Jedi) et **réservé au personnage joueur** — les compagnons ne l'ont jamais. En combat, son utilisation consomme **1 round** ; le jeu se met automatiquement en pause pour afficher le résultat.
+
+- **Cible analysée :** votre cible active (attaque ou sort), sinon **l'ennemi visible le plus proche**.
+- **Informations affichées :**
+  - **PV** actuels / maximum et **CA** totale ;
+  - **Esquive :** pourcentage de chance de ratage des assassins sith, et **Esquive totale** quand l'ennemi la possède ;
+  - **RD :** réduction de dégâts des boss et sous-boss (**`1 + 0,25 × Niv`**, max `RD 8`, tous dégâts) et des bêtes (**`1 + 0,50 × Niv`**, max `RD 15/-`, dégâts physiques uniquement) ;
+  - **Résistances et immunités :** résistance Énergie/Feu des mandaloriens et des soldats (valeur exacte), immunités de statut (Esprit, Poison, Maladie, Peur, Paralysie, Étourdissement, Renversement, Attaque sournoise, Coup critique, Mort — notamment celles des droïdes).
+- **Limite :** les défenses portées par l'**équipement** d'un ennemi (RD ou résistance d'armure) sont signalées par leur **présence** (`RD d'équipement`, `resist. d'équipement`) : le moteur ne permet pas d'en lire le montant, reportez-vous au tableau des familles ci-dessus.
+
+---
+
 [← Page précédente : Armes, Établi & Cristal](06_armes_ameliorations_et_cristal.md) | [Introduction](README.md) | [Page suivante : Annexe Équipements →](08_annexe_equipements_reequilibres.md)

@@ -1089,6 +1089,55 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     sp.add_row(str(gam_idx), gam_dict)
     spell_ids["ITEM_ABILITY_GAMORREAN_ADAPT"] = gam_idx
 
+    # 2c. Scanner tactique : pouvoir actif a 0 PF, reserve au personnage joueur (toutes classes).
+    # Les colonnes de classe restent a -1 : aucune classe ne l'apprend au level-up ; il est accorde au
+    # seul PJ par Ov_EnsureAutoGrants (GrantSpell) dans ov_inc_core. Cloné de FORCE_POWER_FORCE_ARMOR
+    # (pouvoir actif universel, portee P, usertype 1). L'impactscript ov_scan_use affiche PV, CA,
+    # esquive, RD et immunites de la cible via DisplayMessageBox sur le StrRef TLK_TACTICAL_SCAN_MSG.
+    by_label0 = {sp.get_row(i).get_string("label"): i for i in range(len(sp))}
+    scan_src = sp.get_row(by_label0["FORCE_POWER_FORCE_ARMOR"])
+    scan_dict = {h: scan_src.get_string(h) for h in headers}
+    scan_name_ref = len(tlk)
+    tlk.add("Scanner tactique")
+    scan_desc_ref = len(tlk)
+    tlk.add(
+        "[Mod D20-Overhaul]\n"
+        "Affiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances "
+        "et les immunités de votre cible active ou de l'ennemi visible le plus proche. Sans coût de points "
+        "de Force (1 round en combat). Réservé au personnage joueur."
+    )
+    scan_msg_ref = len(tlk)
+    tlk.add("[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>")
+    scan_dict["label"] = "FORCE_POWER_TACTICAL_SCAN"
+    scan_dict["name"] = str(scan_name_ref)
+    scan_dict["spelldesc"] = str(scan_desc_ref)
+    scan_dict["forcepoints"] = "0"
+    scan_dict["goodevil"] = "-"
+    scan_dict["usertype"] = "1"
+    scan_dict["prerequisites"] = ""
+    for col in ALL_SPELL_CLASS_COLS + ("inate",):
+        if col in scan_dict:
+            scan_dict[col] = "-1"
+    scan_dict["category"] = "0x1808"
+    scan_dict["range"] = "P"
+    scan_dict["iconresref"] = "ip_focsense"
+    scan_dict["impactscript"] = "ov_scan_use"
+    scan_dict["conjtime"] = "170"
+    scan_dict["casttime"] = "1330"
+    for col in ("forcehostile", "forcefriendly", "forcepassive", "forcepriority", "dark_recom", "light_recom"):
+        if col in scan_dict:
+            scan_dict[col] = ""
+    scan_dict["exclusion"] = "0x02"
+    scan_dict["requireitemmask"] = "0x0000"
+    scan_dict["forbiditemmask"] = "0x0000"
+    scan_dict["pips"] = "1"
+    scan_dict["hostilesetting"] = "0"
+    scan_dict["formmask"] = "0x00"
+    scan_idx = len(sp)
+    sp.add_row(str(scan_idx), scan_dict)
+    spell_ids["FORCE_POWER_TACTICAL_SCAN"] = scan_idx
+    spell_ids["TLK_TACTICAL_SCAN_MSG"] = scan_msg_ref
+
     # 3. Harmoniser les paliers 1/5/9 des pouvoirs de prestige & masquer les rangs IV–VI obsolètes
     prestige_schedules = [
         ((167, 168, 169), "jedimaster"),  # Écho des Liens I–III
@@ -1182,9 +1231,10 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     write_2da(sp, OVR_DIR / "spells.2da")
     write_tlk(tlk, OUT_DIR / "dialog.tlk")
     (OUT_DIR / "spell_ids.json").write_text(json.dumps(spell_ids, indent=2) + "\n", encoding="utf-8")
+    n_new_spells = sum(1 for k in spell_ids if k.startswith(("FORCE_", "ITEM_")))
     print(
         f"[OK] spells.2da ({len(sp)} rows, {updated} pouvoirs synchronisés sur {len(matched_families)} familles, "
-        f"{renamed} renommés, {desc_updated} descriptions, {len(spell_ids)} nouveaux sorts)"
+        f"{renamed} renommés, {desc_updated} descriptions, {n_new_spells} nouveaux sorts)"
     )
     return sp, spell_ids
 

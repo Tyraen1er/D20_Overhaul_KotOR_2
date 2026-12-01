@@ -34,4 +34,18 @@ In vanilla, nearly all organic enemies fought "naked" (no real armor or resistan
 
 ---
 
+## Tactical Scan (free power, player character only)
+
+Your character starts with the **Tactical Scan** power: **0 Force Points**, available to **every class** (Soldier, Scout, Scoundrel and Jedi alike) and **reserved to the player character** — companions never get it. In combat it costs **1 round**; the game automatically pauses to display the result.
+
+- **Scanned target:** your current target (attack or power), otherwise **the nearest visible enemy**.
+- **Displayed information:**
+  - Current / maximum **VP** and total **AC**;
+  - **Evasion:** the miss chance of Sith assassins, and **Total Evasion** when the enemy has it;
+  - **DR:** damage reduction of bosses and sub-bosses (**`1 + 0.25 × Lvl`**, cap `DR 8`, all damage) and of beasts (**`1 + 0.50 × Lvl`**, cap `DR 15/-`, physical damage only);
+  - **Resistances and immunities:** the Energy/Fire resistance of Mandalorians and soldiers (exact value), status immunities (Mind, Poison, Disease, Fear, Paralysis, Stun, Knockdown, Sneak Attack, Critical Hit, Death — including droid immunities).
+- **Limit:** defenses carried by an enemy's **equipment** (armor DR or resistance) are reported by their **presence** (`RD d'équipement`, `resist. d'équipement` in the pop-up): the engine does not let the script read their amount, refer to the family table above.
+
+---
+
 [← Previous: Weapons, Workbench & Crystal](06_weapons_workbench_and_crystal.md) | [Introduction](README.md) | [Next: Equipment Appendix →](08_appendix_rebalanced_equipment.md)

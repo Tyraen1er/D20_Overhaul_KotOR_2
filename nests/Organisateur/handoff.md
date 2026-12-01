@@ -14,4 +14,6 @@
 
 ## État pour la suite
 
-  - Implémentation du contrôle automatique de cohérence pré-release `tools/verify_coherence.py` et intégration obligatoire dans `Distribution` (`intent.md`, `documentation.md`, `plan.md`) avant chaque release, puis commit & push.
+  - Implémentation du contrôle automatique de cohérence pré-release `tools/verify_coherence.py` et intégration obligatoire dans `Distribution` (`intent.md`, `documentation.md`, `plan.md`) avant chaque release, puis commit & push (`cd0e1b2`).
+  - Reprise après l'intendance temporaire de `Patch-Binaire` (30/11) : vérification des travaux accomplis (commit `d2cb3d7`, `tools/weapon_taxonomy.py` + catégories d'armes partout + guides FR/EN + capacité de scan tactique 0 PF PJ uniquement), mise à jour de `Mod-Moteur` et `Organisateur` (`SUIVI-TEMP-organisateur.md` supprimé, `inbox.md` vidé), et release complète exécutée par `Distribution` (`verify_overhaul.py` = `221 PASSED / 0 FAILED`, `verify_coherence.py` = `48 PASSED / 0 FAILED`, archive `dist/` 1 067 fichiers).
+  - Arbitrage `D1` = Option A exécuté sur toute la chaîne : `Mod-Moteur` (gabarit court sans don ni posture sur les 216 armes + fix virgule `Ov_ScanAdd` + découplage TSLPatcher-safe `ov_scan_msg_tsl.nss`, `222 PASSED / 0 FAILED`), `Rédacteur-en-chef` (`docs/06_*` et `docs/en/06_*`), et `Distribution` (3 traductions EN *Tactical Scan* dans `EN_TLK_FALLBACK_MAP`, `[CompileList]` pour `ov_scan_msg_tsl.nss`, régénération PDF FR/EN, `installer/` & `dist/`, double porte verte). Prêt pour commit/push sur feu vert utilisateur.

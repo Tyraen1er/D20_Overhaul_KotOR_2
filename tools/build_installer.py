@@ -11,6 +11,7 @@ Crée une distribution complète de l'installateur dans `installer/` :
   - `tslpatchdata/kreia_en.dlg` / `kreia_fr.dlg` & `ov_gam_conv_en.dlg` / `ov_gam_conv_fr.dlg`
   - `tslpatchdata/*.2da` (les 10 tables TSLRCM de base requises par TSLPatcher)
   - `tslpatchdata/*.uti`, `*.utc`, `*.ncs`, `*.utp`, `*.tga` (fichiers communs ; `.uti` bilingues EN+FR natifs)
+  - `tslpatchdata/ov_scan_msg.nss`, `nwnnsscomp.exe`, `nwscript.nss` (`[CompileList]` : compilation dynamique avec `#StrRef...#`)
 
 Garanties de compatibilité TSLPatcher classique (`INSTALL.exe`) & HoloPatcher :
   - Utilise uniquement des directives nativement supportées par `INSTALL.exe` (`namespaces.ini`, `!SourceFile`, `!SaveAs`, `Replace`).
@@ -25,6 +26,8 @@ Garanties de compatibilité TSLPatcher classique (`INSTALL.exe`) & HoloPatcher :
 from __future__ import annotations
 
 import csv
+import json
+import re
 import shutil
 from pathlib import Path
 
@@ -48,6 +51,8 @@ from paths import (
 )
 
 MOD_TLK = OUT_MOD / "dialog.tlk"
+SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
+OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
 RELEASE_ZIP_NAME = "KotOR2_D20_Overhaul_v1.0.zip"
@@ -56,6 +61,10 @@ PDF_GUIDES = [
     ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
 ]
 HOW_TO_TRANSLATE_MD = ROOT / "docs" / "HOW_TO_TRANSLATE.md"
+
+REF_TSLPATCHDATA = ROOT / "_reference" / "autres_mods" / "Content Pack-57-1-67-1616632489" / "tslpatchdata"
+SOURCE_NWNNSSCOMP = REF_TSLPATCHDATA / "nwnnsscomp.exe"
+SOURCE_NWSCRIPT = REF_TSLPATCHDATA / "nwscript.nss"
 
 SOURCE_INSTALL_EXE = Path(r"C:\Users\emman\Desktop\kotor 2 updates\K2CP_v1.6.3\INSTALL.exe")
 if not SOURCE_INSTALL_EXE.exists():
@@ -122,6 +131,13 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "Résistance 4/-": "Resistance 4/-",
     "Résistance 6/-": "Resistance 6/-",
     "Résistance 12/-": "Resistance 12/-",
+    "Scanner tactique": "Tactical Scan",
+    "[Mod D20-Overhaul]\nAffiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances et les immunités de votre cible active ou de l'ennemi visible le plus proche. Sans coût de points de Force (1 round en combat). Réservé au personnage joueur.": (
+        "[Mod D20-Overhaul]\nDisplays the vitality points, armor class, evasion, damage reduction, resistances, and immunities of your current target or the nearest visible enemy. No Force Point cost (1 round in combat). Player character only."
+    ),
+    "[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>": (
+        "[Mod D20-Overhaul - Tactical Scan]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>"
+    ),
 }
 
 # Traductions EN exactes des dialogues ajoutés (kreia.dlg & ov_gam_conv.dlg)
@@ -476,6 +492,7 @@ def _generate_changes_ini(
     loose_files: list[str],
     localized_dlgs: list[tuple[str, str]],  # [(src_name_in_tslpatchdata, save_as_name)]
     gff_baseitem_patches: list[tuple[str, list[tuple[str, str]]]],
+    compile_scripts: list[str],
     strref_map: dict[int, str],
     baseitem_row_to_mem: dict[int, int],
     feat_row_to_mem: dict[int, int],
@@ -525,6 +542,11 @@ def _generate_changes_ini(
     ini_lines.extend([
         "",
         "[CompileList]",
+    ])
+    for idx, sname in enumerate(compile_scripts):
+        ini_lines.append(f"Replace{idx}={sname}")
+
+    ini_lines.extend([
         "",
         "[SSFList]",
         "",
@@ -739,6 +761,7 @@ def build_installer() -> None:
     # 7. Copier les fichiers Override dans tslpatchdata/
     #    - Les .dlg sont dupliqués en *_fr.dlg et *_en.dlg (traduits) avec !SaveAs
     #    - Les .uti reçoivent leur description EN dans Language.ENGLISH (tout en gardant FR dans Language.FRENCH)
+    #    - ov_scan_msg.ncs est exclu de la copie statique : il est compilé dynamiquement via [CompileList]
     en_uti_descs = _load_english_uti_descriptions()
     bilingual_utis = 0
     loose_files: list[str] = []
@@ -748,6 +771,8 @@ def build_installer() -> None:
 
     for f in sorted(OVR_DIR.iterdir()):
         if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".ncs", ".dlg", ".utp", ".tga"}:
+            continue
+        if f.name.lower() == "ov_scan_msg.ncs":
             continue
         ext = f.suffix.lower()
         if ext == ".dlg":
@@ -793,11 +818,33 @@ def build_installer() -> None:
         f"+ {len(gff_baseitem_patches)} .uti [GFFList] copiés ({bilingual_utis} .uti bilingues EN+FR)"
     )
 
+    # 7b. Préparer [CompileList] : ov_scan_msg.nss (avec jeton #StrRefN# global de [TLKList]) + nwnnsscomp.exe + nwscript.nss
+    compile_scripts: list[str] = []
+    if OV_SCAN_MSG_TSL_NSS.exists() and SPELL_IDS_JSON.exists():
+        spell_ids = json.loads(SPELL_IDS_JSON.read_text(encoding="utf-8"))
+        scan_msg_tlk_id = int(spell_ids["TLK_TACTICAL_SCAN_MSG"])
+        if scan_msg_tlk_id not in strref_map:
+            raise KeyError(f"TLK_TACTICAL_SCAN_MSG ({scan_msg_tlk_id}) absent de strref_map")
+        scan_msg_token = strref_map[scan_msg_tlk_id]  # ex. "StrRef176"
+        nss_src = OV_SCAN_MSG_TSL_NSS.read_text(encoding="ascii")
+        nss_out = nss_src.replace("#StrRef0#", f"#{scan_msg_token}#")
+        assert f"#{scan_msg_token}#" in nss_out, f"Jeton #{scan_msg_token}# absent après substitution dans ov_scan_msg.nss"
+        (TSL_DATA_DIR / "ov_scan_msg.nss").write_text(nss_out, encoding="ascii")
+        if not SOURCE_NWNNSSCOMP.exists() or not SOURCE_NWSCRIPT.exists():
+            raise FileNotFoundError(f"Compilateur TSLPatcher manquant dans {REF_TSLPATCHDATA}")
+        shutil.copy2(SOURCE_NWNNSSCOMP, TSL_DATA_DIR / "nwnnsscomp.exe")
+        shutil.copy2(SOURCE_NWSCRIPT, TSL_DATA_DIR / "nwscript.nss")
+        compile_scripts.append("ov_scan_msg.nss")
+        print(f"[OK] [CompileList] ov_scan_msg.nss (#{scan_msg_token}#) + nwnnsscomp.exe + nwscript.nss copiés")
+    else:
+        raise FileNotFoundError(f"Sources [CompileList] manquantes : {OV_SCAN_MSG_TSL_NSS} / {SPELL_IDS_JSON}")
+
     # 8. Générer changes_en.ini et changes_fr.ini
     common_kwargs = dict(
         tlk_count=len(append_en),
         loose_files=loose_files,
         gff_baseitem_patches=gff_baseitem_patches,
+        compile_scripts=compile_scripts,
         strref_map=strref_map,
         baseitem_row_to_mem=baseitem_row_to_mem,
         feat_row_to_mem=feat_row_to_mem,
@@ -856,6 +903,18 @@ def _validate_installer(
     )
     for _, fname in inst_folder.items():
         assert (TSL_DATA_DIR / fname).exists(), f"{ini_filename}: fichier manquant : {fname}"
+        assert fname.lower() != "ov_scan_msg.ncs", f"{ini_filename}: ov_scan_msg.ncs ne doit pas être dans install_folder0"
+
+    compile_list = cfg["CompileList"]
+    assert len(compile_list) >= 1, f"{ini_filename}: [CompileList] vide"
+    assert (TSL_DATA_DIR / "nwnnsscomp.exe").exists(), f"{ini_filename}: nwnnsscomp.exe manquant"
+    assert (TSL_DATA_DIR / "nwscript.nss").exists(), f"{ini_filename}: nwscript.nss manquant"
+    for _, sname in compile_list.items():
+        sp = TSL_DATA_DIR / sname
+        assert sp.exists(), f"{ini_filename}: script [CompileList] manquant : {sname}"
+        stxt = sp.read_text(encoding="ascii")
+        for tok in re.findall(r"#(StrRef\d+)#", stxt):
+            assert tok.lower() in tlk_entries, f"{ini_filename}: jeton #{tok}# de {sname} absent de [TLKList]"
 
     gff_list = cfg["GFFList"]
     assert len(gff_list) == len(expected_gff_files), (

@@ -13,6 +13,8 @@
    - Heavy weapons (e.g., *Vibrosword*, *Gamorrean Battleaxe*, *Force Pike*, *Blaster Rifles*, *Bowcaster*, *Disruptor Rifle*…) are now true Two-Handed weapons: no extra off-hand attack, but base damage scales at **`200% STR`** in melee or **`150% DEX`** at range (up to `250% STR` / `200% DEX` with *Heavy Weapon Handling*).
 3. **High-Rate Weapons (`HR` — Double-Bladed Weapons & Repeating Blasters)**
    - All double-bladed weapons and repeating blasters are now **balanced** and no longer suffer the vanilla `-6/-10` two-weapon attack penalty. Instead, they carry a **native `-5 AC` penalty**, reducible down to `-1 AC` via *High-Rate Weapon Handling*.
+4. **Every weapon shows its categories in game**
+   - The description of every weapon (including lightsabers and the 1H variants from the *Gamorrean Adapter*) ends with a `[Mod D20-Overhaul — Categories]` block stating its **family** (`Family: …`) and its **wielding** (`Wielding: One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (HR)`, or 1H variant): no more guessing which family or wielding style a weapon belongs to.
 
 ---
 

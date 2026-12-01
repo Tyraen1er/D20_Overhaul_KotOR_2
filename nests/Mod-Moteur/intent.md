@@ -5,11 +5,13 @@ Chef développeur du mod sur l'Odyssey Engine : implémenter toute fonctionnalit
 ## Lasting features
 
 - [x] La suite `tools/verify_overhaul.py` valide à 100 % la conformité technique des `.2da`, `.uti`, `.utc`, `.dlg`, `.ncs` et `dialog.tlk` générés.
+- [x] Toutes les armes affichent en jeu leur famille de spécialisation et leur tenue (via `tools/weapon_taxonomy.py` et `build_items.py` / `build_overhaul.py`).
+- [x] Le PJ dispose d'une capacité de scan tactique sans coût de PF (0 PF, PJ uniquement) affichant PV, CA, esquive, RD et immunités de la cible.
 - [ ] La Tenue de danse (`Slave_Outfit` / `g_danceroutfit`, ID `100`) applique le meilleur modificateur entre CHA et DEX à la CA dans `Ov_RefreshPassives()`.
 
 ## Working rules
 
-- Périmètre technique strict : `tools/build_overhaul.py`, `tools/build_items.py`, `tools/build_scripts.py`, `tools/build_enemies.py`, `tools/verify_overhaul.py`, `tools/install_to_game.py`, `tools/k2mod.py`, `tools/extract_*.py` et les correctifs `pykotor` de `.venv`.
+- Périmètre technique strict : `tools/build_overhaul.py`, `tools/build_items.py`, `tools/build_scripts.py`, `tools/build_enemies.py`, `tools/weapon_taxonomy.py`, `tools/verify_overhaul.py`, `tools/install_to_game.py`, `tools/k2mod.py`, `tools/extract_*.py` et les correctifs `pykotor` de `.venv`.
 - Ne pas toucher à la chaîne de distribution (`tools/build_pdf.py`, `tools/build_installer.py`, `installer/`, `dist/`), qui relève de `Distribution`, ni à l'édition binaire de `swkotor2.exe`, qui relève de `Patch-Binaire` : communiquer via `inbox.md`.
 - Ne jamais recompiler `k_ai_master.ncs` ; passer exclusivement par les petits wrappers `k_def_*` et `k_hen_*` compilés avec `nwnnsscomp.exe` via `tools/build_scripts.py`.
 - Ne jamais supprimer de lignes vanilla dans `feat.2da` (masquer via `allclassescanuse = "0"` et `*_list = "4"` avec une vraie icône vanilla) et toujours écrire `""` (jamais `"****"`) pour les cellules vides dans `pykotor.TwoDA`.

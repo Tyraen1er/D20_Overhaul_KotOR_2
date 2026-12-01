@@ -22,6 +22,8 @@ from pathlib import Path
 
 from pykotor.resource.formats.twoda import read_2da
 
+from weapon_taxonomy import build_taxonomy
+
 ROOT = Path(__file__).resolve().parent.parent
 REF_SCRIPTS = ROOT / "_reference" / "scripts"
 NWNNSSCOMP = ROOT / "_reference" / "autres_mods" / "Content Pack-57-1-67-1616632489" / "tslpatchdata" / "nwnnsscomp.exe"
@@ -97,43 +99,12 @@ def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str, str]:
                 dex_cap_lines.append(f"    if (nBase == {bi_idx}) return {int(val)}; // {lbl}")
     dex_cap_body = "\n".join(dex_cap_lines)
 
-    # 2. Familles d'armes (1..8)
-    fam_ids: dict[int, list[int]] = {
-        1: [-1, 0, 1, 78, 93],         # Impact (mains nues, bâton, matraque, gaffi, pique)
-        2: [2, 4, 6, 79, 80],          # Traditionnelle (épées, hache gamorréenne, lame wookie)
-        3: [3, 5, 7],                  # Résonance (vibrolame, vibro-épée, vibro-double)
-        4: [8, 9, 10],                 # Laser (sabres)
-        5: [12, 20, 23],               # Tir d'Assaut (pistolet, carabine, répétition)
-        6: [13, 19, 24, 77],           # Tir Pénétrant (lourd, arbalète, lourd répét., fusil)
-        7: [15, 17, 18, 22],           # Tir Tactique (ions, soniques)
-        8: [14, 16, 21],               # Tir Assassin (poche, disrupteurs)
-    }
-    mirror_to_fam = {
-        "Plasma_Torch": 1,
-        "Quarter_Staff": 1,
-        "Force_Pike": 1,
-        "Double_Bladed_Sword": 2,
-        "Wookie_Warblade": 2,
-        "Gammorean_Battleaxe": 2,
-        "Vibro_Sword": 3,
-        "Vibro_Double_Blade": 3,
-        "Double_Bladed_Lightsaber": 4,
-        "Mining_Laser": 5,
-        "Blaster_Carbine": 5,
-        "Repeating_Blaster": 5,
-        "Adv_Mining_Laser": 6,
-        "Adv_Mining_Laser_1M": 6,
-        "Blaster_Rifle": 6,
-        "Heavy_Repeating_Blaster": 6,
-        "Bowcaster": 6,
-        "Sonic_Rifle": 7,
-        "Ion_Rifle": 7,
-        "Disrupter_Rifle": 8,
-    }
-    for lbl, bi_idx in sorted(mirror_map.items(), key=lambda kv: kv[1]):
-        fam = mirror_to_fam.get(lbl)
-        if fam is not None and bi_idx not in fam_ids[fam]:
-            fam_ids[fam].append(bi_idx)
+    # 2. Familles d'armes (1..8) — taxonomie partagée avec build_items.py (descriptions d'armes)
+    tax = build_taxonomy(mirror_map)
+    fam_ids: dict[int, list[int]] = tax["fam_ids"]
+    heavy_2h_ids: list[int] = tax["heavy_2h_ids"]
+    mirror_1m_ids: list[int] = tax["mirror_1m_ids"]
+    double_1m_ids: list[int] = tax["double_1m_ids"]
 
     fam_lines: list[str] = []
     for fam in range(1, 9):
@@ -142,23 +113,12 @@ def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str, str]:
     fam_body = "\n".join(fam_lines)
 
     # 3. Armes 2M non-doubles (Maniement d'Arme Lourde)
-    heavy_2h_ids = [3, 80, 93, 18, 19, 20, 21, 22, 77]
-    if "Adv_Mining_Laser" in mirror_map:
-        heavy_2h_ids.append(mirror_map["Adv_Mining_Laser"])
     heavy_2h_cond = " || ".join(f"nBI == {i}" for i in heavy_2h_ids)
 
     # 4. Variantes miroirs 1M Gamoréen II (ne doivent pas déclencher les branches 2M/Double)
-    non_mirror_keys = {"Mining_Laser", "Adv_Mining_Laser", "Plasma_Torch"}
-    mirror_1m_ids = [idx for lbl, idx in sorted(mirror_map.items(), key=lambda kv: kv[1]) if lbl not in non_mirror_keys]
     mirror_1m_cond = " || ".join(f"nBI == {i}" for i in mirror_1m_ids) if mirror_1m_ids else "FALSE"
 
     # 4b. Variantes miroirs 1M des armes Haute Cadence / Double (Option B : +1 atq en main principale uniquement, 0 CA)
-    hc_mirror_keys = {
-        "Quarter_Staff", "Double_Bladed_Sword", "Vibro_Double_Blade",
-        "Double_Bladed_Lightsaber", "Wookie_Warblade",
-        "Repeating_Blaster", "Heavy_Repeating_Blaster",
-    }
-    double_1m_ids = [idx for lbl, idx in sorted(mirror_map.items(), key=lambda kv: kv[1]) if lbl in hc_mirror_keys]
     double_1m_cond = " || ".join(f"nBI == {i}" for i in double_1m_ids) if double_1m_ids else "FALSE"
 
     # 5. Plages de menace critiques exactes lues depuis baseitems.2da (+ Mains nues -1 -> 2 = 19-20)
@@ -266,6 +226,9 @@ int OV_SP_DEATH_FEAST = {sids["FORCE_POWER_DEATH_FEAST"]};
 int OV_SP_SCAR_1      = {sids["FORCE_POWER_FORCE_SCAR_I"]};
 int OV_SP_SCAR_2      = {sids["FORCE_POWER_FORCE_SCAR_II"]};
 int OV_SP_SCAR_3      = {sids["FORCE_POWER_FORCE_SCAR_III"]};
+// Scanner tactique : pouvoir a 0 PF reserve au PJ + StrRef TLK du pop-up (<CUSTOM9010..9013>)
+int OV_SP_SCAN        = {sids["FORCE_POWER_TACTICAL_SCAN"]};
+int OV_TLK_SCAN_MSG   = {sids["TLK_TACTICAL_SCAN_MSG"]};
 
 // 0=sans/robe, 1=legere, 2=moyenne, 3=lourde
 int Ov_GetArmorTier(object oTarget)
@@ -542,6 +505,96 @@ void Ov_EnsureAutoGrants(object oTarget)
             SetLocalBoolean(oPC, 21, TRUE);
         }}
     }}
+
+    // 6. Scanner tactique : pouvoir a 0 PF accorde au SEUL personnage joueur, quelle que soit sa
+    // classe (aucune colonne de classe dans spells.2da) ; fiable sur sauvegardes existantes.
+    if (oTarget == oPC && !GetHasSpell(OV_SP_SCAN, oPC)) GrantSpell(OV_SP_SCAN, oPC);
+}}
+
+// ============================================================================
+// Bestiaire : predicats et formules des traits defensifs des ennemis (source unique).
+// Scalings continus sur le Niv. PJ, unifies avec autobalance ; lus par Ov_RefreshPassives (effets)
+// et par le Scanner tactique (ov_scan_use) pour afficher les vraies valeurs.
+// ============================================================================
+
+string Ov_GetHideTag(object oTarget)
+{{
+    object oHide = GetItemInSlot(INVENTORY_SLOT_CARMOUR, oTarget);
+    return GetIsObjectValid(oHide) ? GetStringLowerCase(GetTag(oHide)) : "";
+}}
+
+int Ov_BestIsMando(object oTarget, string sLowTag, string sHide)
+{{
+    return (sHide == "ov_hide_mando_m" || sHide == "ov_hide_mando_l" || FindSubString(sLowTag, "mandalor") >= 0);
+}}
+
+int Ov_BestIsSoldier(object oTarget, string sLowTag, string sHide)
+{{
+    return (!Ov_BestIsMando(oTarget, sLowTag, sHide) && sHide == "ov_hide_soldier");
+}}
+
+int Ov_BestIsAssassin(object oTarget, string sLowTag, string sHide)
+{{
+    return (sHide == "ov_hide_assn" ||
+        (GetRacialType(oTarget) != RACIAL_TYPE_DROID &&
+         (FindSubString(sLowTag, "sithass") >= 0 || FindSubString(sLowTag, "sith_ass") >= 0 || FindSubString(sLowTag, "assassin") >= 0)));
+}}
+
+int Ov_BestIsBeast(object oTarget, string sLowTag, string sHide)
+{{
+    return (sHide == "ov_hide_beast_s" || sHide == "ov_hide_beast_m" || sHide == "ov_hide_beast_l" ||
+        FindSubString(sLowTag, "boma") >= 0 || FindSubString(sLowTag, "zakkeg") >= 0 ||
+        FindSubString(sLowTag, "drexl") >= 0 || FindSubString(sLowTag, "tukata") >= 0 ||
+        FindSubString(sLowTag, "rancor") >= 0 || FindSubString(sLowTag, "stormbeast") >= 0 ||
+        FindSubString(sLowTag, "hssiss") >= 0 || FindSubString(sLowTag, "kinrath") >= 0 ||
+        FindSubString(sLowTag, "krayt") >= 0);
+}}
+
+// Boss / sous-boss : RD passive (Physique & Energie) = 1 + 0.25 * Niv. PJ (max 8)
+int Ov_BestBossRD(int nPcLvl)
+{{
+    int n = 1 + (nPcLvl / 4);
+    if (n > 8) n = 8;
+    return n;
+}}
+
+// Mandaloriens : Resist. Energie & Feu = 30 % + 1.5 % * Niv. PJ (max 75 %)
+int Ov_BestMandoImm(int nPcLvl)
+{{
+    int n = 30 + ((nPcLvl * 3) / 2);
+    if (n > 75) n = 75;
+    return n;
+}}
+
+// Soldats & mercenaires : Resist. Energie & Feu = 5 % + 1.0 % * Niv. PJ (max 35 %)
+int Ov_BestSoldierImm(int nPcLvl)
+{{
+    int n = 5 + nPcLvl;
+    if (n > 35) n = 35;
+    return n;
+}}
+
+// Assassins sith : Esquive = 10 % + 0.5 % * Niv. PJ (max 25 %) ; Reflexes = 1 + 0.15 * Niv. PJ (max 5)
+int Ov_BestAssnDodge(int nPcLvl)
+{{
+    int n = 10 + (nPcLvl / 2);
+    if (n > 25) n = 25;
+    return n;
+}}
+
+int Ov_BestAssnRef(int nPcLvl)
+{{
+    int n = 1 + ((nPcLvl * 3) / 20);
+    if (n > 5) n = 5;
+    return n;
+}}
+
+// Betes & creatures : RD Physique = 1 + 0.5 * Niv. PJ (max 15)
+int Ov_BestBeastRD(int nPcLvl)
+{{
+    int n = 1 + (nPcLvl / 2);
+    if (n > 15) n = 15;
+    return n;
 }}
 
 void Ov_RefreshPassives(object oTarget)
@@ -856,16 +909,10 @@ void Ov_RefreshPassives(object oTarget)
         int nPcLvl = GetHitDice(oPC);
         if (nPcLvl < 1) nPcLvl = 1;
         string sLowTag = GetStringLowerCase(GetTag(oTarget));
-        object oHide = GetItemInSlot(INVENTORY_SLOT_CARMOUR, oTarget);
-        string sHide = GetIsObjectValid(oHide) ? GetStringLowerCase(GetTag(oHide)) : "";
+        string sHide = Ov_GetHideTag(oTarget);
 
         // 8a. Boss / Sous-boss : RD passive (Physique & Energie) = 1 + 0.25 * Niv. PJ (max 8)
-        if (Ov_IsBoss(oTarget))
-        {{
-            int nBossRD = 1 + (nPcLvl / 4);
-            if (nBossRD > 8) nBossRD = 8;
-            nTotalRD += nBossRD;
-        }}
+        if (Ov_IsBoss(oTarget)) nTotalRD += Ov_BestBossRD(nPcLvl);
 
         // 8b. Sith / Jedi Obscurs : Volonte 1 + 0.20*Niv (max 6), SR 10 + 1.40*Niv, Esquive Totale Niv >= 20
         int bIsSith = (sHide == "ov_hide_sith_l1" || sHide == "ov_hide_sith_l2" || sHide == "ov_hide_sith_l3" || GetMaxForcePoints(oTarget) > 0);
@@ -881,12 +928,11 @@ void Ov_RefreshPassives(object oTarget)
             if (nPcLvl >= 20 && !GetHasFeat(FEAT_EVASION, oTarget)) GrantFeat(FEAT_EVASION, oTarget);
         }}
 
-        // 8c. Mandaloriens : Resist. Energie & Feu = 30% + 1.5% * Niv. PJ (max 75%) + Stim (+2 FOR/CON, 60s)
-        int bIsMando = (sHide == "ov_hide_mando_m" || sHide == "ov_hide_mando_l" || FindSubString(sLowTag, "mandalor") >= 0);
+        // 8c. Mandaloriens : Resist. Energie & Feu (Ov_BestMandoImm) + Stim (+2 FOR/CON, 60s)
+        int bIsMando = Ov_BestIsMando(oTarget, sLowTag, sHide);
         if (bIsMando)
         {{
-            int nMandoImm = 30 + ((nPcLvl * 3) / 2);
-            if (nMandoImm > 75) nMandoImm = 75;
+            int nMandoImm = Ov_BestMandoImm(nPcLvl);
             if (nMandoImm > nEnerFireImm) nEnerFireImm = nMandoImm;
 
             if (GetIsInCombat(oTarget) && GetLocalNumber(oTarget, 15) == 0)
@@ -897,40 +943,27 @@ void Ov_RefreshPassives(object oTarget)
             }}
         }}
 
-        // 8d. Soldats & Mercenaires : Resist. Energie & Feu = 5% + 1.0% * Niv. PJ (max 35%)
-        if (!bIsMando && sHide == "ov_hide_soldier")
+        // 8d. Soldats & Mercenaires : Resist. Energie & Feu (Ov_BestSoldierImm)
+        if (Ov_BestIsSoldier(oTarget, sLowTag, sHide))
         {{
-            int nSoldImm = 5 + nPcLvl;
-            if (nSoldImm > 35) nSoldImm = 35;
+            int nSoldImm = Ov_BestSoldierImm(nPcLvl);
             if (nSoldImm > nEnerFireImm) nEnerFireImm = nSoldImm;
         }}
 
-        // 8e. Assassins Sith : Esquive = 10% + 0.5% * Niv. PJ (max 25%) + Reflexes = 1 + 0.15 * Niv. PJ (max 5)
-        if (sHide == "ov_hide_assn" ||
-            (GetRacialType(oTarget) != RACIAL_TYPE_DROID &&
-             (FindSubString(sLowTag, "sithass") >= 0 || FindSubString(sLowTag, "sith_ass") >= 0 || FindSubString(sLowTag, "assassin") >= 0)))
+        // 8e. Assassins Sith : Esquive (Ov_BestAssnDodge) + Reflexes (Ov_BestAssnRef)
+        if (Ov_BestIsAssassin(oTarget, sLowTag, sHide))
         {{
-            int nAssnDodge = 10 + (nPcLvl / 2);
-            if (nAssnDodge > 25) nAssnDodge = 25;
-            nTotalDodge += nAssnDodge;
+            nTotalDodge += Ov_BestAssnDodge(nPcLvl);
 
-            int nAssnRef = 1 + ((nPcLvl * 3) / 20);
-            if (nAssnRef > 5) nAssnRef = 5;
+            int nAssnRef = Ov_BestAssnRef(nPcLvl);
             if (nAssnRef > nRefBonus) nRefBonus = nAssnRef;
         }}
 
-        // 8f. Betes & Creatures : RD Physique uniquement = 1 + 0.5 * Niv. PJ (max 15) + regen hors combat apex
-        int bIsBeast = (sHide == "ov_hide_beast_s" || sHide == "ov_hide_beast_m" || sHide == "ov_hide_beast_l" ||
-            FindSubString(sLowTag, "boma") >= 0 || FindSubString(sLowTag, "zakkeg") >= 0 ||
-            FindSubString(sLowTag, "drexl") >= 0 || FindSubString(sLowTag, "tukata") >= 0 ||
-            FindSubString(sLowTag, "rancor") >= 0 || FindSubString(sLowTag, "stormbeast") >= 0 ||
-            FindSubString(sLowTag, "hssiss") >= 0 || FindSubString(sLowTag, "kinrath") >= 0 ||
-            FindSubString(sLowTag, "krayt") >= 0);
+        // 8f. Betes & Creatures : RD Physique uniquement (Ov_BestBeastRD) + regen hors combat apex
+        int bIsBeast = Ov_BestIsBeast(oTarget, sLowTag, sHide);
         if (bIsBeast)
         {{
-            int nBeastRD = 1 + (nPcLvl / 2);
-            if (nBeastRD > 15) nBeastRD = 15;
-            nTotalPhysRD += nBeastRD;
+            nTotalPhysRD += Ov_BestBeastRD(nPcLvl);
 
             if (!GetIsInCombat(oTarget) && (sHide == "ov_hide_beast_l" || nHD >= 12) && GetCurrentHitPoints(oTarget) < GetMaxHitPoints(oTarget))
             {{
@@ -3503,6 +3536,180 @@ void main()
     compile_script("ov_gam_a_ref", ref_code)
 
 
+def build_scan_script() -> None:
+    """Génère et compile `ov_scan_use.ncs` : impactscript du Scanner tactique (pouvoir à 0 PF,
+    accordé au seul PJ par `Ov_EnsureAutoGrants`). Affiche PV, CA, esquive, RD et immunités de la
+    cible active ou de l'ennemi visible le plus proche via `DisplayMessageBox` (tokens 9010..9013).
+    Les traits du Bestiaire utilisent les mêmes prédicats/formules que `Ov_RefreshPassives`."""
+    scan_code = '''//:: ov_scan_use - Scanner tactique : pouvoir a 0 PF reserve au personnage joueur
+//:: Affiche PV, CA, esquive, RD et immunites de la cible (pop-up DisplayMessageBox + pause).
+//:: Chaines ASCII volontairement sans accents (convention des scripts du mod).
+#include "ov_inc_core"
+
+int Ov_ScanIsTarget(object oT)
+{
+    return (GetIsObjectValid(oT) && GetObjectType(oT) == OBJECT_TYPE_CREATURE && !GetIsDead(oT));
+}
+
+string Ov_ScanTrim(string s)
+{
+    int n = GetStringLength(s);
+    while (n > 0 && GetSubString(s, n - 1, 1) == " ") n -= 1;
+    return GetStringLeft(s, n);
+}
+
+string Ov_ScanAdd(string sList, string sItem)
+{
+    if (sItem == "") return sList;
+    if (sList == "") return sItem;
+    return sList + ", " + sItem;
+}
+
+// Immunites de statut : couvre le racial (droide), les effets et les proprietes d'objets
+string Ov_ScanImmunities(object oT)
+{
+    string s = "";
+    if (GetIsImmune(oT, IMMUNITY_TYPE_MIND_SPELLS)) s = Ov_ScanAdd(s, "Esprit");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_POISON)) s = Ov_ScanAdd(s, "Poison");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_DISEASE)) s = Ov_ScanAdd(s, "Maladie");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_FEAR)) s = Ov_ScanAdd(s, "Peur");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_PARALYSIS)) s = Ov_ScanAdd(s, "Paralysie");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_STUN)) s = Ov_ScanAdd(s, "Etourdissement");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_KNOCKDOWN)) s = Ov_ScanAdd(s, "Renversement");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_SNEAK_ATTACK)) s = Ov_ScanAdd(s, "Attaque sournoise");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_CRITICAL_HIT)) s = Ov_ScanAdd(s, "Coup critique");
+    if (GetIsImmune(oT, IMMUNITY_TYPE_DEATH)) s = Ov_ScanAdd(s, "Mort");
+    return s;
+}
+
+// Defenses portees par l'equipement : KotOR 2 n'expose que la presence des proprietes d'objet
+// (GetItemHasItemProperty), jamais leur montant ; la valeur exacte reste dans le guide.
+int Ov_ScanGearHasProp(object oT, int nProp)
+{
+    int k = 0;
+    int nSlot;
+    while (k < 10)
+    {
+        if (k == 0) nSlot = INVENTORY_SLOT_HEAD;
+        else if (k == 1) nSlot = INVENTORY_SLOT_BODY;
+        else if (k == 2) nSlot = INVENTORY_SLOT_HANDS;
+        else if (k == 3) nSlot = INVENTORY_SLOT_LEFTARM;
+        else if (k == 4) nSlot = INVENTORY_SLOT_RIGHTARM;
+        else if (k == 5) nSlot = INVENTORY_SLOT_IMPLANT;
+        else if (k == 6) nSlot = INVENTORY_SLOT_BELT;
+        else if (k == 7) nSlot = INVENTORY_SLOT_CARMOUR;
+        else if (k == 8) nSlot = INVENTORY_SLOT_LEFTWEAPON;
+        else nSlot = INVENTORY_SLOT_RIGHTWEAPON;
+        object oItem = GetItemInSlot(nSlot, oT);
+        if (GetIsObjectValid(oItem) && GetItemHasItemProperty(oItem, nProp)) return TRUE;
+        k += 1;
+    }
+    return FALSE;
+}
+
+void main()
+{
+    object oPC = GetFirstPC();
+    // Reserve au personnage joueur : jamais les compagnons ni les PNJ
+    if (!GetIsObjectValid(oPC) || OBJECT_SELF != oPC || !GetIsPlayerMadeCharacter(oPC)) return;
+
+    // Cible : cible active (attaque, puis sort) encore vivante, sinon ennemi visible le plus proche
+    object oT = GetAttemptedAttackTarget();
+    if (!Ov_ScanIsTarget(oT)) oT = GetAttemptedSpellTarget();
+    if (!Ov_ScanIsTarget(oT))
+    {
+        int i = 1;
+        while (i <= 15)
+        {
+            object oN = GetNearestCreature(CREATURE_TYPE_IS_ALIVE, TRUE, oPC, i);
+            if (!GetIsObjectValid(oN)) break;
+            if (GetIsEnemy(oN, oPC) && GetObjectSeen(oN, oPC) && !GetIsDead(oN)) { oT = oN; break; }
+            i += 1;
+        }
+    }
+    if (!Ov_ScanIsTarget(oT))
+    {
+        SetCustomToken(9010, "Aucune cible a portee du scanner.");
+        SetCustomToken(9011, "");
+        SetCustomToken(9012, "");
+        SetCustomToken(9013, "");
+        ExecuteScript("ov_scan_msg", OBJECT_SELF);
+        return;
+    }
+
+    // Traits du Bestiaire : memes predicats et formules que Ov_RefreshPassives (ennemis seulement)
+    int nRD; int nPhysRD; int nEnerFireImm; int nDodge;
+    nRD = 0; nPhysRD = 0; nEnerFireImm = 0; nDodge = 0;
+    if (GetIsEnemy(oT, oPC) && !Ov_IsPartyMember(oT))
+    {
+        int nPcLvl = GetHitDice(oPC);
+        if (nPcLvl < 1) nPcLvl = 1;
+        string sLowTag = GetStringLowerCase(GetTag(oT));
+        string sHide = Ov_GetHideTag(oT);
+        if (Ov_IsBoss(oT)) nRD = Ov_BestBossRD(nPcLvl);
+        if (Ov_BestIsMando(oT, sLowTag, sHide)) nEnerFireImm = Ov_BestMandoImm(nPcLvl);
+        else if (Ov_BestIsSoldier(oT, sLowTag, sHide)) nEnerFireImm = Ov_BestSoldierImm(nPcLvl);
+        if (Ov_BestIsAssassin(oT, sLowTag, sHide)) nDodge = Ov_BestAssnDodge(nPcLvl);
+        if (Ov_BestIsBeast(oT, sLowTag, sHide)) nPhysRD = Ov_BestBeastRD(nPcLvl);
+    }
+
+    // Ligne 1 : identite, PV, CA
+    string sLine1 = Ov_ScanTrim(GetName(oT)) + " (Niv " + IntToString(GetHitDice(oT)) + ") - PV "
+        + IntToString(GetCurrentHitPoints(oT)) + "/" + IntToString(GetMaxHitPoints(oT)) + " - CA " + IntToString(GetAC(oT));
+
+    // Ligne 2 : esquive (% de chance de ratage des assassins sith + Esquive totale)
+    string sEsq = "";
+    if (nDodge > 0) sEsq = IntToString(nDodge) + " %";
+    if (GetHasFeat(FEAT_EVASION, oT)) sEsq = Ov_ScanAdd(sEsq, "Esquive totale");
+    if (sEsq == "") sEsq = "aucune";
+
+    // Ligne 3 : reduction de degats (valeurs du Bestiaire + presence d'une RD d'equipement)
+    string sRD = "";
+    if (nRD > 0) sRD = IntToString(nRD) + "/- (tous degats)";
+    if (nPhysRD > 0) sRD = Ov_ScanAdd(sRD, IntToString(nPhysRD) + "/- (physique)");
+    if (Ov_ScanGearHasProp(oT, 17)) sRD = Ov_ScanAdd(sRD, "RD d'equipement (montant dans le guide)");
+    if (sRD == "") sRD = "aucune";
+
+    // Ligne 4 : resistances et immunites
+    string sImm = "";
+    if (nEnerFireImm > 0) sImm = "Energie/Feu " + IntToString(nEnerFireImm) + " %";
+    if (Ov_ScanGearHasProp(oT, 14)) sImm = Ov_ScanAdd(sImm, "resist. d'equipement");
+    sImm = Ov_ScanAdd(sImm, Ov_ScanImmunities(oT));
+    if (sImm == "") sImm = "aucune";
+
+    SetCustomToken(9010, sLine1);
+    SetCustomToken(9011, "Esquive : " + sEsq);
+    SetCustomToken(9012, "RD : " + sRD);
+    SetCustomToken(9013, "Resist. / immunites : " + sImm);
+    ExecuteScript("ov_scan_msg", OBJECT_SELF);
+}
+'''
+    compile_script("ov_scan_use", scan_code)
+
+    # Wrapper minimal (4 lignes, zero #include) pour afficher le DisplayMessageBox :
+    # - `ov_scan_msg.ncs` : compilé avec notre StrRef local (tests directs via install_to_game.py)
+    # - `src/ov_scan_msg_tsl.nss` : gabarit autonome pour TSLPatcher [CompileList] (#StrRef0# dynamique
+    #   sur tout dialog.tlk FR/EN/moddé, sans avoir à recompiler ov_scan_use ni embarquer ov_inc_core.nss).
+    sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
+    scan_msg_strref = sids["TLK_TACTICAL_SCAN_MSG"]
+    msg_local = (
+        "//:: ov_scan_msg - Affiche le pop-up du Scanner tactique (StrRef local)\n"
+        "void main()\n"
+        "{\n"
+        f"    DisplayMessageBox({scan_msg_strref});\n"
+        "}\n"
+    )
+    compile_script("ov_scan_msg", msg_local)
+    msg_tsl = (
+        "//:: ov_scan_msg - Gabarit TSLPatcher [CompileList] (StrRef dynamique dialog.tlk)\n"
+        "void main()\n"
+        "{\n"
+        "    DisplayMessageBox(#StrRef0#);\n"
+        "}\n"
+    )
+    (SRC_DIR / "ov_scan_msg_tsl.nss").write_text(msg_tsl, encoding="latin1")
+
+
 def main() -> None:
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     OVR_DIR.mkdir(parents=True, exist_ok=True)
@@ -3515,6 +3722,7 @@ def main() -> None:
     build_support_scripts()
     build_personal_crystal_script()
     build_gamorrean_swap_scripts(fids)
+    build_scan_script()
     print("=== Jalon 3 BUILD OK (tous les scripts compiles sans erreur) ===")
 
 

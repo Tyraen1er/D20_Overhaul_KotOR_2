@@ -42,6 +42,7 @@ from paths import (
     OVR_DIR,
     ROOT,
 )
+from weapon_taxonomy import FAMILY_TEXT, WIELD_TEXT, build_taxonomy, classify
 
 GAME_PATH = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II")
 MIRROR_MAP_FILE = OUT_DIR / "baseitem_1m_map.json"
@@ -1372,6 +1373,113 @@ def build_mining_lasers_k2cp(inst: Installation) -> int:
     return count
 
 
+# ---------------------------------------------------------------------------
+# Bloc « Catégories » des descriptions d'armes : famille de spécialisation + tenue (posture)
+# ---------------------------------------------------------------------------
+CAT_HEADER = ("[Mod D20-Overhaul — Catégories]", "[Mod D20-Overhaul — Categories]")
+CAT_LINE_PREFIXES = ("Famille : ", "Maniement : ", "Tenue : ", "Family: ", "Wielding: ", "Wield style: ")
+
+# Armes volontairement hors étiquetage : debug développeur, arme interne du droïde Remote,
+# fusil d'esclavagiste No_Damage et outils utilitaires Péragus exclus du reste du pipeline
+CATEGORY_EXCLUDED_RESREFS = {"killblaster", "killstick", "w_blaste_x20", "w_brifle_25", "vibrocutter"}
+
+
+def _category_lines(fam: int, wield: str) -> tuple[list[str], list[str]]:
+    f_fr, f_en = FAMILY_TEXT[fam]
+    w_fr, w_en = WIELD_TEXT[wield]
+    fr = [f"Famille : {f_fr}", f"Maniement : {w_fr}"]
+    en = [f"Family: {f_en}", f"Wielding: {w_en}"]
+    return fr, en
+
+
+def _strip_category_block(text: str) -> str:
+    out: list[str] = []
+    skipping = False
+    for line in (text or "").split("\n"):
+        if line.strip() in CAT_HEADER:
+            skipping = True
+            continue
+        if skipping and line.startswith(CAT_LINE_PREFIXES):
+            continue
+        skipping = False
+        out.append(line)
+    return "\n".join(out)
+
+
+def _insert_category_block(text: str, lines: list[str], header: str) -> str:
+    """Idempotent : retire un éventuel bloc existant, puis l'ajoute en fin de description,
+    comme bloc distinct (séparé par une ligne vide du texte et des notes précédentes)."""
+    base = _strip_category_block(text).rstrip()
+    block = header + "\n" + "\n".join(lines)
+    return f"{base}\n\n{block}" if base else block
+
+
+def build_weapon_category_tags(inst: Installation) -> tuple[int, int]:
+    """Ajoute le bloc « Catégories » (famille de spécialisation + tenue/posture) à la
+    description FR et EN de toutes les armes jouables livrées dans `Override/` : armes vanilla
+    de `chitin.key` (mêlée, distance, sabres laser), variantes 1M Gamorréennes, armes
+    craftables, lasers miniers. À lancer en dernier (après toutes les autres passes d'armes).
+    Retourne `(armes étiquetées, nouveaux fichiers .uti)`."""
+    if not MIRROR_MAP_FILE.exists():
+        return 0, 0
+    mirror_map: dict[str, int] = json.loads(MIRROR_MAP_FILE.read_text(encoding="utf-8"))
+    tax = build_taxonomy(mirror_map)
+    tlk = read_tlk(OUT_DIR / "dialog.tlk")
+    en_tlk_path = ROOT / "_reference" / "autres_mods" / "Ultimate Balancing Mod" / "dialog.tlk"
+    en_tlk = read_tlk(en_tlk_path) if en_tlk_path.exists() else None
+
+    candidates: set[str] = set()
+    key = read_key(GAME_PATH / "chitin.key")
+    for entry in key.key_entries:
+        if entry.restype == ResourceType.UTI:
+            candidates.add(str(entry.resref).lower())
+    for f in OVR_DIR.glob("*.uti"):
+        candidates.add(f.stem.lower())
+
+    tagged = new_files = 0
+    for rr in sorted(candidates):
+        if rr.startswith(WEAPON_ULVL_EXCLUDED_PREFIXES) or rr in CATEGORY_EXCLUDED_RESREFS:
+            continue
+        ovr_path = OVR_DIR / f"{rr}.uti"
+        if ovr_path.exists():
+            uti = read_uti(ovr_path)
+        else:
+            res = inst.resource(rr, ResourceType.UTI, order=[SearchLocation.CHITIN]) or inst.resource(rr, ResourceType.UTI)
+            if not res:
+                continue
+            try:
+                uti = read_uti(res.data)
+            except Exception:
+                continue
+        cls = classify(tax, uti.base_item)
+        if cls is None:
+            continue
+        fam, wield = cls
+
+        # Texte d'origine : chaîne embarquée (passes précédentes du mod) ou StrRef du TLK
+        ref = uti.description.stringref
+        fr = uti.description.get(Language.FRENCH, Gender.MALE) or uti.description.get(Language.ENGLISH, Gender.MALE) or ""
+        if not fr and ref is not None and 0 <= ref < len(tlk):
+            fr = tlk.get(ref).text
+        en = uti.description.get(Language.ENGLISH, Gender.MALE) or ""
+        if en_tlk is not None and ref is not None and 0 <= ref < len(en_tlk):
+            en = re.sub(r"\{[^}]*\}", "", en_tlk.get(ref).text).strip() or en
+        if not en:
+            en = fr
+
+        fr_lines, en_lines = _category_lines(fam, wield)
+        set_uti_desc(
+            uti,
+            _insert_category_block(fr, fr_lines, CAT_HEADER[0]),
+            _insert_category_block(en, en_lines, CAT_HEADER[1]),
+        )
+        if not ovr_path.exists():
+            new_files += 1
+        write_uti(uti, ovr_path)
+        tagged += 1
+    return tagged, new_files
+
+
 CRAFTABLE_BASE_WEAPON_PRICES: dict[str, int] = {
     # 1M de base -> 100 cr (5 comp)
     "w_melee_05":       100,  # Vibro-lame
@@ -1635,7 +1743,9 @@ def main() -> None:
     print(f"[OK] Dialogue Cristal personnel Kreia (auto / choix manuel 6×5) : {n_dlg} fichier .dlg (kreia.dlg)")
     n_pt = build_plasma_torch_vanilla()
     print(f"[OK] Torche à plasma vanilla (1d1 + 1d6 Feu) : {n_pt} fichier .uti (plasmatorch.uti)")
-    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml
+    n_cat, n_cat_new = build_weapon_category_tags(inst)
+    print(f"[OK] Catégories d'armes (famille + tenue) dans les descriptions FR/EN : {n_cat} armes étiquetées ({n_cat_new} nouveaux .uti)")
+    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new
     print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg} .dlg générés) ===")
 
 

@@ -396,7 +396,9 @@ check("GetLocalBoolean(oPC, 21)" in core_txt,
 # Global zero-<Unrecognized Token> check across ALL added TLK strings & Override UTI/DLG/UTP
 import re
 base_tlk_len = len(read_tlk(BASE_TLK))
-bad_tlk_tokens = [i for i in range(base_tlk_len, len(tlk)) if re.search(r"<[^>]*>", tlk.get(i).text)]
+scan_msg_ref = sids.get("TLK_TACTICAL_SCAN_MSG", -1)
+# Seule exception : le pop-up du Scanner tactique, qui utilise volontairement les tokens dedies <CUSTOM9010..9013>
+bad_tlk_tokens = [i for i in range(base_tlk_len, len(tlk)) if i != scan_msg_ref and re.search(r"<[^>]*>", tlk.get(i).text)]
 check(not bad_tlk_tokens, f"Zero <...> pseudo-tokens in all added TLK strings (bad={bad_tlk_tokens})")
 bad_cp1252_q = [i for i in range(base_tlk_len, len(tlk)) if re.search(r"(?:\s\?\s|\?\s*\d)", tlk.get(i).text)]
 check(not bad_cp1252_q, f"Zero CP1252 '?' corruption in added TLK strings (bad={bad_cp1252_q})")
@@ -458,6 +460,88 @@ check("nTree == 1 && GetIsObjectValid(oRight) && Ov_IsDouble1MMirrorBaseItem(nBI
       and "Ov_GetActiveCaracTree(oTarget) == 1 && GetHasFeat(OV_GAM_2, oTarget)" in core_txt,
       "Option B & Adaptateur Gamorréen gated by Ov_GetActiveCaracTree == 1 (strict 6-tree mutual exclusion)")
 check(not list(OVR.glob("m_w_*_1m.uti")), "Zero obsolete m_w_*_1m.uti ghost files")
+
+# =========================================================================
+# CATÉGORIES D'ARMES DANS LES DESCRIPTIONS (famille de spécialisation + tenue/posture)
+# =========================================================================
+from weapon_taxonomy import FAMILY_TEXT, WIELD_TEXT, build_taxonomy, classify
+
+tax = build_taxonomy(mmap_1m)
+cat_count = 0
+cat_wrong: list[str] = []
+cat_missing: list[str] = []
+cat_by_baseitem: dict[int, int] = {}
+for pf in sorted(OVR.glob("*.uti")):
+    u = read_uti(pf)
+    cls = classify(tax, u.base_item)
+    if cls is None:
+        continue
+    fam, wield = cls
+    cat_count += 1
+    cat_by_baseitem[u.base_item] = cat_by_baseitem.get(u.base_item, 0) + 1
+    d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
+    d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
+    want_fr = ("[Mod D20-Overhaul — Catégories]", f"Famille : {FAMILY_TEXT[fam][0]}", f"Maniement : {WIELD_TEXT[wield][0]}")
+    want_en = ("[Mod D20-Overhaul — Categories]", f"Family: {FAMILY_TEXT[fam][1]}", f"Wielding: {WIELD_TEXT[wield][1]}")
+    forbid_fr = ("(don :", "posture :")
+    forbid_en = ("(feat:", "stance:")
+    if (not all(w in d_fr for w in want_fr) or not all(w in d_en for w in want_en)
+            or any(b in d_fr for b in forbid_fr) or any(b in d_en for b in forbid_en)):
+        cat_wrong.append(pf.name)
+    if d_fr.count("[Mod D20-Overhaul — Catégories]") != 1 or d_en.count("[Mod D20-Overhaul — Categories]") != 1:
+        cat_missing.append(pf.name)
+check(cat_count >= 200 and not cat_wrong,
+      f"All {cat_count} weapon UTIs in Override/ state family + wield style (FR/EN) per shared taxonomy (bad={cat_wrong[:4]})")
+check(not cat_missing, f"Exactly one [Catégories] block per weapon UTI, no duplicate (bad={cat_missing[:4]})")
+sabers_tagged = sum(cat_by_baseitem.get(b, 0) for b in (8, 9, 10))
+check(sabers_tagged >= 35, f"Lightsabers (baseitems 8/9/10) carry the [Catégories] block too (found {sabers_tagged})")
+check(not (OVR / "vibrocutter.uti").exists(), "Peragus vibrocutter tool is not shipped as a tagged weapon")
+for bi_idx, fam, wield in ((93, 1, "2M"), (0, 1, "HC"), (1, 1, "1M"), (3, 3, "2M"), (7, 3, "HC"), (8, 4, "1M"), (9, 4, "HC"),
+                           (20, 5, "2M"), (23, 5, "HC"), (13, 6, "1M"), (24, 6, "HC"), (14, 8, "1M"), (21, 8, "2M")):
+    check(classify(tax, bi_idx) == (fam, wield), f"Taxonomy: baseitem {bi_idx} -> family {fam}, wield {wield}")
+check(classify(tax, mmap_1m["Vibro_Double_Blade"]) == (3, "1M_HC") and classify(tax, mmap_1m["Vibro_Sword"]) == (3, "1M_ADAPT"),
+      "Taxonomy: 1M Gamorrean mirrors classified 1M_HC (High-Rate variant) / 1M_ADAPT (2H variant)")
+
+# =========================================================================
+# SCANNER TACTIQUE (pouvoir actif à 0 PF, accordé au seul PJ par script)
+# =========================================================================
+r_scan = sp.get_row(sids["FORCE_POWER_TACTICAL_SCAN"])
+spell_class_cols = ["guardian", "consular", "sentinel", "weapmstr", "jedimaster", "watchman", "marauder", "sithlord", "assassin", "inate"]
+check(r_scan.get_string("label") == "FORCE_POWER_TACTICAL_SCAN" and r_scan.get_string("forcepoints") == "0"
+      and r_scan.get_string("category") == "0x1808" and r_scan.get_string("range") == "P" and r_scan.get_string("usertype") == "1"
+      and r_scan.get_string("impactscript") == "ov_scan_use" and r_scan.get_string("forbiditemmask") == "0x0000"
+      and r_scan.get_string("hostilesetting") == "0",
+      "spells.2da: FORCE_POWER_TACTICAL_SCAN is an active self-targeted universal power (0 FP, any armor, non-hostile)")
+check(all(r_scan.get_string(c) == "-1" for c in spell_class_cols) and r_scan.get_string("prerequisites") == "",
+      "spells.2da: tactical scan has no class column nor prerequisite (granted to the PC only, by script)")
+check(tlk.get(int(r_scan.get_string("name"))).text == "Scanner tactique"
+      and "Sans coût de points" in tlk.get(int(r_scan.get_string("spelldesc"))).text,
+      "dialog.tlk: tactical scan has its FR name and description")
+scan_msg = tlk.get(sids["TLK_TACTICAL_SCAN_MSG"]).text
+check(scan_msg == "[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>",
+      "dialog.tlk: tactical scan pop-up StrRef uses only the dedicated high-index tokens 9010..9013")
+scan_ncs = OVR / "ov_scan_use.ncs"
+check(scan_ncs.exists() and scan_ncs.stat().st_size > 2000, "ov_scan_use.ncs compiled (tactical scan impact script)")
+scan_src = (SRC / "ov_scan_use.nss").read_text(encoding="latin1")
+check("OBJECT_SELF != oPC || !GetIsPlayerMadeCharacter(oPC)) return;" in scan_src
+      and 'ExecuteScript("ov_scan_msg", OBJECT_SELF);' in scan_src
+      and "DisplayMessageBox(" not in scan_src
+      and 'if (sItem == "") return sList;' in scan_src
+      and all(f"SetCustomToken({n}" in scan_src for n in (9010, 9011, 9012, 9013)),
+      "ov_scan_use: PC-only guard, no hardcoded StrRef (delegates to ov_scan_msg), clean Ov_ScanAdd, tokens 9010..9013")
+scan_msg_ncs = OVR / "ov_scan_msg.ncs"
+scan_msg_tsl = (SRC / "ov_scan_msg_tsl.nss").read_text(encoding="latin1")
+check(scan_msg_ncs.exists() and scan_msg_ncs.stat().st_size > 20
+      and "DisplayMessageBox(#StrRef0#);" in scan_msg_tsl and "#include" not in scan_msg_tsl,
+      "ov_scan_msg: local .ncs compiled + standalone 4-line TSLPatcher [CompileList] template (#StrRef0#)")
+check(all(k in scan_src for k in ("GetAC(", "GetCurrentHitPoints(", "GetMaxHitPoints(", "FEAT_EVASION",
+                                  "Ov_BestBossRD(", "Ov_BestBeastRD(", "GetIsImmune(")),
+      "ov_scan_use: reports PV, CA, esquive, RD and immunities")
+check("if (oTarget == oPC && !GetHasSpell(OV_SP_SCAN, oPC)) GrantSpell(OV_SP_SCAN, oPC);" in core_txt,
+      "ov_inc_core: tactical scan granted to the PC only (Ov_EnsureAutoGrants)")
+check(all(f"int Ov_Best{name}(int nPcLvl)" in core_txt
+          for name in ("BossRD", "MandoImm", "SoldierImm", "AssnDodge", "AssnRef", "BeastRD")),
+      "ov_inc_core: bestiary formulas factored into Ov_Best* (single source for passives and scanner)")
 
 # =========================================================================
 # CUSTOM FEAT ICONS & RENAMED STAT SPECIALIZATIONS (18 feats, 6 trees)

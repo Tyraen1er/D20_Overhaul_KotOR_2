@@ -13,6 +13,8 @@
    - Certaines armes lourdes (ex. *Vibro-épée*, *Hache gamorréenne*, *Pique de Force*, *Fusils blaster*, *Arbalète wookiee*, *Fusil disrupteur*…) se tiennent désormais à deux mains : elles n'offrent pas d'attaque supplémentaire comme les armes doubles, mais infligent de base **`200 % FOR`** en mêlée ou **`150 % DEX`** à distance (extensible jusqu'à `250 % FOR` / `200 % DEX` avec la posture *Maniement d'Arme Lourde*).
 3. **Armes haute cadence (`HC` — armes doubles et blasters à répétition)**
    - Toutes les armes doubles et blasters à répétition sont désormais **équilibrés** et ne subissent plus l'ancien malus d'attaque à deux armes (`-6/-10`). À la place, ils appliquent un **malus natif de `-5 CA`**, réductible jusqu'à `-1 CA` avec la posture *Maniement d'Arme haute cadence*.
+4. **Chaque arme indique ses catégories en jeu**
+   - La description de toute arme (y compris les sabres laser et les variantes 1M de l'*Adaptateur Gamorréen*) se termine par un bloc `[Mod D20-Overhaul — Catégories]` qui donne sa **famille** (`Famille : …`) et son **maniement** (`Maniement : Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (HC)`, ou variante 1M) : plus besoin de deviner à quelle famille ou à quel maniement appartient une arme.
 
 ---
 
