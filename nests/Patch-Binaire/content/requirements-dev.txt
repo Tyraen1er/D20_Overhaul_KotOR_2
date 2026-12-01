@@ -1,0 +1,10 @@
+# Dépendances de développement et de test hors jeu du nid Patch-Binaire.
+# Installation sur n'importe quel poste (dans le .venv du projet) :
+#   .venv\Scripts\python.exe -m pip install -r nests\Patch-Binaire\content\requirements-dev.txt
+#
+# Note : l'injecteur lui-même (`k2_injector.py` + `combat_log_patches.py`) reste 100 % stdlib
+# Python 3 — aucune de ces dépendances n'est requise pour appliquer ou restaurer les patchs.
+
+capstone>=5.0
+unicorn>=2.0
+pillow>=10.0

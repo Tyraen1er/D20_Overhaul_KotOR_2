@@ -7,7 +7,7 @@ Chef développeur du mod sur l'Odyssey Engine : implémenter toute fonctionnalit
 - [x] La suite `tools/verify_overhaul.py` valide à 100 % la conformité technique des `.2da`, `.uti`, `.utc`, `.dlg`, `.ncs` et `dialog.tlk` générés.
 - [x] Toutes les armes affichent en jeu leur famille de spécialisation et leur tenue (via `tools/weapon_taxonomy.py` et `build_items.py` / `build_overhaul.py`).
 - [x] Le PJ dispose d'une capacité de scan tactique sans coût de PF (0 PF, PJ uniquement) affichant PV, CA, esquive, RD et immunités de la cible.
-- [ ] La Tenue de danse (`Slave_Outfit` / `g_danceroutfit`, ID `100`) applique le meilleur modificateur entre CHA et DEX à la CA dans `Ov_RefreshPassives()`.
+- [x] La Tenue de danse (`Slave_Outfit` / `g_danceroutfit`, ID `100`) applique le meilleur modificateur entre CHA et DEX à la CA dans `Ov_RefreshPassives()` (en cumul avec *Grâce twi'lek III* et sans double soustraction de DEX avec *Sérénité Ithorienne III*).
 
 ## Working rules
 
@@ -21,5 +21,4 @@ Chef développeur du mod sur l'Odyssey Engine : implémenter toute fonctionnalit
 
 ## One-off tasks
 
-- Implémenter le calcul `max(CHA, DEX)` sur la CA de la Tenue de danse (`g_danceroutfit`, baseitem `100`) dans `Ov_RefreshPassives()` (`tools/build_scripts.py`), couvrir ce cas dans `tools/verify_overhaul.py`, puis notifier `Distribution` via `inbox.md` pour resynchroniser l'installateur.
 - Confirmer en jeu par VFX/log la fiabilité de la détection des attaques manquées (test moteur T3 de la punition de *Sérénité Ithorienne III*).

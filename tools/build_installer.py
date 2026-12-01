@@ -55,7 +55,7 @@ SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
 OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
-RELEASE_ZIP_NAME = "KotOR2_D20_Overhaul_v1.0.zip"
+RELEASE_ZIP_NAME = "KotOR2_D20_Overhaul_v1.1.zip"
 PDF_GUIDES = [
     ROOT / "docs" / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
     ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
@@ -278,7 +278,7 @@ def generate_info_rtf(lang: str = "fr") -> str:
     """Génère le texte RTF affiché dans la fenêtre de TSLPatcher (EN ou FR)."""
     if lang == "en":
         title = "Star Wars: Knights of the Old Republic II - The Sith Lords"
-        subtitle = "D20 Overhaul Mod - Version 1.0 (English)"
+        subtitle = "D20 Overhaul Mod - Version 1.1 (English)"
         content = (
             "Welcome to the KotOR 2 D20 Overhaul installer!\n\n"
             "MOD OVERVIEW:\n"
@@ -311,7 +311,7 @@ def generate_info_rtf(lang: str = "fr") -> str:
         deflang = "1033"
     else:
         title = "Star Wars: Knights of the Old Republic II - The Sith Lords"
-        subtitle = "D20 Overhaul Mod - Version 1.0 (Français)"
+        subtitle = "D20 Overhaul Mod - Version 1.1 (Français)"
         content = (
             "Bienvenue dans l'installateur du mod D20 Overhaul pour KotOR 2 !\n\n"
             "DESCRIPTION DU MOD :\n"
@@ -949,7 +949,7 @@ def generate_usage_readme_txt() -> str:
     return (
         "================================================================================\r\n"
         "  STAR WARS: KNIGHTS OF THE OLD REPUBLIC II - THE SITH LORDS\r\n"
-        "  D20 OVERHAUL MOD - Version 1.0 (English / Français)\r\n"
+        "  D20 OVERHAUL MOD - Version 1.1 (English / Français)\r\n"
         "================================================================================\r\n"
         "\r\n"
         "[ENGLISH]\r\n"

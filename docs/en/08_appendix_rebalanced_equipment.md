@@ -90,30 +90,39 @@ In vanilla KotOR 2, certain endgame items handed out inflated bonuses (`+5/+6` a
 
 ### Modified Unique Armors & Robes
 
+> **All 6 attributes (`STR, DEX, CON, INT, WIS, CHA`) covered & harmonized prices:** High-tier armors (tiers 9–15+) and Jedi robes now cover all **24 combinations** (`4 categories × 6 attributes`), and prices across 54 armors have been harmonized by tier (`Cost = AddCost`).
+
 | Category | Item | Change from Vanilla |
 | :--- | :--- | :--- |
 | **Light** | **Echani Light Armor** | **Added:** `DEX +1` |
 | **Light** | **Echani Shield Suit** | **Added:** `DEX +2` |
-| **Light** | **Zabrak Battle Armor** | `Cold DR +20/-` → **`+12/-`** |
-| **Light** | **Zabrak War Suit** | `Cold DR +30/-` → **`+15/-`** |
+| **Light** | **Mandalorian Heavy Suit** | **Added:** `STR +2` |
+| **Light** | **Zabrak Battle Armor** | `Cold DR +20/-` → **`+12/-`** · **Added:** `CON +2` |
+| **Light** | **Reinforced Fiber Armor** | **Added:** `INT +2` |
+| **Light** | **Zabrak War Suit** | `Cold DR +30/-` → **`+15/-`** · **Added:** `STR +2, CON +1` |
 | **Light** | **Ulic Qel-Droma's Mesh Suit** | **Added:** `CHA +2` · `Cold/Fire DR +20/-` → **`+12/-`** |
 | **Light** | **Ubese Environmental Suit** | `Energy DR +10/-` → **`+3/-`** |
 | **Light** | **Armored Flight Suit** | `Cold DR +20/-` → **`+12/-`** |
 | **Light** | **Zeison Sha Initiate Armor** | **Added:** `CON +1` |
 | **Light** | **Zeison Sha Warrior Armor** | **Added:** `CON +2` |
-| **Light** | **Jal Shey Mentor Armor** | `CHA +4, WIS +1` → **`CHA +3, WIS +1`** |
+| **Light** | **Jal Shey Mentor Armor** | `WIS +1, CHA +4` → **`WIS +2, CHA +3`** |
 | **Light** | **Darth Malak's Armor** | `AC +4` → **`AC +3`** |
-| **Medium** | **Cinnagar War Suit** | `Sonic DR +20/-` → **`+12/-`** |
-| **Medium** | **Verpine Fiber Ultramesh** | `AC +4` → **`AC +3`** |
+| **Medium** | **Exar Kun's Light Battle Suit** | **Added:** `WIS +2` |
+| **Medium** | **Cinnagar Heavy War Suit** | `Sonic DR +20/-` → **`+12/-`** · **Added:** `CHA +2` |
+| **Medium** | **Verpine Fiber Ultramesh** | `AC +4` → **`AC +3`** · **Added:** `DEX +2, INT +1` |
 | **Medium** | **Powered Light Battle Armor** | `Sonic DR +25/-` → **`+15/-`** |
 | **Medium** | **Krath Holy Battle Suit** | **Added:** `INT +2` |
-| **Medium** | **Electromesh Armor** | `Energy DR +10/-` → **`+5/-`** |
-| **Medium** | **Jamoh Hogra's Battle Armor** | `AC +4` → **`AC +3`** |
-| **Heavy** | **Verpine Zal Alloy Mesh** | `AC +4` → **`AC +3`** · `Elemental DR +25/-` → **`+15/-`** |
-| **Heavy** | **M'uhk'gfa** | `Phys DR +10/-, Energy DR +5/-` → **`+3/-`** |
+| **Medium** | **Electromesh Armor** | `Energy DR +10/-` → **`+5/-`** · **Added:** `CON +2` |
+| **Medium** | **Jamoh Hogra's Battle Armor** | `AC +4` → **`AC +3`** · `STR +1` → **`STR +2`** |
+| **Heavy** | **Verpine Zal Alloy Mesh** | `AC +4` → **`AC +3`** · `Elemental DR +25/-` → **`+15/-`** · **Added:** `INT +2` |
+| **Heavy** | **M'uhk'gfa** | `Phys DR +10/-, Energy DR +5/-` → **`+3/-`** · **Added:** `STR +1, CON +2` |
 | **Heavy** | **Mandalorian Battle Armor** *(and Heavy Mandalore Armor)* | `Electrical DR +25/-` → **`+15/-`** |
-| **Heavy** | **Mandalorian Assault Armor** | `AC +4` → **`AC +3`** · `Cold/Fire DR +25/-` → **`+15/-`** |
-| **Heavy** | **Matrix Armor** | `AC +4` → **`AC +3`** |
+| **Heavy** | **Mandalorian Assault Armor** | `AC +4` → **`AC +3`** · `Cold/Fire DR +25/-` → **`+15/-`** · **Added:** `CHA +2` |
+| **Heavy** | **Felenar Armor** | **Added:** `DEX +2, WIS +1` |
+| **Heavy** | **Matrix Armor** | `AC +4` → **`AC +3`** · **Added:** `INT +1, WIS +2` |
+| **Jedi Robe** | **Norris Robe** | **Added:** `CON +1` |
+| **Jedi Robe** | **Jedi Knight / Dark Jedi Knight Robe** | **Added:** `DEX +2` |
+| **Jedi Robe** | **Jedi Master / Dark Jedi Master Robe** | **Added:** `INT +2` |
 | **Jedi Robe** | **Baran Do Sage Robe** | `WIS +4` → **`WIS +3`** |
 | **Jedi Robe** | **Ossus Keeper Robe** | `INT +4, WIS +4, CHA +2` → **`INT +3, WIS +2`** |
 | **Jedi Robe** | **Jolee's Robe** | `CHA +4` → **`CHA +3`** |

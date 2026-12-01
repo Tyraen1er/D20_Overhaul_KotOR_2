@@ -90,30 +90,39 @@ Dans le jeu de base, certains objets de fin de jeu donnaient des bonus démesur�
 
 ### Armures & Bures uniques modifiées
 
+> **Couverture des 6 caractéristiques (`FOR, DEX, CON, INT, SAG, CHA`) & prix harmonisés :** Les bures et les armures de Tiers supérieur (paliers 9–15+) couvrent désormais les **24 combinaisons** (`4 catégories × 6 caractéristiques`), et les prix d'achat/revente de 54 armures ont été harmonisés par palier (`Cost = AddCost`).
+
 | Catégorie | Objet | Changement par rapport au jeu de base |
 | :--- | :--- | :--- |
 | **Légère** | **Armure légère Echani** | **Ajout :** `DEX +1` |
 | **Légère** | **Combinaison-bouclier Echani** | **Ajout :** `DEX +2` |
-| **Légère** | **Armure de combat zabrak** | `RD Froid +20/-` → **`+12/-`** |
-| **Légère** | **Armure de guerre zabrak** | `RD Froid +30/-` → **`+15/-`** |
+| **Légère** | **Combinaison lourde mandalorienne** | **Ajout :** `FOR +2` |
+| **Légère** | **Armure de combat zabrak** | `RD Froid +20/-` → **`+12/-`** · **Ajout :** `CON +2` |
+| **Légère** | **Armure de fibre renforcée** | **Ajout :** `INT +2` |
+| **Légère** | **Armure de guerre zabrak** | `RD Froid +30/-` → **`+15/-`** · **Ajout :** `FOR +2, CON +1` |
 | **Légère** | **Combinaison de mailles d'Ulic Qel-Droma** | **Ajout :** `CHA +2` · `RD Froid/Feu +20/-` → **`+12/-`** |
 | **Légère** | **Combinaison anti-environnement ubèse** | `RD Énergie +10/-` → **`+3/-`** |
 | **Légère** | **Armure de guerre blindée** | `RD Froid +20/-` → **`+12/-`** |
 | **Légère** | **Armure d'initié Zeison Sha** | **Ajout :** `CON +1` |
 | **Légère** | **Armure de guerrier Zeison Sha** | **Ajout :** `CON +2` |
-| **Légère** | **Armure de mentor Jal Shey** | `CHA +4, SAG +1` → **`CHA +3, SAG +1`** |
+| **Légère** | **Armure de mentor Jal Shey** | `SAG +1, CHA +4` → **`SAG +2, CHA +3`** |
 | **Légère** | **Armure de Dark Malak** | `CA +4` → **`CA +3`** |
-| **Intermédiaire** | **Armure de guerre lourde de Cinnagar** | `RD Sonique +20/-` → **`+12/-`** |
-| **Intermédiaire** | **Ultramaille de fibre verpine** | `CA +4` → **`CA +3`** |
+| **Intermédiaire** | **Armure de guerre légère d'Exar Kun** | **Ajout :** `SAG +2` |
+| **Intermédiaire** | **Armure de guerre lourde de Cinnagar** | `RD Sonique +20/-` → **`+12/-`** · **Ajout :** `CHA +2` |
+| **Intermédiaire** | **Ultramaille de fibre verpine** | `CA +4` → **`CA +3`** · **Ajout :** `DEX +2, INT +1` |
 | **Intermédiaire** | **Armure de combat légère à servomoteurs** | `RD Sonique +25/-` → **`+15/-`** |
 | **Intermédiaire** | **Armure de guerre sacrée de Krath** | **Ajout :** `INT +2` |
-| **Intermédiaire** | **Armure de mailles électriques** | `RD Énergie +10/-` → **`+5/-`** |
-| **Intermédiaire** | **Armure de combat de Jamoh Hogra** | `CA +4` → **`CA +3`** |
-| **Lourde** | **Maille verpine en alliage zal** | `CA +4` → **`CA +3`** · `RD élém. +25/-` → **`+15/-`** |
-| **Lourde** | **M'uhk'gfa** | `RD Phys +10/-, Énergie +5/-` → **`+3/-`** |
+| **Intermédiaire** | **Armure de mailles électriques** | `RD Énergie +10/-` → **`+5/-`** · **Ajout :** `CON +2` |
+| **Intermédiaire** | **Armure de combat de Jamoh Hogra** | `CA +4` → **`CA +3`** · `FOR +1` → **`FOR +2`** |
+| **Lourde** | **Maille verpine en alliage zal** | `CA +4` → **`CA +3`** · `RD élém. +25/-` → **`+15/-`** · **Ajout :** `INT +2` |
+| **Lourde** | **M'uhk'gfa** | `RD Phys +10/-, Énergie +5/-` → **`+3/-`** · **Ajout :** `FOR +1, CON +2` |
 | **Lourde** | **Armure de combat mandalorienne** *(et Armure de Mandalore lourde)* | `RD Électrique +25/-` → **`+15/-`** |
-| **Lourde** | **Armure d'assaut mandalorienne** | `CA +4` → **`CA +3`** · `RD Froid/Feu +25/-` → **`+15/-`** |
-| **Lourde** | **Armure matrice** | `CA +4` → **`CA +3`** |
+| **Lourde** | **Armure d'assaut mandalorienne** | `CA +4` → **`CA +3`** · `RD Froid/Feu +25/-` → **`+15/-`** · **Ajout :** `CHA +2` |
+| **Lourde** | **Armure de Félénar** | **Ajout :** `DEX +2, SAG +1` |
+| **Lourde** | **Armure matrice** | `CA +4` → **`CA +3`** · **Ajout :** `INT +1, SAG +2` |
+| **Bure Jedi** | **Bure de Norris** | **Ajout :** `CON +1` |
+| **Bure Jedi** | **Bure de chevalier Jedi / Jedi Obscur** | **Ajout :** `DEX +2` |
+| **Bure Jedi** | **Bure de maître Jedi / Jedi Obscur** | **Ajout :** `INT +2` |
 | **Bure Jedi** | **Bure de sage Baran Do** | `SAG +4` → **`SAG +3`** |
 | **Bure Jedi** | **Bure de gardien d'Ossus** | `INT +4, SAG +4, CHA +2` → **`INT +3, SAG +2`** |
 | **Bure Jedi** | **Bure de Jolee** | `CHA +4` → **`CHA +3`** |

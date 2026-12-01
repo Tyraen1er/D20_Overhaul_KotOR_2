@@ -383,8 +383,19 @@ def apply_mod_to_uti(uti, mod_txt: str) -> bool:
     for seg in segments:
         seg_n = norm(seg)
 
-        # 1. Stats primaires : remplacement "→ ..." ou "Ajout : ..."
-        if "→" in seg and (any(k in seg for k in STAT_TO_SUB) or "+1 aux 6 caracs" in seg_n):
+        # 1. Stats primaires : "Revalorisation ... : STAT +X → STAT +Y" (mise à jour ciblée sans écraser les autres),
+        #    remplacement global "→ ...", ou "Ajout ... : ..."
+        if seg_n.startswith("revalorisation") and "→" in seg and any(k in seg for k in STAT_TO_SUB):
+            rhs = seg.split("→", 1)[1]
+            upd_stats = _parse_stat_pairs(rhs)
+            for k, v in upd_stats.items():
+                sub = STAT_TO_SUB[k]
+                uti.properties = [p for p in uti.properties if not (p.property_name == 0 and p.subtype == sub)]
+                uti.properties.append(make_prop(0, sub, 1, v))
+                changed = True
+            if upd_stats:
+                continue
+        elif "→" in seg and (any(k in seg for k in STAT_TO_SUB) or "+1 aux 6 caracs" in seg_n):
             rhs = seg.split("→", 1)[1]
             if "+1 aux 6 caracs" in norm(rhs):
                 new_stats = {k: 1 for k in STAT_TO_SUB}
@@ -461,6 +472,15 @@ def apply_mod_to_uti(uti, mod_txt: str) -> bool:
                 if p.property_name == 17 and COST_TO_RD.get(p.cost_value, 999) > target_rd:
                     p.cost_value = target_cv
                     changed = True
+
+        # 8. Prix harmonisé : "Prix harmonisé : <X> cr (Cost=AddCost)"
+        m_price = re.search(r"prix harmonise\s*:\s*(\d+)\s*cr", seg_n)
+        if m_price:
+            new_price = int(m_price.group(1))
+            uti.cost = new_price
+            uti.add_cost = new_price
+            changed = True
+            continue
 
     return changed
 

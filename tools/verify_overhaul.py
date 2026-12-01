@@ -244,6 +244,11 @@ check("nTotalAC += 4; nTotalDodge += 25;" in core_txt
       and "nTotalAC += 3; nTotalRD += 3;" in core_txt
       and "nTotalRD += 3; nTotalImm += 15;" in core_txt,
       "C3 armor feat trees in ov_inc_core (Light +2/+3/+4 CA 10/20/25%, Med RD 1/2/3, Heavy RD 1/2/3 5/10/15%)")
+check("GetBaseItemType(oBodyAC) == 100 && nCha > nBaseACStat" in core_txt
+      and "nTree == 5 && GetHasFeat(OV_MAT_3, oTarget) && nWis > nBaseACStat" in core_txt
+      and "if (GetHasFeat(OV_NOM_3, oTarget) && nCha > 0) nTotalAC += nCha;" in core_txt
+      and "if (nBaseACStat > nDex) nTotalAC += (nBaseACStat - nDex);" in core_txt,
+      "Dancer outfit (baseitem 100) uses max(CHA, SAG, DEX) - DEX in nTotalAC and stacks with Grace twi'lek III (OV_NOM_3)")
 check("SHAPE_SPELLCONE" in pow_txt and "16.0" in pow_txt, "Lightning restored to 16m cone")
 check("DAMAGE_TYPE_ACID" in pow_txt, "Force Crush & Saber Throw L2 use Unstoppable (ACID)")
 check("nSpell == 185 || (nSpell >= 190 && nSpell <= 199)" in gr_txt, "Rocket/Dart +2 DC fixed in k_sup_grenade")
@@ -652,6 +657,69 @@ all_13_prices_ok = all(
     for rr, price in expected_craft_prices.items()
 )
 check(all_13_prices_ok, "All 13 harmonized Niv. 1 craftable base weapons match exact cost == add_cost grid (100/150/200 cr)")
+
+# =========================================================================
+# ARMOR ITEMS : 20 STAT VARIANTS & 54 HARMONIZED PRICES (Cost == AddCost)
+# =========================================================================
+import csv as _csv
+from paths import CSV_FR_DIR as _CSV_FR_DIR
+
+expected_armor_stats_20 = {
+    "a_light_09":  {0: 2},          # FOR +2
+    "a_light_10":  {2: 2},          # CON +2
+    "a_light_13":  {3: 2},          # INT +2
+    "a_light_14":  {0: 2, 2: 1},    # FOR +2, CON +1
+    "a_medium_11": {4: 2},          # SAG +2
+    "a_medium_12": {5: 2},          # CHA +2
+    "a_medium_13": {1: 2, 3: 1},    # DEX +2, INT +1
+    "a_medium_14": {2: 2},          # CON +2
+    "a_medium_15": {0: 2},          # FOR +2 (Revalorisation palier 15)
+    "a_heavy_09":  {3: 2},          # INT +2
+    "a_heavy_10":  {5: 2},          # CHA +2
+    "a_heavy_12":  {2: 2, 0: 1},    # CON +2, FOR +1
+    "a_heavy_14":  {1: 2, 4: 1},    # DEX +2, SAG +1
+    "a_heavy_15":  {4: 2, 3: 1},    # SAG +2, INT +1
+    "a_robe_10":   {2: 1},          # CON +1
+    "a_robe_13":   {1: 2},          # DEX +2
+    "a_robe_14":   {1: 2},          # DEX +2
+    "a_robe_17":   {3: 2},          # INT +2
+    "a_robe_18":   {3: 2},          # INT +2
+    "a_robe_20":   {5: 3, 4: 2},    # CHA +3, SAG +2 (Plafonnement + Revalorisation)
+}
+bad_armor_stats = []
+for rr, want_stats in expected_armor_stats_20.items():
+    p_uti = OVR / f"{rr}.uti"
+    if not p_uti.exists():
+        bad_armor_stats.append((rr, "missing"))
+        continue
+    u_arm = read_uti(p_uti)
+    got_stats = {p.subtype: p.cost_value for p in u_arm.properties if p.property_name == 0}
+    if any(got_stats.get(sub) != val for sub, val in want_stats.items()):
+        bad_armor_stats.append((rr, got_stats, want_stats))
+check(not bad_armor_stats, f"All 20 armor/robe stat variants & revalorisations applied cleanly (bad={bad_armor_stats[:3]})")
+
+armor_prices_csv: dict[str, int] = {}
+with open(_CSV_FR_DIR / "Kotor 2 - rééquilibrage - Armures items.csv", encoding="utf-8-sig", newline="") as _fh:
+    _rows = list(_csv.reader(_fh))
+_hdr = {c.strip(): i for i, c in enumerate(_rows[0])}
+for _r in _rows[1:]:
+    if not _r or not _r[0].strip():
+        continue
+    _chg = _r[_hdr["Changement (mod)"]].strip() if len(_r) > _hdr["Changement (mod)"] else ""
+    _m = re.search(r"Prix harmonis[eé]\s*:\s*(\d+)\s*cr", _chg, re.IGNORECASE)
+    if _m:
+        armor_prices_csv[_r[0].strip().lower()] = int(_m.group(1))
+bad_armor_prices = []
+for rr, exp_p in armor_prices_csv.items():
+    p_uti = OVR / f"{rr}.uti"
+    if not p_uti.exists():
+        bad_armor_prices.append((rr, "missing"))
+        continue
+    u_arm = read_uti(p_uti)
+    if u_arm.cost != exp_p or u_arm.add_cost != exp_p:
+        bad_armor_prices.append((rr, u_arm.cost, u_arm.add_cost, exp_p))
+check(len(armor_prices_csv) == 54 and not bad_armor_prices,
+      f"All {len(armor_prices_csv)} harmonized armor/robe prices match cost == add_cost == CSV (bad={bad_armor_prices[:3]})")
 
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:

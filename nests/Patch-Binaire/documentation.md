@@ -4,7 +4,7 @@
 
 - **Exécutable installé** : `C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II\swkotor2.exe` (Steam Aspyr Remaster, version `1.0.2`, PE32 x86 `ImageBase=0x00400000`, `ASLR=False`, `6 588 416` octets, SHA-256 `7751F7D8B06C63A21EACBEF6E5DED6CB4F497FA960CCA6A6CF645552701DC04F`).
 - **Espace PE** : `.text` (`VA=0x00401000`, `VSize=0x5846a8`, `RSize=0x584800`) n'a que `0x158` (344 octets) de padding libre. En revanche, la table des en-têtes PE dispose de **352 octets libres** (40 requis), ce qui permet d'ajouter proprement une section exécutable/RW `.ovpatch` (`VA=0x00ab9000`).
-- **Environnement** : `.venv\Scripts\python.exe` (Python 3.14 + `pykotor`). Aucun compilateur C/C++ installé localement → injection pure Python PE32 sans dépendance externe.
+- **Environnement** : `.venv\Scripts\python.exe` (Python 3.14 + `pykotor`). Aucun compilateur C/C++ installé localement → injection pure Python PE32 sans dépendance externe (`k2_injector.py` et `combat_log_patches.py` restent 100 % stdlib). Les dépendances des outils de test/vérification du nid sont déclarées dans `content/requirements-dev.txt` (`capstone`, `unicorn`, `pillow`).
 
 ## Outil d'injection binaire (`content/k2_injector.py` + `content/combat_log_patches.py`)
 
@@ -36,7 +36,7 @@ Procédure d'installation sur le poste de dev : jeu fermé → `restore` → `se
 
 - `content/emu_hud_test.py` (Unicorn) : émule les stubs `combat_log_hud` avec de faux objets moteur et une reproduction de la mise en page d'Odyssey, sur les vraies lignes de `combat_log.txt` ; vérifie les deux couches contre une référence Python, le Rect, les drapeaux, le fondu, le garde-fou et les débordements de tampons. **À lancer après toute modification du module HUD**, avant `selftest` et l'installation.
 - `content/measure_hud.py` (Pillow) : mesure une capture (cadre, lignes, pas, vide haut / débordement bas). Sert à recalibrer `HUD_*` si la résolution ou la police change.
-- Dépendances `unicorn` / `pillow` absentes du `.venv` : `pip install --target <dossier> unicorn pillow` puis `K2_PYLIBS=<dossier>`.
+- Installation des dépendances de test sur tout poste (dans le `.venv` du projet) : `.\.venv\Scripts\python.exe -m pip install -r nests\Patch-Binaire\content\requirements-dev.txt`. Les deux scripts tournent ensuite directement sans variable d'environnement (`K2_PYLIBS` reste acceptée en repli si besoin).
 
 ### Pièges connus
 

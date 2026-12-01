@@ -810,21 +810,28 @@ void Ov_RefreshPassives(object oTarget)
             nTotalAtk += (nInt - nDex); // Degats deja calcules via nRngStat ci-dessus !
         }}
     }}
-    else if (nTree == 5) // Matukai (SAG : +1/+2/+3 ; I: +SAG Atq ; II: +1/2 SAG saves + punition ; III: SAG->CA + riposte)
+    else if (nTree == 5) // Serenite Ithorienne (SAG : +1/+2/+3 ; I: +SAG Atq ; II: +1/2 SAG saves + punition ; III: SAG->CA + riposte)
     {{
         nTreeAbil = ABILITY_WISDOM;
         nTreeBonus = GetHasFeat(OV_MAT_3, oTarget) ? 3 : (GetHasFeat(OV_MAT_2, oTarget) ? 2 : 1);
         if (nWis > 0) nTotalAtk += nWis;
         if (GetHasFeat(OV_MAT_2, oTarget) && nWis > 0) nTotalSaves += (nWis / 2);
-        if (GetHasFeat(OV_MAT_3, oTarget) && nWis > nDex) nTotalAC += (nWis - nDex);
     }}
-    else if (nTree == 6) // Nomi (CHA : +1/+2/+3 ; I: XP 100% ; II: +CHA saves groupe ; III: +CHA CA)
+    else if (nTree == 6) // Grace twi'lek (CHA : +1/+2/+3 ; I: XP 100% ; II: +CHA saves groupe ; III: +CHA CA)
     {{
         nTreeAbil = ABILITY_CHARISMA;
         nTreeBonus = GetHasFeat(OV_NOM_3, oTarget) ? 3 : (GetHasFeat(OV_NOM_2, oTarget) ? 2 : 1);
         if (GetHasFeat(OV_NOM_2, oTarget) && nCha > 0) nTotalSaves += nCha;
         if (GetHasFeat(OV_NOM_3, oTarget) && nCha > 0) nTotalAC += nCha;
     }}
+
+    // 4b. Substitution de la carac de base a la CA : DEX -> max(DEX, SAG si Serenite Ithorienne III, CHA si Tenue de danse bi=100)
+    // Cumule proprement avec Grace twi'lek III (+nCha additif ci-dessus), sans double soustraction de nDex.
+    int nBaseACStat = nDex;
+    if (nTree == 5 && GetHasFeat(OV_MAT_3, oTarget) && nWis > nBaseACStat) nBaseACStat = nWis;
+    object oBodyAC = GetItemInSlot(INVENTORY_SLOT_BODY, oTarget);
+    if (GetIsObjectValid(oBodyAC) && GetBaseItemType(oBodyAC) == 100 && nCha > nBaseACStat) nBaseACStat = nCha;
+    if (nBaseACStat > nDex) nTotalAC += (nBaseACStat - nDex);
 
     // Aura Nomi II du PJ sur les compagnons
     if (oTarget != oPC && GetIsObjectValid(oPC) && (GetPartyMemberByIndex(1) == oTarget || GetPartyMemberByIndex(2) == oTarget))

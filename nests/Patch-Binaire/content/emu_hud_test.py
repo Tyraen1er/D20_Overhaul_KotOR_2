@@ -68,6 +68,8 @@ def cw(c: int) -> float:
 
 def engine_layout(text: str, maxw: float) -> List[int]:
     """Reproduction simplifiée de `0x47AF30` : longueurs des lignes mises en page."""
+    if maxw <= 0:
+        return []
     lens: List[int] = []
     p, n = 0, len(text)
     while p < n:
@@ -95,6 +97,8 @@ def engine_layout(text: str, maxw: float) -> List[int]:
                 p += 1
             continue
         if last_brk is None:
+            if p == line_start:
+                p += 1
             lens.append(-(p - line_start))
             continue
         lens.append(last_brk - line_start if text[last_brk] == " " else last_brk - line_start + 1)
