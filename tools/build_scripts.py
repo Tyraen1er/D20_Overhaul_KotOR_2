@@ -3763,8 +3763,14 @@ void main()
     // Reserve au personnage joueur : jamais les compagnons ni les PNJ
     if (!GetIsObjectValid(oPC) || OBJECT_SELF != oPC || !GetIsPlayerMadeCharacter(oPC)) return;
 
-    // Cible : cible active (attaque, puis sort) encore vivante, sinon ennemi visible le plus proche
-    object oT = GetAttemptedAttackTarget();
+    // Garde-fou anti-reentree : empeche tout empilement de DisplayMessageBox (1 pop-up max / 1.5 s)
+    if (GetLocalBoolean(oPC, 28)) return;
+    SetLocalBoolean(oPC, 28, TRUE);
+    AssignCommand(oPC, DelayCommand(1.5, SetLocalBoolean(oPC, 28, FALSE)));
+
+    // Cible : cible directe du pouvoir hostile (GetSpellTargetObject), sinon cible active / ennemi visible le plus proche
+    object oT = GetSpellTargetObject();
+    if (!Ov_ScanIsTarget(oT)) oT = GetAttemptedAttackTarget();
     if (!Ov_ScanIsTarget(oT)) oT = GetAttemptedSpellTarget();
     if (!Ov_ScanIsTarget(oT))
     {
@@ -3783,7 +3789,7 @@ void main()
         SetCustomToken(9011, "");
         SetCustomToken(9012, "");
         SetCustomToken(9013, "");
-        ExecuteScript("ov_scan_msg", OBJECT_SELF);
+        DelayCommand(0.05, ExecuteScript("ov_scan_msg", OBJECT_SELF));
         return;
     }
 
@@ -3831,7 +3837,7 @@ void main()
     SetCustomToken(9011, "Esquive : " + sEsq);
     SetCustomToken(9012, "RD : " + sRD);
     SetCustomToken(9013, "Resist. / immunites : " + sImm);
-    ExecuteScript("ov_scan_msg", OBJECT_SELF);
+    DelayCommand(0.05, ExecuteScript("ov_scan_msg", OBJECT_SELF));
 }
 '''
     compile_script("ov_scan_use", scan_code)

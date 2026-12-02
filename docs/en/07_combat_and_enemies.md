@@ -36,9 +36,9 @@ In vanilla, nearly all organic enemies fought "naked" (no real armor or resistan
 
 ## Tactical Scan (free power, player character only)
 
-Your character starts with the **Tactical Scan** power: **0 Force Points**, available to **every class** (Soldier, Scout, Scoundrel and Jedi alike) and **reserved to the player character** — companions never get it. In combat it costs **1 round**; the game automatically pauses to display the result.
+Your character starts with the hostile **Tactical Scan** power: **0 Force Points**, available to **every class** (Soldier, Scout, Scoundrel and Jedi alike), usable **with no armor restriction**, at **long range**, on both **organics and droids**, and **reserved to the player character** — companions never get it. It appears in the **3rd action slot above a targeted enemy**; in combat it costs **1 round** and the game automatically pauses to display the result.
 
-- **Scanned target:** your current target (attack or power), otherwise **the nearest visible enemy**.
+- **Scanned target:** the enemy targeted by the power (or, if none, **the nearest visible enemy**).
 - **Displayed information:**
   - Current / maximum **VP** and total **AC**;
   - **Evasion:** the miss chance of Sith assassins, and **Total Evasion** when the enemy has it;

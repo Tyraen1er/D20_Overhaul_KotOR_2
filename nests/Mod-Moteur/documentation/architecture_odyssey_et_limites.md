@@ -31,3 +31,20 @@
 - **Wrappers passifs/dégâts** : `k_def_heartbt01`, `k_hen_heartbt01`, `k_def_attacked01`, `k_hen_attacked01`, `k_def_damage01`, `k_hen_damage01` (jamais de recompilation de `k_ai_master.ncs`). Tous les bonus de CA custom additionnés dans **un seul `EffectACIncrease(nTotalAC, AC_DODGE_BONUS)`**.
 - **Fonctions NWScript vérifiées** : `GetCurrentForcePoints`, `EffectDamageForcePoints`/`EffectHealForcePoints`, `GetSpellBaseForcePointCost`, `IsStealthed`, `GetMaxForcePoints`, `EffectRegenerate`, `EffectMissChance(int)` (1 seul paramètre en K2), `EffectDamageImmunityIncrease`, `GetTotalDamageDealt`, `GiveXPToCreature`, `EffectSkillIncrease`, `EffectDamageShield`.
 - **Ennemis (`build_enemies.py` & `ov_inc_core.nss`)** : peaux marqueurs (`ov_hide_soldier`, `ov_hide_mando_*`, `ov_hide_beast_*`, `ov_hide_assn`, Sith) + scaling continu en script sur `Niv. PJ` + équipement réel (armures/bures/boucliers) dans les `.utc` + `autobalance.2da`.
+
+## 4. Limites HUD & capacités actives des Droïdes (vérifiées en jeu sur T3-M4)
+
+- **Pouvoirs de Force / Spéciaux (`usertype = 1/2`)** : bloqués en dur dans `swkotor2.exe` sur les droïdes, **même** avec `classes.2da` (`spellcaster = 1, forcedie = 6`) et `SetBonusForcePoints` (0 PF, aucun slot HUD, aucun onglet Pouvoirs).
+- **Dons actifs (`feat.2da`, 1er slot Attaque)** : 6 familles codées en dur par ID dans `swkotor2.exe`, `spellid` ignoré, aucun hook `OnFeatUsed`.
+- **Manœuvres / Formes (`usertype = 6`, bas-gauche)** : visibles si `forcefriendly = 22..32`, mais `0 PF` uniquement, `impactscript` non appelé, `IsFormActive` hardcodé aux 11 IDs vanilla `258..268` (partagés avec le PJ) et `SetCurrentForm(0)` ne les désactive pas.
+- **Peau invisible `INVENTORY_SLOT_CARMOUR` (`base_item = 84`, `usertype = 4`)** :
+  - **Offensif (`category = 0x8000`, `hostile = 1`)** : 100 % fonctionnel dans le 2e slot au-dessus d'un ennemi (0 emplacement d'équipement consommé, charges par combat + recharge hors combat `+1/round` silencieuse via `DestroyObject(..., nHideFeedback = 1)`), sans compteur numérique sur l'icône (`FloatingTextStringOnCreature` no-op en K2).
+  - **Bénéfique / Soin (`hostile = 0`)** : invisible depuis `base_item = 84` (les slots bas-gauche filtrent par `baseitem` : `56` Kit réparation, `75` Bouclier droïde, `54` Stimulant).
+- **Bouclier droïde (`base_item = 75`, `INVENTORY_SLOT_BELT`)** : le slot HUD Bouclier ne lit que la **1re** propriété `Cast Spell` (pas de défilement).
+- **Menus détournés depuis un `Cast Spell`** :
+  - *Fenêtre de loot (`container_p.gui`)* : s'ouvre toujours sur « Prendre » (Prendre tout / Échanger / Annuler, impossible de cliquer 1 item directement ni de filtrer « Donner »).
+  - *Boutique (`OpenStore` à `0` cr, `can_buy = False`)* : 100 % fonctionnelle en combat (pause auto, sélection directe + compteur de charges, exécution via `DelayCommand(0.1, ...)` à la fermeture), mais casse l'immersion.
+  - *Terminal informatique (`CONVERSATION_TYPE_COMPUTER` / `ov_t3_conv.dlg`)* : **fonctionnel** (zéro caméra cinématique, choix directs numérotés, compteur `<CUSTOM...>`), **piège** : exige `Delay = 0`, `VO_ID = ""` et de vrais StrRefs `dialog.tlk` (sinon écran vide bloquant). Couleur de texte globale dans `computer_p.gui` uniquement (pas de balises de couleur inline).
+- **Kits dédiés (`base_item = 56` + `Use_Limitation_Feat` + `SetItemStackSize`)** : 100 % fonctionnels (compteur natif, recharge silencieuse `+1/round`, exclusifs à un droïde), mais 1 entrée par capacité dans le slot Trousses bas-gauche → inutilisable au-delà de 1–2 capacités (sature le slot avec les kits/stimulants vanilla).
+- **`BarkString(oCreature, nStrRef)`** : fonctionne en KotOR 2 (contrairement à `FloatingTextStringOnCreature` qui est no-op), bulle non bloquante mais assez large.
+- **Barre de Force portrait (`PB_FORCE1/2/3` dans `mipc2*_p.gui`)** : contrôles uniques partagés entre tous les membres (impossible de colorer différemment Droïdes vs Jedi sans patch binaire).

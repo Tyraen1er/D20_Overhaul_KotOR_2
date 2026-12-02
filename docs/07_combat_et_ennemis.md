@@ -36,9 +36,9 @@ Dans le jeu de base, presque tous les ennemis organiques combattaient « nus » 
 
 ## Scanner tactique (pouvoir gratuit réservé au personnage joueur)
 
-Votre personnage dispose dès le départ du pouvoir **Scanner tactique** : **0 point de Force**, accessible à **toutes les classes** (Soldat, Éclaireur, Fripon comme Jedi) et **réservé au personnage joueur** — les compagnons ne l'ont jamais. En combat, son utilisation consomme **1 round** ; le jeu se met automatiquement en pause pour afficher le résultat.
+Votre personnage dispose dès le départ du pouvoir hostile **Scanner tactique** : **0 point de Force**, accessible à **toutes les classes** (Soldat, Éclaireur, Fripon comme Jedi), utilisable **sans restriction d'armure**, à **longue portée** et sur les **organiques comme les droïdes**, et **réservé au personnage joueur** — les compagnons ne l'ont jamais. Il apparaît dans le **3e emplacement d'action au-dessus d'un ennemi ciblé** ; en combat, son utilisation consomme **1 round** et le jeu se met automatiquement en pause pour afficher le résultat.
 
-- **Cible analysée :** votre cible active (attaque ou sort), sinon **l'ennemi visible le plus proche**.
+- **Cible analysée :** l'ennemi ciblé par le pouvoir (ou, à défaut, **l'ennemi visible le plus proche**).
 - **Informations affichées :**
   - **PV** actuels / maximum et **CA** totale ;
   - **Esquive :** pourcentage de chance de ratage des assassins sith, et **Esquive totale** quand l'ennemi la possède ;

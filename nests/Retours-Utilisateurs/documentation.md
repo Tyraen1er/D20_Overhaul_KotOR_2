@@ -1,15 +1,21 @@
-# Documentation — Triage des Retours Utilisateurs & Routage Inter-Nids
+# Documentation — Retours Utilisateurs, Routage & Vitrine Communauté
 
 ## Registre de suivi des bugs
 
 - **[content/bugs.md](content/bugs.md)** : registre persistant des bugs signalés par les joueurs (`BUG-001`, `BUG-002`, …). À mettre à jour à chaque nouveau bug signalé, puis lors de son diagnostic, de sa correction et de son déploiement dans une nouvelle version.
+
+## Vitrine & communication communauté
+
+- Prépare uniquement les **textes prêts à publier** (changelogs de release, descriptions de pages NexusMods / DeadlyStream, annonces de version, réponses aux joueurs) en s'appuyant sur `content/bugs.md` et les livrables validés ; **l'utilisateur garde le contrôle exclusif de toute publication**.
+- Pour les versions anglaises de ces textes, peut solliciter **[Traducteur-EN](../Traducteur-EN/intent.md)** via son `inbox.md`.
 
 ## Annuaire de routage vers les nids métier
 
 - **[Equilibrage](../Equilibrage/intent.md)** : valeurs chiffrées, scripts de test de builds (`dpr_check.py`), courbes DPR/TTK, durées des boss, budgets et statistiques d'armes/armures/ennemis.
 - **[Mod-Moteur](../Mod-Moteur/intent.md)** : chef développeur — bugs en jeu, scripts `.ncs`, générateurs `.2da`/`.uti`/`.utc`/`.dlg`, prérequis, compatibilité TSLRCM.
 - **[Patch-Binaire](../Patch-Binaire/intent.md)** : édition binaire de `swkotor2.exe` (éléments hardcodés, offsets et scripts de patch binaire).
-- **[Rédacteur-en-chef](../Rédacteur-en-chef/intent.md)** : descriptions ambiguës ou erronées en jeu (`dialog.tlk`), ton et cohérence lore Star Wars / KotOR, traductions EN, guides joueur Markdown.
+- **[Rédacteur-en-chef](../Rédacteur-en-chef/intent.md)** : descriptions ambiguës ou erronées en jeu FR (`dialog.tlk`), ton et cohérence lore Star Wars / KotOR, guides joueur Markdown FR.
+- **[Traducteur-EN](../Traducteur-EN/intent.md)** : traduction anglaise (`csv/en/`, `docs/en/`, `HOW_TO_TRANSLATE.md`), terminologie KotOR 2 EN et parité FR/EN.
 - **[Distribution](../Distribution/intent.md)** : responsable du produit fini — génération des PDF FR/EN, installateur `INSTALL.exe` / TSLPatcher, dépendances de packaging et archive `dist/`.
 - **[Utilitaire](../Utilitaire/intent.md)** : dev externe — outils hors-jeu (conversion de sauvegardes `Vanilla ↔ Overhaul`, respec, scripts d'édition de sauvegardes).
 - **[Organisateur](../Organisateur/intent.md)** : uniquement si un retour révèle un besoin de nouveau nid ou de réorganisation structurelle du dépôt.

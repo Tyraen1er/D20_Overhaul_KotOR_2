@@ -134,8 +134,8 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "Résistance 6/-": "Resistance 6/-",
     "Résistance 12/-": "Resistance 12/-",
     "Scanner tactique": "Tactical Scan",
-    "[Mod D20-Overhaul]\nAffiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances et les immunités de votre cible active ou de l'ennemi visible le plus proche. Sans coût de points de Force (1 round en combat). Réservé au personnage joueur.": (
-        "[Mod D20-Overhaul]\nDisplays the vitality points, armor class, evasion, damage reduction, resistances, and immunities of your current target or the nearest visible enemy. No Force Point cost (1 round in combat). Player character only."
+    "[Mod D20-Overhaul]\nAffiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances et les immunités de l'ennemi ciblé (organique ou droïde). Sans coût de points de Force. Réservé au personnage joueur.": (
+        "[Mod D20-Overhaul]\nDisplays the vitality points, armor class, evasion, damage reduction, resistances, and immunities of the targeted enemy (organic or droid). No Force Point cost. Player character only."
     ),
     "[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>": (
         "[Mod D20-Overhaul - Tactical Scan]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>"

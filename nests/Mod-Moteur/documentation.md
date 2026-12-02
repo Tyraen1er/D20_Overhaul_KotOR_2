@@ -14,7 +14,8 @@ Toutes les commandes s'exécutent depuis la racine du projet avec `.venv\Scripts
 ## Références techniques essentielles (`documentation/`)
 
 - **Correctifs `.venv` (`pykotor`) & pièges d'exécution en jeu** → lire [`documentation/pieges_pykotor_et_odyssey.md`](documentation/pieges_pykotor_et_odyssey.md) avant toute intervention sur `.venv`, `pykotor`, les `.2da` ou les scripts NWScript.
-- **Ce qui est moddable vs hardcodé dans `swkotor2.exe` (offsets établi, `UpgradeLevel`, `forbiditemmask`, hooks `1005`/`1006`, `classes.2da`, leviers ennemis)** → lire [`documentation/architecture_odyssey_et_limites.md`](documentation/architecture_odyssey_et_limites.md).
+- **Ce qui est moddable vs hardcodé dans `swkotor2.exe` (offsets établi, `UpgradeLevel`, `forbiditemmask`, hooks `1005`/`1006`, `classes.2da`, leviers ennemis, limites HUD Droïdes)** → lire [`documentation/architecture_odyssey_et_limites.md`](documentation/architecture_odyssey_et_limites.md).
+- **Méthodologie capacités actives Droïdes & Console Tactique (`CONVERSATION_TYPE_COMPUTER`, peau `CARMOUR`, charges/regen, pièges `.dlg`)** → lire [`documentation/capacites_droides_et_terminal.md`](documentation/capacites_droides_et_terminal.md) avant d'implémenter des pouvoirs de droïdes.
 - Chemins centralisés du dépôt : `tools/paths.py` (utilisé par les scripts de build).
 - Ressources vanilla extraites : `_reference/scripts/` (638 `.nss`), `_reference/2da/`, `_reference/tlk/dialog.tlk.bak` et `_reference/assets_kotor/icones_dons/` (233 icônes PNG de dons).
 - Assets personnels du mod : `assets/icones_dons/` (`ASSETS_FEAT_ICONS_DIR` dans `tools/paths.py`, sources PNG des icônes custom à convertir en `.tga`/`.tpc` pour le jeu).

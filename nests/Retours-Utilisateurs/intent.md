@@ -1,21 +1,24 @@
 # Definition
 
-Juger de la pertinence des retours des joueurs (bugs, équilibrage, suggestions), en débattre avec l'utilisateur et, après validation, renvoyer les tâches correspondantes dans les boîtes de réception des autres nids.
+Juger de la pertinence des retours joueurs (bugs, équilibrage, suggestions), dispatcher les tâches validées aux autres nids et préparer les textes de vitrine communauté (changelogs, pages Nexus/DeadlyStream, annonces), sans jamais publier à la place de l'utilisateur.
 
 ## Lasting features
 
 - [x] Le nid offre un espace dédié pour évaluer la pertinence des retours de la communauté avec l'utilisateur et router proprement chaque action validée vers le nid responsable.
 - [x] Les bugs signalés par les joueurs sont suivis dans un registre persistant (`content/bugs.md`) avec identifiant (`BUG-NNN`), contexte, statut et version du correctif déployé.
+- [x] Le nid prépare les textes de vitrine et de communication communauté (changelogs de release, pages NexusMods / DeadlyStream, annonces de version, réponses aux joueurs), la publication restant exclusivement sous le contrôle de l'utilisateur.
 
 ## Working rules
 
 - Ne jamais expédier une demande de changement aux autres nids sans avoir d'abord débattu de la pertinence du retour avec l'utilisateur et obtenu sa validation.
+- **Préparation de textes uniquement (aucune publication)** : rédiger et proposer les textes publics (changelogs, descriptions NexusMods / DeadlyStream, annonces, réponses), sans jamais rien publier en ligne à la place de l'utilisateur ; s'appuyer sur `Traducteur-EN` via `inbox.md` si une version anglaise est nécessaire.
 - **Jamais de modification binaire pour le mod** : ne jamais proposer, valider ni demander de patch binaire de `swkotor2.exe` (ni de proxy DLL) pour répondre à un retour joueur.
 - Décomposer tout retour joueur composite en actions atomiques adressées au bon nid via son `inbox.md` (10 lignes max par message, avec date et émetteur `Retours-Utilisateurs`) :
   - Bug de code/script, `.2da`, `.uti`, `.utc` ou comportement moteur -> `Mod-Moteur`.
   - Limitation hardcodée de `swkotor2.exe` (diagnostic uniquement, jamais de modification binaire pour le mod) -> `Patch-Binaire`.
   - Viabilité de build, ressenti de difficulté, DPR/TTK, coût PF, statistique chiffrée -> `Equilibrage`.
-  - Coquille, clarté d'une description, cohérence lore Star Wars/KotOR, traduction EN ou guide Markdown -> `Rédacteur-en-chef`.
+  - Coquille, clarté d'une description FR, cohérence lore Star Wars/KotOR ou guide Markdown FR -> `Rédacteur-en-chef`.
+  - Traduction anglaise, coquille EN, parité `csv/en/` ou `docs/en/` -> `Traducteur-EN`.
   - Problème d'installateur TSLPatcher, de PDF ou d'archive `dist/` -> `Distribution`.
   - Besoin ou bug lié à un outil hors-jeu (conversion de sauvegarde, respec, édition de sauvegarde) -> `Utilitaire`.
 - Frontière avec `Organisateur` : `Retours-Utilisateurs` traite le flux fonctionnel issu des joueurs ; `Organisateur` gère uniquement l'architecture du dépôt et la structure des nids.

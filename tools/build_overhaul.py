@@ -1096,13 +1096,14 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     sp.add_row(str(gam_idx), gam_dict)
     spell_ids["ITEM_ABILITY_GAMORREAN_ADAPT"] = gam_idx
 
-    # 2c. Scanner tactique : pouvoir actif a 0 PF, reserve au personnage joueur (toutes classes).
+    # 2c. Scanner tactique : pouvoir hostile a 0 PF, reserve au personnage joueur (toutes classes).
     # Les colonnes de classe restent a -1 : aucune classe ne l'apprend au level-up ; il est accorde au
-    # seul PJ par Ov_EnsureAutoGrants (GrantSpell) dans ov_inc_core. Cloné de FORCE_POWER_FORCE_ARMOR
-    # (pouvoir actif universel, portee P, usertype 1). L'impactscript ov_scan_use affiche PV, CA,
+    # seul PJ par Ov_EnsureAutoGrants (GrantSpell) dans ov_inc_core. Pouvoir hostile (hostilesetting=1,
+    # forcehostile=25 obligatoire pour l'affichage HUD dans le 3e slot au-dessus d'un ennemi, portee L,
+    # exclusion=0x00 pour scanner organiques ET droides). L'impactscript ov_scan_use affiche PV, CA,
     # esquive, RD et immunites de la cible via DisplayMessageBox sur le StrRef TLK_TACTICAL_SCAN_MSG.
     by_label0 = {sp.get_row(i).get_string("label"): i for i in range(len(sp))}
-    scan_src = sp.get_row(by_label0["FORCE_POWER_FORCE_ARMOR"])
+    scan_src = sp.get_row(by_label0["FORCE_POWER_FORCE_PUSH"])
     scan_dict = {h: scan_src.get_string(h) for h in headers}
     scan_name_ref = len(tlk)
     tlk.add("Scanner tactique")
@@ -1110,8 +1111,8 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     tlk.add(
         "[Mod D20-Overhaul]\n"
         "Affiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances "
-        "et les immunités de votre cible active ou de l'ennemi visible le plus proche. Sans coût de points "
-        "de Force (1 round en combat). Réservé au personnage joueur."
+        "et les immunités de l'ennemi ciblé (organique ou droïde). Sans coût de points "
+        "de Force. Réservé au personnage joueur."
     )
     scan_msg_ref = len(tlk)
     tlk.add("[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>")
@@ -1125,20 +1126,23 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     for col in ALL_SPELL_CLASS_COLS + ("inate",):
         if col in scan_dict:
             scan_dict[col] = "-1"
-    scan_dict["category"] = "0x1808"
-    scan_dict["range"] = "P"
+    scan_dict["category"] = "0x1201"
+    scan_dict["range"] = "L"
     scan_dict["iconresref"] = "ip_focsense"
     scan_dict["impactscript"] = "ov_scan_use"
     scan_dict["conjtime"] = "170"
+    scan_dict["conjanim"] = "hand"
     scan_dict["casttime"] = "1330"
-    for col in ("forcehostile", "forcefriendly", "forcepassive", "forcepriority", "dark_recom", "light_recom"):
+    scan_dict["castanim"] = "self"
+    for col in ("forcefriendly", "forcepassive", "forcepriority", "dark_recom", "light_recom"):
         if col in scan_dict:
             scan_dict[col] = ""
-    scan_dict["exclusion"] = "0x02"
+    scan_dict["forcehostile"] = "25"
+    scan_dict["exclusion"] = "0x00"
     scan_dict["requireitemmask"] = "0x0000"
     scan_dict["forbiditemmask"] = "0x0000"
     scan_dict["pips"] = "1"
-    scan_dict["hostilesetting"] = "0"
+    scan_dict["hostilesetting"] = "1"
     scan_dict["formmask"] = "0x00"
     scan_idx = len(sp)
     sp.add_row(str(scan_idx), scan_dict)

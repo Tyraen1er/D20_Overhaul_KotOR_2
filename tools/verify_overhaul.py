@@ -573,10 +573,11 @@ check(vanilla_preserved_ok, "Modified armors (a_light_09/medium_11/heavy_10/robe
 r_scan = sp.get_row(sids["FORCE_POWER_TACTICAL_SCAN"])
 spell_class_cols = ["guardian", "consular", "sentinel", "weapmstr", "jedimaster", "watchman", "marauder", "sithlord", "assassin", "inate"]
 check(r_scan.get_string("label") == "FORCE_POWER_TACTICAL_SCAN" and r_scan.get_string("forcepoints") == "0"
-      and r_scan.get_string("category") == "0x1808" and r_scan.get_string("range") == "P" and r_scan.get_string("usertype") == "1"
+      and r_scan.get_string("category") == "0x1201" and r_scan.get_string("range") == "L" and r_scan.get_string("usertype") == "1"
       and r_scan.get_string("impactscript") == "ov_scan_use" and r_scan.get_string("forbiditemmask") == "0x0000"
-      and r_scan.get_string("hostilesetting") == "0",
-      "spells.2da: FORCE_POWER_TACTICAL_SCAN is an active self-targeted universal power (0 FP, any armor, non-hostile)")
+      and r_scan.get_string("hostilesetting") == "1" and r_scan.get_string("forcehostile") == "25"
+      and r_scan.get_string("exclusion") == "0x00",
+      "spells.2da: FORCE_POWER_TACTICAL_SCAN is an active hostile universal power (0 FP, any armor, forcehostile=25, organics+droids)")
 check(all(r_scan.get_string(c) == "-1" for c in spell_class_cols) and r_scan.get_string("prerequisites") == "",
       "spells.2da: tactical scan has no class column nor prerequisite (granted to the PC only, by script)")
 check(tlk.get(int(r_scan.get_string("name"))).text == "Scanner tactique"
@@ -589,7 +590,8 @@ scan_ncs = OVR / "ov_scan_use.ncs"
 check(scan_ncs.exists() and scan_ncs.stat().st_size > 2000, "ov_scan_use.ncs compiled (tactical scan impact script)")
 scan_src = (SRC / "ov_scan_use.nss").read_text(encoding="latin1")
 check("OBJECT_SELF != oPC || !GetIsPlayerMadeCharacter(oPC)) return;" in scan_src
-      and 'ExecuteScript("ov_scan_msg", OBJECT_SELF);' in scan_src
+      and 'ExecuteScript("ov_scan_msg", OBJECT_SELF)' in scan_src
+      and "GetLocalBoolean(oPC, 28)" in scan_src
       and "DisplayMessageBox(" not in scan_src
       and 'if (sItem == "") return sList;' in scan_src
       and all(f"SetCustomToken({n}" in scan_src for n in (9010, 9011, 9012, 9013)),

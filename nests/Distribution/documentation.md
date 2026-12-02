@@ -2,7 +2,7 @@
 
 ## Périmètre du nid
 
-`Distribution` est le **responsable du produit fini** : il transforme les sources produites par `Mod-Moteur` (`mods/overhaul/`), `Rédacteur-en-chef` (`docs/*.md`, `csv/en/`, `HOW_TO_TRANSLATE.md`) et `Utilitaire` (futurs `.exe`) en livrables prêts à publier (`docs/*.pdf`, `installer/`, `dist/`), sans toucher au code interne du mod.
+`Distribution` est le **responsable du produit fini** : il transforme les sources produites par `Mod-Moteur` (`mods/overhaul/`), `Rédacteur-en-chef` (`docs/*.md`), `Traducteur-EN` (`docs/en/*.md`, `csv/en/`, `HOW_TO_TRANSLATE.md`) et `Utilitaire` (`.exe`) en livrables prêts à publier (`docs/*.pdf`, `installer/`, `dist/`), sans toucher au code interne du mod.
 
 ## Chaîne de fabrication
 

@@ -11,7 +11,7 @@ Gérer les scripts de test de builds, la viabilité des changements d'équilibra
 
 - Périmètre technique strict : outils de simulation et d'audit d'équilibrage (`tools/dpr_check.py`, `tools/dpr_data.json`, `tools/dpr_review.py`, `tools/k2balance.py`, `tools/actives_audit.py`, `tools/force_audit.py`, `tools/economy_audit.py`) et valeurs mécaniques des 12 CSV de `csv/fr/`. Ne jamais modifier le code de génération du mod (`Mod-Moteur`) ni la distribution (`Distribution`).
 - Les fichiers CSV constituent la couche utilisateur : ne jamais modifier leurs valeurs mécaniques sans validation directe de l'utilisateur.
-- Frontière avec `Rédacteur-en-chef` : `Equilibrage` gouverne les valeurs mécaniques, formules et paliers des CSV ; `Rédacteur-en-chef` gouverne les noms, descriptions littéraires, cohérence lore et traductions.
+- Frontière avec `Rédacteur-en-chef` et `Traducteur-EN` : `Equilibrage` gouverne les valeurs mécaniques, formules et paliers des CSV ; `Rédacteur-en-chef` gouverne les noms, descriptions littéraires et la cohérence lore FR ; `Traducteur-EN` gouverne la traduction anglaise.
 - Simuler tout ajustement chiffré avec `tools/dpr_check.py` et `tools/dpr_review.py`, mettre à jour la fiche concernée dans `documentation/`, puis notifier `Mod-Moteur` et `Rédacteur-en-chef` via leur `inbox.md` si une implémentation ou une mise à jour de texte est requise.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination des commits et pushs relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
