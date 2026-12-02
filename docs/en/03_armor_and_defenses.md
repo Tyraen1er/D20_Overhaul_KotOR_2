@@ -25,6 +25,8 @@ In vanilla KotOR 2, wearing armor as a Jedi was almost always a trap: it blocked
 
 > **Droid Plating** (T3-M4, HK-47, G0-T0): unchanged from vanilla.
 
+> **In-game tagging:** every armor and robe preserves its vanilla description followed by a `[Mod D20-Overhaul]` block stating its category, native DR, and allowed Force power tier.
+
 ---
 
 ## Why Does Medium Armor Have Exclusive Upgrades?

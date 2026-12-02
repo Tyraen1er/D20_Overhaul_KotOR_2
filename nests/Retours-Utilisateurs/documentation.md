@@ -1,5 +1,9 @@
 # Documentation — Triage des Retours Utilisateurs & Routage Inter-Nids
 
+## Registre de suivi des bugs
+
+- **[content/bugs.md](content/bugs.md)** : registre persistant des bugs signalés par les joueurs (`BUG-001`, `BUG-002`, …). À mettre à jour à chaque nouveau bug signalé, puis lors de son diagnostic, de sa correction et de son déploiement dans une nouvelle version.
+
 ## Annuaire de routage vers les nids métier
 
 - **[Equilibrage](../Equilibrage/intent.md)** : valeurs chiffrées, scripts de test de builds (`dpr_check.py`), courbes DPR/TTK, durées des boss, budgets et statistiques d'armes/armures/ennemis.

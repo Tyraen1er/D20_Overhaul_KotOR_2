@@ -9,14 +9,14 @@ Crée une distribution complète de l'installateur dans `installer/` :
   - `tslpatchdata/info_en.rtf` & `info_fr.rtf`
   - `tslpatchdata/append_en.tlk` & `append_fr.tlk` (232 chaînes TLK)
   - `tslpatchdata/kreia_en.dlg` / `kreia_fr.dlg` & `ov_gam_conv_en.dlg` / `ov_gam_conv_fr.dlg`
-  - `tslpatchdata/*.2da` (les 10 tables TSLRCM de base requises par TSLPatcher)
-  - `tslpatchdata/*.uti`, `*.utc`, `*.ncs`, `*.utp`, `*.tga` (fichiers communs ; `.uti` bilingues EN+FR natifs)
+  - `tslpatchdata/*.2da` (les 11 tables TSLRCM de base requises par TSLPatcher)
+  - `tslpatchdata/*.uti`, `*.utc`, `*.utm`, `*.ncs`, `*.utp`, `*.tga` (fichiers communs ; `.uti` bilingues EN+FR natifs)
   - `tslpatchdata/ov_scan_msg.nss`, `nwnnsscomp.exe`, `nwscript.nss` (`[CompileList]` : compilation dynamique avec `#StrRef...#`)
 
 Garanties de compatibilité TSLPatcher classique (`INSTALL.exe`) & HoloPatcher :
   - Utilise uniquement des directives nativement supportées par `INSTALL.exe` (`namespaces.ini`, `!SourceFile`, `!SaveAs`, `Replace`).
   - Nettoyage complet de `tslpatchdata/` à chaque build (aucun fichier fantôme).
-  - Les 10 `.2da` de référence sont incluses dans `tslpatchdata/` (indispensable sur jeu propre).
+  - Les 11 `.2da` de référence sont incluses dans `tslpatchdata/` (indispensable sur jeu propre).
   - Cellules effacées dans `ChangeRow` écrites en `****`.
   - `ExclusiveColumn=label` sur tous les ajouts de lignes 2DA (idempotent & compatible K2CP).
   - `Replace0..N` dans `[install_folder0]` et `[GFFList]` (permet les mises à jour propres).
@@ -82,6 +82,7 @@ TABLE_NAMES = [
     "forceshields.2da",
     "iprp_resistcost.2da",
     "autobalance.2da",
+    "upgrade.2da",
 ]
 
 # Traductions EN exactes des 33 chaînes internes/renommées absentes des colonnes CSV directes
@@ -647,7 +648,10 @@ def _generate_changes_ini(
 
         for _, sec_name, cols, mem_id in add_rows:
             ini_lines.extend(["", f"[{sec_name}]"])
-            if has_label and "label" in cols and cols["label"]:
+            if tname == "upgrade.2da" and "template" in cols and cols["template"]:
+                # upgrade.2da partage label=questcrystal sur tous les cristaux : la clé unique est template (ov_crys_*)
+                ini_lines.append("ExclusiveColumn=template")
+            elif has_label and "label" in cols and cols["label"]:
                 ini_lines.append("ExclusiveColumn=label")
             for ch, cv in cols.items():
                 if cv != "":
@@ -770,7 +774,7 @@ def build_installer() -> None:
     gff_baseitem_patches: list[tuple[str, list[tuple[str, str]]]] = []
 
     for f in sorted(OVR_DIR.iterdir()):
-        if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".ncs", ".dlg", ".utp", ".tga"}:
+        if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".utm", ".ncs", ".dlg", ".utp", ".tga"}:
             continue
         if f.name.lower() == "ov_scan_msg.ncs":
             continue
@@ -788,9 +792,14 @@ def build_installer() -> None:
         dst_path = TSL_DATA_DIR / f.name
         if ext == ".uti":
             uti = read_uti(f)
-            # Enrichir le slot Language.ENGLISH si une description EN existe dans english_csv/
+            # Enrichir le slot Language.ENGLISH depuis csv/en/ UNIQUEMENT si le .uti
+            # ne porte pas déjà un bloc EN complet (armures/bures avec texte vanilla EN + Category:)
+            existing_en = uti.description.get(Language.ENGLISH, Gender.MALE) or ""
             en_d = en_uti_descs.get(f.stem.lower())
-            if en_d and uti.description.stringref == -1:
+            if existing_en and "Category:" in existing_en:
+                shutil.copy2(f, dst_path)
+                bilingual_utis += 1
+            elif en_d and uti.description.stringref == -1:
                 uti.description.set_data(Language.ENGLISH, Gender.MALE, en_d)
                 write_uti(uti, dst_path)
                 bilingual_utis += 1

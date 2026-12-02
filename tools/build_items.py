@@ -266,6 +266,17 @@ def _apply_weapon_b2_balance(rr: str, uti, default_ulvl: int) -> tuple[int, bool
     if rr in WEAPON_RELIC_OVERRIDES:
         relic_ulvl, cap_cv = WEAPON_RELIC_OVERRIDES[rr]
         uti.upgrade_level = relic_ulvl
+        if rr == "w_blaste_30":
+            # Relique Blaster de Freedon Nadd (Lot 3) : +1d10 Énergie, +4 Atq, Acéré, Critiques massifs +1d8, ulvl=0
+            kept_props = [p for p in uti.properties if p.property_name not in (5, 11, 28, 38, 49)]
+            kept_props.extend([
+                make_prop(11, 12, 4, 9),   # +1d10 Énergie
+                make_prop(38, 0, 2, 4),    # +4 Atq
+                make_prop(28, 0, 0, 0),    # Acéré (Keen)
+                make_prop(49, 0, 4, 8),    # Critiques massifs +1d8
+            ])
+            uti.properties = kept_props
+            return relic_ulvl, True
         dmg_props = [p for p in uti.properties if p.property_name == 11]
         if dmg_props:
             best = max(dmg_props, key=lambda p: DMG_CV_AVG.get(p.cost_value, 0.0))
@@ -406,7 +417,11 @@ def apply_mod_to_uti(uti, mod_txt: str) -> bool:
                 for k, v in new_stats.items():
                     uti.properties.append(make_prop(0, STAT_TO_SUB[k], 1, v))
                 changed = True
-                continue
+            if "retrait malus" in seg_n:
+                before_m = len(uti.properties)
+                uti.properties = [p for p in uti.properties if p.property_name not in (18, 19, 20, 21)]
+                if len(uti.properties) != before_m:
+                    changed = True
         elif seg_n.startswith("ajout") and any(k in seg for k in STAT_TO_SUB):
             add_stats = _parse_stat_pairs(seg)
             for k, v in add_stats.items():
@@ -416,8 +431,8 @@ def apply_mod_to_uti(uti, mod_txt: str) -> bool:
                 changed = True
             continue
 
-        # 2. CA : "CA +X → CA +Y"
-        m_ac = re.search(r"ca \+\d+ → ca \+(\d+)", seg_n)
+        # 2. CA : "CA +X → CA +Y" ou "CA +X → ... CA +Y"
+        m_ac = re.search(r"ca \+\d+.*?→.*?ca \+(\d+)", seg_n)
         if m_ac:
             new_ac = int(m_ac.group(1))
             for p in uti.properties:
@@ -521,7 +536,10 @@ def build_gear_utis(inst: Installation) -> tuple[int, int]:
                 continue
             uti = read_uti(res.data)
             dirty = apply_mod_to_uti(uti, mod_txt)
-            if desc_txt:
+            # Pour les armures/bures, on ne remplace JAMAIS le texte vanilla ici :
+            # `build_armor_category_tags()` fusionne proprement le texte vanilla FR/EN
+            # avec le bloc `[Mod D20-Overhaul]` (catégorie + Propriétés notables FR/EN).
+            if desc_txt and not is_armor_csv:
                 set_uti_desc(uti, desc_txt)
                 dirty = True
             if target_ulvl is not None:
@@ -754,7 +772,7 @@ def build_gamorrean_1m_utis(inst: Installation) -> int:
     for rr in sorted(candidates):
         if rr.startswith(WEAPON_ULVL_EXCLUDED_PREFIXES) or rr in gam_excluded_resrefs:
             continue
-        if rr.startswith(("m_w_", "ov1m_", "ov_")):
+        if rr.startswith(("m_w_", "ov1m_")) or (rr.startswith("ov_") and not rr.startswith("ov_w_")):
             continue
         ovr_path = OVR_DIR / f"{rr}.uti"
         if ovr_path.exists():
@@ -1394,14 +1412,44 @@ def build_mining_lasers_k2cp(inst: Installation) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Bloc « Catégories » des descriptions d'armes : famille de spécialisation + tenue (posture)
+# Bloc `[Mod D20-Overhaul]` minimaliste : Armes (Famille/Maniement) & Armures (Catégorie/RD/Force)
 # ---------------------------------------------------------------------------
-CAT_HEADER = ("[Mod D20-Overhaul — Catégories]", "[Mod D20-Overhaul — Categories]")
+CAT_HEADER = ("[Mod D20-Overhaul]", "[Mod D20-Overhaul]")
+LEGACY_CAT_HEADERS = ("[Mod D20-Overhaul — Catégories]", "[Mod D20-Overhaul — Categories]", "[Mod D20-Overhaul]")
 CAT_LINE_PREFIXES = ("Famille : ", "Maniement : ", "Tenue : ", "Family: ", "Wielding: ", "Wield style: ")
 
 # Armes volontairement hors étiquetage : debug développeur, arme interne du droïde Remote,
 # fusil d'esclavagiste No_Damage et outils utilitaires Péragus exclus du reste du pipeline
 CATEGORY_EXCLUDED_RESREFS = {"killblaster", "killstick", "w_blaste_x20", "w_brifle_25", "vibrocutter"}
+
+# Catégories d'armures & bures (baseitem -> (ligne FR, ligne EN))
+ARMOR_CATEGORY_TEXT: dict[int, tuple[str, str]] = {
+    # Bure / Sans armure
+    **{bi: (
+        "Catégorie : Sans armure (Bure) | Force : tous pouvoirs",
+        "Category: Unarmored (Robe) | Force: all powers",
+    ) for bi in (35, 36, 37, 85, 89, 90, 99, 103)},
+    # Exception Tenue de danse (Slave_Outfit, baseitem 100)
+    100: (
+        "Catégorie : Sans armure | CA sur CHA (si CHA > DEX) | Force : tous pouvoirs",
+        "Category: Unarmored | AC from CHA (if CHA > DEX) | Force: all powers",
+    ),
+    # Armure légère (incl. Ubèse 98, Zeison Sha / Jal Shey 102)
+    **{bi: (
+        "Catégorie : Armure légère | RD 0 | Force : légère",
+        "Category: Light Armor | DR 0 | Force: light",
+    ) for bi in (38, 39, 98, 102)},
+    # Armure intermédiaire
+    **{bi: (
+        "Catégorie : Armure intermédiaire | RD native 2/- | Force : intermédiaire",
+        "Category: Medium Armor | Native DR 2/- | Force: medium",
+    ) for bi in (40, 41)},
+    # Armure lourde
+    **{bi: (
+        "Catégorie : Armure lourde | RD native 4/- | Force : lourde uniquement",
+        "Category: Heavy Armor | Native DR 4/- | Force: heavy only",
+    ) for bi in (42, 43)},
+}
 
 
 def _category_lines(fam: int, wield: str) -> tuple[list[str], list[str]]:
@@ -1413,16 +1461,17 @@ def _category_lines(fam: int, wield: str) -> tuple[list[str], list[str]]:
 
 
 def _strip_category_block(text: str) -> str:
+    raw_lines = (text or "").split("\n")
     out: list[str] = []
-    skipping = False
-    for line in (text or "").split("\n"):
-        if line.strip() in CAT_HEADER:
-            skipping = True
+    i = 0
+    while i < len(raw_lines):
+        if raw_lines[i].strip() in LEGACY_CAT_HEADERS and i + 1 < len(raw_lines) and raw_lines[i + 1].startswith(CAT_LINE_PREFIXES):
+            i += 1
+            while i < len(raw_lines) and raw_lines[i].startswith(CAT_LINE_PREFIXES):
+                i += 1
             continue
-        if skipping and line.startswith(CAT_LINE_PREFIXES):
-            continue
-        skipping = False
-        out.append(line)
+        out.append(raw_lines[i])
+        i += 1
     return "\n".join(out)
 
 
@@ -1432,6 +1481,112 @@ def _insert_category_block(text: str, lines: list[str], header: str) -> str:
     base = _strip_category_block(text).rstrip()
     block = header + "\n" + "\n".join(lines)
     return f"{base}\n\n{block}" if base else block
+
+
+def _strip_mod_header_from_csv_desc(desc: str) -> str:
+    """Retire l'en-tête `[Mod D20-Overhaul]` d'une note CSV pour l'intégrer dans le bloc unique."""
+    s = (desc or "").strip()
+    if s.startswith("[Mod D20-Overhaul]"):
+        s = s[len("[Mod D20-Overhaul]"):].lstrip("\r\n ")
+    return s
+
+
+def build_armor_category_tags(inst: Installation) -> tuple[int, int]:
+    """Préserve le texte vanilla FR et EN de TOUTES les armures et bures jouables (85 de
+    `Armures items.csv` + 17 de `chitin.key` dont `g_danceroutfit`), puis ajoute en fin de
+    description un unique bloc `[Mod D20-Overhaul]` contenant la ligne catégorie/RD/Force et
+    les éventuelles `Propriétés notables` FR / `Notable properties` EN des CSV."""
+    tlk = read_tlk(OUT_DIR / "dialog.tlk")
+    en_tlk_path = ROOT / "_reference" / "autres_mods" / "Ultimate Balancing Mod" / "dialog.tlk"
+    en_tlk = read_tlk(en_tlk_path) if en_tlk_path.exists() else None
+
+    # Charger les Propriétés notables FR & EN depuis les CSV Armures
+    fr_notes: dict[str, str] = {}
+    en_notes: dict[str, str] = {}
+    fr_csv = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Armures items.csv"
+    if fr_csv.exists():
+        with open(fr_csv, encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.reader(fh))
+        h = {c.strip(): i for i, c in enumerate(rows[0])}
+        d_col = h.get("Description (mod)", -1)
+        for r in rows[1:]:
+            if r and r[0].strip() and d_col >= 0 and len(r) > d_col and r[d_col].strip():
+                fr_notes[r[0].strip().lower()] = _strip_mod_header_from_csv_desc(r[d_col])
+    en_csv = ROOT / "csv" / "en" / "Kotor 2 - Rebalancing - Armor Items.csv"
+    if en_csv.exists():
+        with open(en_csv, encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.reader(fh))
+        h = {c.strip(): i for i, c in enumerate(rows[0])}
+        d_col = h.get("Description (Mod)", -1)
+        for r in rows[1:]:
+            if r and r[0].strip() and d_col >= 0 and len(r) > d_col and r[d_col].strip():
+                en_notes[r[0].strip().lower()] = _strip_mod_header_from_csv_desc(r[d_col])
+
+    candidates: set[str] = set()
+    key = read_key(GAME_PATH / "chitin.key")
+    for entry in key.key_entries:
+        if entry.restype == ResourceType.UTI:
+            candidates.add(str(entry.resref).lower())
+    for f in OVR_DIR.glob("*.uti"):
+        candidates.add(f.stem.lower())
+
+    tagged = new_files = 0
+    for rr in sorted(candidates):
+        ovr_path = OVR_DIR / f"{rr}.uti"
+        if ovr_path.exists():
+            uti = read_uti(ovr_path)
+        else:
+            res = inst.resource(rr, ResourceType.UTI, order=[SearchLocation.CHITIN]) or inst.resource(rr, ResourceType.UTI)
+            if not res:
+                continue
+            try:
+                uti = read_uti(res.data)
+            except Exception:
+                continue
+        if uti.base_item not in ARMOR_CATEGORY_TEXT:
+            continue
+
+        # Récupérer le texte vanilla FR et EN depuis le StrRef d'origine (ou la ressource chitin)
+        ref = uti.description.stringref
+        if ref is None or ref < 0:
+            res_orig = inst.resource(rr, ResourceType.UTI, order=[SearchLocation.CHITIN])
+            if res_orig:
+                ref = read_uti(res_orig.data).description.stringref
+        fr_base = ""
+        if ref is not None and 0 <= ref < len(tlk):
+            fr_base = tlk.get(ref).text.strip()
+        en_base = ""
+        if en_tlk is not None and ref is not None and 0 <= ref < len(en_tlk):
+            en_base = re.sub(r"\{[^}]*\}", "", en_tlk.get(ref).text).strip()
+        if not fr_base:
+            fr_base = uti.description.get(Language.FRENCH, Gender.MALE) or ""
+        if not en_base:
+            en_base = uti.description.get(Language.ENGLISH, Gender.MALE) or fr_base
+        # Idempotence : retirer un éventuel bloc `[Mod D20-Overhaul]` préexistant (ex. item issu de Override/)
+        if "[Mod D20-Overhaul]" in fr_base:
+            fr_base = fr_base.split("[Mod D20-Overhaul]", 1)[0].rstrip()
+        if "[Mod D20-Overhaul]" in en_base:
+            en_base = en_base.split("[Mod D20-Overhaul]", 1)[0].rstrip()
+
+        cat_fr, cat_en = ARMOR_CATEGORY_TEXT[uti.base_item]
+        fr_block_lines = ["[Mod D20-Overhaul]", cat_fr]
+        if rr in fr_notes and fr_notes[rr]:
+            fr_block_lines.append(fr_notes[rr])
+        en_block_lines = ["[Mod D20-Overhaul]", cat_en]
+        if rr in en_notes and en_notes[rr]:
+            en_block_lines.append(en_notes[rr])
+        elif rr in fr_notes and fr_notes[rr]:
+            en_block_lines.append(fr_notes[rr])
+
+        fr_full = f"{fr_base}\n\n" + "\n".join(fr_block_lines) if fr_base else "\n".join(fr_block_lines)
+        en_full = f"{en_base}\n\n" + "\n".join(en_block_lines) if en_base else "\n".join(en_block_lines)
+        set_uti_desc(uti, fr_full, en_full)
+
+        if not ovr_path.exists():
+            new_files += 1
+        write_uti(uti, ovr_path)
+        tagged += 1
+    return tagged, new_files
 
 
 def build_weapon_category_tags(inst: Installation) -> tuple[int, int]:
@@ -1518,6 +1673,147 @@ CRAFTABLE_BASE_WEAPON_PRICES: dict[str, int] = {
     "w_brifle_13":      200,  # Fusil désintégrateur
     "w_brifle_hr_base": 200,  # Blaster lourd à répétition
 }
+
+
+def _make_prop_ext(prop_id: int, subtype: int, cost_table: int, cost_value: int, param1: int = 255, param1_value: int = 0) -> UTIProperty:
+    p = make_prop(prop_id, subtype, cost_table, cost_value)
+    p.param1 = param1
+    p.param1_value = param1_value
+    return p
+
+
+def build_masterwork_t3_weapons(inst: Installation) -> int:
+    """Crée les 5 nouvelles armes T3 de maître (Lot 3) dans Override/ (avant Gamorréen 1M
+    afin que les 3 armes 2M/Double obtiennent automatiquement leurs jumeaux `ov1m_*.uti`)."""
+    specs = [
+        (
+            "w_melee_07", "ov_w_dbl_t3", 6, 2, 7000,
+            [_make_prop_ext(11, 2, 4, 7), _make_prop_ext(38, 0, 2, 2)],
+            "Double-lame de maître", "Masterwork Double-Bladed Sword",
+            "Forgée dans un alliage de cortosis et de duracier replié selon les méthodes des armuriers d'Eshan, "
+            "cette double-lame affiche un équilibre remarquable d'un bout à l'autre de sa hampe. Ses deux tranchants "
+            "affûtés au micron fendent les blindages lourds dans un mouvement fluide, sans sacrifier la maniabilité au corps-à-corps.",
+            "Forged from folded durasteel and cortosis-weave alloy after the methods of Eshan's master smiths, "
+            "this double-bladed sword achieves remarkable balance from tip to tip. Its twin razor-honed edges shear "
+            "through heavy plating in a single fluid arc without sacrificing close-quarters control.",
+        ),
+        (
+            "w_melee_01", "ov_w_ssw_t3", 4, 2, 6500,
+            [_make_prop_ext(11, 1, 4, 7), _make_prop_ext(38, 0, 2, 2)],
+            "Épée courte de maître", "Masterwork Short Sword",
+            "Taillée dans un alliage haute densité prisé des duellistes de la Bordure Extérieure, cette lame courte "
+            "répond au moindre mouvement du poignet. Sa pointe renforcée trouve sans effort les jointures d'une armure, "
+            "offrant une précision mortelle dans les espaces confinés.",
+            "Shaped from a lightweight high-density alloy prized by Outer Rim duelists, this short blade answers the "
+            "slightest flick of the wrist. Its reinforced point slips effortlessly into armor seams, delivering lethal "
+            "precision in tight quarters.",
+        ),
+        (
+            "w_melee_06", "ov_w_vsw_t3", 3, 3, 7500,
+            [_make_prop_ext(11, 2, 4, 6), _make_prop_ext(38, 0, 2, 2)],
+            "Vibro-épée de maître", "Masterwork Vibrosword",
+            "Dotée d'un générateur ultrasonique stabilisé de qualité militaire, cette grande vibro-épée transmet des "
+            "micro-oscillations constantes le long d'une lame en phrik renforcé. Conçue pour les vétérans des guerres "
+            "mandaloriennes, elle déchire les plaques de duracier tout en absorbant les vibrations parasites dans sa poignée.",
+            "Fitted with a stabilized military-grade ultrasonic generator, this heavy vibrosword drives steady "
+            "micro-oscillations along a reinforced phrik-alloy blade. Built for veterans of the Mandalorian Wars, it tears "
+            "through durasteel plating while damping recoil through its balanced hilt.",
+        ),
+        (
+            "w_brifle_05", "ov_w_bow_t3", 19, 3, 7500,
+            [_make_prop_ext(11, 12, 4, 6), _make_prop_ext(38, 0, 2, 2)],
+            "Arbalète wookiee de maître", "Masterwork Bowcaster",
+            "Assemblé à la main par un maître artisan de Kashyyyk, cet arc magnétique propulse des carreaux enveloppés "
+            "de plasma à une vélocité bien supérieure aux modèles standards. Sa culasse renforcée et ses bobines polarisées "
+            "assurent une tension régulière et une force d'impact capable de percer les défenses les plus épaisses.",
+            "Hand-assembled by a master wroshyr-smith of Kashyyyk, this magnetic bowcaster accelerates plasma-sheathed "
+            "quarrels far beyond standard muzzle velocity. Its reinforced stock and polarized accelerator coils deliver "
+            "steady draw tension and armor-piercing impact at long range.",
+        ),
+        (
+            "w_blaste_02", "ov_w_ion_t3", 15, 1, 6000,
+            [_make_prop_ext(11, 11, 4, 7), _make_prop_ext(38, 0, 2, 2), _make_prop_ext(13, 5, 4, 9, 0, 11)],
+            "Blaster à ions de maître", "Masterwork Ion Blaster",
+            "Calibré par des ingénieurs verpines pour neutraliser les droïdes de combat de la République comme les boucliers "
+            "déflecteurs, ce blaster à ions concentre ses décharges dans un faisceau d'une stabilité rare. Sa chambre de "
+            "condensation optimisée délivre des surtensions précises qui grillent les circuits internes au premier impact.",
+            "Calibrated by Verpine engineers to disable Republic battle droids and deflector shields alike, this ion blaster "
+            "focuses its discharges into an unusually tight beam. Its tuned capacitor chamber delivers crisp power surges "
+            "that fry internal circuitry on the very first hit.",
+        ),
+    ]
+    count = 0
+    for src_rr, dst_rr, bi_id, ulvl, price, props, name_fr, name_en, desc_fr, desc_en in specs:
+        res = inst.resource(src_rr, ResourceType.UTI, order=[SearchLocation.CHITIN]) or inst.resource(src_rr, ResourceType.UTI)
+        assert res, f"Template {src_rr}.uti introuvable pour {dst_rr}"
+        uti = read_uti(res.data)
+        uti.base_item = bi_id
+        uti.upgrade_level = ulvl
+        uti.properties = props
+        uti.cost = price
+        uti.add_cost = price
+        uti.resref.set_data(dst_rr)
+        uti.tag = dst_rr
+        ls_name = LocalizedString.from_invalid()
+        ls_name.set_data(Language.FRENCH, Gender.MALE, name_fr)
+        ls_name.set_data(Language.ENGLISH, Gender.MALE, name_en)
+        uti.name = ls_name
+        set_uti_desc(uti, desc_fr, desc_en)
+        write_uti(uti, OVR_DIR / f"{dst_rr}.uti")
+        count += 1
+    return count
+
+
+# Boutiques marchands endgame TSLRCM (resrefs 100 % uniques sur tous les Modules/*.mod — jamais kexsstore)
+ENDGAME_MERCHANT_T3_STOCK: dict[tuple[str, str], list[str]] = {
+    ("301nar.mod", "kexsstore001"): ["ov_w_dbl_t3", "ov_w_ssw_t3"],  # Nar Shaddaa : Geeda
+    ("301nar.mod", "kodinstore"):   ["ov_w_ion_t3"],                 # Nar Shaddaa : Kodin
+    ("601dan.mod", "store_adum001"):["ov_w_ion_t3", "ov_w_bow_t3"],  # Dantooine : Akkere
+    ("602dan.mod", "store_adum"):   ["ov_w_vsw_t3"],                 # Dantooine : Adum Larp
+    ("501ond.mod", "margar_store"): ["ov_w_vsw_t3", "ov_w_dbl_t3"],  # Ondéron : Margar
+    ("502ond.mod", "store_geg"):    ["ov_w_bow_t3", "ov_w_ssw_t3"],  # Ondéron : Gegorran
+}
+
+
+def build_endgame_merchant_utms(inst: Installation) -> int:
+    """Injecte les 5 armes T3 de maître dans 6 boutiques marchands endgame TSLRCM
+    (priorité Override > Modules/*.mod > chitin.key) et écrit les `.utm` dans `Override/`."""
+    from pykotor.resource.formats.erf import read_erf
+    count = 0
+    for (mod_name, utm_rr), add_items in ENDGAME_MERCHANT_T3_STOCK.items():
+        raw_bytes: bytes | None = None
+        # Priorité Override > Modules/<mod_name> > chitin.key
+        ovr_res = inst.resource(utm_rr, ResourceType.UTM, order=[SearchLocation.OVERRIDE])
+        if ovr_res:
+            raw_bytes = ovr_res.data
+        else:
+            mod_path = GAME_PATH / "Modules" / mod_name
+            if mod_path.exists():
+                erf = read_erf(mod_path)
+                raw_bytes = erf.get(utm_rr, ResourceType.UTM)
+        if raw_bytes is None:
+            res = inst.resource(utm_rr, ResourceType.UTM, order=[SearchLocation.CHITIN])
+            if res:
+                raw_bytes = res.data
+        assert raw_bytes is not None, f"Boutique {utm_rr}.utm introuvable ({mod_name})"
+
+        gff = read_gff(raw_bytes)
+        ilist = gff.root.get_list("ItemList")
+        assert ilist is not None and len(ilist) > 0, f"ItemList vide sur {utm_rr}.utm"
+        existing = {str(ilist.at(i).get_resref("InventoryRes")).lower() for i in range(len(ilist))}
+        tmpl_entry = ilist.at(len(ilist) - 1)
+        for item_rr in add_items:
+            if item_rr in existing:
+                continue
+            st = copy.deepcopy(tmpl_entry)
+            st.set_resref("InventoryRes", ResRef(item_rr))
+            st.set_uint8("Infinite", 1)
+            ilist._structs.append(st)
+            existing.add(item_rr)
+        gff.root.set_list("ItemList", ilist)
+        write_gff(gff, OVR_DIR / f"{utm_rr}.utm")
+        count += 1
+    return count
 
 
 def build_craftable_base_weapons(inst: Installation) -> int:
@@ -1751,6 +2047,10 @@ def main() -> None:
     )
     n_basew = build_craftable_base_weapons(inst)
     print(f"[OK] Armes de base craftables ajoutées : {n_basew} fichiers .uti (w_melee_ww_base, w_brifle_hr_base)")
+    n_t3w = build_masterwork_t3_weapons(inst)
+    print(f"[OK] Armes T3 de maître (Lot 3) : {n_t3w} fichiers .uti (ov_w_dbl_t3, ov_w_ssw_t3, ov_w_vsw_t3, ov_w_bow_t3, ov_w_ion_t3)")
+    n_utms = build_endgame_merchant_utms(inst)
+    print(f"[OK] Boutiques marchands endgame TSLRCM : {n_utms} fichiers .utm générés dans Override/")
     n_ml = build_mining_lasers_k2cp(inst)
     print(f"[OK] Lasers miniers & Péragus 2M/D : {n_ml} fichiers .uti (mininglaser, advancedminingla, heavymininglaser, guidonbeacon)")
     n_gam = build_gamorrean_1m_utis(inst)
@@ -1764,8 +2064,10 @@ def main() -> None:
     n_pt = build_plasma_torch_vanilla()
     print(f"[OK] Torche à plasma vanilla (1d1 + 1d6 Feu) : {n_pt} fichier .uti (plasmatorch.uti)")
     n_cat, n_cat_new = build_weapon_category_tags(inst)
-    print(f"[OK] Catégories d'armes (famille + tenue) dans les descriptions FR/EN : {n_cat} armes étiquetées ({n_cat_new} nouveaux .uti)")
-    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new
+    print(f"[OK] Catégories d'armes (famille + maniement) dans les descriptions FR/EN : {n_cat} armes étiquetées ({n_cat_new} nouveaux .uti)")
+    n_acat, n_acat_new = build_armor_category_tags(inst)
+    print(f"[OK] Catégories d'armures & bures (texte vanilla FR/EN préservé) : {n_acat} armures/bures étiquetées ({n_acat_new} nouveaux .uti)")
+    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new
     print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg} .dlg générés) ===")
 
 

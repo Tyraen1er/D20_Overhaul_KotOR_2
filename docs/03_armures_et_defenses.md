@@ -25,6 +25,8 @@ Le mod redéfinit **chaque type d'armure** autour d'un rôle précis, avec une *
 
 > **Blindages Droïdes** (T3-M4, HK-47, G0-T0) : inchangés dans leur fonctionnement de base.
 
+> **Étiquetage en jeu :** toutes les armures et bures conservent leur description d'origine suivie d'un bloc `[Mod D20-Overhaul]` indiquant leur catégorie, leur RD native et leur palier de pouvoirs de Force autorisés.
+
 ---
 
 ## Pourquoi les armures intermédiaires ont-elles des améliorations exclusives ?

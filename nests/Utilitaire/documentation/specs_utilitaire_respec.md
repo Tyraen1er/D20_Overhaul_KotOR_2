@@ -22,17 +22,15 @@ Fournir aux joueurs un outil graphique simple et sûr permettant :
 - **Sécurité obligatoire :** création automatique d'un **backup complet horodaté** de la sauvegarde avant toute écriture.
 
 ### Étape 2 — Choix de l'action
-Trois modes principaux :
-1. **Conversion de sauvegarde** (`Vanilla → D20-Overhaul` ou `D20-Overhaul → Vanilla`) :
+Deux actions distinctes :
+1. **Conversion de sauvegarde** (`Vanilla → D20-Overhaul` ou `D20-Overhaul → Vanilla`) — porte sur **toute la sauvegarde** (Exilé, tous les compagnons et objets), sans nécessiter de sélectionner un personnage :
    - Automatise au maximum la conversion en s'appuyant sur l'historique `LvlStatList` (en conservant par défaut le niveau exact de prise de la classe de prestige lorsqu'il est enregistré).
    - Retire les dons/pouvoirs/variables incompatibles avec le mode cible et recalibre les quotas.
    - **Dons non convertibles :** tous les dons non convertibles sont mis en suspens et soumis à l'utilisateur dans l'outil pour qu'il choisisse un don de remplacement. **Règle de cascade :** si le nouveau don choisi à un niveau donné avait déjà été pris à un niveau ultérieur, ce choix ultérieur est libéré et devient à son tour un créneau supplémentaire à choisir.
    - **Objets custom (`D20-Overhaul → Vanilla`) :** remplacés par leur équivalent vanilla s'il existe (ex. `ov1m_*` → arme à deux mains d'origine), sinon supprimés avec **remboursement de leur prix d'achat en crédits** ; un récapitulatif détaillant les objets convertis, les objets supprimés et les crédits remboursés est affiché avant confirmation.
-2. **Respec** :
+2. **Respec** — porte sur le **personnage sélectionné** :
    - Détecte automatiquement si la sauvegarde courante est en **D20-Overhaul** ou en **Vanilla** (avec possibilité de confirmer le mode détecté), puis applique les tables et règles correspondantes (`feat.2da`, `featgain.2da`, `classpowergain.2da`, `spells.2da`).
    - Permet de **gagner ou perdre des niveaux** (choix du niveau cible) **sans modifier `Experience`** (permettant ainsi au joueur de remonter ses niveaux en jeu après une perte de niveau).
-3. **Conversion + Respec (les deux à la fois)** :
-   - Enchaîne la conversion de profil avec un parcours complet de Respec dans le mode cible (y compris la possibilité d'ajuster le niveau sans toucher à l'XP).
 
 ---
 

@@ -2683,14 +2683,18 @@ int Ov_HandleCustomPower(int nSpell)
         return TRUE;
     }}
 
-    // 7. BARRIERE DE FORCE & RESISTANCE A L'ENERGIE (Variante C3 : L1 RD 2, L2 RD 4, L3 RD 6)
+    // 7. BARRIERE DE FORCE & RESISTANCE A L'ENERGIE (Variante C3 : L1 RD 2, L2 RD 4, L3 RD 6 + icone portrait & VFX 3s vanilla)
     if (nSpell == FORCE_POWER_FORCE_BARRIER || nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER || nSpell == FORCE_POWER_MASTER_FORCE_BARRIER)
     {{
         int nRD = (nSpell == FORCE_POWER_FORCE_BARRIER) ? 2 : ((nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER) ? 4 : 6);
+        int nBIc = (nSpell == FORCE_POWER_FORCE_BARRIER) ? 64 : ((nSpell == FORCE_POWER_IMPROVED_FORCE_BARRIER) ? 65 : 66);
         effect eB = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLUDGEONING, nRD), EffectDamageResistance(DAMAGE_TYPE_PIERCING, nRD));
         eB = EffectLinkEffects(eB, EffectDamageResistance(DAMAGE_TYPE_SLASHING, nRD));
+        eB = SetEffectIcon(eB, nBIc);
+        effect eBV = EffectLinkEffects(EffectVisualEffect(VFX_PRO_FORCE_ARMOR), EffectVisualEffect(VFX_PRO_FORCE_SHIELD));
         float fDur = Sp_CalcDuration(60.0);
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eB, oCaster, fDur);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBV, oCaster, 3.0);
         Ov_MirrorBuffViaEcho(oCaster, eB, fDur);
         return TRUE;
     }}
@@ -2698,32 +2702,42 @@ int Ov_HandleCustomPower(int nSpell)
     {{
         // nwscript.nss : 42 (RESIST_POISON_DISEASE_SONIC) = RESIST_ENERGY_1 (L1) ; 40 (RESIST_COLD_HEAT_ENERGY) = RESIST_ENERGY_2 (L2)
         int nRD = (nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC) ? 2 : ((nSpell == FORCE_POWER_RESIST_COLD_HEAT_ENERGY) ? 4 : 6);
+        int nEIc = (nSpell == FORCE_POWER_RESIST_POISON_DISEASE_SONIC) ? 26 : ((nSpell == FORCE_POWER_RESIST_COLD_HEAT_ENERGY) ? 24 : 104);
         effect eE = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLASTER, nRD), EffectDamageResistance(DAMAGE_TYPE_FIRE, nRD));
         eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_COLD, nRD));
         eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_ELECTRICAL, nRD));
         eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_SONIC, nRD));
+        eE = SetEffectIcon(eE, nEIc);
         float fDur = Sp_CalcDuration(60.0);
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eE, oCaster, fDur);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_PRO_RESIST_ELEMENTS), oCaster, 3.0);
         Ov_MirrorBuffViaEcho(oCaster, eE, fDur);
         return TRUE;
     }}
 
-    // 8. TALENT DE FORCE (+2/+3/+4 aux 6 caracs groupe + immunite Poison L2/L3)
+    // 8. TALENT DE FORCE (+2/+3/+4 aux 6 caracs groupe + immunite Poison L2/L3 + icone portrait & VFX vanilla)
     if (nSpell == FORCE_POWER_FORCE_MIND || nSpell == FORCE_POWER_KNIGHT_MIND || nSpell == FORCE_POWER_MIND_MASTERY)
     {{
         int nBon = (nSpell == FORCE_POWER_FORCE_MIND) ? 2 : ((nSpell == FORCE_POWER_KNIGHT_MIND) ? 3 : 4);
+        int nVIc = (nSpell == FORCE_POWER_FORCE_MIND) ? 10 : ((nSpell == FORCE_POWER_KNIGHT_MIND) ? 19 : 21);
+        int nVVfx = (nSpell == FORCE_POWER_FORCE_MIND) ? VFX_IMP_MIND_FORCE : ((nSpell == FORCE_POWER_KNIGHT_MIND) ? 1033 : VFX_IMP_MIND_MASTERY);
         effect eV = EffectLinkEffects(EffectAbilityIncrease(ABILITY_STRENGTH, nBon), EffectAbilityIncrease(ABILITY_DEXTERITY, nBon));
         eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_CONSTITUTION, nBon));
         eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_INTELLIGENCE, nBon));
         eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_WISDOM, nBon));
         eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_CHARISMA, nBon));
         if (nBon >= 3) eV = EffectLinkEffects(eV, EffectImmunity(IMMUNITY_TYPE_POISON));
+        eV = SetEffectIcon(eV, nVIc);
         float fDur = Sp_CalcDuration(20.0);
         int i = 0;
         while (i < 3)
         {{
             object oPM = GetPartyMemberByIndex(i);
-            if (GetIsObjectValid(oPM) && !GetIsDead(oPM)) ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eV, oPM, fDur);
+            if (GetIsObjectValid(oPM) && !GetIsDead(oPM))
+            {{
+                ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(nVVfx), oPM);
+                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eV, oPM, fDur);
+            }}
             i += 1;
         }}
         return TRUE;
@@ -2794,28 +2808,37 @@ int Ov_HandleCustomPower(int nSpell)
         return TRUE;
     }}
 
-    // 11. MEDITATION DE COMBAT I-III (+mod. CHA groupe, -mod. CHA ennemis 10m L2, +/- (mod. CHA + 2) 15m L3)
+    // 11. MEDITATION DE COMBAT I-III (+mod. CHA groupe, -mod. CHA ennemis 10m L2, +/- (mod. CHA + 2) 15m L3 + icones & VFX vanilla)
     if (nSpell == 138 || nSpell == 139 || nSpell == 140)
     {{
         int nCha = GetAbilityModifier(ABILITY_CHARISMA, oCaster);
         if (nCha < 1) nCha = 1;
         int nBon = (nSpell == 140) ? (nCha + 2) : nCha;
+        int nBMIc = (nSpell == 138) ? 67 : ((nSpell == 139) ? 68 : 69);
+        int nBMVfx = (nSpell == 138) ? 9000 : ((nSpell == 139) ? 9001 : 9002);
         float fDur = Sp_CalcDuration(20.0);
         effect eB = EffectLinkEffects(EffectAttackIncrease(nBon), EffectDamageIncrease(nBon, DAMAGE_TYPE_UNIVERSAL));
         eB = EffectLinkEffects(eB, EffectSavingThrowIncrease(SAVING_THROW_WILL, nBon));
         eB = EffectLinkEffects(eB, EffectRegenerate(2, 6.0));
+        eB = SetEffectIcon(eB, nBMIc);
         int i = 0;
         while (i < 3)
         {{
             object oPM = GetPartyMemberByIndex(i);
-            if (GetIsObjectValid(oPM) && !GetIsDead(oPM)) ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eB, oPM, fDur);
+            if (GetIsObjectValid(oPM) && !GetIsDead(oPM))
+            {{
+                ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(nBMVfx), oPM);
+                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eB, oPM, fDur);
+            }}
             i += 1;
         }}
         if (nSpell == 139 || nSpell == 140)
         {{
             float fRad = (nSpell == 140) ? 15.0 : 10.0;
+            int nBMHostVfx = (nSpell == 139) ? 9003 : 9004;
             effect eD = EffectLinkEffects(EffectAttackDecrease(nBon), EffectDamageDecrease(nBon, DAMAGE_TYPE_UNIVERSAL));
             eD = EffectLinkEffects(eD, EffectSavingThrowDecrease(SAVING_THROW_WILL, nBon));
+            eD = SetEffectIcon(eD, nBMIc);
             object oCur = GetFirstObjectInShape(SHAPE_SPHERE, fRad, GetLocation(oCaster), FALSE, OBJECT_TYPE_CREATURE);
             while (GetIsObjectValid(oCur))
             {{
@@ -2824,6 +2847,7 @@ int Ov_HandleCustomPower(int nSpell)
                     SignalEvent(oCur, EventSpellCastAt(oCaster, nSpell, TRUE));
                     if (!WillSave(oCur, nDC, SAVING_THROW_TYPE_MIND_AFFECTING, oCaster))
                     {{
+                        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(nBMHostVfx), oCur);
                         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eD, oCur, fDur);
                     }}
                     else Ov_CheckMatukaiPunish(oCur, oCaster);
@@ -2967,10 +2991,13 @@ int Ov_HandleCustomPower(int nSpell)
         {{
             int nSpAC = GetHasSpell(FORCE_POWER_KNIGHT_SPEED, oCaster) ? 4 : 2;
             int nSpAtq = 0;
-            if (GetHasSpell(FORCE_POWER_SPEED_MASTERY, oCaster)) nSpAtq = (nArmTier == 0) ? 2 : 1;
-            else if (GetHasSpell(FORCE_POWER_KNIGHT_SPEED, oCaster)) nSpAtq = 1;
+            int nSpIc = 2;
+            if (GetHasSpell(FORCE_POWER_SPEED_MASTERY, oCaster)) {{ nSpAtq = (nArmTier == 0) ? 2 : 1; nSpIc = 22; }}
+            else if (GetHasSpell(FORCE_POWER_KNIGHT_SPEED, oCaster)) {{ nSpAtq = 1; nSpIc = 20; }}
             effect eSp = EffectLinkEffects(EffectMovementSpeedIncrease(99), EffectACIncrease(nSpAC, AC_DODGE_BONUS));
             if (nSpAtq > 0) eSp = EffectLinkEffects(eSp, EffectModifyAttacks(nSpAtq));
+            eSp = EffectLinkEffects(eSp, EffectVisualEffect(VFX_DUR_SPEED));
+            eSp = SetEffectIcon(eSp, nSpIc);
             float fSpDur = Sp_CalcDuration(36.0);
             ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSp, oCaster, fSpDur);
             Ov_MirrorBuffViaEcho(oCaster, eSp, fSpDur);
@@ -2979,21 +3006,27 @@ int Ov_HandleCustomPower(int nSpell)
         if (GetHasSpell(FORCE_POWER_FORCE_ARMOR, oCaster) || GetHasSpell(FORCE_POWER_FORCE_SHIELD, oCaster) || GetHasSpell(FORCE_POWER_FORCE_AURA, oCaster))
         {{
             int nAr = GetHasSpell(FORCE_POWER_FORCE_ARMOR, oCaster) ? 6 : (GetHasSpell(FORCE_POWER_FORCE_SHIELD, oCaster) ? 4 : 2);
+            int nArIc = GetHasSpell(FORCE_POWER_FORCE_ARMOR, oCaster) ? 7 : (GetHasSpell(FORCE_POWER_FORCE_SHIELD, oCaster) ? 12 : 8);
+            int nArVfx = GetHasSpell(FORCE_POWER_FORCE_ARMOR, oCaster) ? VFX_PRO_FORCE_ARMOR : (GetHasSpell(FORCE_POWER_FORCE_SHIELD, oCaster) ? VFX_PRO_FORCE_SHIELD : VFX_PRO_FORCE_AURA);
             effect eAr = EffectLinkEffects(EffectACIncrease(nAr, AC_DODGE_BONUS), EffectSavingThrowIncrease(SAVING_THROW_ALL, nAr));
+            eAr = SetEffectIcon(eAr, nArIc);
             float fArDur = Sp_CalcDuration(20.0);
             ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAr, oCaster, fArDur);
+            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(nArVfx), oCaster, 3.0);
             Ov_MirrorBuffViaEcho(oCaster, eAr, fArDur);
         }}
         // Talent de Force (+2/+3/+4)
         if (GetHasSpell(FORCE_POWER_MIND_MASTERY, oCaster) || GetHasSpell(FORCE_POWER_KNIGHT_MIND, oCaster) || GetHasSpell(FORCE_POWER_FORCE_MIND, oCaster))
         {{
             int nVal = GetHasSpell(FORCE_POWER_MIND_MASTERY, oCaster) ? 4 : (GetHasSpell(FORCE_POWER_KNIGHT_MIND, oCaster) ? 3 : 2);
+            int nEnVIc = GetHasSpell(FORCE_POWER_MIND_MASTERY, oCaster) ? 21 : (GetHasSpell(FORCE_POWER_KNIGHT_MIND, oCaster) ? 19 : 10);
             effect eV = EffectLinkEffects(EffectAbilityIncrease(ABILITY_STRENGTH, nVal), EffectAbilityIncrease(ABILITY_DEXTERITY, nVal));
             eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_CONSTITUTION, nVal));
             eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_INTELLIGENCE, nVal));
             eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_WISDOM, nVal));
             eV = EffectLinkEffects(eV, EffectAbilityIncrease(ABILITY_CHARISMA, nVal));
             if (nVal >= 3) eV = EffectLinkEffects(eV, EffectImmunity(IMMUNITY_TYPE_POISON));
+            eV = SetEffectIcon(eV, nEnVIc);
             float fValDur = Sp_CalcDuration(20.0);
             int i = 0;
             while (i < 3)
@@ -3033,17 +3066,21 @@ int Ov_HandleCustomPower(int nSpell)
         if (GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) || GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) || GetHasSpellEffect(FORCE_POWER_FORCE_BARRIER, oCaster))
         {{
             int nRD = GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) ? 6 : (GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) ? 4 : 2);
+            int nBIc = GetHasSpellEffect(FORCE_POWER_MASTER_FORCE_BARRIER, oCaster) ? 66 : (GetHasSpellEffect(FORCE_POWER_IMPROVED_FORCE_BARRIER, oCaster) ? 65 : 64);
             effect eB = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLUDGEONING, nRD), EffectDamageResistance(DAMAGE_TYPE_PIERCING, nRD));
             eB = EffectLinkEffects(eB, EffectDamageResistance(DAMAGE_TYPE_SLASHING, nRD));
+            eB = SetEffectIcon(eB, nBIc);
             Ov_MirrorBuffViaEcho(oCaster, eB, fDur);
         }}
         if (GetHasSpellEffect(FORCE_POWER_MASTER_ENERGY_RESISTANCE, oCaster) || GetHasSpellEffect(FORCE_POWER_RESIST_COLD_HEAT_ENERGY, oCaster) || GetHasSpellEffect(FORCE_POWER_RESIST_POISON_DISEASE_SONIC, oCaster))
         {{
             int nRD = GetHasSpellEffect(FORCE_POWER_MASTER_ENERGY_RESISTANCE, oCaster) ? 6 : (GetHasSpellEffect(FORCE_POWER_RESIST_COLD_HEAT_ENERGY, oCaster) ? 4 : 2);
+            int nEIc = GetHasSpellEffect(FORCE_POWER_MASTER_ENERGY_RESISTANCE, oCaster) ? 104 : (GetHasSpellEffect(FORCE_POWER_RESIST_COLD_HEAT_ENERGY, oCaster) ? 24 : 26);
             effect eE = EffectLinkEffects(EffectDamageResistance(DAMAGE_TYPE_BLASTER, nRD), EffectDamageResistance(DAMAGE_TYPE_FIRE, nRD));
             eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_COLD, nRD));
             eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_ELECTRICAL, nRD));
             eE = EffectLinkEffects(eE, EffectDamageResistance(DAMAGE_TYPE_SONIC, nRD));
+            eE = SetEffectIcon(eE, nEIc);
             Ov_MirrorBuffViaEcho(oCaster, eE, fDur);
         }}
         ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_CURE), oCaster);
@@ -3055,6 +3092,7 @@ int Ov_HandleCustomPower(int nSpell)
     {{
         int nTier = (nSpell == OV_SP_SCAR_1) ? 1 : ((nSpell == OV_SP_SCAR_2) ? 2 : 3);
         int nPct = nTier * 2;
+        int nScIc = (nTier == 1) ? 64 : ((nTier == 2) ? 65 : 66);
         effect eSc = EffectSavingThrowIncrease(SAVING_THROW_ALL, nTier);
         if (nTier >= 2)
         {{
@@ -3065,9 +3103,11 @@ int Ov_HandleCustomPower(int nSpell)
         {{
             eSc = EffectLinkEffects(eSc, EffectImmunity(IMMUNITY_TYPE_PARALYSIS));
         }}
+        eSc = SetEffectIcon(eSc, nScIc);
         float fDur = Sp_CalcDuration(30.0);
         int nTicks = FloatToInt(fDur / 6.0);
         if (nTicks < 1) nTicks = 5;
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_CURE), oCaster);
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSc, oCaster, fDur);
         Ov_MirrorBuffViaEcho(oCaster, eSc, fDur);
         Ov_CicatriceTick(oCaster, nPct, nTicks);
@@ -3078,15 +3118,18 @@ int Ov_HandleCustomPower(int nSpell)
     if (nSpell == FORCE_POWER_FURY || nSpell == FORCE_POWER_IMPROVED_FURY || nSpell == FORCE_POWER_MASTER_FURY)
     {{
         int nBon = (nSpell == FORCE_POWER_FURY) ? 2 : ((nSpell == FORCE_POWER_IMPROVED_FURY) ? 4 : 6);
+        int nFIc = (nSpell == FORCE_POWER_FURY) ? 67 : ((nSpell == FORCE_POWER_IMPROVED_FURY) ? 68 : 69);
         effect eF = EffectLinkEffects(EffectAbilityIncrease(ABILITY_STRENGTH, nBon), EffectAbilityIncrease(ABILITY_DEXTERITY, nBon));
         if (!GetHasSpellEffect(FORCE_POWER_KNIGHT_SPEED, oCaster) && !GetHasSpellEffect(FORCE_POWER_SPEED_MASTERY, oCaster))
         {{
             eF = EffectLinkEffects(eF, EffectModifyAttacks(1));
         }}
         eF = EffectLinkEffects(eF, EffectImmunity(IMMUNITY_TYPE_PARALYSIS));
+        eF = SetEffectIcon(eF, nFIc);
         float fDur = Sp_CalcDuration(30.0);
         int nTicks = FloatToInt(fDur / 6.0);
         if (nTicks < 1) nTicks = 5;
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(9000), oCaster);
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eF, oCaster, fDur);
         Ov_MirrorBuffViaEcho(oCaster, eF, fDur);
         DelayCommand(6.0, Ov_StigmateTick(oCaster, nTicks));
@@ -3262,9 +3305,13 @@ def build_force_powers(fids: dict[str, int], sids: dict[str, int]) -> None:
 
 
 def build_personal_crystal_script() -> None:
-    """Compile a_q_cryst_change.ncs : attribue le Cristal personnel 3 paliers (ov_crys_<tier>_<s1><s2>)
-    soit selon le choix manuel du joueur dans kreia.dlg (ActionParam1=s1+1, ActionParam2=s2+1),
-    soit automatiquement selon les 2 meilleures caracteristiques de base si ActionParam1/2 = 0."""
+    """Compile `a_q_cryst_change.ncs` ET `c_q_cryst_change.ncs` (fix BUG-001) :
+    - `a_q_cryst_change` : attribue le Cristal personnel 3 paliers (`ov_crys_<tier>_<s1><s2>`),
+      nettoie tout ancien cristal (`ov_crys_*` ou `qcrystal_*`) dans l'inventaire et encode
+      `000_Quest_Crystal` dans `101..207` (sans débordement uint8 au palier 3 !).
+    - `c_q_cryst_change` : remplace le conditionnel vanilla (qui cherchait `qcrystal_*` et
+      bouclait sur « Retirez-le de votre sabre laser » dans `kreia.dlg`), en détectant
+      directement `ov_crys_*` / `qcrystal_*` dans l'inventaire du PJ."""
     code = '''//:: a_q_cryst_change - Cristal personnel de l'Exile 3 paliers (Auto ou Choix manuel Kreia)
 void main()
 {
@@ -3310,27 +3357,90 @@ void main()
         }
     }
 
-    // Retirer l'ancien cristal personnel (vanilla ou overhaul)
-    int nOld = GetGlobalNumber("000_Quest_Crystal");
-    if (nOld > 0)
+    // Retirer tout ancien cristal personnel dans l'inventaire (vanilla qcrystal_* ou overhaul ov_crys_*)
+    object oIt = GetFirstItemInInventory(oPC);
+    while (GetIsObjectValid(oIt))
     {
-        string sOld = IntToString(nOld);
-        object oOld1 = GetItemPossessedBy(oPC, "qcrystal_" + GetStringLeft(sOld, 1) + "_" + GetStringRight(sOld, 1));
-        if (GetIsObjectValid(oOld1)) DestroyObject(oOld1);
-        int t = nOld / 100;
-        int rem = nOld - (t * 100);
-        int a1 = rem / 10;
-        int a2 = rem - (a1 * 10);
-        object oOld2 = GetItemPossessedBy(oPC, "ov_crys_" + IntToString(t) + "_" + IntToString(a1) + IntToString(a2));
-        if (GetIsObjectValid(oOld2)) DestroyObject(oOld2);
+        string sTag = GetStringLowerCase(GetTag(oIt));
+        if (GetStringLeft(sTag, 8) == "ov_crys_" || GetStringLeft(sTag, 9) == "qcrystal_")
+        {
+            DestroyObject(oIt);
+        }
+        oIt = GetNextItemInInventory(oPC);
     }
 
+    // Encodage uint8 sur 101..207 : 100 + (nTier-1)*36 + nBest1*6 + nBest2 (jamais > 255 au palier 3!)
     string sRes = "ov_crys_" + IntToString(nTier) + "_" + IntToString(nBest1) + IntToString(nBest2);
-    SetGlobalNumber("000_Quest_Crystal", (nTier * 100) + (nBest1 * 10) + nBest2);
+    SetGlobalNumber("000_Quest_Crystal", 100 + ((nTier - 1) * 36) + (nBest1 * 6) + nBest2);
     CreateItemOnObject(sRes, oPC, 1);
 }
 '''
     compile_script("a_q_cryst_change", code)
+
+    cond_code = '''//:: c_q_cryst_change - Conditionnel Kreia pour le Cristal personnel Overhaul (fix BUG-001)
+//:: p1=0 : TRUE si le cristal peut etre accorde / ameliore au palier actuel (1 / 15+ / 22+)
+//:: p1=1 : TRUE si eligible ET le cristal se trouve dans l'inventaire (non monte dans un sabre)
+int Ov_CrystTargetTier(object oPC)
+{
+    int nLvl = GetHitDice(oPC);
+    if (nLvl >= 22) return 3;
+    if (nLvl >= 15) return 2;
+    return 1;
+}
+
+object Ov_FindPersonalCrystalInInv(object oPC)
+{
+    object oIt = GetFirstItemInInventory(oPC);
+    while (GetIsObjectValid(oIt))
+    {
+        string sTag = GetStringLowerCase(GetTag(oIt));
+        if (GetStringLeft(sTag, 8) == "ov_crys_" || GetStringLeft(sTag, 9) == "qcrystal_")
+            return oIt;
+        oIt = GetNextItemInInventory(oPC);
+    }
+    return OBJECT_INVALID;
+}
+
+int Ov_CrystalCurrentTier(int nGlobal, object oInInv)
+{
+    // 1. Priorite a l'objet reel dans l'inventaire (recupere aussi les sauvegardes BUG-001)
+    if (GetIsObjectValid(oInInv))
+    {
+        string sTag = GetStringLowerCase(GetTag(oInInv));
+        if (GetStringLeft(sTag, 8) == "ov_crys_")
+        {
+            int nT = StringToInt(GetSubString(sTag, 8, 1));
+            if (nT >= 1 && nT <= 3) return nT;
+        }
+        return 0; // ancien qcrystal_* vanilla -> eligible a la migration Overhaul
+    }
+    // 2. Sinon (cristal monte dans un sabre, absent de l'inventaire) : decoder 000_Quest_Crystal
+    if (nGlobal <= 0) return 0;
+    if (nGlobal >= 101 && nGlobal <= 207) return ((nGlobal - 100) / 36) + 1;
+    if (nGlobal >= 208 && nGlobal <= 254) return 2; // retro-compat ancien encodage palier 2
+    return 0; // vanilla 10..94 -> eligible
+}
+
+int StartingConditional()
+{
+    object oPC = GetFirstPC();
+    if (!GetIsObjectValid(oPC)) return FALSE;
+
+    int nLocal = GetScriptParameter(1);
+    int nCur = GetGlobalNumber("000_Quest_Crystal");
+    // Premiere harmonisation (cristal non encore accorde)
+    if (nCur == 0) return TRUE;
+
+    object oInInv = Ov_FindPersonalCrystalInInv(oPC);
+    int nCurTier = Ov_CrystalCurrentTier(nCur, oInInv);
+    int nTargetTier = Ov_CrystTargetTier(oPC);
+    int bNeedsUpgrade = (nCurTier != nTargetTier);
+
+    if (nLocal == 0) return bNeedsUpgrade;
+    return (bNeedsUpgrade && GetIsObjectValid(oInInv));
+}
+'''
+    compile_script("c_q_cryst_change", cond_code)
 
 
 def build_gamorrean_swap_scripts(fids: dict[str, int]) -> None:

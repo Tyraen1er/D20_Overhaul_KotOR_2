@@ -68,6 +68,9 @@ HEAVY_2H_BASEITEMS = [3, 80, 93, 18, 19, 20, 21, 22, 77]
 # Armes Haute Cadence (doubles de mêlée, blasters à répétition)
 DOUBLE_BASEITEMS = (0, 6, 7, 9, 23, 24, 78, 79)
 
+# Armes 1M équilibrées (armes.csv : 1M balanced) ; `Plasma_Torch` ajouté via la mirror map
+BALANCED_1M_BASEITEMS = (1, 4, 5, 10, 12, 14, 15, 17)
+
 # Textes : famille -> (nom FR, nom EN) — D1 Option A (aucune mention de don ni de posture)
 FAMILY_TEXT: Dict[int, Tuple[str, str]] = {
     1: ("Arme d'Impact",        "Impact"),
@@ -80,13 +83,14 @@ FAMILY_TEXT: Dict[int, Tuple[str, str]] = {
     8: ("Tir Assassin",         "Assassin Fire"),
 }
 
-# Textes : tenue -> (maniement FR, maniement EN)
+# Textes : tenue -> (maniement FR, maniement EN) — gabarit minimaliste validé
 WIELD_TEXT: Dict[str, Tuple[str, str]] = {
-    "HC":       ("Haute Cadence (HC)",               "High-Rate (HR)"),
-    "2M":       ("Arme Lourde (2M)",                 "Heavy Weapon (2H)"),
-    "1M":       ("Une main (1M)",                    "One-Handed (1H)"),
-    "1M_ADAPT": ("Une main (1M - variante d'arme 2M)", "One-Handed (1H - 2H variant)"),
-    "1M_HC":    ("Une main (1M - variante HC)",        "One-Handed (1H - HR variant)"),
+    "HC":       ("Haute Cadence (2M, -5 CA)",                               "High-Rate (2H, -5 AC)"),
+    "2M":       ("Arme Lourde (2M)",                                         "Heavy Weapon (2H)"),
+    "1M":       ("Une main (1M)",                                            "One-Handed (1H)"),
+    "1M_BAL":   ("Une main (1M, équilibrée)",                                "One-Handed (1H, balanced)"),
+    "1M_ADAPT": ("Une main (1M - variante 2M)",                              "One-Handed (1H - 2H variant)"),
+    "1M_HC":    ("Une main (1M - variante HC, +1 atq main droite, 0 CA)",    "One-Handed (1H - HR variant, +1 main-hand atk, 0 AC)"),
 }
 
 
@@ -100,11 +104,15 @@ def build_taxonomy(mirror_map: Dict[str, int]) -> Dict[str, list]:
     heavy_2h_ids = list(HEAVY_2H_BASEITEMS)
     if "Adv_Mining_Laser" in mirror_map:
         heavy_2h_ids.append(mirror_map["Adv_Mining_Laser"])
+    balanced_1m_ids = list(BALANCED_1M_BASEITEMS)
+    if "Plasma_Torch" in mirror_map:
+        balanced_1m_ids.append(mirror_map["Plasma_Torch"])
     mirror_1m_ids = [idx for lbl, idx in sorted(mirror_map.items(), key=lambda kv: kv[1]) if lbl not in NON_MIRROR_KEYS]
     double_1m_ids = [idx for lbl, idx in sorted(mirror_map.items(), key=lambda kv: kv[1]) if lbl in HC_MIRROR_KEYS]
     return {
         "fam_ids": fam_ids,
         "heavy_2h_ids": heavy_2h_ids,
+        "balanced_1m_ids": balanced_1m_ids,
         "mirror_1m_ids": mirror_1m_ids,
         "double_1m_ids": double_1m_ids,
     }
@@ -125,4 +133,6 @@ def classify(tax: Dict[str, list], base_item: int) -> Optional[Tuple[int, str]]:
         return fam, "HC"
     if base_item in tax["heavy_2h_ids"]:
         return fam, "2M"
+    if base_item in tax.get("balanced_1m_ids", ()):
+        return fam, "1M_BAL"
     return fam, "1M"

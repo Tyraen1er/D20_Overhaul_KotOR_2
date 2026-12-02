@@ -1,6 +1,6 @@
-# Handoff — Utilitaire (session du 29/11/2026)
+# Handoff — Utilitaire (session du 02/12/2026)
 
-- Vérifié en lecture seule sur les sauvegardes locales (`cloudsaves/*/SAVEGAME.sav`) : `pc.utc` contient bien `LvlStatList` (`LvlStatClass`, `FeatList`, `SkillList`, `SkillPoints`, `LvlStatHitDie`, `LvlStatForce`), mais pas les pouvoirs (`ClassList[].KnownList0` uniquement) ; `availnpc8.utc` (niv. 3 non encore monté) a `LvlStatList` vide (`len=0`).
-- Toutes les décisions d'amorçage (D1, D2, D3) sont tranchées et reportées dans `intent.md`, `plan.md`, `documentation.md` et `specs_utilitaire_respec.md` (`choices.md` est vide).
-- Socle `tools/utilitaire/` monté et validé : `PySide6-Essentials 6.12.0` + `pyinstaller 6.22.3` installés dans `.venv` sans toucher `pykotor`, `i18n.py` FR/EN, `MainWindow`, smoke test UI FR/EN OK, build de contrôle `PyInstaller --onefile --windowed` OK (`tools/utilitaire/dist/Kotor2_D20_Overhaul_Utilitaire.exe`, 36,1 Mo).
-- Prochaine étape (`plan.md` §1) : implémenter la couche d'accès aux sauvegardes en lecture seule (détection `saves/` et `cloudsaves/*/`, lecture `SAVEGAME.sav` / `PARTYTABLE.res` / `.utc`, détection auto `Vanilla` vs `D20-Overhaul`) et valider l'aller-retour lecture/écriture à l'identique sur des copies de travail.
+- Utilitaire v1.0.0 finalisé, testé et transmis à `Distribution` (et `Rédacteur-en-chef` pour relecture EN) via leurs `inbox.md`.
+- Dernier ajout implémenté et validé : édition du nom du personnage dans `RespecDialog` (mise à jour synchronisée de `FirstName`/`LastName` sur `Mod_PlayerList[0]` + `pc.utc` ou `availnpc*.utc`, ainsi que `savenfo.res:PCNAME` et `PARTYTABLE.res:PT_PCNAME` pour l'Exilé).
+- Binaire final : `tools/utilitaire/dist/Kotor2_D20_Overhaul_Utilitaire.exe` (~47 Mo, `--onefile --windowed`).
+- En attente : retours de test en jeu de l'utilisateur et éventuelle relecture EN de `Rédacteur-en-chef`.

@@ -5,6 +5,9 @@ tools/KSE_353/
 
 # Logs d'execution locaux (pykotor) et etat local du canevas Trieste
 logs/*.log
+tools/utilitaire/logs/*.log
+tools/utilitaire/build/
+tools/utilitaire/dist/
 .trieste-nests/
 
 # Sorties de build regenerables (tools/build_*.py)

@@ -5,6 +5,7 @@ Juger de la pertinence des retours des joueurs (bugs, équilibrage, suggestions)
 ## Lasting features
 
 - [x] Le nid offre un espace dédié pour évaluer la pertinence des retours de la communauté avec l'utilisateur et router proprement chaque action validée vers le nid responsable.
+- [x] Les bugs signalés par les joueurs sont suivis dans un registre persistant (`content/bugs.md`) avec identifiant (`BUG-NNN`), contexte, statut et version du correctif déployé.
 
 ## Working rules
 

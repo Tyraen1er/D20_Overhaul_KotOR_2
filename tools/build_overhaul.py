@@ -1280,7 +1280,7 @@ def _apply_craft_csv_to_table(ic: TwoDA, include_mira_rockets: bool) -> tuple[in
         if resref in by_label:
             ic.get_row(by_label[resref]).set_string("level", str(lvl))
             updated += 1
-        elif resref not in seen_new and resref.startswith("w_") and not is_mira_only:
+        elif resref not in seen_new and resref.startswith(("w_", "ov_w_")) and not is_mira_only:
             seen_new.add(resref)
             skill_txt = r[5].strip()
             skill_val = skill_txt if skill_txt.isdigit() else "4"
@@ -1407,6 +1407,38 @@ def build_autobalance() -> TwoDA:
     return ab
 
 
+# ============================================================================
+# 10. upgrade.2da (enregistrement des 90 cristaux personnels ov_crys_* — BUG-001)
+# ============================================================================
+
+def build_upgrade_2da() -> TwoDA:
+    """Enregistre les 90 variantes `ov_crys_<tier>_<s1><s2>` (3 paliers × 30 paires) dans
+    `upgrade.2da` (label='questcrystal', upgradetype='0', identique aux `qcrystal_*_*` vanilla)
+    afin que l'établi de sabre laser reconnaisse et permette d'équiper le Cristal personnel."""
+    up = read_2da(REF_2DA / "upgrade_tslrcm.2da")
+    existing = {up.get_row(i).get_string("template").strip().lower() for i in range(len(up))}
+    added = 0
+    for tier in (1, 2, 3):
+        for s1 in range(6):
+            for s2 in range(6):
+                if s1 == s2:
+                    continue
+                rr = f"ov_crys_{tier}_{s1}{s2}"
+                if rr in existing:
+                    continue
+                up.add_row(str(len(up)), {
+                    "label": "questcrystal",
+                    "template": rr,
+                    "upgradetype": "0",
+                })
+                existing.add(rr)
+                added += 1
+    assert_no_literal_stars(up, "upgrade.2da")
+    write_2da(up, OVR_DIR / "upgrade.2da")
+    print(f"[OK] upgrade.2da ({len(up)} rows: +{added} cristaux personnels ov_crys_* enregistrés)")
+    return up
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     print(f"=== Build Jalon 1 (.2da + dialog.tlk) -> {OUT_DIR} ===")
@@ -1421,6 +1453,7 @@ def main() -> None:
     build_forceshields()
     build_iprp_resistcost()
     build_autobalance()
+    build_upgrade_2da()
     print("=== Jalon 1 BUILD OK ===")
 
 

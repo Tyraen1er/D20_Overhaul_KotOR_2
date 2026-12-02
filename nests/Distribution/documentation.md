@@ -12,7 +12,7 @@
    - Produit `docs/KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf` et `docs/KotOR2_D20_Overhaul_Player_Guide_EN.pdf` à partir des Markdown de `docs/` et `docs/en/`.
 2. **Installateur TSLPatcher & archive de release (`tools/build_installer.py`)** :
    - Commande : `.\.venv\Scripts\python.exe tools\build_installer.py -z` *(ne pas passer `-f` : la reconstruction de `mods/overhaul/` relève de `Mod-Moteur`)*.
-   - Nettoie et régénère `installer/tslpatchdata/` (`namespaces.ini` EN par défaut + FR, `changes_en/fr.ini`, `append_en/fr.tlk` [235 chaînes, 0 fallback FR], 10 `.2da` TSLRCM, dialogues localisés, `.uti` bilingues EN+FR, 18 icônes `.tga`, `[CompileList]` `ov_scan_msg.nss` avec jeton global `#StrRefN#` résolu depuis `mods/overhaul/spell_ids.json` + `nwnnsscomp.exe` + `nwscript.nss`, validations structurelles automatiques), copie `INSTALL.exe` et `HOW_TO_TRANSLATE.md`, génère `Readme.rtf` et l'archive `dist/KotOR2_D20_Overhaul_v1.1.zip` (1 070 entrées sous `KotOR2_D20_Overhaul/`).
+   - Nettoie et régénère `installer/tslpatchdata/` (`namespaces.ini` EN par défaut + FR, `changes_en/fr.ini`, `append_en/fr.tlk` [235 chaînes, 0 fallback FR], 11 `.2da` TSLRCM dont `upgrade.2da` en append-only avec `ExclusiveColumn=template` sur `ov_crys_*`, dialogues localisés, `.uti` bilingues EN+FR avec préservation du bloc EN `Category:` des armures/bures, 6 boutiques `.utm` marchands, 18 icônes `.tga`, `[CompileList]` `ov_scan_msg.nss` avec jeton global `#StrRefN#` résolu depuis `mods/overhaul/spell_ids.json` + `nwnnsscomp.exe` + `nwscript.nss`, validations structurelles automatiques), copie `INSTALL.exe` et `HOW_TO_TRANSLATE.md`, génère `Readme.rtf` et l'archive `dist/KotOR2_D20_Overhaul_v1.1.zip` (1 103 entrées sous `KotOR2_D20_Overhaul/`).
    - `ov_scan_msg.ncs` statique est exclu de `[install_folder0]` pour laisser `[CompileList]` compiler le bon `#StrRef...#` dynamique sur tout `dialog.tlk` FR/EN/moddé.
    - `build_release_zip()` exclut volontairement les artefacts locaux de test présents dans `installer/` (`backup/`, `installlog.txt`).
    - Textes générés à l'assemblage dans `tools/build_installer.py` (jamais éditer `installer/` à la main) : `generate_info_rtf()` (`info_en.rtf`, `info_fr.rtf`, `Readme.rtf`), `generate_usage_readme_txt()` (`README.txt` du zip), `EN_TLK_FALLBACK_MAP` (36 chaînes) et `EN_DLG_MAP` (`kreia.dlg`, `ov_gam_conv.dlg`).
@@ -20,7 +20,7 @@
    - **Garde CP1252** : les chaînes anglaises de `append_en.tlk` passent par `sanitize_tlk` (importé de `build_overhaul.py`) afin qu'aucun caractère hors Windows-1252 (`≤`, `≥`, `→`) n'apparaisse en `?` en jeu.
    - Miniature de présentation : `docs/assets/D20 Overhaul Thumbnail.jpg`.
 3. **Double contrôle final obligatoire avant publication** :
-   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : `229 PASSED, 0 FAILED`).
+   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : `242 PASSED, 0 FAILED`).
    - Exécuter `.\.venv\Scripts\python.exe tools\verify_coherence.py` (porte de sortie transverse détenue par `Distribution`, code de sortie `1` en cas d'échec ; état actuel : `48 PASSED, 0 FAILED`) : vérifie la parité des 12 paires CSV FR/EN, l'encodage CP1252 des descriptions `.uti` EN, la présence des noms de Spé Carac dans les guides, la fraîcheur des 2 PDF et de l'archive `dist/` (y compris les 18 `.tga`), et l'intégrité des liens Markdown relatifs.
 
 ## Dépendances de packaging

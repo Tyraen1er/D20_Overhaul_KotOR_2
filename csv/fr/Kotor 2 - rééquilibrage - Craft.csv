@@ -237,6 +237,11 @@ w_brifle_02,Fusil automatique à ions,Établi,Armes de base (ajouts mod),Répara
 w_brifle_03,Fusil automatique sonique,Établi,Armes de base (ajouts mod),Réparation,5,—,—,95,Ajout mod — Niv. 1 (seuil Réparation 5)
 w_brifle_05,Arbalète laser,Établi,Armes de base (ajouts mod),Réparation,6,—,—,150,Ajout mod — Niv. 1 (seuil Réparation 6 ; coût 250 → 150)
 w_brifle_hr_base,Blaster lourd à répétition (base mod),Établi,Armes de base (ajouts mod),Réparation,8,—,—,200,Ajout mod — Niv. 1 (seuil Réparation 8 ; coût 200)
+ov_w_dbl_t3,Double-lame de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,22,—,—,7000,"Ajout mod — Niv. 20 (T3 : +1d6 Tranchant, +2 Atq, ulvl 2 ; boutiques + établi)"
+ov_w_ssw_t3,Épée courte de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,22,—,—,6500,"Ajout mod — Niv. 20 (T3 : +1d6 Perforant, +2 Atq, ulvl 2 ; boutiques + établi)"
+ov_w_vsw_t3,Vibro-épée de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,24,—,—,7500,"Ajout mod — Niv. 20 (T3 : +1d4 Tranchant, +2 Atq, ulvl 3 ; boutiques + établi)"
+ov_w_bow_t3,Arbalète wookiee de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,24,—,—,7500,"Ajout mod — Niv. 20 (T3 : +1d4 Énergie, +2 Atq, ulvl 3 ; boutiques + établi)"
+ov_w_ion_t3,Blaster à ions de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,22,—,—,6000,"Ajout mod — Niv. 20 (T3 : +1d6 Ion, +2 Atq, +1d10 vs Droïdes, ulvl 1 ; boutiques + établi)"
 LABORATOIRE — MÉDIPACS & IMPLANTS,,,,,,,,,
 g_i_medeqpmnt01,Trousse de soins,Laboratoire,Médipacs & Implants,Premiers secours,1,—,—,40,
 e_imp2_01,Implant de combat rétinien,Laboratoire,Médipacs & Implants,Premiers secours,5,—,—,75,

@@ -130,9 +130,20 @@ Dans le jeu de base, certains objets de fin de jeu donnaient des bonus démesur�
 | **Bure Jedi** | **Bure d'adepte Matukai** | `FOR +2, DEX +2, CON +2` → **`FOR +2, DEX +1, CON +2`** |
 | **Bure Jedi** | **Bure d'Aleema Keto** | `SAG +4, FOR +2` → **`SAG +3, FOR +1`** |
 | **Bure Jedi** | **Bure de Sylvar** | `RD Énergie/Obscur +15/-` → **`+5/-`** |
-| **Bure Jedi** | **Bure de Crado** | `FOR +6` → **`FOR +3`** |
+| **Bure Jedi** | **Bure de Crado** *(Obscur)* | `FOR +6, Malus -2, CA +2` → **`FOR +3, CON +2, CA +3`** *(malus retiré ; `24 000` cr)* |
 | **Bure Jedi** | **Bure de Nomi** | `SAG +4` → **`SAG +3`** |
 | **Sans armure** | **Tenue de danse** | **Exception :** bonus de CA basé sur le **`CHA`** plutôt que la `DEX` *(si `CHA > DEX`)* |
+
+### Armes T3 de maître (établi Niv. 20 & marchands endgame) & relique notable
+
+| Arme | Famille / Maniement | Propriétés & prix |
+| :--- | :--- | :--- |
+| **Double-lame de maître** | Traditionnelle · HC (`2M, -5 CA`) | `+1d6` Tranchant, `+2 Atq`, 2 emplacements (`7 000` cr, Réparation 22) |
+| **Épée courte de maître** | Traditionnelle · 1M *(équil.)* | `+1d6` Perforant, `+2 Atq`, 2 emplacements (`6 500` cr, Réparation 22) |
+| **Vibro-épée de maître** | Résonance · 2M | `+1d4` Tranchant, `+2 Atq`, 3 emplacements (`7 500` cr, Réparation 24) |
+| **Arbalète wookiee de maître** | Tir Pénétrant · 2M | `+1d4` Énergie, `+2 Atq`, 3 emplacements (`7 500` cr, Réparation 24) |
+| **Blaster à ions de maître** | Tir Tactique · 1M *(équil.)* | `+1d6` Ion, `+2 Atq`, `+1d10` vs Droïdes, 1 emplacement (`6 000` cr, Réparation 22) |
+| **Blaster de Freedon Nadd** *(relique)* | Tir Pénétrant · 1M | Non modifiable (`0` emplacement) · **`+1d10` Énergie, `+4 Atq`, `Acéré`, `Critiques massifs +1d8`** |
 
 
 ---

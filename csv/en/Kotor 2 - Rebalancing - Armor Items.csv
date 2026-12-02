@@ -212,10 +212,11 @@ a_robe_25,Sylvar's Robe,Jedi Master Robe,0,+-1,Lvl 30+,"jedi_defense, Alignment"
 Notable properties:
 • DR +5/- (Energy/Dark Side)"
 a_robe_28,Thon's Robe,Jedi Master Robe,0,+-1,Lvl 30+,"jedi_defense, Alignment",,"Alignment Restriction, Bonus Feat, Bonus Feat, Bonus Feat, Defense Bonus +3, Use Limitation",tier 28 lvl 30+,—,Harmonized price: 22500 cr (Cost=AddCost),
-a_robe_29,Crado's Robe,Jedi Master Robe,0,+-1,Lvl 30+,"jedi_defense, Alignment",STR +6,"Alignment Restriction, Attribute Bonus (Strength) +6, Attribute Penalty +-2, Defense Bonus +2, Use Limitation",tier 29 lvl 30+,—,Capped: STR +6 → STR +3 ; Harmonized price: 24000 cr (Cost=AddCost),"[Mod D20-Overhaul]
+a_robe_29,Crado's Robe,Jedi Master Robe,0,+-1,Lvl 30+,"jedi_defense, Alignment",STR +6,"Alignment Restriction, Attribute Bonus (Strength) +6, Attribute Penalty +-2, Defense Bonus +2, Use Limitation",tier 29 lvl 30+,—,"Cap & DS rework: STR +6, Penalty -2, AC +2 -> STR +3, CON +2, AC +3 (penalty removed) ; Harmonized price: 24000 cr (Cost=AddCost)","[Mod D20-Overhaul]
 
 Notable properties:
-• STR +3"
+• STR +3, CON +2
+• AC +3"
 a_robe_30,Nomi's Robe,Jedi Master Robe,0,+-1,Lvl 30+,"jedi_defense, Alignment",WIS +4,"Alignment Restriction, Attribute Bonus (Wisdom) +4, Defense Bonus +3, Regenerate Force Points +3, Use Limitation",tier 30 lvl 30+,—,Capped: WIS +4 → WIS +3 ; Harmonized price: 25000 cr (Cost=AddCost),"[Mod D20-Overhaul]
 
 Notable properties:

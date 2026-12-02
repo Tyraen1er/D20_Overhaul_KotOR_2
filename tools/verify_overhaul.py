@@ -459,9 +459,9 @@ check("GetBaseItemType(oAd) != 54" in core_txt, "Ov_EnsureAutoGrants auto-migrat
 
 swap_map = json.loads((MOD / "gamorrean_swap_map.json").read_text(encoding="utf-8"))
 gamswap_txt = (SRC / "ov_inc_gamswap.nss").read_text(encoding="latin1")
-check(len(swap_map) == 69, f"gamorrean_swap_map covers all 69 playable 2M/Double weapons (found {len(swap_map)})")
+check(len(swap_map) == 72, f"gamorrean_swap_map covers all 72 playable 2M/Double weapons incl. 3 T3 masterwork (found {len(swap_map)})")
 check(all((OVR / f"{e['res_1m']}.uti").exists() and e["tag_2m"] in gamswap_txt and e["tag_1m"] in gamswap_txt for e in swap_map),
-      "All 69 1M mirror UTIs exist and are mapped bidirectionally in ov_inc_gamswap.nss")
+      "All 72 1M mirror UTIs exist and are mapped bidirectionally in ov_inc_gamswap.nss")
 for per_rr in ("heavymininglaser", "advancedminingla", "guidonbeacon"):
     check((OVR / f"{per_rr}.uti").exists() and any(e["res_2m"] == per_rr for e in swap_map),
           f"Peragus module 2M/D weapon {per_rr} present in Override/ and gamorrean_swap_map")
@@ -505,26 +505,67 @@ for pf in sorted(OVR.glob("*.uti")):
     cat_by_baseitem[u.base_item] = cat_by_baseitem.get(u.base_item, 0) + 1
     d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
     d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
-    want_fr = ("[Mod D20-Overhaul — Catégories]", f"Famille : {FAMILY_TEXT[fam][0]}", f"Maniement : {WIELD_TEXT[wield][0]}")
-    want_en = ("[Mod D20-Overhaul — Categories]", f"Family: {FAMILY_TEXT[fam][1]}", f"Wielding: {WIELD_TEXT[wield][1]}")
-    forbid_fr = ("(don :", "posture :")
-    forbid_en = ("(feat:", "stance:")
+    want_fr = ("[Mod D20-Overhaul]", f"Famille : {FAMILY_TEXT[fam][0]}", f"Maniement : {WIELD_TEXT[wield][0]}")
+    want_en = ("[Mod D20-Overhaul]", f"Family: {FAMILY_TEXT[fam][1]}", f"Wielding: {WIELD_TEXT[wield][1]}")
+    forbid_fr = ("(don :", "posture :", "[Mod D20-Overhaul — Catégories]")
+    forbid_en = ("(feat:", "stance:", "[Mod D20-Overhaul — Categories]")
     if (not all(w in d_fr for w in want_fr) or not all(w in d_en for w in want_en)
             or any(b in d_fr for b in forbid_fr) or any(b in d_en for b in forbid_en)):
         cat_wrong.append(pf.name)
-    if d_fr.count("[Mod D20-Overhaul — Catégories]") != 1 or d_en.count("[Mod D20-Overhaul — Categories]") != 1:
+    if d_fr.count("Famille : ") != 1 or d_en.count("Family: ") != 1:
         cat_missing.append(pf.name)
 check(cat_count >= 200 and not cat_wrong,
-      f"All {cat_count} weapon UTIs in Override/ state family + wield style (FR/EN) per shared taxonomy (bad={cat_wrong[:4]})")
-check(not cat_missing, f"Exactly one [Catégories] block per weapon UTI, no duplicate (bad={cat_missing[:4]})")
+      f"All {cat_count} weapon UTIs in Override/ state minimalist [Mod D20-Overhaul] Family + Wielding (FR/EN) (bad={cat_wrong[:4]})")
+check(not cat_missing, f"Exactly one weapon Family/Wielding block per weapon UTI, no duplicate (bad={cat_missing[:4]})")
 sabers_tagged = sum(cat_by_baseitem.get(b, 0) for b in (8, 9, 10))
-check(sabers_tagged >= 35, f"Lightsabers (baseitems 8/9/10) carry the [Catégories] block too (found {sabers_tagged})")
+check(sabers_tagged >= 35, f"Lightsabers (baseitems 8/9/10) carry the weapon block too (found {sabers_tagged})")
 check(not (OVR / "vibrocutter.uti").exists(), "Peragus vibrocutter tool is not shipped as a tagged weapon")
-for bi_idx, fam, wield in ((93, 1, "2M"), (0, 1, "HC"), (1, 1, "1M"), (3, 3, "2M"), (7, 3, "HC"), (8, 4, "1M"), (9, 4, "HC"),
-                           (20, 5, "2M"), (23, 5, "HC"), (13, 6, "1M"), (24, 6, "HC"), (14, 8, "1M"), (21, 8, "2M")):
+for bi_idx, fam, wield in ((93, 1, "2M"), (0, 1, "HC"), (1, 1, "1M_BAL"), (3, 3, "2M"), (7, 3, "HC"), (8, 4, "1M"), (9, 4, "HC"), (10, 4, "1M_BAL"),
+                           (20, 5, "2M"), (23, 5, "HC"), (13, 6, "1M"), (24, 6, "HC"), (14, 8, "1M_BAL"), (21, 8, "2M")):
     check(classify(tax, bi_idx) == (fam, wield), f"Taxonomy: baseitem {bi_idx} -> family {fam}, wield {wield}")
 check(classify(tax, mmap_1m["Vibro_Double_Blade"]) == (3, "1M_HC") and classify(tax, mmap_1m["Vibro_Sword"]) == (3, "1M_ADAPT"),
       "Taxonomy: 1M Gamorrean mirrors classified 1M_HC (High-Rate variant) / 1M_ADAPT (2H variant)")
+
+# =========================================================================
+# ARMURES & BURES : PRÉSERVATION TEXTE VANILLA FR/EN + LIGNE CATÉGORIE/RD/FORCE
+# =========================================================================
+from build_items import ARMOR_CATEGORY_TEXT as _ARMOR_CAT_TEXT
+
+armor_tagged_cnt = 0
+armor_bad: list[str] = []
+for pf in sorted(OVR.glob("*.uti")):
+    u = read_uti(pf)
+    if u.base_item not in _ARMOR_CAT_TEXT:
+        continue
+    armor_tagged_cnt += 1
+    c_fr, c_en = _ARMOR_CAT_TEXT[u.base_item]
+    d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
+    d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
+    if "[Mod D20-Overhaul]" not in d_fr or c_fr not in d_fr or "[Mod D20-Overhaul]" not in d_en or c_en not in d_en:
+        armor_bad.append(pf.name)
+    if d_fr.count("[Mod D20-Overhaul]") != 1 or d_en.count("[Mod D20-Overhaul]") != 1:
+        armor_bad.append(f"{pf.name}(dup)")
+check(armor_tagged_cnt >= 95 and not armor_bad,
+      f"All {armor_tagged_cnt} armor/robe UTIs in Override/ have exactly one [Mod D20-Overhaul] Category/DR/Force block FR+EN (bad={armor_bad[:4]})")
+
+# Vérifier que le texte vanilla FR et EN est préservé avant le bloc [Mod D20-Overhaul] sur les armures modifiées + Tenue de danse
+vanilla_preserved_ok = True
+for rr_chk, exp_fr_note, exp_en_note in (
+    ("a_light_09", "FOR +2", "STR +2"),
+    ("a_medium_11", "SAG +2", "WIS +2"),
+    ("a_heavy_10", "CHA +2", "CHA +2"),
+    ("a_robe_10", "CON +1", "CON +1"),
+    ("g_danceroutfit", "CA sur CHA (si CHA > DEX)", "AC from CHA (if CHA > DEX)"),
+):
+    u_chk = read_uti(OVR / f"{rr_chk}.uti")
+    d_fr = u_chk.description.get(Language.FRENCH, Gender.MALE) or ""
+    d_en = u_chk.description.get(Language.ENGLISH, Gender.MALE) or ""
+    idx_fr = d_fr.find("[Mod D20-Overhaul]")
+    idx_en = d_en.find("[Mod D20-Overhaul]")
+    if not (idx_fr > 20 and idx_en > 20 and exp_fr_note in d_fr[idx_fr:] and exp_en_note in d_en[idx_en:] and d_fr[:idx_fr] != d_en[:idx_en]):
+        vanilla_preserved_ok = False
+        break
+check(vanilla_preserved_ok, "Modified armors (a_light_09/medium_11/heavy_10/robe_10) & g_danceroutfit preserve distinct vanilla FR/EN text before [Mod D20-Overhaul] + Notable properties")
 
 # =========================================================================
 # SCANNER TACTIQUE (pouvoir actif à 0 PF, accordé au seul PJ par script)
@@ -720,6 +761,111 @@ for rr, exp_p in armor_prices_csv.items():
         bad_armor_prices.append((rr, u_arm.cost, u_arm.add_cost, exp_p))
 check(len(armor_prices_csv) == 54 and not bad_armor_prices,
       f"All {len(armor_prices_csv)} harmonized armor/robe prices match cost == add_cost == CSV (bad={bad_armor_prices[:3]})")
+
+# =========================================================================
+# LOT 3 : 5 ARMES T3 DE MAÎTRE, BOUTIQUES .UTM, w_blaste_30 & a_robe_29
+# =========================================================================
+t3_specs = {
+    "ov_w_dbl_t3": (6,  2, 7000, "Double-lame de maître",       "Masterwork Double-Bladed Sword"),
+    "ov_w_ssw_t3": (4,  2, 6500, "Épée courte de maître",       "Masterwork Short Sword"),
+    "ov_w_vsw_t3": (3,  3, 7500, "Vibro-épée de maître",        "Masterwork Vibrosword"),
+    "ov_w_bow_t3": (19, 3, 7500, "Arbalète wookiee de maître",  "Masterwork Bowcaster"),
+    "ov_w_ion_t3": (15, 1, 6000, "Blaster à ions de maître",    "Masterwork Ion Blaster"),
+}
+t3_ok = True
+for rr, (bi, ulvl, price, n_fr, n_en) in t3_specs.items():
+    p_u = OVR / f"{rr}.uti"
+    if not p_u.exists():
+        t3_ok = False
+        break
+    u = read_uti(p_u)
+    if not (u.base_item == bi and u.upgrade_level == ulvl and u.cost == price and u.add_cost == price
+            and u.name.get(Language.FRENCH, Gender.MALE) == n_fr
+            and u.name.get(Language.ENGLISH, Gender.MALE) == n_en):
+        t3_ok = False
+        break
+check(t3_ok, "All 5 T3 masterwork weapons exist with exact baseitem, ulvl, cost==add_cost, and EN+FR names")
+
+ic_lbls = {ic_tbl.get_row(i).get_string("label").strip().lower(): ic_tbl.get_row(i).get_string("level") for i in range(len(ic_tbl))}
+icm_tbl = read_2da(OVR / "itemcreatemira.2da")
+icm_lbls = {icm_tbl.get_row(i).get_string("label").strip().lower(): icm_tbl.get_row(i).get_string("level") for i in range(len(icm_tbl))}
+check(all(ic_lbls.get(rr) == "20" and icm_lbls.get(rr) == "20" for rr in t3_specs),
+      "itemcreate.2da & itemcreatemira.2da include all 5 T3 masterwork weapons at level 20")
+check(all(any(e["res_2m"] == rr for e in swap_map) for rr in ("ov_w_dbl_t3", "ov_w_vsw_t3", "ov_w_bow_t3")),
+      "All 3 2H/Double T3 masterwork weapons have Gamorrean 1M mirrors in gamorrean_swap_map")
+
+utm_expected = {
+    "kexsstore001": ["ov_w_dbl_t3", "ov_w_ssw_t3"],
+    "kodinstore":   ["ov_w_ion_t3"],
+    "store_adum001":["ov_w_ion_t3", "ov_w_bow_t3"],
+    "store_adum":   ["ov_w_vsw_t3"],
+    "margar_store": ["ov_w_vsw_t3", "ov_w_dbl_t3"],
+    "store_geg":    ["ov_w_bow_t3", "ov_w_ssw_t3"],
+}
+utms_ok = True
+for utm_rr, items in utm_expected.items():
+    p_utm = OVR / f"{utm_rr}.utm"
+    if not p_utm.exists():
+        utms_ok = False
+        break
+    g = read_gff(p_utm)
+    il = g.root.get_list("ItemList")
+    inv = {str(il.at(i).get_resref("InventoryRes")).lower() for i in range(len(il))}
+    if not all(it in inv for it in items):
+        utms_ok = False
+        break
+check(utms_ok, "All 6 endgame TSLRCM merchant .utm stores exist in Override/ and stock the 5 T3 masterwork weapons")
+
+u_b30 = read_uti(OVR / "w_blaste_30.uti")
+b30_props = {(p.property_name, p.subtype, p.cost_value) for p in u_b30.properties}
+check(u_b30.upgrade_level == 0
+      and (11, 12, 9) in b30_props and (38, 0, 4) in b30_props
+      and (28, 0, 0) in b30_props and (49, 0, 8) in b30_props,
+      "w_blaste_30 (Freedon Nadd Blaster) has ulvl=0, +1d10 Energy, +4 Atk, Keen, Massive Criticals +1d8")
+
+u_r29 = read_uti(OVR / "a_robe_29.uti")
+r29_stats = {p.subtype: p.cost_value for p in u_r29.properties if p.property_name == 0}
+r29_ac = [p.cost_value for p in u_r29.properties if p.property_name == 1]
+r29_has_malus = any(p.property_name in (18, 19, 20, 21) for p in u_r29.properties)
+r29_has_ds = any(p.property_name == 43 and p.subtype == 3 for p in u_r29.properties)
+check(r29_stats == {0: 3, 2: 2} and r29_ac == [3] and not r29_has_malus and r29_has_ds
+      and u_r29.cost == 24000 and u_r29.add_cost == 24000,
+      "a_robe_29 (Crado's Robe) has STR+3, CON+2, AC+3, no penalty, Dark Side restriction, cost==add_cost==24000")
+
+# =========================================================================
+# BUG-001 : CRISTAL PERSONNEL (upgrade.2da + c_q_cryst_change + encodage uint8)
+# =========================================================================
+up_tbl = read_2da(OVR / "upgrade.2da")
+up_map = {
+    up_tbl.get_row(i).get_string("template").strip().lower(): (
+        up_tbl.get_row(i).get_string("label").strip(),
+        up_tbl.get_row(i).get_string("upgradetype").strip(),
+    )
+    for i in range(len(up_tbl))
+}
+expected_crys = [f"ov_crys_{t}_{s1}{s2}" for t in (1, 2, 3) for s1 in range(6) for s2 in range(6) if s1 != s2]
+check(all(up_map.get(rr) == ("questcrystal", "0") for rr in expected_crys),
+      f"BUG-001: upgrade.2da registers all {len(expected_crys)} ov_crys_* personal crystals (label=questcrystal, upgradetype=0)")
+c_cryst_ncs = OVR / "c_q_cryst_change.ncs"
+c_cryst_src = (SRC / "c_q_cryst_change.nss").read_text(encoding="latin1")
+a_cryst_src = (SRC / "a_q_cryst_change.nss").read_text(encoding="latin1")
+check(c_cryst_ncs.exists() and c_cryst_ncs.stat().st_size >= 200
+      and '"ov_crys_"' in c_cryst_src and "Ov_FindPersonalCrystalInInv" in c_cryst_src,
+      "BUG-001: c_q_cryst_change.ncs compiled and checks ov_crys_* / qcrystal_* in PC inventory (fixes Kreia loop)")
+check("100 + ((nTier - 1) * 36) + (nBest1 * 6) + nBest2" in a_cryst_src
+      and "(nTier * 100)" not in a_cryst_src,
+      "BUG-001: a_q_cryst_change encodes 000_Quest_Crystal in uint8-safe range 101..207 (no Tier 3 byte overflow)")
+
+# =========================================================================
+# BUG-003 : ICÔNES PORTRAIT (SetEffectIcon) & VFX COURTS VANILLA SUR BUFFS
+# =========================================================================
+check("eB = SetEffectIcon(eB, nBIc);" in pow_txt
+      and "VFX_PRO_FORCE_ARMOR" in pow_txt and "VFX_PRO_FORCE_SHIELD" in pow_txt
+      and "eE = SetEffectIcon(eE, nEIc);" in pow_txt and "VFX_PRO_RESIST_ELEMENTS" in pow_txt
+      and "eB = SetEffectIcon(eB, nBMIc);" in pow_txt and "EffectVisualEffect(nBMVfx)" in pow_txt
+      and "eV = SetEffectIcon(eV, nVIc);" in pow_txt and "eSc = SetEffectIcon(eSc, nScIc);" in pow_txt
+      and "eF = SetEffectIcon(eF, nFIc);" in pow_txt,
+      "BUG-003: Force Barrier, Energy Resist, Battle Meditation, Valor, Enlightenment, Scar & Fury apply vanilla SetEffectIcon + short VFX")
 
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:

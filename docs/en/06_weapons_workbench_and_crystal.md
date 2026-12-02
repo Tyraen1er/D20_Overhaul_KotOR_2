@@ -13,14 +13,14 @@
    - Heavy weapons (e.g., *Vibrosword*, *Gamorrean Battleaxe*, *Force Pike*, *Blaster Rifles*, *Bowcaster*, *Disruptor Rifle*…) are now true Two-Handed weapons: no extra off-hand attack, but base damage scales at **`200% STR`** in melee or **`150% DEX`** at range (up to `250% STR` / `200% DEX` with *Heavy Weapon Handling*).
 3. **High-Rate Weapons (`HR` — Double-Bladed Weapons & Repeating Blasters)**
    - All double-bladed weapons and repeating blasters are now **balanced** and no longer suffer the vanilla `-6/-10` two-weapon attack penalty. Instead, they carry a **native `-5 AC` penalty**, reducible down to `-1 AC` via *High-Rate Weapon Handling*.
-4. **Every weapon shows its categories in game**
-   - The description of every weapon (including lightsabers and the 1H variants from the *Gamorrean Adapter*) ends with a `[Mod D20-Overhaul — Categories]` block stating its **family** (`Family: …`) and its **wielding** (`Wielding: One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (HR)`, or 1H variant): no more guessing which family or wielding style a weapon belongs to.
+4. **Every weapon shows its categories and wielding rules in game**
+   - The description of every weapon (including lightsabers, combat tools such as the *Guidon Beacon*, and the 1H variants from the *Gamorrean Adapter*) preserves its vanilla text followed by a `[Mod D20-Overhaul]` block stating its **family** (`Family: …`) and its **wielding style and any penalty** (`One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (2H, -5 AC)`, or 1H variant).
 
 ---
 
 ## Weapon Catalog (Melee, Lightsabers & Ranged)
 
-> **Family Balance Principle:** Weapon families with **fewer upgrade slots** (1 or 2 instead of 3) compensate with **higher base damage dice**, **wider critical threat ranges**, or **`×3` critical multipliers**. Flat damage bonuses on named/loot weapons are capped by tier (**`+2`** in T1–14, **`+1d4` / `+3`** in T15–22, **`+1d6` / `+4`** in T23–30) while preserving their unique effects, and the **6 endgame legendary relics** (*Arg'garok*, *Freyyr's Warblade*, *Geonosian Electro-Staff*, *Freedon Nadd's Blaster*, *Zabrak Heavy Blaster*, *Onderon Repeating Carbine*) remain non-upgradeable at the workbench with bonuses capped at **`+1d8` / `+1d10`**.
+> **Family Balance Principle:** Weapon families with **fewer upgrade slots** (1 or 2 instead of 3) compensate with **higher base damage dice**, **wider critical threat ranges**, or **`×3` critical multipliers**. Flat damage bonuses on named/loot weapons are capped by tier (**`+2`** in T1–14, **`+1d4` / `+3`** in T15–22, **`+1d6` / `+4`** in T23–30) while preserving their unique effects, and the **6 endgame legendary relics** (*Arg'garok*, *Freyyr's Warblade*, *Geonosian Electro-Staff*, *Freedon Nadd's Blaster* — recalibrated to `+1d10` Energy, `+4 Atk`, `Keen`, `Massive Criticals +1d8` —, *Zabrak Heavy Blaster*, *Onderon Repeating Carbine*) remain non-upgradeable at the workbench with bonuses capped at **`+1d8` / `+1d10`**.
 
 ### Melee Weapons & Lightsabers
 
@@ -96,9 +96,10 @@ In vanilla, stacking flat damage bonuses across every upgrade slot broke combat 
 
 ## Workbench & Lab Crafting Changes
 
-1. **Every base non-lightsaber weapon is craftable from Level 1!**
+1. **Every base non-lightsaber weapon is craftable from Level 1 — plus 5 Masterwork T3 Weapons at Level 20!**
    - 18 new recipes were added to the workbench (*Repair* thresholds 2–8): *Short Sword*, *Stun Baton*, *Quarterstaff*, *Vibroblade*, *Double-Bladed Sword*, *Gamorrean Battleaxe*, *Force Pike*, *Wookiee Warblade*, *Blaster Pistol*, *Ion Blaster*, *Sonic Pistol*, *Disruptor Pistol*, *Heavy Blaster*, *Blaster Carbine*, *Ion Rifle*, *Sonic Rifle*, *Bowcaster*, and *Heavy Repeating Blaster*.
-   - You never have to wait on random loot drops to play your preferred weapon family!
+   - **5 Masterwork T3 Weapons** (craftable at **Level 20**, *Repair 22–24*, and stocked by endgame merchants) fill high-tier gaps: *Masterwork Double-Bladed Sword*, *Masterwork Short Sword*, *Masterwork Vibrosword*, *Masterwork Bowcaster*, and *Masterwork Ion Blaster*.
+   - You never have to wait on random loot drops to play your preferred weapon family from Peragus all the way to the endgame!
 2. **60 Reworked Armor Upgrades at the Workbench**
    - **30 Underlays** (*6 lines, T1→T5*): 15 common underlays available from Light Armor onward (*Environmental*, *Biorestorative*, *Armorweave*) and 15 armored underlays for Heavy & Medium Armor (*Strengthening*, *Flexible*, *Durasteel*).
    - **30 Reinforced Overlays Exclusive to Medium Armor** (*8 lines, T1→T4*) combining cross-immunities, saving throws, stealth, crowd-control immunities, and defensive reinforcements.

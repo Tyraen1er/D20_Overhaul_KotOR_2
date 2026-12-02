@@ -212,10 +212,11 @@ a_robe_25,Bure de Sylvar,Jedi Master Robe,0,+-1,Niv. 30+,"jedi_defense, Aligneme
 Propriétés notables :
 • RD +5/- (Énergie/Obscur)"
 a_robe_28,Bure de Thon,Jedi Master Robe,0,+-1,Niv. 30+,"jedi_defense, Alignement",,"Restriction d'alignement, Dons en bonus, Dons en bonus, Dons en bonus, Bonus défense +3, Restriction utilisateur",palier 28 niv. 30+,—,Prix harmonisé : 22500 cr (Cost=AddCost),
-a_robe_29,Bure de Crado,Jedi Master Robe,0,+-1,Niv. 30+,"jedi_defense, Alignement",FOR +6,"Restriction d'alignement, Bonus de caractéristique (Strength) +6, Malus de caractéristique +-2, Bonus défense +2, Restriction utilisateur",palier 29 niv. 30+,—,Plafonnement : FOR +6 → FOR +3 ; Prix harmonisé : 24000 cr (Cost=AddCost),"[Mod D20-Overhaul]
+a_robe_29,Bure de Crado,Jedi Master Robe,0,+-1,Niv. 30+,"jedi_defense, Alignement",FOR +6,"Restriction d'alignement, Bonus de caractéristique (Strength) +6, Malus de caractéristique +-2, Bonus défense +2, Restriction utilisateur",palier 29 niv. 30+,—,"Plafonnement & refonte DS : FOR +6, Malus -2, CA +2 → FOR +3, CON +2, CA +3 (retrait malus) ; Prix harmonisé : 24000 cr (Cost=AddCost)","[Mod D20-Overhaul]
 
 Propriétés notables :
-• FOR +3"
+• FOR +3, CON +2
+• CA +3"
 a_robe_30,Bure de Nomi,Jedi Master Robe,0,+-1,Niv. 30+,"jedi_defense, Alignement",SAG +4,"Restriction d'alignement, Bonus de caractéristique (Wisdom) +4, Bonus défense +3, Régénération de points de Force +3, Restriction utilisateur",palier 30 niv. 30+,—,Plafonnement : SAG +4 → SAG +3 ; Prix harmonisé : 25000 cr (Cost=AddCost),"[Mod D20-Overhaul]
 
 Propriétés notables :

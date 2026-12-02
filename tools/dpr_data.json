@@ -7218,7 +7218,8 @@
         "level_req": 30,
         "con_req": 0,
         "stats": {
-          "FOR": 3
+          "FOR": 3,
+          "CON": 2
         },
         "ac": 2,
         "saves": 0,

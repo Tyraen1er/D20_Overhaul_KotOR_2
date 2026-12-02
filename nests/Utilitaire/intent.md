@@ -4,10 +4,10 @@ Développeur externe responsable des outils compagnons hors-jeu du mod : scripts
 
 ## Lasting features
 
-- [ ] Un exécutable Windows autonome (`.exe`) propose trois modes : **Conversion de sauvegarde** (Vanilla/TSLRCM ↔ D20-Overhaul, automatisée au maximum en mettant en suspens les dons non convertibles pour les soumettre à l'utilisateur — avec cascade si un don choisi avait été pris à un niveau ultérieur — et, vers Vanilla, remplacement des objets custom par leur équivalent s'il existe ou suppression avec remboursement du prix d'achat et récapitulatif affiché), **Respec**, ou **les deux à la fois**.
-- [ ] L'assistant de Respec permet de reconstruire l'Exilé ou n'importe quel compagnon présent du niveau 1 jusqu'au niveau souhaité — avec possibilité de **gagner ou perdre des niveaux sans modifier la quantité d'XP** (permettant ainsi de re-level-up en jeu après une perte de niveau) — en pré-sélectionnant les choix existants (et en conservant par défaut le niveau exact de prise de la classe de prestige lorsqu'il est enregistré).
-- [ ] L'interface est bilingue **français et anglais** (français par défaut, textes centralisés).
-- [ ] Toute écriture sur une sauvegarde est précédée d'un backup complet horodaté automatique.
+- [x] Un exécutable Windows autonome (`.exe`) propose deux actions distinctes : **Conversion de sauvegarde** (porte sur toute la sauvegarde sans nécessiter de sélectionner un personnage : Exilé, tous les compagnons et objets, Vanilla/TSLRCM ↔ D20-Overhaul, automatisée au maximum en mettant en suspens les dons non convertibles — avec cascade si un don choisi avait été pris à un niveau ultérieur — et, vers Vanilla, remplacement des objets custom par leur équivalent s'il existe ou suppression avec remboursement du prix d'achat et récapitulatif affiché) et **Respec** (porte sur un personnage sélectionné).
+- [x] L'assistant de Respec permet de reconstruire l'Exilé ou n'importe quel compagnon présent du niveau 1 jusqu'au niveau souhaité — avec possibilité de **gagner ou perdre des niveaux sans modifier la quantité d'XP** (permettant ainsi de re-level-up en jeu après une perte de niveau) et de **renommer le personnage** — en pré-sélectionnant les choix existants (et en conservant par défaut le niveau exact de prise de la classe de prestige lorsqu'il est enregistré).
+- [x] L'interface est bilingue **anglais et français** (**anglais par défaut**, textes centralisés).
+- [x] Toute écriture sur une sauvegarde est précédée d'un backup complet horodaté automatique.
 
 ## Working rules
 
@@ -19,4 +19,4 @@ Développeur externe responsable des outils compagnons hors-jeu du mod : scripts
 
 ## One-off tasks
 
-- Développer et packager la v1.0 de l'utilitaire de Conversion & Respec conformément à `documentation/specs_utilitaire_respec.md`.
+*(Toutes les tâches de la v1.0 sont accomplies ; binaire transmis à `Distribution`.)*

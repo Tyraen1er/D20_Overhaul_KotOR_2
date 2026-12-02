@@ -130,9 +130,20 @@ In vanilla KotOR 2, certain endgame items handed out inflated bonuses (`+5/+6` a
 | **Jedi Robe** | **Matukai Adept Robe** | `STR +2, DEX +2, CON +2` → **`STR +2, DEX +1, CON +2`** |
 | **Jedi Robe** | **Aleema Keto's Robe** | `WIS +4, STR +2` → **`WIS +3, STR +1`** |
 | **Jedi Robe** | **Sylvar's Robe** | `Energy/Dark Side DR +15/-` → **`+5/-`** |
-| **Jedi Robe** | **Crado's Robe** | `STR +6` → **`STR +3`** |
+| **Jedi Robe** | **Crado's Robe** *(Dark Side)* | `STR +6, Penalty -2, AC +2` → **`STR +3, CON +2, AC +3`** *(penalty removed; `24,000` cr)* |
 | **Jedi Robe** | **Nomi's Robe** | `WIS +4` → **`WIS +3`** |
 | **Unarmored** | **Dancer's Outfit** | **Exception:** AC bonus uses **`CHA`** instead of `DEX` *(if `CHA > DEX`)* |
+
+### Masterwork T3 Weapons (Workbench Lvl 20 & Endgame Shops) & Notable Relic
+
+| Weapon | Family / Wielding | Properties & Price |
+| :--- | :--- | :--- |
+| **Masterwork Double-Bladed Sword** | Traditional · HR (`2H, -5 AC`) | `+1d6` Slashing, `+2 Atk`, 2 upgrade slots (`7,000` cr, Repair 22) |
+| **Masterwork Short Sword** | Traditional · 1H *(bal.)* | `+1d6` Piercing, `+2 Atk`, 2 upgrade slots (`6,500` cr, Repair 22) |
+| **Masterwork Vibrosword** | Resonance · 2H | `+1d4` Slashing, `+2 Atk`, 3 upgrade slots (`7,500` cr, Repair 24) |
+| **Masterwork Bowcaster** | Penetrating Fire · 2H | `+1d4` Energy, `+2 Atk`, 3 upgrade slots (`7,500` cr, Repair 24) |
+| **Masterwork Ion Blaster** | Tactical Fire · 1H *(bal.)* | `+1d6` Ion, `+2 Atk`, `+1d10` vs Droids, 1 upgrade slot (`6,000` cr, Repair 22) |
+| **Freedon Nadd's Blaster** *(relic)* | Penetrating Fire · 1H | Non-upgradeable (`0` slots) · **`+1d10` Energy, `+4 Atk`, `Keen`, `Massive Criticals +1d8`** |
 
 
 ---

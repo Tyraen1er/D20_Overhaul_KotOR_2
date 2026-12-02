@@ -13,14 +13,14 @@
    - Certaines armes lourdes (ex. *Vibro-épée*, *Hache gamorréenne*, *Pique de Force*, *Fusils blaster*, *Arbalète wookiee*, *Fusil disrupteur*…) se tiennent désormais à deux mains : elles n'offrent pas d'attaque supplémentaire comme les armes doubles, mais infligent de base **`200 % FOR`** en mêlée ou **`150 % DEX`** à distance (extensible jusqu'à `250 % FOR` / `200 % DEX` avec la posture *Maniement d'Arme Lourde*).
 3. **Armes haute cadence (`HC` — armes doubles et blasters à répétition)**
    - Toutes les armes doubles et blasters à répétition sont désormais **équilibrés** et ne subissent plus l'ancien malus d'attaque à deux armes (`-6/-10`). À la place, ils appliquent un **malus natif de `-5 CA`**, réductible jusqu'à `-1 CA` avec la posture *Maniement d'Arme haute cadence*.
-4. **Chaque arme indique ses catégories en jeu**
-   - La description de toute arme (y compris les sabres laser et les variantes 1M de l'*Adaptateur Gamorréen*) se termine par un bloc `[Mod D20-Overhaul — Catégories]` qui donne sa **famille** (`Famille : …`) et son **maniement** (`Maniement : Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (HC)`, ou variante 1M) : plus besoin de deviner à quelle famille ou à quel maniement appartient une arme.
+4. **Chaque arme indique ses catégories et son maniement en jeu**
+   - La description de toute arme (y compris les sabres laser, les outils de combat comme la *Balise de guidage* et les variantes 1M de l'*Adaptateur Gamorréen*) conserve son texte d'origine suivi d'un bloc `[Mod D20-Overhaul]` indiquant sa **famille** (`Famille : …`) et son **maniement avec éventuel malus** (`Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (2M, -5 CA)`, ou variante 1M).
 
 ---
 
 ## Catalogue des Armes (Mêlée, Sabres & Distance)
 
-> **Principe d'équilibre entre familles :** Les familles qui disposent de **moins d'emplacements d'amélioration** (1 ou 2 au lieu de 3) compensent cette limite par des **dégâts de base plus élevés**, une **plage de critique plus large** ou un **multiplicateur de critique `×3`**. Les bonus de dégâts bruts des armes nommées / loot sont plafonnés par palier (**`+2`** en T1–14, **`+1d4` / `+3`** en T15–22, **`+1d6` / `+4`** en T23–30) tout en préservant leurs effets uniques, et les **6 reliques légendaires de fin de jeu** (*Arg'garok*, *Épée de Freyyr*, *Bâton électrique géonosien*, *Blaster de Freedon Nadd*, *Fusil automatique zabrak*, *Fusil à répétition d'Ondéron*) restent non modifiables à l'établi avec un bonus plafonné à **`+1d8` / `+1d10`**.
+> **Principe d'équilibre entre familles :** Les familles qui disposent de **moins d'emplacements d'amélioration** (1 ou 2 au lieu de 3) compensent cette limite par des **dégâts de base plus élevés**, une **plage de critique plus large** ou un **multiplicateur de critique `×3`**. Les bonus de dégâts bruts des armes nommées / loot sont plafonnés par palier (**`+2`** en T1–14, **`+1d4` / `+3`** en T15–22, **`+1d6` / `+4`** en T23–30) tout en préservant leurs effets uniques, et les **6 reliques légendaires de fin de jeu** (*Arg'garok*, *Épée de Freyyr*, *Bâton électrique géonosien*, *Blaster de Freedon Nadd* — recalibré à `+1d10` Énergie, `+4 Atq`, `Acéré`, `Critiques massifs +1d8` —, *Fusil automatique zabrak*, *Fusil à répétition d'Ondéron*) restent non modifiables à l'établi avec un bonus plafonné à **`+1d8` / `+1d10`**.
 
 ### Armes de Mêlée & Sabres Laser
 
@@ -96,9 +96,10 @@ Dans le jeu de base, on pouvait empiler des bonus de dégâts bruts sur chaque e
 
 ## Nouveautés de l'Établi & du Laboratoire (Artisanat)
 
-1. **Toutes les armes de base (hors Sabres Laser) sont fabricables dès le niveau 1 !**
+1. **Toutes les armes de base (hors Sabres Laser) sont fabricables dès le niveau 1 — et 5 armes T3 de maître au niveau 20 !**
    - 18 nouvelles recettes ont été ajoutées à l'établi (seuils de *Réparation* de 2 à 8) : *Épée courte*, *Matraque paralysante*, *Bâton*, *Vibrolame*, *Double-lame*, *Hache gamorréenne*, *Pique de Force*, *Lame de guerre wookiee*, *Pistolet blaster*, *Pistolet à ions*, *Pistolet sonique*, *Pistolet disrupteur*, *Blaster lourd*, *Carabine blaster*, *Fusil à ions*, *Fusil sonique*, *Arbalète wookiee* et *Blaster lourd à répétition*.
-   - Vous n'êtes plus dépendant du hasard du butin pour jouer la famille d'arme de votre choix dès Péragus ou Télos !
+   - **5 armes T3 de maître** (fabricables dès le **niveau 20**, *Réparation 22–24*, et proposées par les marchands de fin de jeu) complètent les familles sous-dotées en loot T3 : *Double-lame de maître*, *Épée courte de maître*, *Vibro-épée de maître*, *Arbalète wookiee de maître* et *Blaster à ions de maître*.
+   - Vous n'êtes plus dépendant du hasard du butin pour jouer la famille d'arme de votre choix dès Péragus ou jusqu'en fin de partie !
 2. **60 améliorations d'armures retravaillées à l'établi**
    - **30 Sous-couches** (*6 lignées T1→T5*) : 15 communes accessibles dès les Armures Légères (*Anti-environnement*, *Bio-restaurative*, *Fortificatrice*) et 15 blindées pour Armures Lourdes & Intermédiaires (*Renforçante*, *Flexible*, *Duracier*).
    - **30 Sur-couches renforcées exclusives aux Armures Intermédiaires** (*8 lignées T1→T4*) combinant immunités croisées, sauvegardes, discrétion, immunités aux effets de contrôle et renforts défensifs.

@@ -237,6 +237,11 @@ w_brifle_02,Ion Rifle,Workbench,Base Weapons (Mod Additions),Repair,5,—,—,65
 w_brifle_03,Sonic Rifle,Workbench,Base Weapons (Mod Additions),Repair,5,—,—,95,Mod addition — Lvl 1 (Repair req. 5)
 w_brifle_05,Bowcaster,Workbench,Base Weapons (Mod Additions),Repair,6,—,—,250,Mod addition — Lvl 1 (Repair req. 6)
 w_brifle_hr_base,Heavy Repeating Blaster (Mod Base),Workbench,Base Weapons (Mod Additions),Repair,8,—,—,100,Mod addition — Lvl 1 (Repair req. 8)
+ov_w_dbl_t3,Masterwork Double-Bladed Sword (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,22,—,—,7000,"Mod addition — Lvl 20 (T3: +1d6 Slashing, +2 Atk, ulvl 2 ; shops + workbench)"
+ov_w_ssw_t3,Masterwork Short Sword (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,22,—,—,6500,"Mod addition — Lvl 20 (T3: +1d6 Piercing, +2 Atk, ulvl 2 ; shops + workbench)"
+ov_w_vsw_t3,Masterwork Vibrosword (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,24,—,—,7500,"Mod addition — Lvl 20 (T3: +1d4 Slashing, +2 Atk, ulvl 3 ; shops + workbench)"
+ov_w_bow_t3,Masterwork Bowcaster (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,24,—,—,7500,"Mod addition — Lvl 20 (T3: +1d4 Energy, +2 Atk, ulvl 3 ; shops + workbench)"
+ov_w_ion_t3,Masterwork Ion Blaster (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,22,—,—,6000,"Mod addition — Lvl 20 (T3: +1d6 Ion, +2 Atk, +1d10 vs Droids, ulvl 1 ; shops + workbench)"
 LAB STATION — MEDPACS & IMPLANTS,,,,,,,,,
 g_i_medeqpmnt01,Medpac,Lab Station,Medpacs & Implants,Treat Injury,1,—,—,40,
 e_imp2_01,Retinal Combat Implant,Lab Station,Medpacs & Implants,Treat Injury,5,—,—,75,

@@ -48,6 +48,8 @@ def main() -> int:
         str(BUILD_DIR),
         "--specpath",
         str(BUILD_DIR),
+        "--add-data",
+        f"{ROOT / 'kotor2_utilitaire' / 'data' / 'gamorrean_swap_map.json'};kotor2_utilitaire/data",
     ]
     for mod in EXCLUDED_MODULES:
         cmd.extend(["--exclude-module", mod])
