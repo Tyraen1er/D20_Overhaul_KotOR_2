@@ -7248,6 +7248,76 @@
         "melee_dmg": 0,
         "rd": 0,
         "armor_tier": "sans"
+      },
+      {
+        "resref": "ov_a_robe_base",
+        "name": "Bure d'exilé sobre",
+        "level_req": 99,
+        "con_req": 0,
+        "stats": {},
+        "ac": 0,
+        "saves": 0,
+        "save_vig": 0,
+        "save_ref": 0,
+        "save_vol": 0,
+        "attack": 0,
+        "melee_dmg": 0,
+        "rd": 0,
+        "armor_tier": "sans"
+      },
+      {
+        "resref": "ov_a_light_base",
+        "name": "Combinaison légère de série",
+        "level_req": 99,
+        "con_req": 0,
+        "stats": {
+          "DEX": 10
+        },
+        "ac": -1,
+        "saves": 0,
+        "save_vig": 0,
+        "save_ref": 0,
+        "save_vol": 0,
+        "attack": 0,
+        "melee_dmg": 0,
+        "rd": 0,
+        "armor_tier": "legere"
+      },
+      {
+        "resref": "ov_a_med_base",
+        "name": "Armure intermédiaire de série",
+        "level_req": 99,
+        "con_req": 0,
+        "stats": {
+          "DEX": 5
+        },
+        "ac": -1,
+        "saves": 0,
+        "save_vig": 0,
+        "save_ref": 0,
+        "save_vol": 0,
+        "attack": 0,
+        "melee_dmg": 0,
+        "rd": 0,
+        "armor_tier": "moyenne"
+      },
+      {
+        "resref": "ov_a_heavy_base",
+        "name": "Armure lourde de série",
+        "level_req": 99,
+        "con_req": 0,
+        "stats": {
+          "DEX": 1
+        },
+        "ac": -1,
+        "saves": 0,
+        "save_vig": 0,
+        "save_ref": 0,
+        "save_vol": 0,
+        "attack": 0,
+        "melee_dmg": 0,
+        "rd": 0,
+        "armor_tier": "lourde"
       }
     ]
   },

@@ -1280,14 +1280,14 @@ def _apply_craft_csv_to_table(ic: TwoDA, include_mira_rockets: bool) -> tuple[in
         if resref in by_label:
             ic.get_row(by_label[resref]).set_string("level", str(lvl))
             updated += 1
-        elif resref not in seen_new and resref.startswith(("w_", "ov_w_")) and not is_mira_only:
+        elif resref not in seen_new and resref.startswith(("w_", "ov_w_", "ov_a_")) and not is_mira_only:
             seen_new.add(resref)
             skill_txt = r[5].strip()
             skill_val = skill_txt if skill_txt.isdigit() else "4"
             ic.add_row(str(len(ic)), {
                 "label": resref,
                 "skill": skill_val,
-                "group": "4",      # Onglet 4 : Armes & Utilitaires (PAS 0 = Armures !)
+                "group": "4",      # Onglet 4 : Armes, Armures de base & Utilitaires
                 "level": str(lvl),
                 "align": "0",
                 "base_skill": "5", # Réparation

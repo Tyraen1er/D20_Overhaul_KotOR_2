@@ -242,6 +242,11 @@ ov_w_ssw_t3,Épée courte de maître (T3 mod),Établi,Armes T3 de maître (ajout
 ov_w_vsw_t3,Vibro-épée de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,24,—,—,7500,"Ajout mod — Niv. 20 (T3 : +1d4 Tranchant, +2 Atq, ulvl 3 ; boutiques + établi)"
 ov_w_bow_t3,Arbalète wookiee de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,24,—,—,7500,"Ajout mod — Niv. 20 (T3 : +1d4 Énergie, +2 Atq, ulvl 3 ; boutiques + établi)"
 ov_w_ion_t3,Blaster à ions de maître (T3 mod),Établi,Armes T3 de maître (ajouts mod),Réparation,22,—,—,6000,"Ajout mod — Niv. 20 (T3 : +1d6 Ion, +2 Atq, +1d10 vs Droïdes, ulvl 1 ; boutiques + établi)"
+ÉTABLI — ARMURES DE BASE (AJOUTS MOD),,,,,,,,,
+ov_a_robe_base,Bure d'exilé sobre (base mod),Établi,Armures de base (ajouts mod),Réparation,2,—,—,60,"Ajout mod — Niv. 1 (seuil Réparation 2 ; Bure CA 0, DEX illimitée, ulvl 0 ; coût 60)"
+ov_a_light_base,Combinaison légère de série (base mod),Établi,Armures de base (ajouts mod),Réparation,3,—,—,80,"Ajout mod — Niv. 1 (seuil Réparation 3 ; Légère CA 5 -1=4, DEX +10, ulvl 1 ; coût 80)"
+ov_a_med_base,Armure intermédiaire de série (base mod),Établi,Armures de base (ajouts mod),Réparation,4,—,—,120,"Ajout mod — Niv. 1 (seuil Réparation 4 ; Interm. CA 7 -1=6, DEX +5, RD 2/-, ulvl 6 ; coût 120)"
+ov_a_heavy_base,Armure lourde de série (base mod),Établi,Armures de base (ajouts mod),Réparation,5,—,—,160,"Ajout mod — Niv. 1 (seuil Réparation 5 ; Lourde CA 10 -1=9, DEX +1, RD 4/-, ulvl 2 ; coût 160)"
 LABORATOIRE — MÉDIPACS & IMPLANTS,,,,,,,,,
 g_i_medeqpmnt01,Trousse de soins,Laboratoire,Médipacs & Implants,Premiers secours,1,—,—,40,
 e_imp2_01,Implant de combat rétinien,Laboratoire,Médipacs & Implants,Premiers secours,5,—,—,75,

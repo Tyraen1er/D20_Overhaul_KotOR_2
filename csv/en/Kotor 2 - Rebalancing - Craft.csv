@@ -242,6 +242,11 @@ ov_w_ssw_t3,Masterwork Short Sword (T3 Mod),Workbench,Masterwork T3 Weapons (Mod
 ov_w_vsw_t3,Masterwork Vibrosword (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,24,—,—,7500,"Mod addition — Lvl 20 (T3: +1d4 Slashing, +2 Atk, ulvl 3 ; shops + workbench)"
 ov_w_bow_t3,Masterwork Bowcaster (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,24,—,—,7500,"Mod addition — Lvl 20 (T3: +1d4 Energy, +2 Atk, ulvl 3 ; shops + workbench)"
 ov_w_ion_t3,Masterwork Ion Blaster (T3 Mod),Workbench,Masterwork T3 Weapons (Mod Additions),Repair,22,—,—,6000,"Mod addition — Lvl 20 (T3: +1d6 Ion, +2 Atk, +1d10 vs Droids, ulvl 1 ; shops + workbench)"
+WORKBENCH — BASE ARMORS (MOD ADDITIONS),,,,,,,,,
+ov_a_robe_base,Simple Exile Robe (Mod Base),Workbench,Base Armors (Mod Additions),Repair,2,—,—,60,"Mod addition — Lvl 1 (Repair 2 ; Robe AC 0, unlimited DEX, ulvl 0 ; cost 60)"
+ov_a_light_base,Standard Light Suit (Mod Base),Workbench,Base Armors (Mod Additions),Repair,3,—,—,80,"Mod addition — Lvl 1 (Repair 3 ; Light AC 5 -1=4, DEX +10, ulvl 1 ; cost 80)"
+ov_a_med_base,Standard Medium Armor (Mod Base),Workbench,Base Armors (Mod Additions),Repair,4,—,—,120,"Mod addition — Lvl 1 (Repair 4 ; Medium AC 7 -1=6, DEX +5, DR 2/-, ulvl 6 ; cost 120)"
+ov_a_heavy_base,Standard Heavy Armor (Mod Base),Workbench,Base Armors (Mod Additions),Repair,5,—,—,160,"Mod addition — Lvl 1 (Repair 5 ; Heavy AC 10 -1=9, DEX +1, DR 4/-, ulvl 2 ; cost 160)"
 LAB STATION — MEDPACS & IMPLANTS,,,,,,,,,
 g_i_medeqpmnt01,Medpac,Lab Station,Medpacs & Implants,Treat Injury,1,—,—,40,
 e_imp2_01,Retinal Combat Implant,Lab Station,Medpacs & Implants,Treat Injury,5,—,—,75,

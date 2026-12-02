@@ -1,9 +1,7 @@
 # Handoff — Retours-Utilisateurs
 
 - **Fait** :
-  - `BUG-001` clôturé (`Déployé`, `v1.1`).
-  - `BUG-002` consigné dans `Mod-Moteur/choices.md` ; `BUG-003` corrigé (`Corrigé (non déployé)`).
-  - Synthèse présentée à l'utilisateur sur la nouvelle réponse du joueur (confirmation clarté des catégories d'armes ; nouvelle suggestion : rendre craftables à l'établi des armures/bures de base modestes et neutres pour éviter le blocage RNG en début de partie sur Telos/Peragus).
+  - `BUG-001`, `BUG-002` et `BUG-003` tous clôturés en `Déployé` (`v1.1`, `dist/KotOR2_D20_Overhaul_v1.1.zip`) dans `content/bugs.md` ; `inbox.md` vide.
+  - Réponse prête à poster en anglais rédigée pour `BUG-002` + `BUG-003` (incluant le rappel explicite sur *Heavy Weapons* vs *High Rate of Fire* pour le *Heavy Repeating Blaster*).
 - **En attente** :
-  - Décision de l'utilisateur : retenir ou non la suggestion de craft d'armures/bures basiques pour consultation auprès d'`Equilibrage` et `Mod-Moteur`.
-  - Décision sur `BUG-002` (dans `Mod-Moteur/choices.md`) et prochaine release (`Distribution`) pour `BUG-003`.
+  - Décision de l'utilisateur sur la suggestion précédente du joueur concernant le craft d'armures/bures de base à l'établi (consultation éventuelle d'`Equilibrage` et `Mod-Moteur`).

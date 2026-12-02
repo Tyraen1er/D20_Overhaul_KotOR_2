@@ -27,6 +27,8 @@ In vanilla KotOR 2, wearing armor as a Jedi was almost always a trap: it blocked
 
 > **In-game tagging:** every armor and robe preserves its vanilla description followed by a `[Mod D20-Overhaul]` block stating its category, native DR, and allowed Force power tier.
 
+> **Level-1 Craftable Base Armors:** so you never have to rely on early-game loot RNG, **4 plain base armors** (one per category: *Simple Exile Robe*, *Standard Light Suit*, *Standard Medium Armor*, *Standard Heavy Armor*) are craftable at the workbench from **Level 1** (*Repair 2–5*, `60`–`160` cr). The three armored pieces have `-1 AC` compared to standard models (the robe remains `AC 0`) while keeping the native DR and full upgrade slots of their category.
+
 ---
 
 ## Why Does Medium Armor Have Exclusive Upgrades?

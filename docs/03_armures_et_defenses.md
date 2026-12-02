@@ -27,6 +27,8 @@ Le mod redéfinit **chaque type d'armure** autour d'un rôle précis, avec une *
 
 > **Étiquetage en jeu :** toutes les armures et bures conservent leur description d'origine suivie d'un bloc `[Mod D20-Overhaul]` indiquant leur catégorie, leur RD native et leur palier de pouvoirs de Force autorisés.
 
+> **Armures de base fabricables dès le niveau 1 :** pour ne jamais dépendre du hasard du butin en début de partie, **4 armures de base sobres** (une par catégorie : *Bure d'exilé sobre*, *Combinaison légère de série*, *Armure intermédiaire de série*, *Armure lourde de série*) sont fabricables à l'établi dès le **niveau 1** (*Réparation 2 à 5*, `60` à `160` cr). Elles possèdent `-1 CA` par rapport aux modèles standards (la bure restant à `CA 0`) tout en conservant la RD native et tous les emplacements d'amélioration de leur catégorie.
+
 ---
 
 ## Pourquoi les armures intermédiaires ont-elles des améliorations exclusives ?

@@ -1570,12 +1570,12 @@ def build_armor_category_tags(inst: Installation) -> tuple[int, int]:
 
         cat_fr, cat_en = ARMOR_CATEGORY_TEXT[uti.base_item]
         fr_block_lines = ["[Mod D20-Overhaul]", cat_fr]
-        if rr in fr_notes and fr_notes[rr]:
+        if rr in fr_notes and fr_notes[rr] and fr_notes[rr] != fr_base:
             fr_block_lines.append(fr_notes[rr])
         en_block_lines = ["[Mod D20-Overhaul]", cat_en]
-        if rr in en_notes and en_notes[rr]:
+        if rr in en_notes and en_notes[rr] and en_notes[rr] != en_base:
             en_block_lines.append(en_notes[rr])
-        elif rr in fr_notes and fr_notes[rr]:
+        elif rr in fr_notes and fr_notes[rr] and fr_notes[rr] != fr_base and not rr.startswith("ov_a_"):
             en_block_lines.append(fr_notes[rr])
 
         fr_full = f"{fr_base}\n\n" + "\n".join(fr_block_lines) if fr_base else "\n".join(fr_block_lines)
@@ -1680,6 +1680,72 @@ def _make_prop_ext(prop_id: int, subtype: int, cost_table: int, cost_value: int,
     p.param1 = param1
     p.param1_value = param1_value
     return p
+
+
+def build_craftable_base_armors(inst: Installation) -> int:
+    """Crée les 4 armures de base sobres craftables à l'établi dès le Niveau 1 :
+    ov_a_robe_base, ov_a_light_base, ov_a_med_base, ov_a_heavy_base.
+    Noms et descriptions FR/EN synchronisés depuis Armures items.csv / Armor Items.csv.
+    Le bloc catégorie `[Mod D20-Overhaul]` est ajouté ensuite par `build_armor_category_tags()`."""
+    fr_rows: dict[str, tuple[str, str]] = {}
+    en_rows: dict[str, tuple[str, str]] = {}
+    fr_csv = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Armures items.csv"
+    if fr_csv.exists():
+        with open(fr_csv, encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.reader(fh))
+        h = {c.strip(): i for i, c in enumerate(rows[0])}
+        for r in rows[1:]:
+            if r and r[0].strip():
+                rr = r[0].strip().lower()
+                fr_rows[rr] = (
+                    r[h["Nom"]].strip() if "Nom" in h and len(r) > h["Nom"] else "",
+                    r[h["Description (mod)"]].strip() if "Description (mod)" in h and len(r) > h["Description (mod)"] else "",
+                )
+    en_csv = ROOT / "csv" / "en" / "Kotor 2 - Rebalancing - Armor Items.csv"
+    if en_csv.exists():
+        with open(en_csv, encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.reader(fh))
+        h = {c.strip(): i for i, c in enumerate(rows[0])}
+        for r in rows[1:]:
+            if r and r[0].strip():
+                rr = r[0].strip().lower()
+                en_rows[rr] = (
+                    r[h["Name"]].strip() if "Name" in h and len(r) > h["Name"] else "",
+                    r[h["Description (Mod)"]].strip() if "Description (Mod)" in h and len(r) > h["Description (Mod)"] else "",
+                )
+
+    # (src_template, dst_resref, baseitem, bodyvar, texvar, ulvl, price, props)
+    specs = [
+        ("a_robe_02",   "ov_a_robe_base",  35, 9, 1, 0,  60, []),
+        ("a_light_02",  "ov_a_light_base", 38, 3, 1, 1,  80, [_make_prop_ext(20, 2, 20, 1), _make_prop_ext(45, 6, 0, 0)]),
+        ("a_medium_01", "ov_a_med_base",   40, 5, 1, 6, 120, [_make_prop_ext(20, 2, 20, 1), _make_prop_ext(45, 6, 0, 0)]),
+        ("a_heavy_01",  "ov_a_heavy_base", 42, 7, 1, 2, 160, [_make_prop_ext(20, 2, 20, 1), _make_prop_ext(45, 6, 0, 0)]),
+    ]
+    count = 0
+    for src_rr, dst_rr, bi_id, bodyvar, texvar, ulvl, price, props in specs:
+        res = inst.resource(src_rr, ResourceType.UTI, order=[SearchLocation.CHITIN]) or inst.resource(src_rr, ResourceType.UTI)
+        assert res, f"Template {src_rr}.uti introuvable pour {dst_rr}"
+        uti = read_uti(res.data)
+        uti.base_item = bi_id
+        uti.body_variation = bodyvar
+        uti.texture_variation = texvar
+        uti.upgrade_level = ulvl
+        uti.properties = props
+        uti.cost = price
+        uti.add_cost = price
+        uti.resref.set_data(dst_rr)
+        uti.tag = dst_rr
+        name_fr, desc_fr = fr_rows.get(dst_rr, ("", ""))
+        name_en, desc_en = en_rows.get(dst_rr, ("", ""))
+        assert name_fr and name_en and desc_fr and desc_en, f"Textes FR/EN manquants dans les CSV Armures pour {dst_rr}"
+        ls_name = LocalizedString.from_invalid()
+        ls_name.set_data(Language.FRENCH, Gender.MALE, name_fr)
+        ls_name.set_data(Language.ENGLISH, Gender.MALE, name_en)
+        uti.name = ls_name
+        set_uti_desc(uti, desc_fr, desc_en)
+        write_uti(uti, OVR_DIR / f"{dst_rr}.uti")
+        count += 1
+    return count
 
 
 def build_masterwork_t3_weapons(inst: Installation) -> int:
@@ -2047,6 +2113,8 @@ def main() -> None:
     )
     n_basew = build_craftable_base_weapons(inst)
     print(f"[OK] Armes de base craftables ajoutées : {n_basew} fichiers .uti (w_melee_ww_base, w_brifle_hr_base)")
+    n_basea = build_craftable_base_armors(inst)
+    print(f"[OK] Armures de base craftables Niv. 1 : {n_basea} fichiers .uti (ov_a_robe_base, ov_a_light_base, ov_a_med_base, ov_a_heavy_base)")
     n_t3w = build_masterwork_t3_weapons(inst)
     print(f"[OK] Armes T3 de maître (Lot 3) : {n_t3w} fichiers .uti (ov_w_dbl_t3, ov_w_ssw_t3, ov_w_vsw_t3, ov_w_bow_t3, ov_w_ion_t3)")
     n_utms = build_endgame_merchant_utms(inst)

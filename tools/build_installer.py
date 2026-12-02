@@ -61,6 +61,7 @@ PDF_GUIDES = [
     ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
 ]
 HOW_TO_TRANSLATE_MD = ROOT / "docs" / "HOW_TO_TRANSLATE.md"
+UTILITAIRE_EXE = ROOT / "tools" / "utilitaire" / "dist" / "Kotor2_D20_Overhaul_Utilitaire.exe"
 
 REF_TSLPATCHDATA = ROOT / "_reference" / "autres_mods" / "Content Pack-57-1-67-1616632489" / "tslpatchdata"
 SOURCE_NWNNSSCOMP = REF_TSLPATCHDATA / "nwnnsscomp.exe"
@@ -967,10 +968,18 @@ def generate_usage_readme_txt() -> str:
         "ARCHIVE CONTENTS:\r\n"
         "  - INSTALL.exe                               : TSLPatcher installer (language selector)\r\n"
         "  - tslpatchdata/                             : Mod data folder (keep next to INSTALL.exe)\r\n"
+        "  - Kotor2_D20_Overhaul_Utilitaire.exe        : Companion Save Converter & Respec tool (EN/FR)\r\n"
         "  - KotOR2_D20_Overhaul_Player_Guide_EN.pdf   : Complete Player Guide (EN)\r\n"
         "  - KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf   : Guide complet du joueur (FR)\r\n"
         "  - HOW_TO_TRANSLATE.md                       : Guide for modders to add a new language\r\n"
         "  - Readme.rtf                                : Mod overview\r\n"
+        "\r\n"
+        "COMPANION TOOL (SAVE CONVERTER & RESPEC):\r\n"
+        "  Companion tool included (Kotor2_D20_Overhaul_Utilitaire.exe): convert an entire save\r\n"
+        "  between Vanilla (TSLRCM) and D20-Overhaul, or respec any character from level 1 to\r\n"
+        "  your target level without changing XP (with free renaming and multiclassing). A full\r\n"
+        "  timestamped backup is created automatically before writing.\r\n"
+        "  (Built with PySide6 / Qt Widgets, licensed under the GNU LGPLv3.)\r\n"
         "\r\n"
         "REQUIREMENTS & RECOMMENDED INSTALL ORDER:\r\n"
         "  1. Star Wars: KotOR II (Steam, GOG, or Disc — standalone TSLRCM recommended\r\n"
@@ -1008,10 +1017,19 @@ def generate_usage_readme_txt() -> str:
         "CONTENU DE L'ARCHIVE :\r\n"
         "  - INSTALL.exe                               : Installateur TSLPatcher (choix de langue)\r\n"
         "  - tslpatchdata/                             : Données du mod (NE PAS déplacer)\r\n"
+        "  - Kotor2_D20_Overhaul_Utilitaire.exe        : Outil compagnon Conversion de sauvegarde & Respec (EN/FR)\r\n"
         "  - KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf   : Guide complet du joueur (FR)\r\n"
         "  - KotOR2_D20_Overhaul_Player_Guide_EN.pdf   : Complete Player Guide (EN)\r\n"
         "  - HOW_TO_TRANSLATE.md                       : Tutoriel pour ajouter une nouvelle langue\r\n"
         "  - Readme.rtf                                : Résumé rapide du mod\r\n"
+        "\r\n"
+        "OUTIL COMPAGNON (CONVERSION DE SAUVEGARDE & RESPEC) :\r\n"
+        "  Outil compagnon inclus (Kotor2_D20_Overhaul_Utilitaire.exe) : convertissez une sauvegarde\r\n"
+        "  entière entre Vanilla (TSLRCM) et D20-Overhaul, ou réinitialisez n'importe quel personnage\r\n"
+        "  du niveau 1 au niveau de votre choix sans toucher à son XP (changement de nom et\r\n"
+        "  multiclassage libre). Une sauvegarde de secours horodatée est créée automatiquement avant\r\n"
+        "  toute écriture.\r\n"
+        "  (Interface développée avec PySide6 / Qt Widgets, sous licence GNU LGPLv3.)\r\n"
         "\r\n"
         "PRÉREQUIS & ORDRE D'INSTALLATION RECOMMANDÉ :\r\n"
         "  1. Star Wars: KotOR II (Steam, GOG ou CD) — version autonome recommandée\r\n"
@@ -1073,6 +1091,17 @@ def build_release_zip(zip_path: Path | None = None) -> Path:
                 file_count += 1
             else:
                 print(f"[WARN] PDF absent : {pdf}")
+
+        if UTILITAIRE_EXE.exists():
+            zf.write(
+                UTILITAIRE_EXE,
+                f"{top_dir}/{UTILITAIRE_EXE.name}",
+                compress_type=zipfile.ZIP_STORED,
+            )
+            file_count += 1
+            print(f"[OK] Utilitaire compagnon inclus : {UTILITAIRE_EXE.name} ({UTILITAIRE_EXE.stat().st_size / (1024 * 1024):.2f} Mo)")
+        else:
+            print(f"[WARN] Utilitaire absent : {UTILITAIRE_EXE}")
 
         for p in sorted(TSL_DATA_DIR.rglob("*")):
             if p.is_file():

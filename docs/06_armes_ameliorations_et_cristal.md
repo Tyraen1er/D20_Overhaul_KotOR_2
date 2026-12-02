@@ -96,10 +96,11 @@ Dans le jeu de base, on pouvait empiler des bonus de dégâts bruts sur chaque e
 
 ## Nouveautés de l'Établi & du Laboratoire (Artisanat)
 
-1. **Toutes les armes de base (hors Sabres Laser) sont fabricables dès le niveau 1 — et 5 armes T3 de maître au niveau 20 !**
-   - 18 nouvelles recettes ont été ajoutées à l'établi (seuils de *Réparation* de 2 à 8) : *Épée courte*, *Matraque paralysante*, *Bâton*, *Vibrolame*, *Double-lame*, *Hache gamorréenne*, *Pique de Force*, *Lame de guerre wookiee*, *Pistolet blaster*, *Pistolet à ions*, *Pistolet sonique*, *Pistolet disrupteur*, *Blaster lourd*, *Carabine blaster*, *Fusil à ions*, *Fusil sonique*, *Arbalète wookiee* et *Blaster lourd à répétition*.
+1. **Toutes les armes de base (hors Sabres Laser) et 4 armures de base sont fabricables dès le niveau 1 — plus 5 armes T3 de maître au niveau 20 !**
+   - 18 nouvelles recettes d'armes ont été ajoutées à l'établi (seuils de *Réparation* de 2 à 8) : *Épée courte*, *Matraque paralysante*, *Bâton*, *Vibrolame*, *Double-lame*, *Hache gamorréenne*, *Pique de Force*, *Lame de guerre wookiee*, *Pistolet blaster*, *Pistolet à ions*, *Pistolet sonique*, *Pistolet disrupteur*, *Blaster lourd*, *Carabine blaster*, *Fusil à ions*, *Fusil sonique*, *Arbalète wookiee* et *Blaster lourd à répétition*.
+   - **4 armures de base sobres** (une par catégorie, *Réparation 2 à 5*, `3` à `8` composants) sont également fabricables dès le **niveau 1** : *Bure d'exilé sobre*, *Combinaison légère de série*, *Armure intermédiaire de série* et *Armure lourde de série*.
    - **5 armes T3 de maître** (fabricables dès le **niveau 20**, *Réparation 22–24*, et proposées par les marchands de fin de jeu) complètent les familles sous-dotées en loot T3 : *Double-lame de maître*, *Épée courte de maître*, *Vibro-épée de maître*, *Arbalète wookiee de maître* et *Blaster à ions de maître*.
-   - Vous n'êtes plus dépendant du hasard du butin pour jouer la famille d'arme de votre choix dès Péragus ou jusqu'en fin de partie !
+   - Vous n'êtes plus dépendant du hasard du butin pour jouer la famille d'arme ou la catégorie d'armure de votre choix dès Péragus et jusqu'en fin de partie !
 2. **60 améliorations d'armures retravaillées à l'établi**
    - **30 Sous-couches** (*6 lignées T1→T5*) : 15 communes accessibles dès les Armures Légères (*Anti-environnement*, *Bio-restaurative*, *Fortificatrice*) et 15 blindées pour Armures Lourdes & Intermédiaires (*Renforçante*, *Flexible*, *Duracier*).
    - **30 Sur-couches renforcées exclusives aux Armures Intermédiaires** (*8 lignées T1→T4*) combinant immunités croisées, sauvegardes, discrétion, immunités aux effets de contrôle et renforts défensifs.

@@ -759,7 +759,7 @@ for rr, exp_p in armor_prices_csv.items():
     u_arm = read_uti(p_uti)
     if u_arm.cost != exp_p or u_arm.add_cost != exp_p:
         bad_armor_prices.append((rr, u_arm.cost, u_arm.add_cost, exp_p))
-check(len(armor_prices_csv) == 54 and not bad_armor_prices,
+check(len(armor_prices_csv) == 58 and not bad_armor_prices,
       f"All {len(armor_prices_csv)} harmonized armor/robe prices match cost == add_cost == CSV (bad={bad_armor_prices[:3]})")
 
 # =========================================================================
@@ -866,6 +866,71 @@ check("eB = SetEffectIcon(eB, nBIc);" in pow_txt
       and "eV = SetEffectIcon(eV, nVIc);" in pow_txt and "eSc = SetEffectIcon(eSc, nScIc);" in pow_txt
       and "eF = SetEffectIcon(eF, nFIc);" in pow_txt,
       "BUG-003: Force Barrier, Energy Resist, Battle Meditation, Valor, Enlightenment, Scar & Fury apply vanilla SetEffectIcon + short VFX")
+
+# =========================================================================
+# ARMURES DE BASE CRAFTABLES NIV. 1 (ov_a_robe/light/med/heavy_base)
+# =========================================================================
+base_armor_specs = [
+    ("ov_a_robe_base",  35, 9, 1, 0,  60, "2", True),
+    ("ov_a_light_base", 38, 3, 1, 1,  80, "3", False),
+    ("ov_a_med_base",   40, 5, 1, 6, 120, "4", False),
+    ("ov_a_heavy_base", 42, 7, 1, 2, 160, "5", False),
+]
+base_armors_uti_ok = True
+for rr, bi_id, bvar, tvar, ulvl, price, _sk, is_robe in base_armor_specs:
+    p = OVR / f"{rr}.uti"
+    if not p.exists():
+        base_armors_uti_ok = False
+        break
+    u = read_uti(p)
+    n_fr = u.name.get(Language.FRENCH, Gender.MALE) or ""
+    n_en = u.name.get(Language.ENGLISH, Gender.MALE) or ""
+    d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
+    d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
+    props = [(pr.property_name, pr.subtype, pr.cost_table, pr.cost_value) for pr in u.properties]
+    props_ok = (len(props) == 0) if is_robe else ((20, 2, 20, 1) in props and (45, 6, 0, 0) in props and len(props) == 2)
+    # Vérifier absence de duplication du texte d'ambiance dans le bloc [Mod D20-Overhaul]
+    fr_parts = d_fr.split("[Mod D20-Overhaul]")
+    en_parts = d_en.split("[Mod D20-Overhaul]")
+    desc_ok = (
+        len(fr_parts) == 2 and len(en_parts) == 2
+        and len(fr_parts[0].strip()) > 40 and len(en_parts[0].strip()) > 40
+        and fr_parts[0].strip() not in fr_parts[1]
+        and en_parts[0].strip() not in en_parts[1]
+    )
+    if not (u.base_item == bi_id and u.body_variation == bvar and u.texture_variation == tvar
+            and u.upgrade_level == ulvl and u.cost == price and u.add_cost == price
+            and props_ok and n_fr and n_en and desc_ok):
+        base_armors_uti_ok = False
+        break
+check(base_armors_uti_ok,
+      "4 craftable Lv1 base armors (ov_a_robe/light/med/heavy_base) have exact baseitem/visual/ulvl/cost/props & clean FR/EN tags")
+
+base_armors_2da_ok = True
+for fn in ("itemcreate.2da", "itemcreatemira.2da"):
+    tbl = read_2da(OVR / fn)
+    rows_by_lbl = {tbl.get_row(i).get_string("label").strip().lower(): tbl.get_row(i) for i in range(len(tbl))}
+    for rr, _bi, _bv, _tv, _ul, _pr, sk, _ir in base_armor_specs:
+        row = rows_by_lbl.get(rr)
+        if not row or row.get_string("group") != "4" or row.get_string("level") != "0" \
+                or row.get_string("base_skill") != "5" or row.get_string("skill") != sk:
+            base_armors_2da_ok = False
+            break
+check(base_armors_2da_ok,
+      "itemcreate.2da & itemcreatemira.2da register all 4 ov_a_*_base recipes (grp=4, lvl=0, base_skill=5, Repair 2/3/4/5)")
+
+# =========================================================================
+# BUG-002 : DÉCOUPAGE EffectDamageIncrease/Decrease EN TRANCHES <= 5 (DAMAGE_BONUS_1..5)
+# =========================================================================
+k_inc_f_txt = (SRC / "k_inc_force.nss").read_text(encoding="latin1")
+check("EffectDamageIncrease(nTotalDmg" not in core_txt
+      and "int nChunk = (nRemDmg > 5) ? 5 : nRemDmg;" in core_txt
+      and "EffectDamageIncrease(nBon," not in pow_txt
+      and "EffectDamageDecrease(nBon," not in pow_txt
+      and "int nChBM = (nRemBM > 5) ? 5 : nRemBM;" in pow_txt
+      and "EffectDamageIncrease(nBonus)" not in k_inc_f_txt
+      and "int nOvChInsp = (nOvRemInsp > 5) ? 5 : nOvRemInsp;" in k_inc_f_txt,
+      "BUG-002: Ov_RefreshPassives, Battle Meditation & vanilla Inspire Followers VI chunk EffectDamageIncrease/Decrease into <=5 blocks")
 
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:

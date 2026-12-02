@@ -181,5 +181,9 @@ Ce document répertorie l'architecture de l'espace de travail ainsi que les **d�
   * `DisplayMessageBox(nStrRef)` met automatiquement le jeu en pause **et résout les tokens `<CUSTOMxxxx>`** posés par `SetCustomToken()`.
   * **Piège critique :** ne **jamais** utiliser `<CUSTOM0>` / `<CUSTOM1>` (ex. StrRef vanilla `1401`) : le moteur les écrase à chaque tick par ses propres messages de combat/horloge avant le rendu. Utiliser un StrRef dédié avec indices hauts (ex. `<CUSTOM9010>\n<CUSTOM9011>`).
   * Un objet infini `BaseItem = 54` (`Unlimited_Use`, catégorie `0x1808`) activé depuis l'**Inventaire** s'exécute bien en **0 round** (action libre, limite vanilla 1 objet d'inventaire/round), tandis que son activation depuis la barre rapide HUD consomme 1 round.
+* **`EffectDamageIncrease` / `EffectDamageDecrease` : constante `DAMAGE_BONUS_*`, PAS un entier brut (BUG-002 — validé en jeu 02/12/2026) :**
+  * Dans `nwscript.nss` (L116–125), le 1er argument est une constante `DAMAGE_BONUS_*` : `1..5` = `+1..+5` fixe, **`6..10` = jet de dé `1d4 / 1d6 / 1d8 / 1d10 / 2d6`**, et **`≥ 11` = hors table (tombe à `0` dégâts)**. Même Obsidian s'était fait piéger sur `FORCE_POWER_INSPIRE_FOLLOWERS_VI` (`nBonus = 6` → `1d4`).
+  * **Règle obligatoire :** toujours découper tout bonus/malus de dégâts `> 5` en tranches `≤ 5` (`DAMAGE_BONUS_1..5`) chaînées dans `EffectLinkEffects(...)` — Odyssey **cumule nativement** plusieurs `EffectDamageIncrease(5, DAMAGE_TYPE_UNIVERSAL)` liés (validé dans `combat_log.txt` : `5 + 1` passif + `1` stimulant = `+7` fixe sur 100 % des tirs).
+
 
 

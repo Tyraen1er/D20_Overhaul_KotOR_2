@@ -134,6 +134,15 @@ Dans le jeu de base, certains objets de fin de jeu donnaient des bonus démesur�
 | **Bure Jedi** | **Bure de Nomi** | `SAG +4` → **`SAG +3`** |
 | **Sans armure** | **Tenue de danse** | **Exception :** bonus de CA basé sur le **`CHA`** plutôt que la `DEX` *(si `CHA > DEX`)* |
 
+### Armures de base sobres (établi Niv. 1)
+
+| Catégorie | Objet | Statistiques & fabrication |
+| :--- | :--- | :--- |
+| **Bure Jedi** | **Bure d'exilé sobre** | `CA 0`, DEX illimitée, `RD 0`, `0` emplacement · Réparation `2`, `3` comp. (`60` cr) |
+| **Légère** | **Combinaison légère de série** | `CA 4` (`5-1`), DEX `+10`, `RD 0`, `1` Sous-couche légère · Réparation `3`, `4` comp. (`80` cr) |
+| **Intermédiaire** | **Armure intermédiaire de série** | `CA 6` (`7-1`), DEX `+5`, `RD 2/-`, `2` emplacements (Sous-couche + Sur-couche) · Réparation `4`, `6` comp. (`120` cr) |
+| **Lourde** | **Armure lourde de série** | `CA 9` (`10-1`), DEX `+1`, `RD 4/-`, `1` Sous-couche complète · Réparation `5`, `8` comp. (`160` cr) |
+
 ### Armes T3 de maître (établi Niv. 20 & marchands endgame) & relique notable
 
 | Arme | Famille / Maniement | Propriétés & prix |

@@ -96,10 +96,11 @@ In vanilla, stacking flat damage bonuses across every upgrade slot broke combat 
 
 ## Workbench & Lab Crafting Changes
 
-1. **Every base non-lightsaber weapon is craftable from Level 1 — plus 5 Masterwork T3 Weapons at Level 20!**
-   - 18 new recipes were added to the workbench (*Repair* thresholds 2–8): *Short Sword*, *Stun Baton*, *Quarterstaff*, *Vibroblade*, *Double-Bladed Sword*, *Gamorrean Battleaxe*, *Force Pike*, *Wookiee Warblade*, *Blaster Pistol*, *Ion Blaster*, *Sonic Pistol*, *Disruptor Pistol*, *Heavy Blaster*, *Blaster Carbine*, *Ion Rifle*, *Sonic Rifle*, *Bowcaster*, and *Heavy Repeating Blaster*.
+1. **Every base non-lightsaber weapon and 4 base armors are craftable from Level 1 — plus 5 Masterwork T3 Weapons at Level 20!**
+   - 18 new weapon recipes were added to the workbench (*Repair* thresholds 2–8): *Short Sword*, *Stun Baton*, *Quarterstaff*, *Vibroblade*, *Double-Bladed Sword*, *Gamorrean Battleaxe*, *Force Pike*, *Wookiee Warblade*, *Blaster Pistol*, *Ion Blaster*, *Sonic Pistol*, *Disruptor Pistol*, *Heavy Blaster*, *Blaster Carbine*, *Ion Rifle*, *Sonic Rifle*, *Bowcaster*, and *Heavy Repeating Blaster*.
+   - **4 plain base armors** (one per category, *Repair 2–5*, `3`–`8` components) are also craftable from **Level 1**: *Simple Exile Robe*, *Standard Light Suit*, *Standard Medium Armor*, and *Standard Heavy Armor*.
    - **5 Masterwork T3 Weapons** (craftable at **Level 20**, *Repair 22–24*, and stocked by endgame merchants) fill high-tier gaps: *Masterwork Double-Bladed Sword*, *Masterwork Short Sword*, *Masterwork Vibrosword*, *Masterwork Bowcaster*, and *Masterwork Ion Blaster*.
-   - You never have to wait on random loot drops to play your preferred weapon family from Peragus all the way to the endgame!
+   - You never have to wait on random loot drops to play your preferred weapon family or armor category from Peragus all the way to the endgame!
 2. **60 Reworked Armor Upgrades at the Workbench**
    - **30 Underlays** (*6 lines, T1→T5*): 15 common underlays available from Light Armor onward (*Environmental*, *Biorestorative*, *Armorweave*) and 15 armored underlays for Heavy & Medium Armor (*Strengthening*, *Flexible*, *Durasteel*).
    - **30 Reinforced Overlays Exclusive to Medium Armor** (*8 lines, T1→T4*) combining cross-immunities, saving throws, stealth, crowd-control immunities, and defensive reinforcements.

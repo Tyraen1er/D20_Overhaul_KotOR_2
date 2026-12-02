@@ -1074,9 +1074,16 @@ void Ov_RefreshPassives(object oTarget)
     }}
     if (nTotalDmg > 0)
     {{
-        effect eDm = EffectDamageIncrease(nTotalDmg, DAMAGE_TYPE_UNIVERSAL);
-        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eDm); else eBundle = eDm;
-        bHasAny = TRUE;
+        // BUG-002 : EffectDamageIncrease prend une constante DAMAGE_BONUS_* (1..5 fixe, 6..10 des, >=11 invalide/0)
+        int nRemDmg = nTotalDmg;
+        while (nRemDmg > 0)
+        {{
+            int nChunk = (nRemDmg > 5) ? 5 : nRemDmg;
+            effect eDm = EffectDamageIncrease(nChunk, DAMAGE_TYPE_UNIVERSAL);
+            if (bHasAny) eBundle = EffectLinkEffects(eBundle, eDm); else eBundle = eDm;
+            bHasAny = TRUE;
+            nRemDmg -= nChunk;
+        }}
     }}
     if (nExtraAttacks > 0)
     {{
@@ -2817,9 +2824,15 @@ int Ov_HandleCustomPower(int nSpell)
         int nBMIc = (nSpell == 138) ? 67 : ((nSpell == 139) ? 68 : 69);
         int nBMVfx = (nSpell == 138) ? 9000 : ((nSpell == 139) ? 9001 : 9002);
         float fDur = Sp_CalcDuration(20.0);
-        effect eB = EffectLinkEffects(EffectAttackIncrease(nBon), EffectDamageIncrease(nBon, DAMAGE_TYPE_UNIVERSAL));
-        eB = EffectLinkEffects(eB, EffectSavingThrowIncrease(SAVING_THROW_WILL, nBon));
+        effect eB = EffectLinkEffects(EffectAttackIncrease(nBon), EffectSavingThrowIncrease(SAVING_THROW_WILL, nBon));
         eB = EffectLinkEffects(eB, EffectRegenerate(2, 6.0));
+        int nRemBM = nBon;
+        while (nRemBM > 0)
+        {{
+            int nChBM = (nRemBM > 5) ? 5 : nRemBM;
+            eB = EffectLinkEffects(eB, EffectDamageIncrease(nChBM, DAMAGE_TYPE_UNIVERSAL));
+            nRemBM -= nChBM;
+        }}
         eB = SetEffectIcon(eB, nBMIc);
         int i = 0;
         while (i < 3)
@@ -2836,8 +2849,14 @@ int Ov_HandleCustomPower(int nSpell)
         {{
             float fRad = (nSpell == 140) ? 15.0 : 10.0;
             int nBMHostVfx = (nSpell == 139) ? 9003 : 9004;
-            effect eD = EffectLinkEffects(EffectAttackDecrease(nBon), EffectDamageDecrease(nBon, DAMAGE_TYPE_UNIVERSAL));
-            eD = EffectLinkEffects(eD, EffectSavingThrowDecrease(SAVING_THROW_WILL, nBon));
+            effect eD = EffectLinkEffects(EffectAttackDecrease(nBon), EffectSavingThrowDecrease(SAVING_THROW_WILL, nBon));
+            int nRemBMD = nBon;
+            while (nRemBMD > 0)
+            {{
+                int nChBMD = (nRemBMD > 5) ? 5 : nRemBMD;
+                eD = EffectLinkEffects(eD, EffectDamageDecrease(nChBMD, DAMAGE_TYPE_UNIVERSAL));
+                nRemBMD -= nChBMD;
+            }}
             eD = SetEffectIcon(eD, nBMIc);
             object oCur = GetFirstObjectInShape(SHAPE_SPHERE, fRad, GetLocation(oCaster), FALSE, OBJECT_TYPE_CREATURE);
             while (GetIsObjectValid(oCur))
@@ -3281,6 +3300,20 @@ def build_force_powers(fids: dict[str, int], sids: dict[str, int]) -> None:
             ev_pat,
             "int nFailDmg = GetHasFeat(FEAT_EVASION, oTarget) ? (nDamage / 2) : nDamage;\n            effect eDamage = EffectDamage(nFailDmg, DAMAGE_TYPE_ELECTRICAL);",
         )
+
+    # 6. Fix bug vanilla Obsidian (FORCE_POWER_INSPIRE_FOLLOWERS_VI) : nBonus=6 -> DAMAGE_BONUS_1d4 au lieu de +6 fixe
+    insp_pat = "eLink1 = EffectLinkEffects(eLink1, EffectDamageIncrease(nBonus));"
+    assert insp_pat in inc, "INSPIRE_FOLLOWERS EffectDamageIncrease(nBonus) anchor not found"
+    inc = inc.replace(
+        insp_pat,
+        "int nOvRemInsp = nBonus;\n"
+        "            while (nOvRemInsp > 0) {\n"
+        "                int nOvChInsp = (nOvRemInsp > 5) ? 5 : nOvRemInsp;\n"
+        "                eLink1 = EffectLinkEffects(eLink1, EffectDamageIncrease(nOvChInsp, DAMAGE_TYPE_UNIVERSAL));\n"
+        "                nOvRemInsp -= nOvChInsp;\n"
+        "            }",
+        1,
+    )
 
     (SRC_DIR / "k_inc_force.nss").write_text(inc, encoding="latin1")
     build_ov_inc_powers(fids, sids)

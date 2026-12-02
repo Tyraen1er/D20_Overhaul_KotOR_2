@@ -1,4 +1,4 @@
-# Handoff — Session du 28/11 au 01/12/2026
+# Handoff — Session du 28/11 au 02/12/2026
 
 ## Ce qui a été fait
 
@@ -8,13 +8,14 @@
 - **Variante C3** : 5 CSV FR/EN + 4 guides (`03_*`, `04_*` FR/EN) mis à jour.
 - **Lot `Armures items.csv`** : 20 descriptions FR/EN + 54 prix EN + annexes `08_*` FR/EN mis à jour.
 - **Étiquetage minimaliste Armes & Armures + préservation texte vanilla** : guides `03_*`/`06_*` FR/EN mis à jour ; implémenté par `Mod-Moteur` (`232 PASSED, 0 FAILED`).
-- **Lot 3 — 5 armes T3 de maître, `w_blaste_30`, `a_robe_29` (Étape 1/3)** :
-  - `csv/fr/Kotor 2 - rééquilibrage - Craft.csv` (correction guillemets col. 9 sur les 5 lignes `ov_w_*_t3`) & `csv/en/Kotor 2 - Rebalancing - Craft.csv` (5 recettes T3 ajoutées en miroir exact, `322 == 322` lignes).
-  - `csv/fr/Kotor 2 - rééquilibrage - Armures items.csv` & `csv/en/Kotor 2 - Rebalancing - Armor Items.csv` : `a_robe_29` (*Bure de Crado* / *Crado's Robe*) mis à jour (`FOR +3, CON +2, CA +3`, malus retiré, CP1252).
-  - `docs/06_armes_ameliorations_et_cristal.md`, `docs/en/06_weapons_workbench_and_crystal.md`, `docs/08_annexe_equipements_reequilibres.md`, `docs/en/08_appendix_rebalanced_equipment.md` : 5 armes T3 de maître, *Blaster de Freedon Nadd* (`w_blaste_30`) et *Bure de Crado* (`a_robe_29`) documentés.
-  - 5 noms & descriptions d'ambiance FR/EN (100 % CP1252, lore Star Wars/KotOR 2, sans citer de don/posture) livrés dans la réponse pour `Mod-Moteur`.
+- **Lot 3 (5 armes T3 de maître, `w_blaste_30`, `a_robe_29`)** : `Craft.csv` FR/EN (`322 == 322`), `a_robe_29` FR/EN, guides `06_*`/`08_*` FR/EN et 5 textes d'ambiance FR/EN livrés.
+- **Étape 2/4 — 4 armures de base craftables Niv. 1 (`ov_a_robe/light/med/heavy_base`)** :
+  - `csv/fr/Kotor 2 - rééquilibrage - Armures items.csv` (4 `Description (mod)` ajoutées, aucune valeur mécanique touchée) & `csv/en/Kotor 2 - Rebalancing - Armor Items.csv` (4 lignes ajoutées, `90 == 90`, CP1252).
+  - `csv/en/Kotor 2 - Rebalancing - Craft.csv` (en-tête + 4 recettes synchronisées en miroir exact de FR, `327 == 327`).
+  - Guides `03_*`, `06_*` et `08_*` (FR & EN) mis à jour.
+- **Inbox `Utilitaire` v1.0.0 traité** : relecture complète des ~75 chaînes EN de `tools/utilitaire/kotor2_utilitaire/i18n.py` → déjà propres et idiomatiques (aucune modification nécessaire, pas de rebuild `.exe` requis) ; courte notice joueur FR/EN fournie à `Organisateur` pour `Distribution` ; `nests/Rédacteur-en-chef/inbox.md` vidé.
 
 ## État pour la suite
 
-- Étape 1/3 du Lot 3 terminée. Prêt pour le relais `Mod-Moteur` (Étape 2/3) puis `Distribution` (via `Organisateur`).
-- Aucun script de build, PDF, `installer/`, `dist/` ni commit Git modifié.
+- Étape 2/4 terminée. Prêt pour le relais `Mod-Moteur` (Étape 3/4) puis `Distribution` (via `Organisateur`).
+- Aucun script de build, `.exe`, PDF, `installer/`, `dist/` ni commit Git touché.

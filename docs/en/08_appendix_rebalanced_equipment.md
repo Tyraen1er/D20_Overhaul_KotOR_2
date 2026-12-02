@@ -134,6 +134,15 @@ In vanilla KotOR 2, certain endgame items handed out inflated bonuses (`+5/+6` a
 | **Jedi Robe** | **Nomi's Robe** | `WIS +4` → **`WIS +3`** |
 | **Unarmored** | **Dancer's Outfit** | **Exception:** AC bonus uses **`CHA`** instead of `DEX` *(if `CHA > DEX`)* |
 
+### Plain Base Armors (Workbench Lvl 1)
+
+| Category | Item | Stats & Crafting |
+| :--- | :--- | :--- |
+| **Jedi Robe** | **Simple Exile Robe** | `AC 0`, unlimited DEX, `DR 0`, `0` slots · Repair `2`, `3` comp. (`60` cr) |
+| **Light** | **Standard Light Suit** | `AC 4` (`5-1`), DEX `+10`, `DR 0`, `1` Light Underlay · Repair `3`, `4` comp. (`80` cr) |
+| **Medium** | **Standard Medium Armor** | `AC 6` (`7-1`), DEX `+5`, `DR 2/-`, `2` slots (Full Underlay + Overlay) · Repair `4`, `6` comp. (`120` cr) |
+| **Heavy** | **Standard Heavy Armor** | `AC 9` (`10-1`), DEX `+1`, `DR 4/-`, `1` Full Underlay · Repair `5`, `8` comp. (`160` cr) |
+
 ### Masterwork T3 Weapons (Workbench Lvl 20 & Endgame Shops) & Notable Relic
 
 | Weapon | Family / Wielding | Properties & Price |
