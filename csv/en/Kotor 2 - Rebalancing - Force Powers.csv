@@ -2,347 +2,554 @@
 "Force Aura / Force Shield / Force Armor (LS)
 Aura de Force / Bouclier de Force / Armure de Force",Robes only,15 / 25 / 35,"R1: +2 Defense and saves, 20 s
 R2: +4 Defense and saves, 20 s (Lvl 6)
-R3: +6 Defense and saves, 20 s (Lvl 12)",,Power selection,,"Max Armor: Robes only
-Force Point Cost: 15 / 25 / 35
+R3: +6 Defense and saves, 20 s (Lvl 12)",,Power selection,,"Light Side Power | Cost: 15 FP
+Max armor: Robes only
 
-The Jedi surrounds their body with a protective field of Force that deflects attacks and strengthens their resistance.
+While this power is active, the Jedi temporarily gains a +2 bonus to Defense and all saving throws. The effect lasts 20 seconds.
+---
+Light Side Power | Cost: 25 FP
+Max armor: Robes only
 
-R1: +2 Defense and saves, 20 s R2: +4 Defense and saves, 20 s (Lvl 6) R3: +6 Defense and saves, 20 s (Lvl 12)"
+While this power is active, the Jedi temporarily gains a +4 bonus to Defense and all saving throws. The effect lasts 20 seconds.
+---
+Light Side Power | Cost: 35 FP
+Max armor: Robes only
+
+While this power is active, the Jedi temporarily gains a +6 bonus to Defense and all saving throws. The effect lasts 20 seconds."
 "Force Barrier / Improved / Master (LS)
 Barrière de Force / améliorée / de maître",Medium Armor,15 / 25 / 35,"R1: Physical DR 4 (slashing, bludgeoning, piercing), 30 s (Lvl 6)
 R2: Physical DR 8, 45 s (Lvl 9)
-R3: Physical DR 15, 60 s (Lvl 15)","Physical DR 2 / 4 / 6 (self only, 60 s)",Power selection,,"Max Armor: Medium Armor
-Force Point Cost: 15 / 25 / 35
+R3: Physical DR 15, 60 s (Lvl 15)","Physical DR 2 / 4 / 6 (self only, 60 s)",Power selection,,"Light Side Power | Cost: 15 FP
+Max armor: Medium Armor
 
-A dense kinetic barrier absorbs part of the energy of the impacts and blades directed against the caster.
+This power protects the Jedi against the first 2 points of damage dealt by slashing, bludgeoning, or piercing attacks. Any remaining damage affects the character normally. The effect lasts 60 seconds.
+---
+Light Side Power | Cost: 25 FP
+Max armor: Medium Armor
 
-Physical DR 2 / 4 / 6 (self only, 60 s)"
+This power protects the Jedi against the first 4 points of damage dealt by slashing, bludgeoning, or piercing attacks. Any remaining damage affects the character normally. The effect lasts 60 seconds.
+---
+Light Side Power | Cost: 35 FP
+Max armor: Medium Armor
+
+This power protects the Jedi against the first 6 points of damage dealt by slashing, bludgeoning, or piercing attacks. Any remaining damage affects the character normally. The effect lasts 60 seconds."
 "Force Valor / Knight Valor / Master Valor (LS)
 Talent de Force / Talent de chevalier / Talent de maître",Light Armor,15 / 30 / 45,"R1: +2 physical attributes and saves, party, 20 s
 R2: +3 and Poison immunity, party, 20 s (Lvl 9)
-R3: +5 and Poison immunity, party, 20 s (Lvl 15)",+2 / +3 / +4 to all 6 attributes (party) + Poison immunity (R2/R3),Power selection,,"Max Armor: Light Armor
-Force Point Cost: 15 / 30 / 45
+R3: +5 and Poison immunity, party, 20 s (Lvl 15)",+2 / +3 / +4 to all 6 attributes (party) + Poison immunity (R2/R3),Power selection,,"Light Side Power | Cost: 15 FP
+Max armor: Light Armor
 
-The living Force flows through the caster and their companions, simultaneously elevating their physical and mental abilities.
+This power grants a +2 bonus to all 6 attributes and saving throws for the Jedi and all party members. The effect lasts 20 seconds.
+---
+Light Side Power | Cost: 30 FP
+Max armor: Light Armor
 
-+2 / +3 / +4 to all 6 attributes (party) + Poison immunity (R2/R3)"
+This power grants a +3 bonus to all 6 attributes and saving throws for the Jedi and all party members, while also making them immune to poison. The effect lasts 20 seconds.
+---
+Light Side Power | Cost: 45 FP
+Max armor: Light Armor
+
+This power grants a +4 bonus to all 6 attributes and saving throws for the Jedi and all party members, while also making them immune to poison. The effect lasts 20 seconds."
 "Cure / Heal / Master Heal (LS)
 Guérison / Soins améliorés / Soins de maître",Medium Armor,20 / 35 / 50,"R1: heals 5 VP + WIS mod + CHA mod + Level, party 15 m (Lvl 6)
 R2: 15 VP + mods, neutralizes Poison (Lvl 12)
-R3: 15 VP + mods + 2 × Level, neutralizes Poison and Stun (Lvl 18)",,Power selection,,"Max Armor: Medium Armor
-Force Point Cost: 20 / 35 / 50
+R3: 15 VP + mods + 2 × Level, neutralizes Poison and Stun (Lvl 18)",,Power selection,,"Light Side Power | Cost: 20 FP
+Max armor: Medium Armor
 
-By channeling the Light Side, the Jedi speeds up cellular regeneration and closes the party's wounds.
+This power heals all party members within a 15-meter radius, restoring 5 vitality points, +1 per point of the caster's Wisdom modifier, Charisma modifier, and character level. This power does not affect droids.
+---
+Light Side Power | Cost: 35 FP
+Max armor: Medium Armor
 
-R1: heals 5 VP + WIS mod + CHA mod + Level, party 15 m (Lvl 6) R2: 15 VP + mods, neutralizes Poison (Lvl 12) R3: 15 VP + mods + 2 × Level, neutralizes Poison and Stun (Lvl 18)"
+This power heals all party members within a 15-meter radius, restoring 15 vitality points, +1 per point of the caster's Wisdom modifier, Charisma modifier, and character level. It also neutralizes poison. This power does not affect droids.
+---
+Light Side Power | Cost: 50 FP
+Max armor: Medium Armor
+
+This power heals all party members (excluding droids) within a 15-meter radius, restoring 15 vitality points, +1 per point of the caster's Wisdom and Charisma modifiers, plus twice the caster's level. It also neutralizes poison and stun."
 "Revitalize / Improved / Master (LS)
 Revitalisation / améliorée / de maître",Medium Armor,35 / 50 / 65,"R1: revives the nearest ally with 5% of their max VP (Lvl 9)
 R2: revives all fallen allies, 5% (Lvl 15)
 R3: revives all fallen allies, 10% (Lvl 21)","10% rank 1 — the nearest party member
 20% rank 2 — the two nearest party members
-30% rank 3 — the entire party",Power selection,,"Max Armor: Medium Armor
-Force Point Cost: 35 / 50 / 65
+30% rank 3 — the entire party",Power selection,,"Light Side Power | Cost: 35 FP
+Max armor: Medium Armor
 
-A wave of radiant energy calls fallen companions back to the fight and restores a share of their vitality.
+This power allows the Jedi to rekindle the life force of an organic ally. It revives the nearest fallen ally with 10% of their maximum vitality.
+---
+Light Side Power | Cost: 50 FP
+Max armor: Medium Armor
 
-R1: 10% — the nearest party member R2: 20% — the two nearest party members R3: 30% — the entire party"
+This power allows the Jedi to rekindle the life force of fallen companions (excluding droids). It revives the two nearest fallen allies with 20% of their maximum vitality.
+---
+Light Side Power | Cost: 65 FP
+Max armor: Medium Armor
+
+This power allows the Jedi to rekindle the life force of fallen companions (excluding droids). It revives all fallen allies with 30% of their maximum vitality."
 "Stun / Stasis / Stasis Field (LS)
 Étourdissement / Stase / Champ de stase",Heavy Armor (R1) / Medium Armor (R2) / Robes only (R3) — fallback + FP refund,15 / 30 / 50,"R1: 1 target stunned 9 s (successful Fortitude save: slowed), DC 5 + Lvl + WIS + CHA
 R2: 1 target in stasis 12 s (Fortitude: slowed) (Lvl 9)
-R3: all enemies within 10 m of the target, 12 s (Lvl 15)",R3 (10 m radius): max duration raised to 36 s (6 rounds) with a Fortitude save each round at a decaying DC (-3 to the DC/round) to break free (if the initial save succeeds: slowed 12 s),Power selection,,"- Stun (15 FP): all armor
-- Stasis (30 FP): up to Medium Armor
-- Stasis Field (50 FP): Robes only
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: all enemies within 10 m of the target, 12 s (Lvl 15)",R3 (10 m radius): max duration raised to 36 s (6 rounds) with a Fortitude save each round at a decaying DC (-3 to the DC/round) to break free (if the initial save succeeds: slowed 12 s),Power selection,,"Light Side Power | Cost: 15 FP
+Max armor: All armor
 
-The Jedi freezes their opponents' nervous systems in a stasis field that impedes all movement.
+This power allows the Jedi to strike an opponent's mind and stun them for 9 seconds. A successful Fortitude save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers means the target is slowed instead of stunned. This power does not affect droids.
+---
+Light Side Power | Cost: 30 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Stun instead and refunds 15 FP.
 
-Effects: R3 (10 m radius): max duration raised to 36 s (6 rounds) with a Fortitude save each round at a decaying DC (-3 to the DC/round) to break free (if the initial save succeeds: slowed 12 s)"
+The targeted opponent is placed into stasis, unable to move or act for 12 seconds. A successful Fortitude save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers means the target is slowed instead of stunned. This power does not affect droids.
+---
+Light Side Power | Cost: 50 FP
+Max armor: Robes only
+Armor fallback: in Light or Medium Armor, casts Stasis (refunds 20 FP); in Heavy Armor, casts Stun (refunds 35 FP).
+
+This power dulls the senses of all hostile creatures within 10 meters of the target, plunging them into catatonia for up to 36 seconds (6 rounds). Victims attempt a new Fortitude save each round at a decaying DC (-3 per round) to break free. If they succeed on the initial save (DC 5 + level + Wisdom and Charisma modifiers), they are slowed for 12 seconds instead of frozen. This power does not affect droids."
 "Stun Droid / Disable Droid / Destroy Droid (LS)
 Étourdissement / Désactivation / Destruction de droïde",Heavy Armor (R1) / Medium Armor (R2–R3) — fallback + FP refund,10 / 20 / 35,"R1: 1 droid immobilized 12 s, damage = Level (Fortitude: negates and half damage)
 R2: all droids within 5 m of the target, 12 s, damage = Level (Lvl 6)
-R3: all droids within 6 m, 1-6 damage/Level, 12 s, Fort half (Lvl 12)",,Power selection,,"- Stun Droid (10 FP): all armor
-- Disable Droid (20 FP): up to Medium Armor
-- Destroy Droid (35 FP): up to Medium Armor
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: all droids within 6 m, 1-6 damage/Level, 12 s, Fort half (Lvl 12)",,Power selection,,"Light Side Power | Cost: 10 FP
+Max armor: All armor
 
-A pulse of the Force disrupts internal circuits and overloads the processors of droid units.
+This power triggers an energy surge in a droid's processor, immobilizing it for 12 seconds while dealing damage equal to the caster's level. A successful Fortitude save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers negates the stun and halves the damage.
+---
+Light Side Power | Cost: 20 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Stun Droid instead and refunds 10 FP.
 
-Effects: R1: 1 droid immobilized 12 s, damage = Level (Fortitude: negates and 1/2 damage) ; R2: all droids within 5 m, 12 s, damage = Level (Lvl 6) ; R3: all droids within 6 m, 1d6 damage/Level, 12 s, Fortitude 1/2 (Lvl 12)"
+This power temporarily shuts down all droids within 5 meters of the target, dealing damage equal to the Jedi's level and disabling them for 12 seconds. Droids that succeed on a Fortitude save (DC 5 + level + Wisdom and Charisma modifiers) are not stunned and take half damage.
+---
+Light Side Power | Cost: 35 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Stun Droid instead and refunds 25 FP.
+
+This power affects all droids within 6 meters of the target, dealing 1d6 damage per Jedi level and disabling them for 12 seconds. Damage is halved on a successful Fortitude save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers."
 "Battle Precognition (LS)
-Prémonition du combat",Heavy Armor,0,Unique: adds the Wisdom modifier to Defense (passive),Replaced by +10% melee dodge (Echani reward),Quest,,"Max Armor: Heavy Armor
-Force Point Cost: 0
+Prémonition du combat",Heavy Armor,0,Unique: adds the Wisdom modifier to Defense (passive),Replaced by +10% melee dodge (Echani reward),Quest,,"Light Side Power | Passive (0 FP)
+Max armor: All armor
 
-An intuitive perception of enemy intentions guides the Jedi's guard in the thick of melee.
-
-Replaced by +10% melee dodge (Echani reward)"
+An intuitive perception of enemy intentions guides the Jedi's guard in the thick of melee, granting +10% melee evasion."
 "Force Enlightenment (LS)
-Grâce du côté Lumineux",Medium Armor,50,"Unique: simultaneously activates Speed, Force Armor and Force Valor at the highest rank known, at reduced cost","Instant cast (cost 50 FP) ; casts the 3 buffs at the highest rank known (+1 armor tier at ultimate), with Speed capped at +1 attack/round when wearing armor (+2 attacks/round in Robes only)",Quest / max Light Side,,"Max Armor: Medium Armor
-Force Point Cost: 50
+Grâce du côté Lumineux",Medium Armor,50,"Unique: simultaneously activates Speed, Force Armor and Force Valor at the highest rank known, at reduced cost","Instant cast (cost 50 FP) ; casts the 3 buffs at the highest rank known (+1 armor tier at ultimate), with Speed capped at +1 attack/round when wearing armor (+2 attacks/round in Robes only)",Quest / max Light Side,,"Light Side Power | Cost: 50 FP
+Max armor: Medium Armor
 
-In a moment of absolute lucidity at the heart of the Force, the Exile awakens his highest Light Side protections all at once.
-
-Instant cast (cost 50 FP) ; casts the 3 buffs at the highest rank known, with Speed capped at +1 attack/round when wearing armor (+2 attacks/round in Robes only)"
+This instant-cast power channels the Light Side of the Force to simultaneously activate Speed, Force Armor, and Force Valor at the highest rank known. While wearing armor, the Speed bonus is capped at +1 attack per round (+2 attacks per round in robes only)."
 "Inspire Followers I-VI (LS)
 Inspiration des disciples I-VI",Heavy Armor,25 / 35 / 45,"R1: +1 Attack, Damage and Will (party, 45 s, excluding droids)
 R2: +2 (Jedi Master lvl 5)
 R3: +3 (lvl 9)
 R4: +4 (lvl 13)
 R5: +5 (lvl 17)
-R6: +6 (lvl 21)","Reworked into ""Echo of Bonds I–III"" (prestige levels 1/5/9): R1 (30 s) shares the Jedi Master's personal buffs with the nearest ally ; R2 (45 s) with the entire party ; R3 (60 s) personal buffs + healing (powers/medpacs/regen) shared with the entire party (no armor restriction on allies, like Kreia)",Prestige Jedi Master,,"Max Armor: Heavy Armor
-Force Point Cost: 25 / 35 / 45
+R6: +6 (lvl 21)","Reworked into ""Echo of Bonds I–III"" (prestige levels 1/5/9): R1 (30 s) shares the Jedi Master's personal buffs with the nearest ally ; R2 (45 s) with the entire party ; R3 (60 s) personal buffs + healing (powers/medpacs/regen) shared with the entire party (no armor restriction on allies, like Kreia)",Prestige Jedi Master,,"Light Side Power (Prestige: Jedi Master) | Cost: 25 FP
+Max armor: All armor
 
-The void the Exile carries acts on the Force like a silent gravity: all who walk in his wake end up bound to him, captives of his echo. Where a predator would use it to drain them of their essence, the Exile reverses the polarity of those Bonds and turns his absence into a resonating chamber. Every protection, every discipline, even the healing of his own flesh echoes in those attached to him — not through the ordinary currents of the Force, but through the Bond itself, overcoming any armor restriction. Never once commanding, his mere existence becomes the measure of those who follow him.
+The void the Exile carries acts on the Force like a silent gravity: by reversing the polarity of their Bonds, they turn their absence into a resonating chamber. For 30 seconds, all personal buffs active on the Jedi Master echo onto the nearest ally, ignoring ally armor restrictions.
+---
+Light Side Power (Prestige: Jedi Master) | Cost: 35 FP
+Max armor: All armor
 
-Effects: R1 (30 s) shares your personal buffs with the nearest ally ; R2 (45 s) with the entire party ; R3 (60 s) shares your personal buffs and your healing (powers, medpacs, regeneration) with the entire party, no armor restriction on your allies."
+The echo of the Exile's Bonds now extends to all who walk in their wake. For 45 seconds, all personal buffs active on the Jedi Master echo onto the entire party, overcoming any armor restriction.
+---
+Light Side Power (Prestige: Jedi Master) | Cost: 45 FP
+Max armor: All armor
+
+Never once commanding, the Exile's mere existence becomes the measure of those who follow them. For 60 seconds, all personal buffs as well as healing (powers, medpacs, regeneration) echo fully onto the entire party, with no armor restriction on allies."
 "Affect Mind / Domination (neutre)
 Influence / Domination",Heavy Armor,0,"R1: extra persuasion options in dialogue (excluding droids)
-R2: Domination: strengthened version, resistance rare (Lvl 6)",,Dialogue,,"Max Armor: Heavy Armor
-Force Point Cost: 0
+R2: Domination: strengthened version, resistance rare (Lvl 6)",,Dialogue,,"Universal Power | Cost: 0 FP
+Max armor: All armor
 
-A subtle inflection of the Force steers the thoughts of weak minds during exchanges.
+Affect Mind uses the Force to subtly steer others, opening new options during conversations. Success is not guaranteed if the target has enough willpower to resist. This power does not affect droids.
+---
+Universal Power | Cost: 0 FP
+Max armor: All armor
 
-R1: extra persuasion options in dialogue (excluding droids) R2: Domination: strengthened version, resistance rare (Lvl 6)"
+Dominate Mind is a stronger version of Affect Mind that opens new dialogue options. Few can resist such mental pressure. This power does not affect droids."
 "Battle Meditation / Improved / Master (neutre)
 Méditation de combat / améliorée / de maître",Medium Armor,25 / 35 / 50,"R1: party +2 Attack, Damage and Will + accelerated VP regen, 20 s (Lvl 6)
 R2: + enemies within 10 m: penalty (Will negates) (Lvl 12)
-R3: party +4; enemies within 15 m (Lvl 18)","R1: party +CHA mod (Atk, Dmg, Will + VP regen, uncapped) ; R2: adds a -CHA mod penalty to enemies within 10 m (Will negates) ; R3: +2 to both the bonus and the penalty, 15 m range (Will negates)",Power selection,,"Max Armor: Medium Armor
-Force Point Cost: 25 / 35 / 50
+R3: party +4; enemies within 15 m (Lvl 18)","R1: party +CHA mod (Atk, Dmg, Will + VP regen, uncapped) ; R2: adds a -CHA mod penalty to enemies within 10 m (Will negates) ; R3: +2 to both the bonus and the penalty, 15 m range (Will negates)",Power selection,,"Universal Power | Cost: 25 FP
+Max armor: Medium Armor
 
-A rare art of mental coordination that galvanizes allies' precision and morale while undermining the enemy's.
+This power grants all party members (excluding droids) a bonus equal to the caster's Charisma modifier to attack rolls, damage rolls, and Will saves, while accelerating their vitality regeneration. The effect lasts 20 seconds.
+---
+Universal Power | Cost: 35 FP
+Max armor: Medium Armor
 
-R1: party +CHA mod (Atk, Dmg, Will + VP regen, uncapped) ; R2: adds a -CHA mod penalty to enemies within 10 m (Will negates) ; R3: +2 to both the bonus and the penalty, 15 m range (Will negates)"
+This power grants the entire party (excluding droids) a bonus equal to the caster's Charisma modifier to attack rolls, damage rolls, and Will saves, along with accelerated vitality regeneration. In addition, all enemies within 10 meters who fail a Will save suffer a penalty equal to the caster's Charisma modifier to those same rolls. The effect lasts 20 seconds.
+---
+Universal Power | Cost: 50 FP
+Max armor: Medium Armor
+
+This power grants the entire party (excluding droids) a bonus equal to the caster's Charisma modifier + 2 to attack rolls, damage rolls, and Will saves, along with accelerated vitality regeneration. In addition, all enemies within 15 meters who fail a Will save suffer an equal penalty (-Charisma modifier - 2) to those same rolls. The effect lasts 20 seconds."
 "Burst of Speed / Knight Speed / Master Speed (neutre)
 Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Light Armor (R1–R2) / Robes only (R3) — fallback R3→R2 + FP refund,15 / 30 / 45,"R1: movement speed ×2, +2 Defense, 36 s
 R2: +4 Defense and +1 attack/round (Lvl 9)
-R3: +4 Defense and +2 attacks/round (Lvl 15)",R1–R2 allowed up to Light Armor (+1 attack/round) ; R3 Robes only (+2 attacks/round),Power selection,,"- Burst of Speed (15 FP): up to Light Armor
-- Knight Speed (30 FP): up to Light Armor
-- Master Speed (45 FP): Robes only
-(Armor too heavy: in Light Armor, Master Speed automatically casts Knight Speed and refunds excess FP.)
+R3: +4 Defense and +2 attacks/round (Lvl 15)",R1–R2 allowed up to Light Armor (+1 attack/round) ; R3 Robes only (+2 attacks/round),Power selection,,"Universal Power | Cost: 15 FP
+Max armor: Light Armor
 
-The Force accelerates the Jedi's reflexes and speed far beyond normal biological limits.
+This power allows the character to move at extreme speed. For 36 seconds, movement speed is doubled and the character gains a +2 bonus to Defense.
+---
+Universal Power | Cost: 30 FP
+Max armor: Light Armor
 
-Effects: R1: speed x2, +2 Defense, 36 s ; R2: +4 Defense and +1 attack/round (Lvl 9) ; R3: +4 Defense and +2 attacks/round (Lvl 15)"
+This power allows the character to move at extreme speed. For 36 seconds, movement speed is doubled and the character gains a +4 bonus to Defense, plus one extra attack per round.
+---
+Universal Power | Cost: 45 FP
+Max armor: Robes only
+Armor fallback: in Light Armor, casts Knight Speed instead and refunds 15 FP.
+
+This power pushes the Jedi's speed so far that, for 36 seconds, movement speed is doubled and the character gains a +4 bonus to Defense, plus two extra attacks per round."
 "Energy Resistance / Improved / Master (neutre)
 Résistance à l'énergie / améliorée / de maître",Medium Armor,15 / 25 / 35,"R1: DR 6 (energy, sonic, fire, cold, electrical), 120 s
 R2: DR 12 (Lvl 9)
-R3: DR 20, entire party (Lvl 17)","DR 2 / 4 / 6 (self only, 60 s ; no more party effect or Poison immunity)",Power selection,,"Max Armor: Medium Armor
-Force Point Cost: 15 / 25 / 35
+R3: DR 20, entire party (Lvl 17)","DR 2 / 4 / 6 (self only, 60 s ; no more party effect or Poison immunity)",Power selection,,"Universal Power | Cost: 15 FP
+Max armor: Medium Armor
 
-An energy veil dissipates heat, cold, blaster discharges, and sonic waves.
+This power weaves a veil of the Force around the Jedi that absorbs the first 2 points of damage dealt by energy, sonic, fire, cold, or electrical attacks. Any remaining damage affects the character normally. The effect lasts 60 seconds (self only).
+---
+Universal Power | Cost: 25 FP
+Max armor: Medium Armor
 
-DR 2 / 4 / 6 (self only, 60 s ; no more party effect or Poison immunity)"
+This power weaves a veil of the Force around the Jedi that absorbs the first 4 points of damage dealt by energy, sonic, fire, cold, or electrical attacks. Any remaining damage affects the character normally. The effect lasts 60 seconds (self only).
+---
+Universal Power | Cost: 35 FP
+Max armor: Medium Armor
+
+This power weaves a veil of the Force around the Jedi that absorbs the first 6 points of damage dealt by energy, sonic, fire, cold, or electrical attacks. Any remaining damage affects the character normally. The effect lasts 60 seconds (self only)."
 "Force Body / Improved / Master (neutre)
 Corps de Force / amélioré / de maître",Heavy Armor,0,"R1: costs paid 50% FP / 50% VP, 30 s
 R2: 40% / 40% (Lvl 9)
-R3: 30% / 30% (Lvl 15)",Costs paid 50/40/30% VP + +2 / +4 / +6 to the DC of powers usable in armor,Power selection,,"Max Armor: Heavy Armor
-Force Point Cost: 0
+R3: 30% / 30% (Lvl 15)",Costs paid 50/40/30% VP + +2 / +4 / +6 to the DC of powers usable in armor,Power selection,,"Universal Power | Cost: 0 FP
+Max armor: All armor
 
-The practitioner draws directly on their own vitality to fuel their powers and heighten their grip.
+This power allows the character to draw on their own health to fuel other Force powers: powers cost 50% in Force points and 50% in vitality points. In addition, the DC of armor-compatible powers increases by +2. The effect lasts 30 seconds.
+---
+Universal Power | Cost: 0 FP
+Max armor: All armor
 
-Costs paid 50/40/30% VP + +2 / +4 / +6 to the DC of powers usable in armor"
+This power allows the character to draw on their own health to fuel other Force powers: powers cost 40% in Force points and 40% in vitality points. In addition, the DC of armor-compatible powers increases by +4. The effect lasts 30 seconds.
+---
+Universal Power | Cost: 0 FP
+Max armor: All armor
+
+This power allows the character to draw on their own health to fuel other Force powers: powers cost 30% in Force points and 30% in vitality points. In addition, the DC of armor-compatible powers increases by +6. The effect lasts 30 seconds."
 "Force Deflection / Force Redirection (neutre)
 Parade grâce à la Force / Renvoi grâce à la Force",Heavy Armor,0,"R1: deflects blaster bolts without a lightsaber (permanent) (Lvl 6)
-R2: deflects and redirects bolts, +3 to deflection rolls (Lvl 12)",Parries/redirects without a lightsaber + +2 / +4 Defense vs ranged attacks,Power selection,,"Max Armor: Heavy Armor
-Force Point Cost: 0
+R2: deflects and redirects bolts, +3 to deflection rolls (Lvl 12)",Parries/redirects without a lightsaber + +2 / +4 Defense vs ranged attacks,Power selection,,"Universal Power | Passive (0 FP)
+Max armor: All armor
 
-The Force allows blaster bolts to be deflected bare-handed and enemy projectiles to be turned aside.
+This power permanently allows the Jedi to deflect blaster bolts without a lightsaber (without redirecting them) and grants a +2 bonus to Defense against ranged attacks.
+---
+Universal Power | Passive (0 FP)
+Max armor: All armor
 
-Parries/redirects without a lightsaber + +2 / +4 Defense vs ranged attacks"
+This power permanently allows the Jedi to deflect and redirect blaster bolts without a lightsaber (+3 to deflection rolls) and grants a +4 bonus to Defense against ranged attacks."
 "Force Push / Force Whirlwind / Force Wave (neutre)
 Poussée de Force / Tourbillon de Force / Vague de Force",Heavy Armor (R1) / Medium Armor (R2–R3) — fallback + FP refund,15 / 25 / 40,"R1: 1 target pushed back 5 m, knocked down, stunned 3 s, damage = Level (Reflex: no stun, half damage)
 R2: 1 target immobilized 12 s, damage 1/3 Level per 2 s (Reflex negates everything) (Lvl 9)
-R3: 15 m radius: enemies pushed back 5 m, knocked down, stunned 12 s, damage 1.5 × Level (Reflex: half and no stun) (Lvl 15)","R2 (Whirlwind, 1 target): a successful Reflex save still deals half immediate damage (1 × Lvl) instead of negating everything ; R3 (Force Wave) transformed into a 6 m radius AoE Whirlwind, 12 s duration, 1/3 Lvl every 2 s (total 2 × Lvl ; successful Reflex save: half immediate damage and not lifted)",Power selection,,"- Force Push (15 FP): all armor
-- Force Whirlwind (25 FP): up to Medium Armor
-- Force Wave (40 FP): up to Medium Armor
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: 15 m radius: enemies pushed back 5 m, knocked down, stunned 12 s, damage 1.5 × Level (Reflex: half and no stun) (Lvl 15)","R2 (Whirlwind, 1 target): a successful Reflex save still deals half immediate damage (1 × Lvl) instead of negating everything ; R3 (Force Wave) transformed into a 6 m radius AoE Whirlwind, 12 s duration, 1/3 Lvl every 2 s (total 2 × Lvl ; successful Reflex save: half immediate damage and not lifted)",Power selection,,"Universal Power | Cost: 15 FP
+Max armor: All armor
 
-A telekinetic wave hurls opponents away or lifts them into an uncontrollable whirlwind.
+A targeted opponent is hurled back 5 meters, knocked down, and stunned for 3 seconds, taking damage equal to the caster's level. A successful Reflex save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers negates the stun and halves the damage.
+---
+Universal Power | Cost: 25 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Force Push instead and refunds 10 FP.
 
-Effects: R2 (Whirlwind, 1 target): successful Reflex save deals 1/2 immediate damage (1 x Lvl) instead of negating everything ; R3 (Force Wave): 6 m radius AoE Whirlwind, 12 s, 1/3 Lvl every 2 s (total 2 x Lvl ; successful Reflex save: 1/2 immediate damage and not lifted)"
+This power lifts the target into a telekinetic whirlwind that prevents action for 12 seconds while dealing one-third of the Jedi's level in damage every 2 seconds. A successful Reflex save (DC 5 + level + Wisdom and Charisma modifiers) avoids immobilization but still deals immediate damage equal to the Jedi's level.
+---
+Universal Power | Cost: 40 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Force Push instead and refunds 25 FP.
+
+This power unleashes an area telekinetic whirlwind across a 6-meter radius around the target. All enemies caught in the storm are lifted for 12 seconds and take one-third of the Jedi's level in damage every 2 seconds (2x level total). A successful Reflex save avoids being lifted and halves the damage as an immediate hit."
 "Force Resistance / Force Immunity (neutre)
 Résistance à la Force / Immunité contre la Force",Heavy Armor,20 / 35,"R1: the attacker rolls 1d20 + their Level vs DC 10 + defender Level, otherwise no effect, 60 s (Lvl 9)
-R2: Immunity: DC 15 + Level (Lvl 15)",,Power selection,,"Max Armor: Heavy Armor
-Force Point Cost: 20 / 35
+R2: Immunity: DC 15 + Level (Lvl 15)",,Power selection,,"Universal Power | Cost: 20 FP
+Max armor: All armor
 
-A mental and spiritual rampart raises a barrier against hostile Force powers.
+This power grants protection against hostile Force powers. The attacker must succeed on a roll of 1d20 + their level against a DC of 10 + defender's level, or their power has no effect. The effect lasts 60 seconds.
+---
+Universal Power | Cost: 35 FP
+Max armor: All armor
 
-R1: the attacker rolls 1d20 + their Level vs DC 10 + defender Level, otherwise no effect, 60 s (Lvl 9) R2: Immunity: DC 15 + Level (Lvl 15)"
+This power grants strong protection against hostile Force powers. The attacker must succeed on a roll of 1d20 + their level against a DC of 15 + defender's level, or their power has no effect. The effect lasts 60 seconds."
 "Force Suppression / Force Breach (neutre)
 Suppression de Force / Destruction de Force",Light Armor,20 / 35,"R1: dispels rank I-III effects on the target (Aura, Valor, Speed, Resistance…) (Lvl 9)
-R2: Force Breach: dispels all supportive effects (Lvl 15)",,Power selection,,"Max Armor: Light Armor
-Force Point Cost: 20 / 35
+R2: Force Breach: dispels all supportive effects (Lvl 15)",,Power selection,,"Universal Power | Cost: 20 FP
+Max armor: Light Armor
 
-A breaking gust dispels the Force protections and alterations active on the target.
+This power cancels Force support effects (tiers I to III) active on the target, such as Force Aura, Force Valor, Burst of Speed, Energy Resistance, Force Resistance, Battle Meditation, Force Barrier, or Force Body. The target may still reactivate them if they have the required Force points.
+---
+Universal Power | Cost: 35 FP
+Max armor: Light Armor
 
-R1: dispels rank I-III effects on the target (Aura, Valor, Speed, Resistance…) (Lvl 9) R2: Force Breach: dispels all supportive effects (Lvl 15)"
+This power dispels all Force support effects active on the target, regardless of tier or origin. The target may still reactivate them if they have the required Force points."
 "Mind Trick / Confusion (neutre)
 Subterfuge / Confusion",Medium Armor,15 / 35,"R1: distracts a target 30 s (you pass unnoticed next to them)
-R2: Confusion: the target fights for you 30 s (Lvl 6, prestige class)",,Power selection (upgrade of Affect Mind),,"Max Armor: Medium Armor
-Force Point Cost: 15 / 35
+R2: Confusion: the target fights for you 30 s (Lvl 6, prestige class)",,Power selection (upgrade of Affect Mind),,"Universal Power | Cost: 15 FP
+Max armor: Medium Armor
 
-A mental fog blurs the opponent's perception until it turns them against their own allies.
+This power diverts the attention of an organic target so you can slip past unseen. If the target fails a Will save (DC 5 + Jedi's Wisdom and Charisma modifiers), they remain distracted for 30 seconds as long as the Jedi does not move too close or interact with them.
+---
+Universal Power | Cost: 35 FP
+Max armor: Medium Armor
 
-R1: distracts a target 30 s (you pass unnoticed next to them) R2: Confusion: the target fights for you 30 s (Lvl 6, prestige class)"
+A stronger version of Mind Trick, this power forces a sentient opponent to fight for you for 30 seconds if they fail a Will save (DC 5 + Jedi's Wisdom and Charisma modifiers). Only one enemy may be affected at a time; droids and beasts are immune."
 "Throw Lightsaber / Advanced (neutre)
 Lancer de sabre laser / amélioré",Heavy Armor,15 / 30,"R1: 1 target at 5 m+, automatic hit, 1-6 damage / 2 Levels (lightsaber required)
-R2: chains up to 3 targets (5 m apart) (Lvl 9)","R1: auto-hit, 1d4/Lvl + Knockdown 1 round (Fort negates) ; R2: chains up to 3 targets, 1d4/Lvl + ignores DR",Power selection,,"Max Armor: Heavy Armor
-Force Point Cost: 15 / 30
+R2: chains up to 3 targets (5 m apart) (Lvl 9)","R1: auto-hit, 1d4/Lvl + Knockdown 1 round (Fort negates) ; R2: chains up to 3 targets, 1d4/Lvl + ignores DR",Power selection,,"Universal Power | Cost: 15 FP
+Max armor: All armor (requires a lightsaber)
 
-Guided by the Force, the lightsaber traces a deadly arc at range before returning to its wielder's hand.
+This power lets the Jedi attack an opponent more than 5 meters away by throwing their lightsaber. The attack hits automatically, deals 1d4 damage per caster level, and knocks the target down for 1 round (Fortitude negates). The lightsaber automatically returns to the Jedi's hand.
+---
+Universal Power | Cost: 30 FP
+Max armor: All armor (requires a lightsaber)
 
-R1: auto-hit, 1d4/Lvl + Knockdown 1 round (Fort negates) ; R2: chains up to 3 targets, 1d4/Lvl + ignores DR"
+This power lets the Jedi strike up to three opponents in a chain (first target more than 5 meters away, each next target within 5 meters of the previous). The attack hits automatically, deals 1d4 damage per caster level, and ignores Damage Reduction. The lightsaber automatically returns to the Jedi's hand."
 "Beast Trick / Beast Confusion (neutre)
 Subterfuge contre les bêtes / Confusion des bêtes",Heavy Armor,10 / 20,"R1: distracts a ferocious beast 30 s
-R2: the beast fights for you 30 s (prestige class)",,Quest / Dialogue (Kreia on Dxun),,"Max Armor: Heavy Armor
-Force Point Cost: 10 / 20
+R2: the beast fights for you 30 s (prestige class)",,Quest / Dialogue (Kreia on Dxun),,"Universal Power | Cost: 10 FP
+Max armor: All armor
 
-The Jedi soothes or diverts the primal instinct of wild creatures.
+This power diverts the attention of a hostile beast, allowing you to slip past unseen. The creature is distracted for 30 seconds if it fails a Will save (DC 5 + Wisdom and Charisma modifiers), as long as you do not get too close.
+---
+Universal Power | Cost: 20 FP
+Max armor: All armor
 
-R1: distracts a ferocious beast 30 s R2: the beast fights for you 30 s (prestige class)"
+A stronger version of Beast Trick, this power forces a hostile beast or animal to fight for you for 30 seconds if it fails a Will save (DC 5 + Wisdom and Charisma modifiers). Only one creature may be affected at a time; sentient beings and droids are immune."
 "Breath Control (neutre)
-Contrôle de la respiration",Heavy Armor,15,"Unique: immunity to Poison and toxic gases, 240 s",Passive: +4 to saving throws vs Poison (permanent) ; Active (15 FP): immunity to Poison and toxic gases for 240 s,Quest / Dialogue (Kreia before the Jekk'Jekk Tarr on Nar Shaddaa),,"Max Armor: Heavy Armor
-Force Point Cost: 15
+Contrôle de la respiration",Heavy Armor,15,"Unique: immunity to Poison and toxic gases, 240 s",Passive: +4 to saving throws vs Poison (permanent) ; Active (15 FP): immunity to Poison and toxic gases for 240 s,Quest / Dialogue (Kreia before the Jekk'Jekk Tarr on Nar Shaddaa),,"Universal Power | Cost: 15 FP (plus permanent passive effect)
+Max armor: All armor
 
-Complete metabolic mastery neutralizes toxins and harmful gases within the body.
-
-Passive: +4 to saving throws vs Poison (permanent) ; Active (15 FP): immunity to Poison and toxic gases for 240 s"
+By slowing their metabolism, the Jedi permanently gains a passive +4 bonus to saving throws against poison. When activated for 15 FP, this power also grants complete immunity to poison and toxic gases for 240 seconds."
 "Force Camouflage / Improved / Master (neutre)
 Camouflage par la Force / Science / Maîtrise du camouflage",Medium Armor,0,"R1: Stealth without a stealth generator (permanent)
 R2: +4 Stealth (Lvl 7)
 R3: +8 Stealth (Lvl 13)","Renamed ""Force Wraith I–III"" (Sith Assassin exclusive, prestige levels 1/5/9):
 R1: +4 Stealth + belt-free stealth + auto Stealth Run
 R2: +8 Stealth + ambush (from stealth) deals +2d6 damage and Stuns 1 round (Fort negates, DC 10 + Lvl + Attr)
-R3: +12 Stealth + each kill grants: next attack = confirmed critical (if delivered within 2 rounds / 12 s) and +25% dodge for 2 rounds (non-stacking, resettable)",Prestige Sith Assassin,,"Max Armor: Medium Armor
-Force Point Cost: 0
+R3: +12 Stealth + each kill grants: next attack = confirmed critical (if delivered within 2 rounds / 12 s) and +25% dodge for 2 rounds (non-stacking, resettable)",Prestige Sith Assassin,,"Universal Power (Prestige: Sith Assassin) | Passive (0 FP)
+Max armor: Medium Armor
 
-By its very nature as an open wound in the Force, the Exile is a blind spot in the weave that binds every living thing. Letting that void slip between himself and the world, he becomes a wraith in the eyes of Jedi and common mortals alike: no instinct heralds him, no generator is needed to erase his passing. Striking from that absence brutally stuns his prey; and each life he snuffs out deepens the echo of his void a little further, clouding his enemies' perception while his blade unerringly finds the next opening.
+By their very nature as an open wound in the Force, the Exile is a blind spot in the weave that binds every living thing: no generator is needed to erase their passing. Grants +4 Stealth, belt-free stealth, and automatic access to Stealth Run.
+---
+Dark Side Power (Prestige: Sith Assassin) | Passive (0 FP)
+Max armor: Medium Armor
 
-Effects (Passive): R1: +4 Stealth, belt-free stealth and automatic Stealth Run. R2: +8 Stealth, any ambush from stealth deals +2d6 damage and Stuns for 1 round (Fort negates, DC 10 + Lvl + Attr). R3: +12 Stealth, each kill makes your next attack a confirmed critical (within 2 rounds / 12 s) and grants +25% dodge for 2 rounds (non-stacking, resettable)."
+Striking from the absence the Exile carries brutally stuns their prey before it even registers the danger. Grants +8 Stealth (belt-free stealth and Stealth Run); any ambush out of stealth deals +2d6 bonus damage and stuns the target for 1 round (Fortitude negates, DC 10 + level + attribute).
+---
+Dark Side Power (Prestige: Sith Assassin) | Passive (0 FP)
+Max armor: Medium Armor
+
+Each life the Exile snuffs out deepens the echo of their void, clouding enemies' perception while their blade unerringly finds the next opening. Grants +12 Stealth (with all previous tier effects); every kill makes your next attack a confirmed critical hit (within 2 rounds / 12 s) and grants +25% evasion for 2 rounds."
 "Force Sight (neutre)
-Vision de Force",Heavy Armor,10,"Unique: sees through some obstacles, detects beings and camouflage (permanent)",,Quest / Dialogue (Visas Marr with high influence),,"Max Armor: Heavy Armor
-Force Point Cost: 10
+Vision de Force",Heavy Armor,10,"Unique: sees through some obstacles, detects beings and camouflage (permanent)",,Quest / Dialogue (Visas Marr with high influence),,"Universal Power | Cost: 10 FP
+Max armor: All armor
 
-Sight through the Force reveals the alignment and presence of living beings beyond obstacles.
-
-Unique: sees through some obstacles, detects beings and camouflage (permanent)"
+This power allows the character to perceive the world through the Force: seeing through certain obstacles, detecting stealthed foes, and reading the alignment of living beings by their inner glow."
 "Precognition (neutre)
-Prémonition",Heavy Armor,0,"Unique: alerts the Jedi to imminent great danger (contextual, passive)",,Quest / Dialogue (main story with Kreia),,"Max Armor: Heavy Armor
-Force Point Cost: 0
+Prémonition",Heavy Armor,0,"Unique: alerts the Jedi to imminent great danger (contextual, passive)",,Quest / Dialogue (main story with Kreia),,"Universal Power | Passive (0 FP)
+Max armor: All armor
 
-Flashes of prescience warn the bearer of imminent dangers.
-
-Unique: alerts the Jedi to imminent great danger (contextual, passive)"
+This power alerts the Jedi whenever grave danger looms ahead. It awakens only at decisive moments."
 "Drain Force / Improved / Master (DS)
 Absorption de Force / améliorée / de maître",Heavy Armor,5 / 10 / 15,"R1: 1 target loses 10 FP, recovered by the Jedi (Will half)
 R2: 20 FP (Lvl 9)
-R3: 10 m radius: all enemies lose 30 FP (Lvl 15)",Drains 15 / 30 / 45 + Level FP and deals half as direct damage to Force users,Power selection,,"Max Armor: Heavy Armor
-Force Point Cost: 5 / 10 / 15
+R3: 10 m radius: all enemies lose 30 FP (Lvl 15)",Drains 15 / 30 / 45 + Level FP and deals half as direct damage to Force users,Power selection,,"Dark Side Power | Cost: 5 FP
+Max armor: All armor
 
-The Dark Side tears the spiritual energy from opponents to refill the caster's reserve.
+This power tears Force points from an enemy to replenish the caster's reserve. The target loses 15 + level Force points and takes half that amount as direct damage if they are a Force user (Will save halves, DC 5 + level + Wisdom and Charisma modifiers).
+---
+Dark Side Power | Cost: 10 FP
+Max armor: All armor
 
-Drains 15 / 30 / 45 + Level FP and deals half as direct damage to Force users"
+This power tears Force points from an enemy to replenish the caster's reserve. The target loses 30 + level Force points and takes half that amount as direct damage if they are a Force user (Will save halves, DC 5 + level + Wisdom and Charisma modifiers).
+---
+Dark Side Power | Cost: 15 FP
+Max armor: All armor
+
+This power tears Force points from all enemies within 10 meters of the target to replenish the caster's reserve. Each opponent loses 45 + level Force points and takes half that amount as direct damage if they are a Force user (Will save halves)."
 "Drain Life / Death Field / Death Feast (DS)
 Absorption de vie / Champ de mort / Festin de mort",Robes only,20 / 40 / 55,"R1: 1 target: 1-4 VP / Level drained and heals the Jedi (Fort half) (Lvl 9)
-R2: Death Field: 10 m radius (Lvl 18)","R1 (Lvl 9, 1 target) & R2 (Lvl 15, 10 m radius): 1d3/Lvl uncapped, 100% of damage heals you (Fort half) ; R3 ""Death Feast"" (Lvl 18, 10 m radius): 1d3/Lvl, 100% of damage heals you + surplus beyond max VP converted into Temporary VP (EffectTemporaryHitpoints) for 24 s (non-stacking, refreshed on each cast ; Fort half)",Power selection,,"Max Armor: Robes only
-Force Point Cost: 20 / 40 / 55
+R2: Death Field: 10 m radius (Lvl 18)","R1 (Lvl 9, 1 target) & R2 (Lvl 15, 10 m radius): 1d3/Lvl uncapped, 100% of damage heals you (Fort half) ; R3 ""Death Feast"" (Lvl 18, 10 m radius): 1d3/Lvl, 100% of damage heals you + surplus beyond max VP converted into Temporary VP (EffectTemporaryHitpoints) for 24 s (non-stacking, refreshed on each cast ; Fort half)",Power selection,,"Dark Side Power | Cost: 20 FP
+Max armor: Robes only
 
-A dark siphon drains the life essence of living beings to heal the caster's wounds.
+This power lets the Jedi siphon vital energy from a single target to heal themselves. It deals 1d3 damage per level (uncapped) and restores 100% of damage dealt as vitality. The target can halve this total with a successful Fortitude save (DC 5 + level + Wisdom and Charisma modifiers). This power does not affect droids.
+---
+Dark Side Power | Cost: 40 FP
+Max armor: Robes only
 
-R1 (Lvl 9, 1 target) & R2 (Lvl 15, 10 m radius): 1d3/Lvl uncapped, 100% of damage heals you (Fort half) ; R3 ""Death Feast"" (Lvl 18, 10 m radius): 1d3/Lvl, 100% of damage heals you + surplus beyond max VP converted into Temporary VP for 24 s (non-stacking, refreshed on each cast ; Fort half)"
+Death Field affects all hostile creatures within 10 meters, draining 1d3 vitality per level (uncapped) to heal the caster for 100% of damage dealt (Fortitude save halves). This power does not affect droids.
+---
+Dark Side Power | Cost: 55 FP
+Max armor: Robes only
+
+Death Feast drains all hostile creatures within a 10-meter radius for 1d3 damage per level (uncapped, Fortitude save halves). The caster heals for 100% of damage dealt, and any excess above maximum VP is converted into temporary vitality points for 24 seconds (non-stacking, refreshed on recast). This power does not affect droids."
 "Fear / Horror / Insanity (DS)
 Terreur / Horreur / Insanité",Heavy Armor (R1) / Medium Armor (R2) / Light Armor (R3) — fallback + FP refund,15 / 25 / 45,"R1: 1 target flees for 6 s (Will negates)
 R2: enemies within 5 m of the target frozen in terror 12 s (Lvl 6)
-R3: enemies within 10 m frozen in terror 18 s (Lvl 12)","No more action loss: mental DoT + heavy Attack penalty — R1 (1 target) -4 Atk, R2 (5 m) -6 Atk, R3 (10 m) -8 Atk + Level mental damage/round for 24 s (4 rounds) on a failed Will save ; reduced to 6 s (1 round) on a successful Will save",Power selection,,"- Fear (15 FP): all armor
-- Horror (25 FP): up to Medium Armor
-- Insanity (45 FP): up to Light Armor
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: enemies within 10 m frozen in terror 18 s (Lvl 12)","No more action loss: mental DoT + heavy Attack penalty — R1 (1 target) -4 Atk, R2 (5 m) -6 Atk, R3 (10 m) -8 Atk + Level mental damage/round for 24 s (4 rounds) on a failed Will save ; reduced to 6 s (1 round) on a successful Will save",Power selection,,"Dark Side Power | Cost: 15 FP
+Max armor: All armor
 
-An icy terror seeps into the minds of opponents, gnawing at their psyche and unsettling their attacks.
+An icy terror gnaws at a single target's mind, inflicting a -4 penalty to Attack and mental damage equal to the caster's level each round for 24 seconds (4 rounds) on a failed Will save, or for 6 seconds (1 round) on a successful save. This power does not affect droids.
+---
+Dark Side Power | Cost: 25 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Fear instead and refunds 10 FP.
 
-Effects: no more action loss - mental damage over time (Level/round) and Attack penalty: R1 (1 target) -4 Atk, R2 (5 m) -6 Atk, R3 (10 m) -8 Atk for 24 s (4 rounds) on a failed Will save, or 6 s (1 round) on a successful Will save"
+This power spreads lingering horror across all enemies within 5 meters of the target, inflicting a -6 penalty to Attack and mental damage equal to the caster's level each round for 24 seconds (4 rounds) on a failed Will save, or 6 seconds (1 round) on a successful save. This power does not affect droids.
+---
+Dark Side Power | Cost: 45 FP
+Max armor: Light Armor
+Armor fallback: in Medium Armor, casts Horror (refunds 20 FP); in Heavy Armor, casts Fear (refunds 30 FP).
+
+This power drives all enemies within 10 meters of the target into madness, inflicting a -8 penalty to Attack and mental damage equal to the caster's level each round for 24 seconds (4 rounds) on a failed Will save, or 6 seconds (1 round) on a successful save. This power does not affect droids."
 "Force Scream / Improved / Master (DS)
 Cri de Force / amélioré / de maître",Medium Armor (R1) / Light Armor (R2–R3) — fallback + FP refund,15 / 25 / 40,"R1: 3d6 sonic damage + -2 attributes, 10 m cone, 30 s (Will: half and negates the penalty, DC 10 + Lvl + WIS + CHA)
 R2: 5d6 + -4 attributes (Lvl 9)
-R3: 7d6 + -6 attributes (Lvl 15)",R1: 1d3/Lvl (-2 attributes) ; R2: 1d4/Lvl (-4 attributes) ; R3: 1d4/Lvl uncapped (-6 attributes) ; Will: half damage and negates the penalty,Power selection,,"- Force Scream (15 FP): up to Medium Armor
-- Improved Force Scream (25 FP): up to Light Armor
-- Master Force Scream (40 FP): up to Light Armor
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: 7d6 + -6 attributes (Lvl 15)",R1: 1d3/Lvl (-2 attributes) ; R2: 1d4/Lvl (-4 attributes) ; R3: 1d4/Lvl uncapped (-6 attributes) ; Will: half damage and negates the penalty,Power selection,,"Dark Side Power | Cost: 15 FP
+Max armor: Medium Armor
 
-A scream charged with dark energy shakes the body and defenses of all nearby enemies.
+This power unleashes a sonic wave dealing 1d3 sonic damage per level to all enemies in a 10-meter cone in front of the caster, while reducing their attributes by 2 points for 30 seconds. A successful Will save (DC 10 + level + Wisdom and Charisma modifiers) halves the damage and negates the penalty.
+---
+Dark Side Power | Cost: 25 FP
+Max armor: Light Armor
+Armor fallback: in Medium Armor, casts Force Scream instead and refunds 10 FP.
 
-Effects: R1: 1d3/Lvl (-2 attributes) ; R2: 1d4/Lvl (-4 attributes) ; R3: 1d4/Lvl uncapped (-6 attributes) ; Will: 1/2 damage and negates the penalty"
+This power unleashes a sonic wave dealing 1d4 sonic damage per level to all enemies in a 10-meter cone in front of the caster, while reducing their attributes by 4 points for 30 seconds. A successful Will save (DC 10 + level + Wisdom and Charisma modifiers) halves the damage and negates the penalty.
+---
+Dark Side Power | Cost: 40 FP
+Max armor: Light Armor
+Armor fallback: in Medium Armor, casts Force Scream instead and refunds 25 FP.
+
+This power unleashes a devastating sonic wave dealing 1d4 sonic damage per level (uncapped) to all enemies in a 10-meter cone in front of the caster, while reducing their attributes by 6 points for 30 seconds. A successful Will save (DC 10 + level + Wisdom and Charisma modifiers) halves the damage and negates the penalty."
 "Shock / Force Lightning / Force Storm (DS)
 Choc / Foudre / Tempête de Force",Medium Armor (R1) / Light Armor (R2) / Robes only (R3) — fallback + FP refund,15 / 30 / 50,"R1: 1 target: 1-6 damage / Level (Will half)
 R2: Lightning: 16 m cone, 1-6/Level, max 10-60 (Lvl 9)
-R3: Storm: 10 m radius + drains 1-6 FP / Level (Lvl 18)","1d6/Lvl uncapped at R3 (R1 single target, R2 cone, R3 10 m radius) ; removed the enemy FP drain ; saving throw changed from Will to Reflex (half damage, Total Evasion applies)",Power selection,,"- Shock (15 FP): up to Medium Armor
-- Force Lightning (30 FP): up to Light Armor
-- Force Storm (50 FP): Robes only
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: Storm: 10 m radius + drains 1-6 FP / Level (Lvl 18)","1d6/Lvl uncapped at R3 (R1 single target, R2 cone, R3 10 m radius) ; removed the enemy FP drain ; saving throw changed from Will to Reflex (half damage, Total Evasion applies)",Power selection,,"Dark Side Power | Cost: 15 FP
+Max armor: Medium Armor
 
-Arcs of Dark Side lightning strike enemies down with ever-growing electrical violence.
+This power unleashes a violent surge of energy against a single target, dealing 1d6 electrical damage per Jedi level, halved by a successful Reflex save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers.
+---
+Dark Side Power | Cost: 30 FP
+Max armor: Light Armor
+Armor fallback: in Medium Armor, casts Shock instead and refunds 15 FP.
 
-Effects: 1d6/Lvl uncapped on Force Storm (Shock: 1 target, Force Lightning: cone, Force Storm: 10 m radius) ; no FP drain ; Reflex save (1/2 damage, Total Evasion applies)"
+This power unleashes violent energy against all enemies in a 16-meter cone in front of the Jedi. Victims take 1d6 electrical damage per Jedi level, halved by a successful Reflex save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers.
+---
+Dark Side Power | Cost: 50 FP
+Max armor: Robes only
+Armor fallback: in Light Armor, casts Force Lightning (refunds 20 FP); in Medium Armor, casts Shock (refunds 35 FP).
+
+This power unleashes a devastating wave of energy striking all hostile creatures within 10 meters of the target. Each victim takes 1d6 electrical damage per Jedi level (uncapped, with no Force point drain), halved by a successful Reflex save against a DC of 5 + Jedi level + Wisdom and Charisma modifiers."
 "Slow / Affliction / Plague (DS)
 Lenteur / Affliction / Peste",Heavy Armor (R1) / Medium Armor (R2–R3) — fallback + FP refund,15 / 25 / 35,"R1: 1 partial action/round, -2 Defense, Attack, Damage and Reflex, 30 s (Will negates)
 R2: Affliction: -7 attributes (1 pt/3 s, 21 s) + slow (Fortitude DC 20) (Lvl 6)
-R3: Plague: -12 all attributes (1 pt/s, 12 s) + slow, unsaveable DC 100 (Lvl 12)","Disease (max duration 42 s, ticks every 6 s, spreads 5 m when the host dies): slow (-50% movement) + ½ Lvl damage/tick + penalty to all 6 attributes ; Fortitude save each tick to end the disease — R1: -3 attributes (normal DC) ; R2: -6 attributes (DC +4) ; R3: -9 attributes (DC +8)",Power selection,,"- Slow (15 FP): all armor
-- Affliction (25 FP): up to Medium Armor
-- Plague (35 FP): up to Medium Armor
-(Armor too heavy: automatically casts the allowed rank and refunds excess FP.)
+R3: Plague: -12 all attributes (1 pt/s, 12 s) + slow, unsaveable DC 100 (Lvl 12)","Disease (max duration 42 s, ticks every 6 s, spreads 5 m when the host dies): slow (-50% movement) + ½ Lvl damage/tick + penalty to all 6 attributes ; Fortitude save each tick to end the disease — R1: -3 attributes (normal DC) ; R2: -6 attributes (DC +4) ; R3: -9 attributes (DC +8)",Power selection,,"Dark Side Power | Cost: 15 FP
+Max armor: All armor
 
-An insidious corruption progressively weakens the target's body and spreads to nearby enemies.
+This power infects the target with a contagious disease lasting up to 42 seconds that spreads to enemies within 5 meters if the host dies. The target is slowed (-50% movement), takes 1/2 level damage every 6 seconds, and loses 3 points to all 6 attributes. They attempt a Fortitude save every 6 seconds (normal DC) to cure it. This power does not affect droids.
+---
+Dark Side Power | Cost: 25 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Slow instead and refunds 10 FP.
 
-Effects: disease (max 42 s, ticks every 6 s, spreads 5 m when the host dies): slow (-50% movement), 1/2 Lvl damage/tick and penalty to all 6 attributes ; Fortitude save each tick to cure - R1: -3 attributes (normal DC), R2: -6 attributes (DC +4), R3: -9 attributes (DC +8)"
+Affliction infects the target with a virulent disease lasting up to 42 seconds that spreads to enemies within 5 meters if the host dies. The target is slowed (-50% movement), takes 1/2 level damage every 6 seconds, and loses 6 points to all 6 attributes. They attempt a Fortitude save every 6 seconds (DC +4) to cure it. This power does not affect droids.
+---
+Dark Side Power | Cost: 35 FP
+Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Slow instead and refunds 20 FP.
+
+Plague infects the target with a devastating disease lasting up to 42 seconds that spreads to enemies within 5 meters if the host dies. The target is slowed (-50% movement), takes 1/2 level damage every 6 seconds, and loses 9 points to all 6 attributes. They attempt a Fortitude save every 6 seconds (DC +8) to cure it. This power does not affect droids."
 "Wound / Choke / Kill (DS)
 Blessure / Etouffement / Mise à mort",Heavy Armor (R1–R2) / Robes only (R3) — fallback + FP refund,15 / 30 / 45,"R1: damage 2/3 Level per 2 s for 6 s (Fort negates)
 R2: Choke: target stunned 6 s + damage 2/3 Level per 2 s (Lvl 9)
-R3: Kill: target chokes 6 s and loses 50% of their max VP (Fortitude: damage reduced to Level, no choking) (Lvl 12)",Removed the 50% max VP loss ; R1: 1d4/Lvl (Fort half) ; R2: 1d6/Lvl + stun 6 s ; R3: 1d8/Lvl uncapped + stun 6 s (Fort half and negates stun),Power selection,,"- Wound (15 FP): all armor
-- Choke (30 FP): all armor
-- Kill (45 FP): Robes only
-(Armor too heavy: while wearing armor, Kill automatically casts Choke and refunds excess FP.)
+R3: Kill: target chokes 6 s and loses 50% of their max VP (Fortitude: damage reduced to Level, no choking) (Lvl 12)",Removed the 50% max VP loss ; R1: 1d4/Lvl (Fort half) ; R2: 1d6/Lvl + stun 6 s ; R3: 1d8/Lvl uncapped + stun 6 s (Fort half and negates stun),Power selection,,"Dark Side Power | Cost: 15 FP
+Max armor: All armor
 
-Dark telekinesis compresses the target's internal organs, inflicting paralyzing pain.
+This power triggers spasms in the victim's lungs, dealing 1d4 damage per Jedi level, halved on a successful Fortitude save (DC 5 + level + Wisdom and Charisma modifiers). This power does not affect droids.
+---
+Dark Side Power | Cost: 30 FP
+Max armor: All armor
 
-Effects: no more 50% max VP loss ; R1: 1d4/Lvl (Fort 1/2) ; R2: 1d6/Lvl + stun 6 s ; R3: 1d8/Lvl uncapped + stun 6 s (Fort 1/2 and negates stun)"
+This power cuts off the target's air, dealing 1d6 damage per Jedi level and stunning them for 6 seconds. A successful Fortitude save (DC 5 + level + Wisdom and Charisma modifiers) halves the damage and negates the stun. This power does not affect droids.
+---
+Dark Side Power | Cost: 45 FP
+Max armor: Robes only
+Armor fallback: in any armor, casts Choke instead and refunds 15 FP.
+
+This power lets the Jedi crush an enemy's vital organs through sheer force of will. The target chokes for 6 seconds and takes 1d8 damage per level (uncapped). A successful Fortitude save (DC 5 + level + Wisdom and Charisma modifiers) halves the damage and negates the stun. This power does not affect droids."
 "Crush Opposition I-VI (DS)
 Annihilation de l'opposition I-VI",Heavy Armor,25 / 35 / 45,"R1: -1 Attack and Will, enemies in 15 m radius, 45 s (Will negates)
 R2: -2 (Sith Lord lvl 5)
 R3: -3 (lvl 9)
 R4: -4 (lvl 13)
 R5: -5 (lvl 17)
-R6: -6 (lvl 21)","Renamed ""Force Rend I–III"" and standardized to R3 max (prestige levels 1/5/9): -2 / -4 / -6 Attack, Saves and Defense to enemies in a 15 m radius for 45 s (Will negates)",Prestige Sith Lord,,"Max Armor: Heavy Armor
-Force Point Cost: 25 / 35 / 45
+R6: -6 (lvl 21)","Renamed ""Force Rend I–III"" and standardized to R3 max (prestige levels 1/5/9): -2 / -4 / -6 Attack, Saves and Defense to enemies in a 15 m radius for 45 s (Will negates)",Prestige Sith Lord,,"Dark Side Power (Prestige: Sith Lord) | Cost: 25 FP
+Max armor: All armor
 
-Even those who are blind to the Force lean on it with every heartbeat, like an invisible ground whose existence they never suspect. By ceasing to contain the echo of his own severance, the Exile projects the muffled reality of his void around him and briefly tears the weave that upholds the battlefield. Plunged into an absence they have never learned to endure, his enemies feel their instinct give way: their strikes lose their accuracy, their guard collapses, and their mind wavers. Only a will able to stand on its own can resist that silence.
+Ceasing to contain the echo of their own severing, the Exile projects the dull reality of their void outward. For 45 seconds, all enemies within a 15-meter radius who fail a Will save suffer a -2 penalty to Attack, Saves, and Defense (AC).
+---
+Dark Side Power (Prestige: Sith Lord) | Cost: 35 FP
+Max armor: All armor
 
-Effects (45 s, 15 m radius): inflicts -2 / -4 / -6 Attack, Saves and Defense (AC) on all enemies in range (Will negates)."
+The rift projected by the Exile widens, shaking the instinct and guard of all who unconsciously rely on the Force. For 45 seconds, all enemies within a 15-meter radius who fail a Will save suffer a -4 penalty to Attack, Saves, and Defense (AC).
+---
+Dark Side Power (Prestige: Sith Lord) | Cost: 45 FP
+Max armor: All armor
+
+Only a will capable of standing entirely on its own can resist the absolute silence the Exile imposes on the battlefield. For 45 seconds, all enemies within a 15-meter radius who fail a Will save suffer a -6 penalty to Attack, Saves, and Defense (AC)."
 "Force Crush (DS)
-Ecrasement de Force",Light Armor,60,"Unique: 1-10 pure damage / Level, most defenses ineffective (Fort half)",1d8/Lvl uncapped pure damage (ignores DR and elemental resistances) + immobilization 6 s (Fort half damage and negates immobilization),Quest / max Dark Side,,"Max Armor: Light Armor
-Force Point Cost: 60
+Ecrasement de Force",Light Armor,60,"Unique: 1-10 pure damage / Level, most defenses ineffective (Fort half)",1d8/Lvl uncapped pure damage (ignores DR and elemental resistances) + immobilization 6 s (Fort half damage and negates immobilization),Quest / max Dark Side,,"Dark Side Power | Cost: 60 FP
+Max armor: Light Armor
 
-The Exile focuses the full weight of his wound in the Force on a single opponent, crushing them through telekinesis and paralyzing them under relentless pressure.
-
-1d8/Lvl uncapped pure damage (ignores DR and elemental resistances) + immobilization 6 s (Fort half damage and negates immobilization)"
+The Jedi calls upon the Dark Side of the Force to crush an opponent telekinetically. The victim takes 1d8 pure damage per level (uncapped, ignoring Damage Reduction and elemental resistances) and is immobilized for 6 seconds. A successful Fortitude save halves the damage and negates the immobilization."
 "Fury / Improved / Master (DS)
 Fureur / améliorée / de maître",Heavy Armor,20 / 30 / 40,"R1: +2 STR, +1 VP/Level, +1 Fortitude and Will, immune to Stasis and Paralysis, kills feed Fury
 R2: +4 STR, +2 VP/Level, +2 Fort/Will (Marauder lvl 5)
-R3: +6 STR, +3 VP/Level, +3 Fort/Will (lvl 9)","Renamed ""Force Stigma I–III"" and standardized R1/R2/R3 (prestige levels 1/5/9, 30 s): +2/+4/+6 STR and DEX, immunity to Stasis/Paralysis, +1 attack/round from R1 (does not stack with Speed) ; cost -5% max VP/round (auto-stops at ≤ 25% max VP)",Prestige Sith Marauder,,"Max Armor: Heavy Armor
-Force Point Cost: 20 / 30 / 40
+R3: +6 STR, +3 VP/Level, +3 Fort/Will (lvl 9)","Renamed ""Force Stigma I–III"" and standardized R1/R2/R3 (prestige levels 1/5/9, 30 s): +2/+4/+6 STR and DEX, immunity to Stasis/Paralysis, +1 attack/round from R1 (does not stack with Speed) ; cost -5% max VP/round (auto-stops at ≤ 25% max VP)",Prestige Sith Marauder,,"Dark Side Power (Prestige: Sith Marauder) | Cost: 20 FP
+Max armor: All armor
 
-Rather than containing the void that runs through him, the Exile deliberately parts its edges to turn his very being into a siphon. The depression he opens in the Force violently sucks in the energy around him — along with his own vital substance — converting it into raw vigor and speed, shattering on the way any stasis or snare that would freeze him in place. Unlike those whose hunger ends up possessing them, the Exile remains sovereign before the abyss: he accepts that the fissure gnaw at his flesh to snatch victory, and closes it himself before it can erase him.
+Pulling open the edges of the void within, the Exile violently draws ambient energy and their own vitality into raw velocity. For 30 seconds: +2 STR and DEX, immunity to Stasis and Paralysis, +1 attack per round (does not stack with Speed); drains 5% of your max VP per round (stops automatically at <= 25% VP).
+---
+Dark Side Power (Prestige: Sith Marauder) | Cost: 30 FP
+Max armor: All armor
 
-Effects (30 s): +2 / +4 / +6 STR and DEX, immunity to Stasis & Paralysis, +1 attack/round from R1 (does not stack with Speed) ; consumes -5% max VP per round (auto-stops at <= 25% VP)."
+The inner rift opens wider, multiplying the Marauder's physical might at the cost of their own flesh. For 30 seconds: +4 STR and DEX, immunity to Stasis and Paralysis, +1 attack per round (does not stack with Speed); drains 5% of your max VP per round (stops automatically at <= 25% VP).
+---
+Dark Side Power (Prestige: Sith Marauder) | Cost: 40 FP
+Max armor: All armor
+
+Sovereign before the abyss, the Exile pushes their body to its peak before closing the rift by their own will. For 30 seconds: +6 STR and DEX, immunity to Stasis and Paralysis, +1 attack per round (does not stack with Speed); drains 5% of your max VP per round (stops automatically at <= 25% VP)."
 "Force Scar I-III (LS)
-Cicatrice de Force I-III",Heavy Armor,20 / 30 / 40,(New prestige power — mirror of Sith Fury),"R1/R2/R3 (prestige levels 1/5/9, 30 s): heals +2% / +4% / +6% max VP per round + +1/+2/+3 to saves + immunity to Fear/Stun (R2) and Paralysis (R3)",Prestige Jedi Weapon Master,,"Max Armor: Heavy Armor
-Force Point Cost: 20 / 30 / 40
+Cicatrice de Force I-III",Heavy Armor,20 / 30 / 40,(New prestige power — mirror of Sith Fury),"R1/R2/R3 (prestige levels 1/5/9, 30 s): heals +2% / +4% / +6% max VP per round + +1/+2/+3 to saves + immunity to Fear/Stun (R2) and Paralysis (R3)",Prestige Jedi Weapon Master,,"Light Side Power (Prestige: Jedi Weapon Master) | Cost: 20 FP
+Max armor: All armor
 
-The Force abhors the void: wherever the absence the Exile carries persists, its currents stream in endlessly, trying to fill it. By sealing his wound rather than drowning in it, the Exile turns that constant pressure into a living rampart. The flow that breaks against his inner silence closes his flesh with every moment, while the nothingness he masters swallows fear, shock, and paralysis before they reach his mind. He asks nothing of the Force: he compels even his own lack to preserve him.
+The Force abhors a vacuum: by sealing their wound rather than drowning in it, the Exile turns the constant surge breaking against their silence into a living bulwark. For 30 seconds: heals +2% of your max VP per round and grants +1 to all saving throws.
+---
+Light Side Power (Prestige: Jedi Weapon Master) | Cost: 30 FP
+Max armor: All armor
 
-Effects (30 s): heals +2% / +4% / +6% max VP per round, +1 / +2 / +3 to all saves, immunity to Fear & Stun (R2) and Paralysis (R3)."
+The mastered void of the Weapon Master closes wounds faster and swallows turmoil before it reaches the mind. For 30 seconds: heals +4% of your max VP per round, grants +2 to all saving throws, and grants immunity to Fear and Stun.
+---
+Light Side Power (Prestige: Jedi Weapon Master) | Cost: 40 FP
+Max armor: All armor
+
+The Exile asks nothing of the Force: they compel even their own absence to preserve them. For 30 seconds: heals +6% of your max VP per round, grants +3 to all saving throws, and grants immunity to Fear, Stun, and Paralysis."
 "Unbound from the Force I-III (LS)
-Affranchi de la Force I-III",Heavy Armor,0,(New prestige passive — replaces Force Wraith for the Jedi Watchman),"Passive R1/R2/R3 (prestige levels 1/5/9, all armors): +1 per 8 combined ranks across 4 pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap per axis +3 (R1) / +5 (R2) / +7 (R3) ; R2: +25% effectiveness of consumables (medpacs, grenades, mines, shields) ; R3: passive Force Resistance (15 + Level)",Prestige Jedi Watchman,,"Max Armor: Heavy Armor
-Force Point Cost: 0
+Affranchi de la Force I-III",Heavy Armor,0,(New prestige passive — replaces Force Wraith for the Jedi Watchman),"Passive R1/R2/R3 (prestige levels 1/5/9, all armors): +1 per 8 combined ranks across 4 pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap per axis +3 (R1) / +5 (R2) / +7 (R3) ; R2: +25% effectiveness of consumables (medpacs, grenades, mines, shields) ; R3: passive Force Resistance (15 + Level)",Prestige Jedi Watchman,,"Light Side Power (Prestige: Jedi Watchman) | Passive (0 FP)
+Max armor: All armor
 
-Having survived the tearing away of the Force, the Exile is living proof that it is not life itself, but a crutch that withers those who abandon themselves to it. Rather than repair his severance, he raises it into sovereignty: by willfully withdrawing from the whisper that dictates the steps of Jedi and Sith alike, he restores full rigor to the lucid mind. Technique, observation, cunning, and the use of material tools become the direct extension of his fight; and as he renounces the invisible grip that binds the galaxy, the silence he keeps within ends up leaving the Force almost powerless to reach him.
+Having survived being torn from the Force, the Exile turns their severing into sovereignty, making technique, observation, and guile a direct extension of combat. Gains +1 per 8 combined ranks across 4 skill pairs (cap +3 per axis): Computer Use + Security (Attack), Demolitions + Repair (Damage), Awareness + Stealth (AC), Persuade + Treat Injury (Saves).
+---
+Light Side Power (Prestige: Jedi Watchman) | Passive (0 FP)
+Max armor: All armor
 
-Effects (Passive, all armors): +1 per 8 combined ranks across 4 skill pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) — cap +3 (R1) / +5 (R2) / +7 (R3). R2: +25% effectiveness of consumables (medpacs, grenades, mines, shields). R3: passive Force Resistance (15 + Level)."
+Withdrawing ever further from the whisper of the Force, the Exile sharpens their mastery of material tools and field resources. The cap on all 4 skill axes rises to +5, and the effectiveness of all consumables (medpacs, grenades, mines, shields) increases by +25%.
+---
+Light Side Power (Prestige: Jedi Watchman) | Passive (0 FP)
+Max armor: All armor
+
+The silence the Exile maintains within eventually renders the Force nearly powerless to reach them. The cap on all 4 skill axes rises to +7 (with +25% consumable effectiveness) and you permanently gain passive Force Resistance equal to 15 + Level."

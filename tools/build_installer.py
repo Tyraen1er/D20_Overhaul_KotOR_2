@@ -542,7 +542,16 @@ def build_append_tlks_and_map() -> tuple[TLK, TLK, dict[int, str], int]:
         with open(fr_pow_csv, encoding="utf-8-sig", newline="") as f1, open(en_pow_csv, encoding="utf-8-sig", newline="") as f2:
             for fr_r, en_r in zip(list(csv.reader(f1))[1:], list(csv.reader(f2))[1:]):
                 if len(fr_r) >= 8 and len(en_r) >= 8 and fr_r[7].strip() and en_r[7].strip():
-                    fr_to_en_spell_desc[fr_r[7].strip()] = en_r[7].strip()
+                    fr_cell = fr_r[7].replace("\r\n", "\n").strip()
+                    en_cell = en_r[7].replace("\r\n", "\n").strip()
+                    fr_parts = [p.strip() for p in fr_cell.split("\n---\n") if p.strip()]
+                    en_parts = [p.strip() for p in en_cell.split("\n---\n") if p.strip()]
+                    assert len(fr_parts) == len(en_parts), (
+                        f"Désynchronisation rangs Force Powers ({fr_r[0]}): FR={len(fr_parts)} vs EN={len(en_parts)}"
+                    )
+                    for fr_p, en_p in zip(fr_parts, en_parts):
+                        fr_to_en_spell_desc[fr_p] = en_p
+                        fr_to_en_spell_desc[sanitize_tlk(fr_p)] = en_p
 
     feat_2da = read_2da(OVR_DIR / "feat.2da")
     feat_strref_to_en: dict[int, str] = {}
@@ -579,11 +588,12 @@ def build_append_tlks_and_map() -> tuple[TLK, TLK, dict[int, str], int]:
         append_fr.add(fr_text, voice)
 
         # Résolution du texte anglais correspondant
-        fr_key = fr_text.strip()
+        fr_key = fr_text.replace("\r\n", "\n").strip()
         fr_key_san = sanitize_tlk(fr_key)
         en_text = (
             feat_strref_to_en.get(i)
             or fr_to_en_spell_desc.get(fr_key)
+            or fr_to_en_spell_desc.get(fr_key_san)
             or droid_en_map.get(fr_key)
             or droid_en_map.get(fr_key_san)
             or fallback_en_map.get(fr_key)

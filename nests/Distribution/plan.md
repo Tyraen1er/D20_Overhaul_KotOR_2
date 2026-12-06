@@ -1,6 +1,6 @@
 # Plan — Distribution
 
-Aucune publication immédiate en attente : les 4 PDF FR/EN, l'installateur `installer/` et l'archive `dist/KotOR2_D20_Overhaul_v1.3.zip` sont assemblés et synchronisés (`verify_overhaul.py` : `280 PASSED, 0 FAILED` ; `verify_coherence.py` : `54 PASSED, 0 FAILED`).
+Aucune publication immédiate en attente : les 4 PDF FR/EN, l'installateur `installer/` et l'archive `dist/KotOR2_D20_Overhaul_v1.3.zip` sont assemblés et synchronisés (`verify_overhaul.py` : `281 PASSED, 0 FAILED` ; `verify_coherence.py` : `54 PASSED, 0 FAILED`).
 
 À la prochaine demande de release (notifiée via `inbox.md` par `Mod-Moteur`, `Rédacteur-en-chef` ou `Utilitaire`) :
 

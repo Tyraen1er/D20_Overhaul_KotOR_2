@@ -12,4 +12,8 @@
     - `installer/` + `dist/KotOR2_D20_Overhaul_v1.3.zip` (**52,33 Mo, 1 240 fichiers**, embarquant `Kotor2_D20_Overhaul_Utilitaire.exe` v1.0.1 de 47,00 Mo) ; ancienne archive `dist/KotOR2_D20_Overhaul_v1.2.zip` supprimée.
   - **Double porte de sortie verte** : `tools/verify_overhaul.py` (**`280 PASSED, 0 FAILED`**) et `tools/verify_coherence.py` (**`54 PASSED, 0 FAILED`**, exit 0).
   - **Notes de version v1.3 (FR & EN)** créées dans `nests/Distribution/content/CHANGELOG_v1.3.md`.
+- **2026-12-06 (resync v1.3 — `\n` CSV FR restaurés + 95 fiches individuelles par rang `Spé Pouvoirs.csv` / `Force Powers.csv`)** :
+  - `tools/build_installer.py` : mapping `fr_to_en_spell_desc` adapté pour splitter `Description (mod)` sur `\n---\n` (1:1 par rang, normalisation `\r\n` → `\n` + `sanitize_tlk`).
+  - `installer/` et `dist/KotOR2_D20_Overhaul_v1.3.zip` reconstruits (**52,33 Mo, 1 240 fichiers**, **402 chaînes TLK EN/FR, 0 fallback FR**, 16 tables, 1 057 fichiers Override, 146 patchs GFF).
+  - Double porte de sortie verte : `tools/verify_overhaul.py` (**`281 PASSED, 0 FAILED`**) et `tools/verify_coherence.py` (**`54 PASSED, 0 FAILED`**, exit 0).
   - `inbox.md` vidé, `documentation.md` et `plan.md` mis à jour. Aucun `git commit` ni `git push` effectué.

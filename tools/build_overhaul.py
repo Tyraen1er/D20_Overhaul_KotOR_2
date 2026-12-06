@@ -1681,10 +1681,17 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
         for needle, spell_labels in POWER_FAMILY_SPELLS:
             if needle in name_n:
                 matched_families.add(needle)
-                desc_ref: int | None = None
+                desc_parts: list[str] = []
                 if desc_mod:
-                    desc_ref = len(tlk)
-                    tlk.add(sanitize_tlk(desc_mod))
+                    desc_parts = [p.strip() for p in desc_mod.replace("\r\n", "\n").split("\n---\n") if p.strip()]
+                    assert len(desc_parts) in (1, len(spell_labels)), (
+                        f"Famille {needle!r}: {len(desc_parts)} blocs dans Description (mod) "
+                        f"vs {len(spell_labels)} rangs ({spell_labels})"
+                    )
+                shared_desc_ref: int | None = None
+                if len(desc_parts) == 1:
+                    shared_desc_ref = len(tlk)
+                    tlk.add(sanitize_tlk(desc_parts[0]))
                 for tier_i, slbl in enumerate(spell_labels):
                     srow = sp.get_row(by_label[slbl])
                     eff_mask = PER_SPELL_ARMOR_MASK.get(slbl, mask)
@@ -1693,8 +1700,13 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
                     if pf_vals:
                         cost = pf_vals[min(tier_i, len(pf_vals) - 1)]
                         srow.set_string("forcepoints", str(cost))
-                    if desc_ref is not None and "spelldesc" in headers:
-                        srow.set_string("spelldesc", str(desc_ref))
+                    if desc_parts and "spelldesc" in headers:
+                        if shared_desc_ref is not None:
+                            tier_ref = shared_desc_ref
+                        else:
+                            tier_ref = len(tlk)
+                            tlk.add(sanitize_tlk(desc_parts[tier_i]))
+                        srow.set_string("spelldesc", str(tier_ref))
                         desc_updated += 1
                     updated += 1
                 break

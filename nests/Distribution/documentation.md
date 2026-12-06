@@ -19,7 +19,7 @@
    - Commande : `.\.venv\Scripts\python.exe tools\build_installer.py -z` *(ne pas passer `-f` : la reconstruction de `mods/overhaul/` relève de `Mod-Moteur`)*.
    - Nettoie et régénère `installer/tslpatchdata/` :
      - `namespaces.ini` (EN par défaut + FR), `changes_en.ini`, `changes_fr.ini`,
-     - `append_en.tlk` & `append_fr.tlk` (**347 chaînes, 0 fallback FR** : CSV EN + 90 blocs `textes_refonte_droides_en.md` + 27 écrans composites `TLK_DROID_CONF_*` + `EN_TLK_FALLBACK_MAP` sans balise `[Mod D20-Overhaul]`),
+     - `append_en.tlk` & `append_fr.tlk` (**402 chaînes, 0 fallback FR** : CSV EN + 95 fiches individuelles par rang `Force Powers.csv` splittées sur `\n---\n` + 90 blocs `textes_refonte_droides_en.md` + 27 écrans composites `TLK_DROID_CONF_*` + `EN_TLK_FALLBACK_MAP` sans balise `[Mod D20-Overhaul]`),
      - **16 tables `.2da` TSLRCM** (`feat`, `featgain`, `classpowergain`, `baseitems`, `spells`, `itemcreate`, `itemcreatemira`, `forceshields`, `iprp_resistcost`, `autobalance`, `upgrade` [append-only avec `ExclusiveColumn=template`], `classes`, `skills`, `effecticon`, `placeables`, `chemicalcreate`),
      - dialogues localisés (`kreia.dlg`, `ov_gam_conv.dlg` en `*_fr.dlg` / `*_en.dlg` + `!SaveAs`) et dialogues 100 % TLK (`ov_drd_conv.dlg`, `ov_drd_lvl.dlg` patchés dynamiquement dans `[GFFList]` via `EntryList\*\Text(strref)` / `ReplyList\*\Text(strref)`),
      - patchs `[GFFList]` dynamiques (146 patchs) : `2DAMEMORY` sur `baseitems.2da`, `MOD_GAMORREAN_2`, `spells.2da` et `placeables.2da`, ainsi que `LocalizedName(strref)` / `DescIdentified(strref)` / `LocName(strref)` sur les `.uti` et `.utp` à StrRef custom,
@@ -32,7 +32,7 @@
    - **Garde CP1252** : les chaînes anglaises de `append_en.tlk` passent par `sanitize_tlk` (importé de `build_overhaul.py`) afin qu'aucun caractère hors Windows-1252 (`≤`, `≥`, `→`) n'apparaisse en `?` en jeu.
    - Miniature de présentation : `docs/assets/D20 Overhaul Thumbnail.jpg`.
 4. **Double contrôle final obligatoire avant publication** :
-   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : **`280 PASSED, 0 FAILED`**).
+   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : **`281 PASSED, 0 FAILED`**).
    - Exécuter `.\.venv\Scripts\python.exe tools\verify_coherence.py` (porte de sortie transverse détenue par `Distribution`, code de sortie `1` en cas d'échec ; état actuel : **`54 PASSED, 0 FAILED`**) : vérifie la parité des 12 paires CSV FR/EN, l'encodage CP1252 des descriptions `.uti` EN, la présence des noms de Spé Carac dans les guides, la fraîcheur des **4 PDF** et de l'archive `dist/` (y compris les icônes `.tga` et `kotor2logo.tga`), et l'intégrité des liens Markdown relatifs.
 
 ## Dépendances de packaging

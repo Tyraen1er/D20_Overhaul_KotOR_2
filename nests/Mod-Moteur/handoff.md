@@ -11,6 +11,11 @@
 - **Correctifs tests en jeu (04/12/2026)** :
   - Horloge `DelayCommand` en dialogue `COMPUTER` → `DelayCommand(30.0, DestroyObject(oTerm))` supprimé dans `ov_drd_menu` et `ov_drd_lvl_chk`, garde `!GetIsConversationActive()` ajoutée dans `Ov_DroidTick6s`.
   - Niveau réel des droïdes → `Ov_DroidGetLevel(oD)` (`GetLevelByPosition(1..3)`) remplace tous les `GetHitDice` côté droïdes (points de module, paliers Tiers, DD, charges max, dons uniques, auras, micro-regen HK-47) pour ne jamais dépendre de l'XP non dépensée.
+  - **Descriptions individuelles par rang (`Spé Pouvoirs.csv`, split `\n---\n` — 06/12/2026)** :
+    - `tools/build_overhaul.py` découpe `Description (mod)` sur `\n---\n` (normalisé `\r\n`→`\n`) avec assertion `len(desc_parts) in (1, len(spell_labels))` et attribue **1 StrRef distinct par rang (`tier_i`)** sur les 37 familles de `POWER_FAMILY_SPELLS` (garde-fou StrRef partagé si 1 seul bloc).
+    - Test ajouté dans `tools/verify_overhaul.py` (StrRefs distincts par rang et 0 fuite `\n---\n`) → **`281 PASSED, 0 FAILED`**, rebuild complet (`build_overhaul.py` + `build_items.py`) et redéployé dans Steam (`1220` fichiers + `dialog.tlk` `10 727 275` octets). `inbox.md` vidé.
+  - **Rebuild complet post-réparation `\n` dans `csv/fr/*.csv` (06/12/2026)** :
+    - `build_overhaul.py` + `build_items.py` + `verify_overhaul.py` (**`280 PASSED, 0 FAILED`**) + `install_to_game.py` (`1220` fichiers + `dialog.tlk` `10 706 553` octets + `kotor2logo.tga` `V. 1.3`). `inbox.md` vidé.
   - **Logo écran d'accueil Option D (`kotor2logo.tga`, validé en jeu — 06/12/2026)** :
     - Base TSLRCM archivée dans `assets/logo/kotor2logo_tslrcm_base.tga` ; constante `MOD_VERSION = "1.2"` ajoutée dans `tools/paths.py` ; `build_mainmenu_logo()` ajoutée dans `tools/build_overhaul.py` (incruste `D20 OVERHAUL  V. {MOD_VERSION}` en Palatino 38 doré chaud à `y=768` sous `V. 1.8.6` dans `mods/overhaul/Override/kotor2logo.tga`).
     - Test ajouté dans `tools/verify_overhaul.py` → **`280 PASSED, 0 FAILED`**, déployé dans Steam (`1220` fichiers + `dialog.tlk`). `Distribution` prévenu dans `nests/Distribution/inbox.md` (tâche d'update `MOD_VERSION` + embarquement `kotor2logo.tga`).

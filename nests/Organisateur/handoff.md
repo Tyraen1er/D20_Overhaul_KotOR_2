@@ -2,16 +2,15 @@
 
 ## Ce qui a été fait
 
-- Release **v1.2** committée (`79e69c9`), taguée **`1.2`** et poussée sur `origin/main`.
-- Orchestration complète, packaging, commit, push et tag **`1.3`** de la **release v1.3** :
-  - Simplification des ports d'armure (fin de cascade, 1 port gratuit Niv. 1 par classe, Soldat = 3) et ouverture des 3 arbres d'armures à toutes les classes organiques.
-  - 9 lignées de pouvoirs de Force à restriction d'armure graduelle (`L1/L2/L3`) avec fallback scripté et remboursement instantané des PF (format Option A FR & EN).
-  - Suppression complète de la balise `[Mod D20-Overhaul]` (`473/473` occurrences FR/EN).
-  - 2 nouveaux PDF Mémento Builds 6 pages A4 FR & EN + logo menu principal `kotor2logo.tga` (`D20 OVERHAUL  V. 1.3`, piloté par `MOD_VERSION = "1.3"` dans `tools/paths.py`).
-  - Mention **Trieste** (`https://trieste.app/`, logiciel gratuit) ajoutée dans `README.md`.
-  - Nettoyage de `Retours-Utilisateurs` et remise en réserve de `Backup-GLM`.
-  - Archive `dist/KotOR2_D20_Overhaul_v1.3.zip` (`52,33 Mo`, `1 240` fichiers ; `v1.2.zip` supprimée), `CHANGELOG_v1.3.md`, `verify_overhaul.py` (**`280 PASSED, 0 FAILED`**), `verify_coherence.py` (**`54 PASSED, 0 FAILED`**), `git commit` + `git push origin main` + tag **`1.3`**.
+- Release **v1.2** (`79e69c9`, tag `1.2`) et release **v1.3** (`19acba3`, tag `1.3`) committées, taguées et poussées sur `origin/main`.
+- Orchestration complète et push du correctif de `Rédacteur-en-chef` sur les descriptions en jeu :
+  - Restauration des sauts de ligne internes (`\n`) sur les 9 `csv/fr/*.csv`.
+  - Passage des descriptions de pouvoirs à **1 fiche individuelle par rang** (`95` fiches séparées par `\n---\n` en FR & EN, `100 %` CP1252).
+  - `Mod-Moteur` : split `\n---\n` par rang dans `tools/build_overhaul.py` (`92` StrRefs individuels), rebuild `build_overhaul.py` + `build_items.py` + Steam (`1 220` fichiers), `verify_overhaul.py` (**`281 PASSED, 0 FAILED`**).
+  - `Traducteur-EN` : `csv/en/Kotor 2 - Rebalancing - Force Powers.csv` aligné en parité 1:1 (`95/95` fiches, `16/16` `Armor fallback:`).
+  - `Distribution` : split `\n---\n` ajouté dans `tools/build_installer.py` (`402` chaînes TLK, **0 fallback FR**), `installer/` et `dist/KotOR2_D20_Overhaul_v1.3.zip` (`52,33 Mo`, `1 240` fichiers) resynchronisés, `verify_coherence.py` (**`54 PASSED, 0 FAILED`**).
+  - `git commit` & `git push origin main`.
 
 ## En attente
 
-- Aucune action en attente.
+- Aucune action en attente *(note : le tag `1.3` pointe toujours sur `19acba3` ; à déplacer ou créer `1.3.1` uniquement si demandé par l'utilisateur)*.

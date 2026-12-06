@@ -1245,6 +1245,16 @@ if logo_p.exists():
     logo_ok = (_lim.size == (1024, 1024) and _lim.mode == "RGBA" and _badge_px > 50)
 check(logo_ok, "Override/kotor2logo.tga: 1024x1024 RGBA main menu logo with D20 Overhaul version badge")
 
+# Descriptions individuelles par rang dans spells.2da / dialog.tlk (split \n---\n)
+per_tier_ok = True
+for lbls, _, _ in gradual_armor_lineages:
+    refs = [int(sp.get_row(sp_by_lbl[lbl]).get_string("spelldesc")) for lbl in lbls]
+    txts = [tlk.get(r).text for r in refs]
+    if len(set(refs)) != len(lbls) or any("\n---\n" in t for t in txts) or not all(len(t) > 40 for t in txts):
+        per_tier_ok = False
+        break
+check(per_tier_ok, "spells.2da/dialog.tlk: all 9 gradual lineages have distinct per-tier spelldesc StrRefs (no '---' leak)")
+
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:
     print("FAILURES:")
