@@ -23,7 +23,7 @@ Le mod redéfinit **chaque type d'armure** autour d'un rôle précis, avec une *
 
 > **Tenue de danse (`Slave_Outfit`) :** cette tenue sans armure bénéficie d'une exception unique — elle applique le **modificateur de Charisme (CHA)** à la CA plutôt que la Dextérité *(si CHA > DEX)*, tout en autorisant tous les pouvoirs de la Force.
 
-> **Blindages Droïdes** (T3-M4, HK-47, G0-T0) : inchangés dans leur fonctionnement de base.
+> **Blindages Droïdes** (T3-M4, G0-T0, HK-47) : alignés sur les mêmes paliers défensifs que les armures organiques — **Blindage léger** (**`CA 5`**, plafond **`DEX +10`**, `RD 0`), **Blindage moyen** (**`CA 7`**, plafond **`DEX +5`**, **`RD 2/-`**) et **Blindage lourd** (**`CA 10`**, plafond **`DEX +1`**, **`RD 4/-`**).
 
 > **Étiquetage en jeu :** toutes les armures et bures conservent leur description d'origine suivie d'un bloc `[Mod D20-Overhaul]` indiquant leur catégorie, leur RD native et leur palier de pouvoirs de Force autorisés.
 

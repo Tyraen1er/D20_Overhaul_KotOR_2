@@ -23,7 +23,7 @@ In vanilla KotOR 2, wearing armor as a Jedi was almost always a trap: it blocked
 
 > **Dancer's Outfit (`Slave_Outfit`):** this unarmored outfit has a unique exception — it applies your **Charisma (CHA) modifier** to AC instead of Dexterity *(when CHA > DEX)*, while allowing all Force powers.
 
-> **Droid Plating** (T3-M4, HK-47, G0-T0): unchanged from vanilla.
+> **Droid Plating** (T3-M4, G0-T0, HK-47): aligned with the same defensive tiers as organic armor — **Light Plating** (**`AC 5`**, **`DEX +10`** cap, `DR 0`), **Medium Plating** (**`AC 7`**, **`DEX +5`** cap, **`DR 2/-`**), and **Heavy Plating** (**`AC 10`**, **`DEX +1`** cap, **`DR 4/-`**).
 
 > **In-game tagging:** every armor and robe preserves its vanilla description followed by a `[Mod D20-Overhaul]` block stating its category, native DR, and allowed Force power tier.
 

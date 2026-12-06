@@ -64,7 +64,7 @@ Every weapon in the game now belongs to one of **8 families** (4 melee, 4 ranged
 ## The 6 Attribute Specializations (Mutually Exclusive)
 
 The mod adds **6 specialization trees** — one for each attribute (**STR, DEX, CON, INT, WIS, CHA**).
-- **Open to all classes** at **Levels 1, 8, and 15**.
+- **Open to all organic classes** *(excluding droids, which have their own ability system)* at **Levels 1, 8, and 15**.
 - **Mutually exclusive:** the **first Tier I** you pick sets your active tree **for the rest of your playthrough**. The other five trees remain *selectable* on the level-up screen (the engine cannot hide feats there), but **their tiers have no effect**: only the active tree applies. Choose your character's identity carefully at Tier I!
 
 | Tree (Attribute) | Tier I (Lvl 1+) | Tier II (Lvl 8+) | Tier III (Lvl 15+) |

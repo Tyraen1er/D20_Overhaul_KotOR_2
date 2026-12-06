@@ -292,12 +292,14 @@ def md_to_html(md_text: str) -> str:
                 m_o = re.match(r"^\d+\.\s+(.*)$", cur_st)
                 if indent >= 2 and (m_u or m_o):
                     # nested list inside previous li
+                    sub_ordered = bool(m_o and not m_u)
+                    sub_tag = "ol" if sub_ordered else "ul"
                     sub_items = []
-                    while i < n and (len(lines[i]) - len(lines[i].lstrip(" "))) >= 2 and re.match(r"^[-*]\s+", lines[i].strip()):
-                        sub_items.append(re.sub(r"^[-*]\s+", "", lines[i].strip()))
+                    while i < n and (len(lines[i]) - len(lines[i].lstrip(" "))) >= 2 and re.match(r"^(?:[-*]|\d+\.)\s+", lines[i].strip()):
+                        sub_items.append(re.sub(r"^(?:[-*]|\d+\.)\s+", "", lines[i].strip()))
                         i += 1
                     if lhtml[-1].endswith("</li>"):
-                        lhtml[-1] = lhtml[-1][:-5] + "<ul>" + "".join(f"<li>{inline_md(x)}</li>" for x in sub_items) + "</ul></li>"
+                        lhtml[-1] = lhtml[-1][:-5] + f"<{sub_tag}>" + "".join(f"<li>{inline_md(x)}</li>" for x in sub_items) + f"</{sub_tag}></li>"
                     continue
                 if ordered and m_o:
                     lhtml.append(f"<li>{inline_md(m_o.group(1))}</li>")
@@ -366,15 +368,19 @@ def build_pdf(lang: str, pdf_out: Path, cover_meta: dict, md_files: list[Path]) 
     html_path.write_text(full_html, encoding="utf-8")
 
     chrome = find_chrome()
-    cmd = [
-        str(chrome),
-        "--headless=new",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        f"--print-to-pdf={pdf_out}",
-        html_path.as_uri(),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    with tempfile.TemporaryDirectory(prefix="k2_pdf_") as profile_dir:
+        cmd = [
+            str(chrome),
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--user-data-dir={profile_dir}",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={pdf_out}",
+            html_path.as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     html_path.unlink(missing_ok=True)
     if res.returncode != 0:
         raise RuntimeError(f"PDF build failed ({lang}): {res.stderr}")

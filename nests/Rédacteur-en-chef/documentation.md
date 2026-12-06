@@ -3,7 +3,8 @@
 ## Périmètre éditorial
 
 1. **Textes et lore en jeu (FR)** :
-   - Colonnes descriptives des CSV FR (`csv/fr/`).
+   - Colonnes descriptives des CSV FR (`csv/fr/`) et source éditoriale FR des textes droïdes (`csv/fr/textes_refonte_droides.md`, consommée directement par `tools/build_overhaul.py`).
+   - **Voix des droïdes** : ironie / pragmatisme secs pour HK-47 et G0-T0 ; interface technique sobre (`> Statut : ...`, `> Diagnostic : ...`) pour T3-M4 — **jamais d'onomatopées (« bip/boup », « sifflement », « trille ») ni de démonstrations directes d'émotions**.
    - Identité narrative spécifique au mod : les 6 pouvoirs de prestige (*Stigmate de Force*, *Cicatrice de Force*, *Spectre de la Force*, *Affranchi de la Force*, *Déchirure de la Force*, *Écho des Liens*) s'adossent à la philosophie de Kreia et aux blessures de la Force propres à KotOR 2.
    - **Contrainte d'encodage en jeu** : n'employer que des caractères Windows-1252 (CP1252) dans les descriptions destinées au jeu (`<=`, `>=`, `->` plutôt que `≤`, `≥`, `→`).
 2. **Guides du joueur FR** :

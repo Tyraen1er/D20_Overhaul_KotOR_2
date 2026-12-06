@@ -29,6 +29,7 @@ from pykotor.resource.formats.gff import GFFList, read_gff, write_gff
 from pykotor.resource.formats.key import read_key
 from pykotor.resource.formats.tlk import read_tlk
 from pykotor.resource.formats.twoda import read_2da
+from pykotor.resource.generics.utc import read_utc, write_utc
 from pykotor.resource.generics.uti import UTIProperty, read_uti, write_uti
 from pykotor.resource.generics.utp import read_utp, write_utp
 from pykotor.resource.type import ResourceType
@@ -2092,6 +2093,415 @@ def build_kreia_crystal_dlg(inst: Installation) -> int:
     return 1
 
 
+def build_droid_overhaul_assets(inst: Installation) -> tuple[int, int, int, int]:
+    """Refonte Droïdes (T3-M4, G0-T0, HK-47) — Génère les assets Jalon 2 dans Override/ :
+      - 3 .utc compagnons (p_t3m4, p_g0t0, p_hk47) avec leurs caractéristiques rééquilibrées ;
+      - 8 .uti (7 boucliers droïdes vanilla d_shield_01..06 / d_t3m4_03 enrichis de
+        ITEM_ABILITY_DROID_CONSOLE en 1re prop Cast Spell + ov_drd_console.uti de secours) ;
+      - 3 .utp (ov_drd_term, ov_drd_lterm, ov_drd_turret) ;
+      - 2 .dlg CONVERSATION_TYPE_COMPUTER (ov_drd_conv.dlg, ov_drd_lvl.dlg) respectant les
+        6 invariants validés (GFFList._structs.append, Delay=0, VO_ID="", vrais StrRefs TLK)."""
+    sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
+    console_sp_id = sids["ITEM_ABILITY_DROID_CONSOLE"]
+
+    # 1. Templates .utc compagnons droïdes (FOR, DEX, CON, INT, SAG, CHA)
+    droid_utc_stats = {
+        "p_t3m4": (8, 14, 14, 17, 12, 11),
+        "p_g0t0": (8, 14, 16, 18, 12, 12),
+        "p_hk47": (12, 16, 14, 14, 10, 14),
+    }
+    n_utc = 0
+    for resname, (st, dx, co, it, wi, ch) in droid_utc_stats.items():
+        r = inst.resource(resname, ResourceType.UTC, order=[SearchLocation.CHITIN])
+        assert r is not None, f"{resname}.utc introuvable dans chitin.key"
+        u = read_utc(r.data)
+        u.strength = st
+        u.dexterity = dx
+        u.constitution = co
+        u.intelligence = it
+        u.wisdom = wi
+        u.charisma = ch
+        write_utc(u, OVR_DIR / f"{resname}.utc")
+        n_utc += 1
+
+    # 2. Boucliers droïdes vanilla (7) + ov_drd_console.uti de secours
+    n_uti = 0
+    p_console = UTIProperty()
+    p_console.property_name = 10
+    p_console.subtype = console_sp_id
+    p_console.cost_table = 3
+    p_console.cost_value = 13  # Unlimited_Use
+    p_console.param1 = 255
+    p_console.param1_value = 0
+    p_console.chance_appear = 100
+
+    # 2. Module d'activation dédié ov_drd_console.uti (emplacement de bouclier droïde base_item=75, Plot=1, Cost=0)
+    # Les boucliers déflecteurs droïdes vanilla (d_shield_01..06, d_t3m4_03) restent 100 % intacts dans leur rôle normal.
+    # 3 exemplaires de ov_drd_console sont remis automatiquement au PJ (1 pour T3-M4, G0-T0, HK-47).
+    r_sh1 = inst.resource("d_shield_01", ResourceType.UTI, order=[SearchLocation.CHITIN])
+    assert r_sh1 is not None
+    u_con = read_uti(r_sh1.data)
+    u_con.resref.set_data("ov_drd_console")
+    u_con.tag = "ov_drd_console"
+    u_con.name = LocalizedString(sids["TLK_DROID_CONSOLE_ITEM"])
+    u_con.description = LocalizedString(sids["TLK_DROID_CONSOLE_DESC"])
+    u_con.charges = 0
+    u_con.cost = 0
+    u_con.add_cost = 0
+    u_con.plot = True
+    u_con.properties = [copy.deepcopy(p_console)]
+    write_uti(u_con, OVR_DIR / "ov_drd_console.uti")
+    n_uti += 1
+
+    # 2b. 63 peaux invisibles ov_dh_01..63.uti (INVENTORY_SLOT_CARMOUR, base_item=84)
+    # Masque 6 bits des 6 capacités droïdes hostiles affichées dans le 2e slot HUD au-dessus d'un ennemi
+    # (défilant nativement avec le bras électrique infini de T3-M4) :
+    #   bit 0 (+1)  = Cap 1 Impulsion IEM        (DROID_CAP_IEM)
+    #   bit 1 (+2)  = Cap 2 Balise de Ciblage    (DROID_CAP_BALISE)
+    #   bit 2 (+4)  = Cap 5 Ancre Magnétique     (DROID_CAP_ANCRE)
+    #   bit 3 (+8)  = Cap 6 Surcharge Optique    (DROID_CAP_OPTIQUE)
+    #   bit 4 (+16) = Cap 7 Décharge en Chaîne   (DROID_CAP_CHAINE)
+    #   bit 5 (+32) = Cap 9 Rayon Découpeur      (DROID_CAP_RAYON)
+    hostile_spell_ids = [
+        sids["DROID_CAP_IEM"],
+        sids["DROID_CAP_BALISE"],
+        sids["DROID_CAP_ANCRE"],
+        sids["DROID_CAP_OPTIQUE"],
+        sids["DROID_CAP_CHAINE"],
+        sids["DROID_CAP_RAYON"],
+    ]
+    for mask in range(1, 64):
+        res_h = f"ov_dh_{mask:02d}"
+        u_h = copy.deepcopy(u_con)
+        u_h.resref.set_data(res_h)
+        u_h.tag = res_h
+        u_h.base_item = 84  # Creature_Hide -> INVENTORY_SLOT_CARMOUR (invisible, 0 slot occupé)
+        u_h.model_variation = 1
+        u_h.charges = 0
+        u_h.cost = 0
+        u_h.add_cost = 0
+        u_h.plot = False
+        u_h.droppable = False
+        props_h = []
+        for bit, sp_id in enumerate(hostile_spell_ids):
+            if mask & (1 << bit):
+                props_h.append(make_prop(10, sp_id, 3, 13))  # Cast Spell, Unlimited_Use (cost_value=13)
+        u_h.properties = props_h
+        write_uti(u_h, OVR_DIR / f"{res_h}.uti")
+        n_uti += 1
+
+    # 3. Placeables : terminaux invisibles (ov_drd_term, ov_drd_lterm) + tourelle visible (ov_drd_turret, D1)
+    n_utp = 0
+    for resref, conv_ref, plot_flag, appearance_id, name_key in (
+        ("ov_drd_term", "ov_drd_conv", True, None, "TLK_DROID_TERM_NAME"),
+        ("ov_drd_lterm", "ov_drd_lvl", True, None, "TLK_DROID_TERM_NAME"),
+        ("ov_drd_turret", "", True, sids["PLC_DROID_TURRET"], "TLK_DROID_TURRET_NAME"),  # C_Turret01 (trépied blaster 0,56 m), visible & indestructible 18 s
+    ):
+        utp = read_utp(OVR_DIR / "ov_gam_term.utp")
+        utp.resref.set_data(resref)
+        utp.tag = resref
+        utp.name = LocalizedString(sids[name_key])
+        utp.conversation.set_data(conv_ref)
+        if appearance_id is not None:
+            utp.appearance_id = appearance_id
+        utp.useable = False
+        utp.static = False
+        utp.plot = plot_flag
+        utp.min1_hp = plot_flag
+        write_utp(utp, OVR_DIR / f"{resref}.utp")
+        n_utp += 1
+
+    # 4. Helper pour construire un .dlg CONVERSATION_TYPE_COMPUTER validé (Delay=0, VO_ID="", StrRefs TLK)
+    # Supporte 3 entrées par droïde (T3-M4, G0-T0, HK-47) partageant les mêmes réponses.
+    def _build_computer_dlg(
+        out_name: str,
+        entries_spec: list[tuple[int, str]],
+        replies_spec: list[tuple[int, str, str]],
+        end_script: str,
+    ) -> None:
+        gff = read_gff(OVR_DIR / "ov_gam_conv.dlg")
+        orig_entries = gff.root.get_list("EntryList")
+        orig_replies = gff.root.get_list("ReplyList")
+        orig_starters = gff.root.get_list("StartingList")
+        tmpl_entry = copy.deepcopy(orig_entries.at(0))
+        tmpl_reply = copy.deepcopy(orig_replies.at(0))
+        tmpl_starter = copy.deepcopy(orig_starters.at(0))
+        tmpl_rep_link = copy.deepcopy(orig_entries.at(0).get_list("RepliesList").at(0))
+
+        def _link(tmpl, target_idx: int, pos_idx: int, active: str = ""):
+            lk = copy.deepcopy(tmpl)
+            lk.struct_id = pos_idx
+            lk.set_uint32("Index", target_idx)
+            lk.set_resref("Active", ResRef(active))
+            if lk.exists("Active2"):
+                lk.set_resref("Active2", ResRef(""))
+            if lk.exists("Param1"):
+                lk.set_int32("Param1", 0)
+            if lk.exists("Not"):
+                lk.set_uint8("Not", 0)
+            if lk.exists("Not2"):
+                lk.set_uint8("Not2", 0)
+            return lk
+
+        new_entries = GFFList()
+        new_replies = GFFList()
+        new_starters = GFFList()
+        rlist_template = GFFList()
+
+        for pos_i, (r_strref, cond_script, act_script) in enumerate(replies_spec):
+            rep = copy.deepcopy(tmpl_reply)
+            rep.struct_id = pos_i
+            rep.set_locstring("Text", LocalizedString(r_strref))
+            rep.set_resref("VO_ResRef", ResRef(""))
+            rep.set_resref("Sound", ResRef(""))
+            if rep.exists("SoundExists"):
+                rep.set_uint8("SoundExists", 0)
+            if rep.exists("Delay"):
+                rep.set_uint32("Delay", 0)
+            if rep.exists("NodeID"):
+                rep.set_int32("NodeID", pos_i + 10)
+            rep.set_resref("Script", ResRef(act_script))
+            rep.set_resref("Script2", ResRef(""))
+            rep.set_int32("ActionParam1", 0)
+            rep.set_int32("ActionParam2", 0)
+            if rep.exists("ActionParamStrA"):
+                rep.set_string("ActionParamStrA", "")
+            if rep.exists("ActionParamStrB"):
+                rep.set_string("ActionParamStrB", "")
+            rep.set_list("EntriesList", GFFList())
+            new_replies._structs.append(rep)
+            rlist_template._structs.append(_link(tmpl_rep_link, pos_i, pos_i, cond_script))
+
+        for e_idx, (e_strref, st_cond) in enumerate(entries_spec):
+            ent = copy.deepcopy(tmpl_entry)
+            ent.struct_id = e_idx
+            ent.set_string("Speaker", "")
+            ent.set_locstring("Text", LocalizedString(e_strref))
+            ent.set_resref("VO_ResRef", ResRef(""))
+            ent.set_resref("Sound", ResRef(""))
+            if ent.exists("SoundExists"):
+                ent.set_uint8("SoundExists", 0)
+            if ent.exists("Delay"):
+                ent.set_uint32("Delay", 0)
+            if ent.exists("NodeID"):
+                ent.set_int32("NodeID", e_idx + 1)
+            ent.set_resref("Script", ResRef(""))
+            ent.set_resref("Script2", ResRef(""))
+            ent.set_list("RepliesList", copy.deepcopy(rlist_template))
+            new_entries._structs.append(ent)
+            new_starters._structs.append(_link(tmpl_starter, e_idx, e_idx, st_cond))
+
+        gff.root.set_int32("ConversationType", 1)
+        gff.root.set_uint8("UnequipHItem", 0)
+        gff.root.set_uint8("UnequipItems", 0)
+        gff.root.set_uint8("Skippable", 1)
+        gff.root.set_string("VO_ID", "")
+        gff.root.set_resref("EndConversation", ResRef(end_script))
+        gff.root.set_resref("EndConverAbort", ResRef(end_script))
+        gff.root.set_list("EntryList", new_entries)
+        gff.root.set_list("ReplyList", new_replies)
+        gff.root.set_list("StartingList", new_starters)
+        write_gff(gff, OVR_DIR / out_name)
+
+    # Console Tactique principale (ov_drd_conv.dlg) : 6 en-têtes (normal + charges insuffisantes x 3 droïdes)
+    # et 8 réponses (3 caps non hostiles + Mise à jour + Établi T3 + 3 libellés de fermeture par droïde).
+    conv_replies = []
+    for i in (3, 4, 8):
+        conv_replies.append((sids[f"TLK_DROID_U{i}"], f"ov_drd_c{i}", f"ov_drd_u{i}"))
+    conv_replies.extend([
+        (sids["TLK_DROID_R_OPENLVL"], "ov_drd_c_lvl", "ov_drd_a_lvl"),
+        (sids["TLK_DROID_R_WB"], "ov_drd_c_wb", "ov_drd_a_wb"),
+        (sids["TLK_DROID_QUIT_T3"], "ov_drd_is_t3", ""),
+        (sids["TLK_DROID_QUIT_G0T0"], "ov_drd_is_g0t0", ""),
+        (sids["TLK_DROID_QUIT_HK47"], "ov_drd_is_hk47", ""),
+    ])
+    _build_computer_dlg(
+        "ov_drd_conv.dlg",
+        [
+            (sids["TLK_DROID_NOCHG_T3"], "ov_drd_t3_0"),
+            (sids["TLK_DROID_CONV_T3"], "ov_drd_is_t3"),
+            (sids["TLK_DROID_NOCHG_G0T0"], "ov_drd_g0_0"),
+            (sids["TLK_DROID_CONV_G0T0"], "ov_drd_is_g0t0"),
+            (sids["TLK_DROID_NOCHG_HK47"], "ov_drd_hk_0"),
+            (sids["TLK_DROID_CONV_HK47"], ""),
+        ],
+        conv_replies,
+        "ov_drd_end",
+    )
+
+    # Dialogue de Mise à jour logicielle au level-up (ov_drd_lvl.dlg) — OBLIGATOIRE (zéro "Reporter")
+    # en 2 étapes : Liste des 9 capacités -> Écran de confirmation avec description exacte du Tier -> Confirmer / Retour
+    gff_lvl = read_gff(OVR_DIR / "ov_gam_conv.dlg")
+    orig_e = gff_lvl.root.get_list("EntryList")
+    orig_r = gff_lvl.root.get_list("ReplyList")
+    orig_s = gff_lvl.root.get_list("StartingList")
+    t_ent = copy.deepcopy(orig_e.at(0))
+    t_rep = copy.deepcopy(orig_r.at(0))
+    t_sta = copy.deepcopy(orig_s.at(0))
+    t_rlk = copy.deepcopy(orig_e.at(0).get_list("RepliesList").at(0))
+    t_elk = next(
+        copy.deepcopy(orig_r.at(i).get_list("EntriesList").at(0))
+        for i in range(len(orig_r))
+        if len(orig_r.at(i).get_list("EntriesList")) > 0
+    ) if any(len(orig_r.at(i).get_list("EntriesList")) > 0 for i in range(len(orig_r))) else copy.deepcopy(t_rlk)
+
+    def _lk(tmpl, target_idx: int, pos_idx: int, active: str = ""):
+        lk = copy.deepcopy(tmpl)
+        lk.struct_id = pos_idx
+        lk.set_uint32("Index", target_idx)
+        lk.set_resref("Active", ResRef(active))
+        if lk.exists("Active2"):
+            lk.set_resref("Active2", ResRef(""))
+        if lk.exists("Param1"):
+            lk.set_int32("Param1", 0)
+        if lk.exists("Not"):
+            lk.set_uint8("Not", 0)
+        if lk.exists("Not2"):
+            lk.set_uint8("Not2", 0)
+        return lk
+
+    def _mk_entry(e_idx: int, strref: int, rep_links: list[tuple[int, str]]):
+        ent = copy.deepcopy(t_ent)
+        ent.struct_id = e_idx
+        ent.set_string("Speaker", "")
+        ent.set_locstring("Text", LocalizedString(strref))
+        ent.set_resref("VO_ResRef", ResRef(""))
+        ent.set_resref("Sound", ResRef(""))
+        if ent.exists("SoundExists"):
+            ent.set_uint8("SoundExists", 0)
+        if ent.exists("Delay"):
+            ent.set_uint32("Delay", 0)
+        if ent.exists("NodeID"):
+            ent.set_int32("NodeID", e_idx + 1)
+        ent.set_resref("Script", ResRef(""))
+        ent.set_resref("Script2", ResRef(""))
+        rl = GFFList()
+        for p_i, (r_idx, cond) in enumerate(rep_links):
+            rl._structs.append(_lk(t_rlk, r_idx, p_i, cond))
+        ent.set_list("RepliesList", rl)
+        return ent
+
+    def _mk_reply(r_idx: int, strref: int, script: str, ent_links: list[tuple[int, str]]):
+        rep = copy.deepcopy(t_rep)
+        rep.struct_id = r_idx
+        rep.set_locstring("Text", LocalizedString(strref))
+        rep.set_resref("VO_ResRef", ResRef(""))
+        rep.set_resref("Sound", ResRef(""))
+        if rep.exists("SoundExists"):
+            rep.set_uint8("SoundExists", 0)
+        if rep.exists("Delay"):
+            rep.set_uint32("Delay", 0)
+        if rep.exists("NodeID"):
+            rep.set_int32("NodeID", r_idx + 100)
+        rep.set_resref("Script", ResRef(script))
+        rep.set_resref("Script2", ResRef(""))
+        rep.set_int32("ActionParam1", 0)
+        rep.set_int32("ActionParam2", 0)
+        if rep.exists("ActionParamStrA"):
+            rep.set_string("ActionParamStrA", "")
+        if rep.exists("ActionParamStrB"):
+            rep.set_string("ActionParamStrB", "")
+        el = GFFList()
+        for p_i, (e_idx, cond) in enumerate(ent_links):
+            el._structs.append(_lk(t_elk, e_idx, p_i, cond))
+        rep.set_list("EntriesList", el)
+        return rep
+
+    lvl_entries = GFFList()
+    lvl_replies = GFFList()
+    lvl_starters = GFFList()
+
+    # Entries 0..2 : Liste des 9 capacités (en-têtes T3-M4, G0-T0, HK-47 — sans "Reporter")
+    list_rep_links = [(i - 1, f"ov_drd_lc{i}") for i in range(1, 10)]
+    for e_i, (sr_key, st_cond) in enumerate((
+        ("TLK_DROID_LVL_T3", "ov_drd_is_t3"),
+        ("TLK_DROID_LVL_G0T0", "ov_drd_is_g0t0"),
+        ("TLK_DROID_LVL_HK47", ""),
+    )):
+        lvl_entries._structs.append(_mk_entry(e_i, sids[sr_key], list_rep_links))
+        lvl_starters._structs.append(_lk(t_sta, e_i, e_i, st_cond))
+
+    # Entries 3..29 : 27 écrans de confirmation (cap 1..9 × Tier 1..3), pointant vers Reply 9 (Confirmer) & Reply 10 (Retour)
+    for cap_i in range(1, 10):
+        for tier_i in range(1, 4):
+            e_idx = 3 + (cap_i - 1) * 3 + (tier_i - 1)
+            lvl_entries._structs.append(_mk_entry(
+                e_idx,
+                sids[f"TLK_DROID_CONF_{cap_i}_{tier_i}"],
+                [(9, ""), (10, "")],
+            ))
+
+    # Entries 30..32 : 3 écrans de confirmation d'installation (T3-M4, G0-T0, HK-47, D2 Option B) -> Reply 11 ([Continuer])
+    for ok_off, ok_key in enumerate(("TLK_DROID_LOK_T3", "TLK_DROID_LOK_G0T0", "TLK_DROID_LOK_HK47")):
+        lvl_entries._structs.append(_mk_entry(30 + ok_off, sids[ok_key], [(11, "")]))
+
+    # Replies 0..8 : choix d'une capacité -> Script ov_drd_s1..9 -> écran de confirmation du Tier exact
+    for cap_i in range(1, 10):
+        base_e = 3 + (cap_i - 1) * 3
+        lvl_replies._structs.append(_mk_reply(
+            cap_i - 1,
+            sids[f"TLK_DROID_L{cap_i}"],
+            f"ov_drd_s{cap_i}",
+            [(base_e, "ov_drd_cur0"), (base_e + 1, "ov_drd_cur1"), (base_e + 2, "")],
+        ))
+
+    # Reply 9 : Confirmer l'installation (Script ov_drd_lconf -> écran de confirmation d'installation 30/31/32)
+    lvl_replies._structs.append(_mk_reply(
+        9,
+        sids["TLK_DROID_R_CONFIRM"],
+        "ov_drd_lconf",
+        [(30, "ov_drd_is_t3"), (31, "ov_drd_is_g0t0"), (32, "")],
+    ))
+    # Reply 10 : Retour à la liste des capacités (revient sur Entry 0/1/2 sans fermer le terminal)
+    lvl_replies._structs.append(_mk_reply(
+        10,
+        sids["TLK_DROID_R_BACK"],
+        "",
+        [(0, "ov_drd_is_t3"), (1, "ov_drd_is_g0t0"), (2, "")],
+    ))
+    # Reply 11 : [Continuer] après confirmation -> reboucle sur Entry 0/1/2 si points restants, sinon ferme
+    lvl_replies._structs.append(_mk_reply(
+        11,
+        sids["TLK_DROID_R_CONT"],
+        "",
+        [(0, "ov_drd_nxt_t3"), (1, "ov_drd_nxt_g0"), (2, "ov_drd_nxt_hk")],
+    ))
+
+    gff_lvl.root.set_int32("ConversationType", 1)
+    gff_lvl.root.set_uint8("UnequipHItem", 0)
+    gff_lvl.root.set_uint8("UnequipItems", 0)
+    gff_lvl.root.set_uint8("Skippable", 0)
+    gff_lvl.root.set_string("VO_ID", "")
+    gff_lvl.root.set_resref("EndConversation", ResRef("ov_drd_lend"))
+    gff_lvl.root.set_resref("EndConverAbort", ResRef("ov_drd_lend"))
+    gff_lvl.root.set_list("EntryList", lvl_entries)
+    gff_lvl.root.set_list("ReplyList", lvl_replies)
+    gff_lvl.root.set_list("StartingList", lvl_starters)
+    write_gff(gff_lvl, OVR_DIR / "ov_drd_lvl.dlg")
+
+    return n_utc, n_uti, n_utp, 2
+
+
+def build_smoke_grenade_uti(inst: Installation) -> int:
+    """Génère `ov_smoke_gren.uti` (Capsule fumigène tactique, consommable sur soi 1 charge, 300 cr)."""
+    sids: dict[str, int] = json.loads((OVR_DIR.parent / "spell_ids.json").read_text(encoding="utf-8"))
+    r_stim = inst.resource("g_i_adrnaline001", ResourceType.UTI, order=[SearchLocation.CHITIN])
+    assert r_stim is not None, "g_i_adrnaline001.uti introuvable"
+    u = read_uti(r_stim.data)
+    u.resref.set_data("ov_smoke_gren")
+    u.tag = "ov_smoke_gren"
+    u.name = LocalizedString(sids["TLK_SMOKE_GREN_NAME"])
+    u.description = LocalizedString(sids["TLK_SMOKE_GREN_DESC"])
+    u.charges = 0
+    u.stack_size = 1
+    u.cost = 300
+    u.add_cost = 300
+    u.plot = False
+    u.properties = [make_prop(10, sids["OV_SP_SMOKE_GREN"], 3, 1)]  # Cast Spell, Single_Use
+    write_uti(u, OVR_DIR / "ov_smoke_gren.uti")
+    return 1
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     inst = Installation(GAME_PATH)
@@ -2135,8 +2545,12 @@ def main() -> None:
     print(f"[OK] Catégories d'armes (famille + maniement) dans les descriptions FR/EN : {n_cat} armes étiquetées ({n_cat_new} nouveaux .uti)")
     n_acat, n_acat_new = build_armor_category_tags(inst)
     print(f"[OK] Catégories d'armures & bures (texte vanilla FR/EN préservé) : {n_acat} armures/bures étiquetées ({n_acat_new} nouveaux .uti)")
-    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new
-    print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg} .dlg générés) ===")
+    n_dutc, n_duti, n_dutp, n_ddlg = build_droid_overhaul_assets(inst)
+    print(f"[OK] Refonte Droïdes : {n_dutc} .utc (p_t3m4, p_g0t0, p_hk47) + {n_duti} .uti (boucliers/console) + {n_dutp} .utp + {n_ddlg} .dlg")
+    n_smk = build_smoke_grenade_uti(inst)
+    print(f"[OK] Capsule fumigène tactique : {n_smk} fichier .uti (ov_smoke_gren.uti, 300 cr)")
+    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new + n_duti + n_smk
+    print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg + n_ddlg} .dlg générés) ===")
 
 
 if __name__ == "__main__":

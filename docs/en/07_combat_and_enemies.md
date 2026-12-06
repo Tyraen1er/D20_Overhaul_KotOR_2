@@ -4,7 +4,7 @@
 
 ---
 
-> **Reminder (Stealth):** your **first attack** within **6 seconds** of leaving stealth gains **`+50` Attack** (guaranteed hit) and **duplicates its entire damage roll (including Sneak Attack dice)** on a **second line** in the combat log to simulate a guaranteed critical hit.
+> **Reminder (Stealth):** your **first attack** within **6 seconds** of leaving stealth gains **`+50` Attack** (guaranteed hit) and **duplicates its entire damage roll (including Sneak Attack dice)** on a **second line** in the combat log to simulate a guaranteed critical hit. Mid-combat, the ***Tactical Smoke Canister*** (Lab Station, *Demolitions 8*, `300 cr`, `30 s` cooldown) grants `6 s` of invisibility (drops aggro and opens targets to *Sneak Attacks*) and also re-triggers this Stealth Ambush window if you wear a **stealth field generator** or have ***Force Wraith***.
 
 ## Combat Pacing & Bosses
 

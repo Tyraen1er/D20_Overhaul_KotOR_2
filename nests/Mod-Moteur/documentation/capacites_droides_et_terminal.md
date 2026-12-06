@@ -29,9 +29,14 @@ Sans patch binaire dans `swkotor2.exe` (qui bloque en dur les PF et le HUD Pouvo
    - **Comportement validé en jeu** : fonctionne **hors combat ET en plein combat**, met le jeu en pause, aucune caméra cinématique, choix directs numérotés (`1..N`, clic ou clavier), et supporte nativement des **séquences multi-étapes** (ex. mini-jeux de codes de commande `1-3-4-5` avec nœuds d'échec/fallback).
    - **Nettoyage** : `EndConversation` et `EndConverAbort` pointent vers un script qui détruit le terminal invisible (`DestroyObject(oTerm, 0.0, TRUE, 0.0, 1)`).
 
-## 2. Pool de charges partagées & régénération hors combat
+## 2. Pool de charges partagées, choix au level-up & synchronisation
 
-- **Stockage** : `GetLocalNumber(oDroid, <slot>)` / `SetLocalNumber(oDroid, <slot>, nBat)` (dans la plage sûre `12..28`).
+- **Choix au level-up** : via l'onglet **Dons** (`feat.2da`, colonnes `drx_list` / `drc_list` / `hk47` / `g0t0`).
+  - *Pouvoirs non hostiles* : débloqués dynamiquement dans la Console Tactique par `GetHasFeat(OV_DROID_*, oDroid)` dans les `StartingConditional()` (aucune limite de nombre, zéro `.uti` supplémentaire).
+  - *Pouvoirs offensifs* : `k_hen_heartbt01` équipe la peau `INVENTORY_SLOT_CARMOUR` correspondant au masque de dons offensifs possédés × charges restantes (très léger tant que ≤ 3 pouvoirs offensifs par droïde, car $2^k \times N_{\text{charges}}$ mini-`.uti`).
+- **Stockage & synchronisation bidirectionnelle** : unique variable `LocalNumber(oDroid, <slot>)` (plage sûre `12..28`) partagée entre les deux canaux :
+  - *Tir offensif (`impactscript`)* → décrémente `LocalNumber` (la Console Tactique lit aussitôt la nouvelle valeur).
+  - *Sous-programme Console Tactique* → décrémente `LocalNumber` **et** rééquipe silencieusement la peau `CARMOUR` au nouveau niveau de charges (`nHideFeedback = 1`).
 - **Affichage dans le terminal** : `SetCustomToken(9020, IntToString(nBat))` avant `ActionStartConversation`, lu par `<CUSTOM9020>` dans l'en-tête du `.dlg`.
 - **Filtrage par coût** : conditionnels `StartingConditional()` sur les liens `RepliesList` (ex. `GetLocalNumber(oDroid, <slot>) >= 2` pour masquer une capacité coûtant 2 charges si insuffisant).
 - **Régénération `+1 / round (6 s)` hors combat** : dans `k_hen_heartbt01.ncs`, vérifier `!GetIsInCombat(oDroid)` sous garde-fou strict **`if (OBJECT_SELF == GetPartyMemberByIndex(0))`** (garantit exactement 1 tick toutes les 6 s, sans multiplication par le nombre de compagnons).

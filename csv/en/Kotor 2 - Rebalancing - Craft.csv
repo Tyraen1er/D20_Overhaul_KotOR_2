@@ -315,6 +315,7 @@ g_w_sonicgren01,Sonic Grenade,Lab Station,Grenades,Demolitions,14,—,—,150,
 g_w_poisngren01,Poison Grenade,Lab Station,Grenades,Demolitions,17,—,—,150,
 g_w_firegren001,Plasma Grenade,Lab Station,Grenades,Demolitions,21,—,—,750,
 g_w_thermldet01,Thermal Detonator,Lab Station,Grenades,Demolitions,28,—,—,2000,
+ov_smoke_gren,Tactical Smoke Canister,Lab Station,Grenades,Demolitions,8,—,—,300,"Mod addition: self-consumable (30 s cd) — Invisibility 6 s + aggro drop + native Sneak Attack; grants Stealth Ambush 6 s if a stealth field generator is equipped or Force Wraith (excluded from Gand Findsman III non-consumption)"
 LAB STATION — QUEST / CUT ITEMS (SKILL 50),,,,,,,,,
 airspeeder41,Airspeeder Nav Interface,Lab Station,Quest / Cut Items (Skill 50),Demolitions,50,—,—,100,
 airspeeder42,Maneuvering Flaps,Lab Station,Quest / Cut Items (Skill 50),Demolitions,50,—,—,100,

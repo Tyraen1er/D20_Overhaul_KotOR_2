@@ -1,3 +1,3 @@
 # Plan — Équilibrage
 
-Aucun chantier ouvert en attente : la v1.0 est calibrée et publiée. En attente des prochains retours joueurs qualifiés par `Retours-Utilisateurs` ou de nouvelles pistes de design de l'utilisateur.
+Aucun chantier ouvert en attente : la spécification complète de la **Refonte Droïdes** ([`content/spec_refonte_droides_2026-12-03.md`](content/spec_refonte_droides_2026-12-03.md)) est validée et transmise à `Organisateur` pour orchestration (`Rédacteur-en-chef`, `Mod-Moteur`, `Traducteur-EN`, `Distribution`).

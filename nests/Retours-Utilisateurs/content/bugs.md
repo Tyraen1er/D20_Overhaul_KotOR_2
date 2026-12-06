@@ -59,3 +59,40 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
 - **Nids concernés** : `Mod-Moteur` (fix appliqué), `Distribution` (empaquetage).
 - **Version du fix** : `v1.1` (`dist/KotOR2_D20_Overhaul_v1.1.zip`)
 - **Notes** : Option A appliquée et validée par `Mod-Moteur` (2026-12-02) dans `tools/build_scripts.py` (`ov_inc_powers.nss`, compilé dans `k_sp1_generic.ncs`) + contrôle de non-régression dans `tools/verify_overhaul.py` : restauration de `SetEffectIcon(...)` (flèches de buff sur les portraits) et des VFX vanilla courts/instantanés sur les 7 familles de buffs (*Barrière de Force I–III*, *Résistance à l'Énergie I–III*, *Méditation de combat I–III*, *Talent de Force I–III*, *Grâce du Côté Lumineux*, *Cicatrice de Force I–III*, *Stigmate de Force I–III*). Empaqueté dans `v1.1`.
+
+### BUG-004 — Exilé Gardien : les pouvoirs de Force du niveau 1 ne sont jamais accordés
+- **Date de signalement** : 2026-12-04
+- **Statut** : `Déployé`
+- **Décision utilisateur (2026-12-06)** : **Option B** — `ligne 1 = 0` pour les 3 classes Jedi de base (`jgd`, `jsn`, `jcn`) ; le quota `12 / 16 / 24` est réparti intégralement sur les niveaux `2..30` en garantissant **0 niveau vide** (couvre aussi BUG-005). Implémenté et vérifié par `Mod-Moteur` (`273 PASSED, 0 FAILED`), empaqueté dans `v1.2` (`dist/KotOR2_D20_Overhaul_v1.2.zip`).
+- **Configuration joueur** : TSLRCM + K2CP + D20-Overhaul **1.1.a** (a priori `dist/KotOR2_D20_Overhaul_v1.1.zip` du 03/12/2026), Gardien
+- **Citation joueur** :
+  > "since the Exile doesn't get Force powers at level one, they're kind of missing on the two initial powers (Handmaiden and Bao Dur don't seem to have that problem)."
+- **Symptômes** :
+  1. L'Exilé Gardien ne reçoit aucun pouvoir de Force à son niveau 1.
+  2. La Servante et Bao-Dur (Gardiens) reçoivent bien leurs deux pouvoirs initiaux.
+- **Nids concernés** : `Equilibrage` (budget de pouvoirs), `Mod-Moteur` (`classpowergain.2da`, `verify_overhaul.py`), `Rédacteur-en-chef` et `Traducteur-EN` (guides), `Distribution`.
+- **Version du fix** : aucune.
+- **Notes** (diagnostic `Backup-GLM`, 2026-12-04) :
+  1. **Cause racine confirmée** : `build_classpowergain()` dans `tools/build_overhaul.py` place 2 des 12 pouvoirs du Gardien dans la ligne 1 de `classpowergain.2da` (2 sur 24 chez le Consulaire, 1 sur 16 chez le Sentinelle). Or le moteur n'accorde **jamais** de pouvoir à choisir au niveau 1 du personnage, à sa création : cette ligne ne sert qu'aux compagnons qui deviennent Jedi après le niveau 1. D'où l'écart observé avec la Servante et Bao-Dur.
+  2. En vanilla, la ligne 1 valait aussi 2 mais toutes les lignes suivantes valaient au moins 1 : la perte passait inaperçue. Avec la répartition du mod (Gardien : lignes 1, 3, 6, 10, 13…), l'Exilé reçoit **10 pouvoirs au niveau 30 au lieu de 12** (22 au lieu de 24 chez le Consulaire, 15 au lieu de 16 chez le Sentinelle).
+  3. La règle moteur est déjà connue du dépôt : `tools/utilitaire/kotor2_utilitaire/rules/reconstructor.py` (`power_quota`, qui renvoie 0 au niveau 1 pour le personnage joueur). Elle n'est pas documentée dans `Mod-Moteur`, et `verify_overhaul.py` contrôle au contraire que la ligne 1 vaut 2.
+  4. Tables identiques dans la 1.1.a et dans l'état de développement du 04/12/2026 (générateur inchangé depuis `b195b39`).
+  5. Sources externes concordantes : notes de partie d'elkripper.com (2023 et 2025 : « the game doesn't actually let you select any ») et liseuse `kotor2-planner`, vérifiée sur sauvegardes réelles (« No Force power picks at level 1, then classpowergain.2da »).
+
+### BUG-005 — Level-up bloqué au niveau 12 (Gardien) : notification de la forme Makashi non cliquable
+- **Date de signalement** : 2026-12-04
+- **Statut** : `Déployé`
+- **Décision utilisateur (2026-12-06)** : résolu conjointement avec BUG-004 en garantissant **0 niveau vide** (`don + pouvoir >= 1` à chaque niveau `2..30`, dont les niveaux de formes 11–14). Implémenté et vérifié par `Mod-Moteur` (`273 PASSED, 0 FAILED`), empaqueté dans `v1.2` (`dist/KotOR2_D20_Overhaul_v1.2.zip`).
+- **Configuration joueur** : idem BUG-004, Gardien
+- **Citation joueur** :
+  > "Also, at level I think 12, I couldn't level up: there were two notifications, one of a feat, which I clicked, one of getting the Makashi form, that I couldn't click. Had to auto level up that one time."
+- **Symptômes** :
+  1. Au niveau 12, l'écran de montée de niveau affiche une notification de don (cliquable) et une notification d'apprentissage de la forme de sabre Makashi (non cliquable).
+  2. La montée de niveau manuelle ne se termine pas ; le niveau automatique passe.
+- **Nids concernés** : `Mod-Moteur` (reproduction en jeu, diagnostic de l'interface), `Equilibrage` (même table que BUG-004), `Patch-Binaire` si la logique de l'écran doit être lisée dans l'exécutable.
+- **Version du fix** : aucune.
+- **Notes** (diagnostic `Backup-GLM`, 2026-12-04, partiel) :
+  1. **Déclencheur identifié, comportement vanilla** : le jeu apprend automatiquement une forme par niveau de 11 à 14, dans un ordre propre à la classe (Shii-Cho au niveau 11 pour tous, puis Makashi, Soresu et Canalisation de la Force). Chez un Gardien, Makashi tombe au niveau 12 (StrategyWiki ; aucune table `.2da` du jeu ne porte ce calendrier, il est codé dans l'exécutable). Le mod ne modifie pas ces pouvoirs (`spells.2da` #258 à #268 identiques à la base).
+  2. **Ce que le mod change à ce niveau** : un Gardien du mod n'y a rien à choisir (`featgain.2da` : 0 don ; `classpowergain.2da` : 0 pouvoir) et y reçoit deux dons automatiques (`FORCE_JUMP_MASTERY`, comme en vanilla, et `UNARMED_SPECIALIST_II`, que le mod a déplacé du niveau 6 au niveau 12). En vanilla, il garde 1 pouvoir à choisir à chaque niveau : la situation « forme apprise et rien à choisir » n'existe pas.
+  3. **Hypothèse à confirmer en jeu** : la notification d'un pouvoir gagné automatiquement ne peut pas être validée quand la montée de niveau ne comporte ni don ni pouvoir à choisir. Prédiction : blocage au niveau 12 chez le Gardien seulement, au 13 chez le Sentinelle et au 14 chez le Consulaire (seuls niveaux d'une forme sans aucun choix dans les tables du mod), ce qui correspond au signalement unique du joueur. Test discriminant : mettre `1` dans la ligne 12 de la colonne `jgd` et refaire un passage 11 → 12 en manuel.
+  4. La cause exacte côté interface n'est pas établie : la logique de l'écran de montée de niveau est dans `swkotor2.exe`.

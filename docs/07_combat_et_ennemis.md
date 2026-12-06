@@ -4,7 +4,7 @@
 
 ---
 
-> **Rappel (Furtivité) :** votre **première attaque** dans les **6 secondes** suivant la sortie du mode furtif reçoit **`+50` en Attaque** (touche garantie) et **duplique la totalité de ses dégâts (Attaque sournoise comprise)** sur une **seconde ligne** du journal de combat pour simuler un coup critique garanti.
+> **Rappel (Furtivité) :** votre **première attaque** dans les **6 secondes** suivant la sortie du mode furtif reçoit **`+50` en Attaque** (touche garantie) et **duplique la totalité de ses dégâts (Attaque sournoise comprise)** sur une **seconde ligne** du journal de combat pour simuler un coup critique garanti. En plein combat, la ***Capsule fumigène tactique*** (Laboratoire, *Démolition 8*, `300 cr`, recharge `30 s`) confère `6 s` d'invisibilité (rompt l'aggro et ouvre aux *Attaques sournoises*) et redéclenche également cette fenêtre d'Embuscade furtive si vous portez un **générateur de furtivité** ou maîtrisez ***Spectre de la Force***.
 
 ## Rythme des combats & Boss
 

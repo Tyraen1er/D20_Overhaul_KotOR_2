@@ -52,6 +52,7 @@ This guide is written specifically for **regular KotOR 2 players**: it contains 
 | **Force Powers** | Flat FP costs; *Force Storm* & *Insanity* overpower everything | Scaling FP costs by tier, rebalanced powers, **Force Awakening**, **6 overhauled prestige powers** |
 | **Workbench & Upgrades** | Massive flat damage stacking by mid-game | **Only 1 flat damage slot** per weapon, character-level crafting gates, all base non-saber weapons craftable |
 | **Stealth** | Low payoff outside Sneak Attack | First attack from stealth is a **confirmed critical hit** |
+| **Droids** | Simple weapon carriers with very limited utility | **Complete overhaul**: 3 scaling unique feats, **9 abilities × 3 Tiers**, Tactical Console & rebalanced plating |
 | **Enemies & Bosses** | Few defenses; bosses melt in 2 rounds | **6 enemy families** with distinct defenses; **5–10 round** boss fights |
 
 ---
@@ -63,7 +64,7 @@ Even before picking a single feat or Force power, **D20 Overhaul** changes sever
 - **New Two-Handed Weapons (`2H`)**: heavy melee weapons (*Vibrosword*, *Gamorrean Battleaxe*, *Force Pike*) and rifles/bowcasters now occupy both hands with no extra off-hand attack, dealing **`200% STR`** in melee and **`150% DEX`** at range by default.
 - **Ranged Weapons Scale with Dexterity (`DEX`)**: unlike vanilla where DEX added zero damage to blasters, ranged attacks now add your DEX modifier to damage (**`150% DEX`** with a single 1H pistol or 2H rifle, **`100% / 50% DEX`** dual-wielding, **`150% / 50% DEX`** with repeating blasters).
 - **High-Rate Weapons (`HR` — Double-Bladed & Repeating): AC Penalty Instead of Attack Penalty**: all double weapons and repeating blasters are now balanced and no longer suffer the vanilla `-6 / -10` two-weapon attack penalty. Instead, they carry a **native `-5 AC` penalty** and deal **`150% / 50%`** STR (melee) or DEX (ranged).
-- **Guaranteed Confirmed Critical from Stealth**: your **first attack** made within **6 seconds** of leaving stealth receives **`+50` Attack** (guaranteeing a hit) and **duplicates its entire damage roll (including Sneak Attack dice)** to simulate a confirmed critical hit. In game, this bonus damage appears on a **second damage line** in the combat log right after the initial hit.
+- **Guaranteed Confirmed Critical from Stealth**: your **first attack** made within **6 seconds** of leaving stealth receives **`+50` Attack** (guaranteeing a hit) and **duplicates its entire damage roll (including Sneak Attack dice)** to simulate a confirmed critical hit. In game, this bonus damage appears on a **second damage line** in the combat log right after the initial hit. Mid-combat, the ***Tactical Smoke Canister*** (craftable at the Lab Station, *Demolitions 8*) breaks enemy targeting (`6 s` invisibility) and re-triggers this ambush when wearing a stealth field generator or with ***Force Wraith***.
 - **Free Tactical Scan (player character only)**: a hostile **0 FP** power available to every class (no armor restriction, long range, organics and droids, in the 3rd action slot above a targeted enemy) that displays the **VP, AC, evasion, DR, resistances and immunities** of the target in a pop-up that pauses the game (1 round in combat). Details in [Combat & Tactical Enemy Guide](07_combat_and_enemies.md).
 - **Unarmed Counts as One-Handed**: fighting unarmed natively follows single 1H weapon rules (`150% STR` in melee and full compatibility with the *Dueling* stance).
 - **Free Level-1 Armor Proficiencies & Native Armor Damage Reduction (DR)**: Jedi classes now start with armor proficiencies at Level 1 (**Guardian**: Light, Medium & Heavy; **Sentinel**: Light & Medium; **Consular**: Light). Wearing **Medium armor** natively grants **`DR 2/-`** and **Heavy armor** grants **`DR 4/-`** (physical & energy), and each armor category has its own workbench slot rules (1 Light Underlay for Light armor, 1 Full Underlay for Heavy armor, and 2 slots for Medium armor: Full Underlay + exclusive reinforced Overlay).
@@ -71,5 +72,17 @@ Even before picking a single feat or Force power, **D20 Overhaul** changes sever
 - **Strict Workbench Slot Roles & Level Gates**: only one slot per weapon adds regular flat damage, all base non-lightsaber weapons are craftable from Level 1, and upgrades unlock by character level (`Mk I: Lvl 1`, `Mk II: Lvl 10`, `Mk III: Lvl 15/18`, `Mk IV / Mk V: Lvl 20`).
 - **Scaling FP Costs & Uncapped Tier 3 Powers**: Force Point costs now rise with each tier (`T1 < T2 < T3`), and Tier 3 powers scale without dice caps all the way to Level 30.
 - **Dice Notation (`1d8`, `2d6`, etc.)**: all in-game descriptions replace vanilla ranges (`1-8`, `2-12`) with standard dice notation.
+- **Complete Droid Overhaul (T3-M4, G0-T0, HK-47)**: each droid gains a **scaling unique feat** (skill auras, portable workbench, party critical-hit immunity, or critical-hit charge micro-regeneration), access to **9 droid abilities across 3 Tiers** via its **Tactical Console** (with a charge economy and automatic level-up upgrade dialogue), and **droid plating aligned with organic armor** (`DR 2/-` Medium, `DR 4/-` Heavy). Details in [Feat Access & Companions](05_feat_access_and_companions.md).
+
+---
+
+## Companion Utility (`Kotor2_D20_Overhaul_Utilitaire.exe`) & Mod Updates
+
+The distribution archive includes the companion utility **`Kotor2_D20_Overhaul_Utilitaire.exe`**, designed to manage your savegames safely:
+- **Full two-way savegame conversion** between **Vanilla (TSLRCM)** and **D20-Overhaul**;
+- **Complete Respec** of any character (main character or companion) from **Level 1 up to their target level**, **without touching their XP**, with **free renaming and multiclassing**;
+- **Built-in safety:** automatically creates a **timestamped backup save** before writing any changes to your files.
+
+> **Recommendation after a mod update:** it is **recommended to use the Respec utility after a mod update whenever a class has been modified** (such as the **Droid Overhaul** in v1.2 for T3-M4, G0-T0, and HK-47, or a progression table adjustment), so characters already present in an ongoing playthrough cleanly receive their updated rules, skills, and progression.
 
 ---

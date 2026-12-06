@@ -110,6 +110,10 @@ Dans le jeu de base, on pouvait empiler des bonus de dégâts bruts sur chaque e
      - **Mk II** : **Niveau 10**
      - **Mk III** : **Niveau 15** *(ou **Niveau 18** sur les lignées à 3 paliers)*
      - **Mk IV / Mk V** : **Niveau 20**
+4. **Nouveau consommable tactique au Laboratoire : *Capsule fumigène tactique***
+   - **Fabrication :** Laboratoire (catégorie *Grenades*), **Démolition 8**, **300 crédits**.
+   - **Effet (consommable sur soi, recharge 30 s par personnage) :** déploie un écran de fumée pendant **6 secondes** qui confère une invisibilité normale — rompt l'aggro des ennemis qui vous ciblent, ouvre aux *Attaques sournoises* et se dissipe dès votre première attaque.
+   - **Bonus builds furtivité :** si le lanceur porte un **générateur de furtivité** ou maîtrise ***Spectre de la Force***, déclenche également la fenêtre d'**Embuscade furtive (`6 s`)** (**`+50` Attaque** et **coup critique confirmé garanti**).
 
 ---
 

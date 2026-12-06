@@ -7,6 +7,8 @@ Refonte complète d20 de **Star Wars: Knights of the Old Republic II — The Sit
 ## Pour les joueurs
 
 - **Installer le mod** : récupérer l'archive dans [`dist/`](dist/) ou lancer `installer/INSTALL.exe` (choisir Français ou English).
+- **Utilitaire compagnon (`Kotor2_D20_Overhaul_Utilitaire.exe`)** : inclus dans la release pour convertir une sauvegarde entre **Vanilla (TSLRCM)** et **D20-Overhaul** ou effectuer une **réinitialisation (Respec) complète** de n'importe quel personnage du niveau 1 au niveau cible sans toucher à son XP (renommage et multiclassage libres, avec **sauvegarde de secours horodatée automatique** avant toute écriture).
+  - *Recommandation mise à jour :* il est **recommandé d'utiliser l'utilitaire de Respec après une mise à jour du mod dès qu'une classe a été modifiée** (ex. la **Refonte Droïdes** en v1.2).
 - **Guides du joueur** :
   - 🇫🇷 [Guide du Joueur (FR)](docs/README.md) · [Version PDF FR](docs/KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf)
   - 🇬🇧 [Player Guide (EN)](docs/en/README.md) · [PDF Version EN](docs/KotOR2_D20_Overhaul_Player_Guide_EN.pdf)

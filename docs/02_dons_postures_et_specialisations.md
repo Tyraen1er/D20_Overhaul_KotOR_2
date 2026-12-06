@@ -64,7 +64,7 @@ Au lieu de simples bonus plats, toutes les armes du jeu sont désormais regroup�
 ## Les 6 Spécialisations de Caractéristique (Arbres exclusifs)
 
 Le mod introduit **6 arbres de spécialisation** — un pour chacune des six caractéristiques (**FOR, DEX, CON, INT, SAG, CHA**).
-- **Ouverts à toutes les classes**, aux **niveaux 1, 8 et 15**.
+- **Ouverts à toutes les classes organiques** *(hors droïdes, qui disposent de leur propre système de capacités)*, aux **niveaux 1, 8 et 15**.
 - **Mutuellement exclusifs :** le **premier Rang I** choisi fixe votre arbre actif **pour toute la partie**. Les cinq autres arbres restent *sélectionnables* dans l'écran de montée de niveau (le moteur ne peut pas y masquer les dons), mais **leurs rangs n'ont aucun effet** : seul l'arbre actif s'applique. Choisissez bien l'identité de votre personnage dès le Rang I !
 
 | Arbre (Carac.) | Rang I (Niv. 1+) | Rang II (Niv. 8+) | Rang III (Niv. 15+) |

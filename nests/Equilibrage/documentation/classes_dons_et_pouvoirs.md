@@ -6,11 +6,13 @@
 
 Symétrie inverse Combattants ↔ Mages (calibrée sur les budgets Niv. 30, avec `BAB 1.0` `CLS_ATK_1` pour toutes les classes) :
 
-| Famille de classes | Pouvoirs (Niv. 30) | Dons (Niv. 30) | Ports d'armure Niv. 1 |
+| Famille de classes | Pouvoirs (Niv. 2–30) | Dons (Niv. 1–30) | Ports d'armure Niv. 1 |
 | :--- | :---: | :---: | :--- |
-| **Gardien / Maître d'Armes / Maraudeur Sith** | **12** (`1/3` + 2 Niv. 1) | **22** (`~2/3` + bonus) | Légère, Intermédiaire, Lourde |
-| **Sentinelle / Jedi protecteur / Assassin Sith** | **16** (`1/2`) | **18** (`~3/5`) | Légère, Intermédiaire |
-| **Consulaire / Maître Jedi / Seigneur Sith** | **24** (`4/5`) | **15** (`1/2`) | Légère |
+| **Gardien / Maître d'Armes / Maraudeur Sith** | **12** *(répartis sur Niv. 2–30)* | **22** (`~2/3` + bonus) | Légère, Intermédiaire, Lourde |
+| **Sentinelle / Jedi protecteur / Assassin Sith** | **16** *(répartis sur Niv. 2–30)* | **18** (`~3/5`) | Légère, Intermédiaire |
+| **Consulaire / Maître Jedi / Seigneur Sith** | **24** *(répartis sur Niv. 2–30)* | **15** (`1/2`) | Légère |
+
+- **Invariant BUG-004 / BUG-005** : aucune des 3 classes Jedi de base (`jgd`, `jsn`, `jcn`) n'a de pouvoir au niveau 1 (`ligne 1 = 0` dans `classpowergain.2da`, car la ligne 1 n'est jamais accordée à l'Exilé) ; le quota intégral **`12 / 16 / 24`** est réparti entre les niveaux **`2` et `30`** avec **0 niveau vide** (`don + pouvoir >= 1` sur `2..30`, empêchant tout blocage sur les niveaux à forme automatique).
 
 ## 2. Paliers de niveau, gating & compagnons
 
@@ -73,3 +75,19 @@ Ordre canonique : `FOR, DEX, CON, INT, SAG, CHA`. Le **premier Rang I acquis** f
   - *Déchirure de la Force* (Seigneur Sith, Lourde, `45 s`, `15 m`) : `-2/-4/-6` Atq/Saves/CA (Vol annule).
   - *Écho des Liens* (Maître Jedi, Lourde) : partage buffs personnels avec allié proche (L1 `30 s`), groupe (L2 `45 s`), + soins partagés (L3 `60 s`, sans restriction d'armure).
   - *Grâce du côté Lumineux* (Interm., `50 PF`, instantané, *Vitesse* cap `+1 atq/rd` sous armure) · *Écrasement de Force* (Légère, `60 PF`, `1d8/Niv` purs sans cap + immo `6 s`, Vig ½ et annule).
+
+## 6. Refonte des Droïdes (T3-M4, G0-T0, HK-47) — Validée 2026-12-03
+
+> Spécification complète des 27 Tiers : [`../content/spec_refonte_droides_2026-12-03.md`](../content/spec_refonte_droides_2026-12-03.md).
+
+- **Philosophie** : droïdes très utilitaires (hors HK-47, pas vocation à être gros DPS ni tanks, mais de vrais atouts de groupe). Les 6 Spé Carac organiques sont interdites aux droïdes ; les 3 compétences `droidcanuse = 0` (`Persuasion`, `Premiers secours`, `Discrétion`) restent interdites.
+- **Progression & Skills** :
+  - **T3-M4** : **15** capacités Niv. 30 (menu pouvoirs / Console Tactique), `11` dons, **5/5** skills droïdes (`skillpointbase 3` partagé `DRX`, `4` pts/niv puis `5` dès INT 18 N4). Stats `.utc` : `8/14/14/17/12/11`.
+  - **G0-T0** : **12** capacités Niv. 30, `11` dons, **5/5** skills (`skillpointbase 3` partagé `DRX`, `5` pts/niv exacts à INT 18). Stats `.utc` : `8/14/16/18/12/12`.
+  - **HK-47** : **9** capacités Niv. 30, `16` dons, **3/5** skills (`Démo, Vig, Rép`, `skillpointbase 2`). Stats `.utc` : `12/16/14/14/10/14`.
+- **Dons uniques (paliers auto)** :
+  - **T3-M4** (*Surcharge Astromécano*, `N1/N10/N18`) : Établi illimité en dialogue · Aura PJ `+2/+4/+6` Réparation & Informatique · `+1/+2/+3` aux DD de ses capacités droïdes.
+  - **G0-T0** (*Réseau de l'Échange*, `N1/N10/N18`) : Aura PJ `+2/+4/+6` Sécurité, Vigilance & Discrétion · CA sur `max(INT, DEX)` (plafond blindage) · Immunité aux coups critiques pour tout le groupe.
+  - **HK-47** (*Protocole d'Assassinat*, `N1/N11/N17`) : Attaque sournoise `+1d6/+2d6/+3d6` · Aura PJ `+2/+4/+6` Persuasion · `+1` charge sur coup critique confirmé (max `1× N1 / 2× N12 / 3× N22` par combat, sans dépasser le max).
+- **Blindages droïdes (`baseitems.2da` 66/67/68)** alignés C3 : Léger `CA 5, DEX +10, RD 0` · Moyen `CA 7, DEX +5, RD 2/-` · Lourd `CA 10, DEX +1, RD 4/-`.
+- **Économie d'énergie & 9 capacités × 3 Tiers (`N1 / N8 / N15`)** : coût fixe **`1` charge**, `0` regen en combat, **`1` charge / `15 s` hors combat** (+ plein sur transition/repos). Réserves max (`N1 / N8 / N16`) : **T3 `3→4→5` / G0-T0 `2→3→4` / HK `1→2→3`**. DD `10 + Niv + mod. INT`. Catalogue : *Impulsion IEM*, *Balise de Ciblage*, *Essaim de Nanobots*, *Déploiement de Tourelle* (laser → Gatling cône → explosion, 0 tir allié), *Ancre Magnétique*, *Surcharge Optique*, *Décharge en Chaîne*, *Dôme de Déflection*, *Rayon Découpeur*.

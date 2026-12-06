@@ -1,17 +1,32 @@
-# Handoff — Session du 02–03/12/2026
+# Handoff — Session du 03/12/2026 (correctifs B1–B7, I1 & arbitrages D1–D3)
 
 ## Ce qui a été fait
 
-- **Campagne complète de 10 passes de tests HUD Droïde sur T3-M4** :
-  - Méthodologie hybride validée en jeu (peau invisible `INVENTORY_SLOT_CARMOUR` pour l'offensif + **Console Tactique `CONVERSATION_TYPE_COMPUTER`** pour le non-hostile et les séquences multi-étapes, fonctionnelle en combat avec pause auto).
-  - Guide technique dédié rédigé dans `documentation/capacites_droides_et_terminal.md` (avec les 6 pièges critiques `.dlg`), référencé dans `documentation.md` et `architecture_odyssey_et_limites.md` (§ 4), et projet ajouté dans `choices.md` (`## Projects on hold`).
-  - Fichiers temporaires `ov_t3_*` nettoyés du dossier Steam.
-- **Scanner tactique (`FORCE_POWER_TACTICAL_SCAN`) — corrigé et VALIDÉ EN JEU sur Peragus** :
-  - Passé en pouvoir **hostile** à `0 PF` dans `tools/build_overhaul.py` (`hostilesetting = 1`, `forcehostile = 25`, `range = L`, `category = 0x1201`, `exclusion = 0x00`, cycle d'animation vanilla `170/1330 ms`).
-  - `ov_scan_use.ncs` (`tools/build_scripts.py`) : priorise `GetSpellTargetObject()`, ajoute le verrou anti-réentrée `LocalBoolean(oPC, 28)` (`1,5 s`) + `DelayCommand(0.05, ExecuteScript("ov_scan_msg", OBJECT_SELF))` (corrige la boucle infinie de pop-ups).
-  - `mods/overhaul/` reconstruit, `tools/verify_overhaul.py` vert (**`246 PASSED, 0 FAILED`**, `EXIT_CODE=0`), déployé dans Steam.
-  - `Distribution` notifié via `nests/Distribution/inbox.md` ; `Organisateur` notifié via `nests/Organisateur/inbox.md` et `send_message` MCP (à la demande explicite de l'utilisateur) pour orchestration `Rédacteur-en-chef` (`.md`) → `Distribution` (PDF + `installer/` + `dist/`) → `git commit` + `git push`.
+- **Correctifs bloquants B1–B7, I1 & mineurs sûrs** :
+  - Réallocation complète des slots sans collision via constantes `OV_DRD_*` (`ov_inc_droids.nss`), gardes de camp (`Ov_IsPartyMember`), `AssignCommand(oD, DelayCommand(...))` sur tous les délais, garde anti-réentrance `OnDamaged` (`GetDamageDealtByType(DAMAGE_TYPE_UNIVERSAL)` + `OV_DRD_BOOL_DMG_LOCK`), transfert Balise III via `Ov_DroidFindEnemyNear`, verrou `OV_DRD_BOOL_LVL_PEND`, suppression des debug `SendMessageToPC` et du token `9022` parasite, `GetItemPossessedBy` avant création d'objet.
+- **Arbitrages D1, D2, D3 appliqués** :
+  - **D3 (Option A)** : `DROID_TEXTS_MD = CSV_FR_DIR / "textes_refonte_droides.md"` ajouté dans `tools/paths.py` et utilisé par `tools/build_overhaul.py` (source unique pour §1–§4).
+  - **D1 (Option A + réglages)** : Tourelle visible (`ov_drd_turret.utp`, `Appearance = 216` `SubDroid`, indestructible 18 s, rayon `8 m`, `3` cibles max T2 / `4` T3) ; Surcharge Optique plafonnée à `min(mod. DEX, plafond_DEX_armure)` via `Ov_DroidArmorDexCap` (+ ajout blindages `66/67/68` dans `Ov_GetArmorDexCap`) ; Impulsion IEM `40 % / 60 % / 80 %` (cap `100`) ; micro-regen HK-47 sur `nTotalThreat`, attaque d'arme uniquement et testée seulement si `charges < max_charges`.
+  - **D2 (Option B)** : `dialog.tlk` resynchronisé depuis `csv/fr/textes_refonte_droides.md` (9 dons uniques sans anachronismes/spoilers, 27 descriptions, tous les dialogues) ; `ov_drd_conv.dlg` enrichi (6 entrées avec 3 écrans « charges insuffisantes », 9 réponses avec 3 libellés de fermeture par droïde) ; `ov_drd_lvl.dlg` en 3 étapes (33 entrées, 12 réponses avec 3 écrans de confirmation d'installation + rebouclage interne sans fermeture via `ov_drd_nxt_*`).
+- **Correctifs tests en jeu (04/12/2026)** :
+  - Horloge `DelayCommand` en dialogue `COMPUTER` → `DelayCommand(30.0, DestroyObject(oTerm))` supprimé dans `ov_drd_menu` et `ov_drd_lvl_chk`, garde `!GetIsConversationActive()` ajoutée dans `Ov_DroidTick6s`.
+  - Niveau réel des droïdes → `Ov_DroidGetLevel(oD)` (`GetLevelByPosition(1..3)`) remplace tous les `GetHitDice` côté droïdes (points de module, paliers Tiers, DD, charges max, dons uniques, auras, micro-regen HK-47) pour ne jamais dépendre de l'XP non dépensée.
+  - **Boucliers déflecteurs droïdes rétablis + 3× `ov_drd_console.uti` dédiés (06/12/2026)** :
+    - Boucliers vanilla (`d_shield_01..06.uti`, `d_t3m4_03.uti`) retirés du build et nettoyés de `mods/overhaul/Override/` + Steam `Override/` ; `ov_drd_c_shld`/`ov_drd_a_shld`/`Ov_DroidGetShieldSpellId` et `TLK_DROID_R_SHLD` supprimés (`ov_drd_conv.dlg` passe à 6 entrées / 8 réponses).
+    - `ov_drd_console.uti` passé en **`Plot=1`, `Cost=0`, `AddCost=0`** (`base_item=75`, non vendable/achetable/lootable), auto-équipement forcé retiré de `Ov_DroidTick6s`, et **3 exemplaires** remis une seule fois au PJ via `Ov_EnsureAutoGrants` (`OV_BOOL_DRD_CONSOLES_GIVEN = LocalBoolean 29`, nouvelle partie et sauvegarde existante).
+    - Recompilé, vérifié (`273 PASSED, 0 FAILED`) et redéployé dans Steam (`1219` fichiers, 9 anciens fichiers nettoyés).
+  - **Stabilisation v1.2 — Boutons `[Voir détail]` 4.4 + BUG-004 & BUG-005 (06/12/2026)** :
+    - `load_droid_texts()` dans `tools/build_overhaul.py` lit désormais `### 4.4` (9 boutons `[Voir détail] 1..9`) depuis `csv/fr/textes_refonte_droides.md` et resynchronise `dialog.tlk` (incluant la refonte sobre de T3-M4 §3.1/§4.1).
+    - `build_classpowergain(fg)` + `_distribute_powers_no_empty_levels()` : ligne 1 = `0` sur `jgd`/`jsn`/`jcn` (BUG-004), quotas `12/16/24` (`6/8/12` au Niv. 15) intégralement répartis sur `2..30`, **0 niveau vide `2..30`** (`feat_gain + power_gain >= 1`, BUG-005) ; les 6 classes de prestige gardent leur ligne 1 normale. Règle consignée dans `documentation/pieges_pykotor_et_odyssey.md`.
+    - `verify_overhaul.py` mis à jour → **`273 PASSED, 0 FAILED`**, rebuild complet, déployé dans Steam (`1228` fichiers), `inbox.md` vidé.
+  - **Capsule fumigène tactique (`ov_smoke_gren`, Option B — 04/12/2026)** : implémentée (`chemicalcreate.2da` Grenades/Démolition 8, `spells.2da` `OV_SP_SMOKE_GREN` #296 `hostilesetting=0`, `ov_smoke_gren.uti` 300 cr Single_Use, `ov_smoke_use.ncs` avec cooldown 30 s `OV_BOOL_SMOKE_CD = LocalBoolean 25` + remboursement si relance trop tôt, `EffectInvisibility(NORMAL)` 6 s + `ClearAllActions` 15 m sans `CancelCombat` + `Ov_ApplyStealthAmbush` si `Stealth_Unit` 88 ou *Spectre de la Force* 156..158, exclu Gand III) ; `ov_tst_*` nettoyés de Steam ; 3 nouveaux tests dans `verify_overhaul.py` → **`271 PASSED, 0 FAILED`**, déployé dans Steam (`1228` fichiers).
+  - Passe polish audiovisuel (04/12/2026) : VFX, faisceaux `EffectBeam`, `SetFacingPoint` et bruitages WAV vanilla ajoutés sur les 8 autres capacités droïdes (`u1` IEM, `u2` Balise, `u3` Nanobots + nuage poison T3, `u5` Ancre, `u6` Optique flashbang, `u7` Décharge en Chaîne avec arcs rebondissants de cible en cible, `u8` Dôme bleu + renvoi T3 faisceau/son, `u9` Rayon Découpeur faisceau plasma continu 9 s + explosion plasma T3), ainsi que sur *Scan Tactique* (`ov_scan_use`) et *Cicatrice de Force* (`OV_SP_SCAR_1..3`).
+  - Modèle 3D Tourelle (`ov_drd_turret.utp`) → entrée dédiée `placeables.2da` #375 `OV_Droid_Turret` → `C_Turret01` (trépied blaster 0,56 m) + VFX étincelles/bruitages (`VFX_COM_SPARKS_LARGE`, `VFX_DUR_ELECTRICAL_SPARK`, `gui_upgrade`, `as_el_arc_01`) au déploiement + sort interne `OV_TURRET_BOLT` (`spells.2da` #295, projectile `w_laserfire_r`) en mode Gatling progressif (`1 / 3 / 5` bolts rouges/cible à `0,20 s / 0,15 s`, `cb_sh_blast1`/`cb_sh_hvybl1`, `SetFacingPoint`, explosion T3 `VFX_COM_DROID_EXPLOSION_1` + `v_drdexpld_01`). Recompilé, vérifié (`267 PASSED`) et redéployé dans Steam (`1225` fichiers).
+- **Build, tests & déploiement** : pipeline complet (`build_overhaul.py` → `build_items.py` → `build_scripts.py`), `verify_overhaul.py` → **`266 PASSED, 0 FAILED`** (incluant nouveaux contrôles statiques B1–B7/I1/D1/D2), déployé dans Steam via `install_to_game.py` (`1224` fichiers).
+- Nid mis à jour (`choices.md` vidé, `inbox.md` nettoyé, `plan.md`, `documentation.md` et `variables_locales_et_pieges_droides.md` synchronisés).
 
 ## État pour la suite
 
-- `plan.md` : reste le test moteur T3 (*Sérénité Ithorienne III*).
+- Reste à coordonner avec `Organisateur` : suivi git de `_reference/2da/effecticon_tslrcm.2da` et `skills_tslrcm.2da` (I8).
+- En attente de `Patch-Binaire` : réponse aux 3 questions moteur (le correctif défensif B6 est déjà en place).
+- En attente de tests en jeu par l'utilisateur : persistance d'état après échange de groupe/chargement, horloge terminal, HUD ennemi G0-T0/HK-47, tourelle visible, et test moteur T3 (*Sérénité Ithorienne III*).

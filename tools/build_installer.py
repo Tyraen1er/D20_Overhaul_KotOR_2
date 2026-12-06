@@ -32,6 +32,7 @@ import shutil
 from pathlib import Path
 
 from pykotor.common.language import Gender, Language
+from pykotor.resource.formats.gff import read_gff
 from pykotor.resource.formats.tlk import TLK, read_tlk, write_tlk
 from pykotor.resource.formats.twoda import read_2da
 from pykotor.resource.generics.dlg import read_dlg, write_dlg
@@ -55,7 +56,9 @@ SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
 OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
-RELEASE_ZIP_NAME = "KotOR2_D20_Overhaul_v1.1.zip"
+RELEASE_ZIP_NAME = "KotOR2_D20_Overhaul_v1.2.zip"
+DROID_TEXTS_FR_MD = ROOT / "csv" / "fr" / "textes_refonte_droides.md"
+DROID_TEXTS_EN_MD = ROOT / "nests" / "Traducteur-EN" / "content" / "textes_refonte_droides_en.md"
 PDF_GUIDES = [
     ROOT / "docs" / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
     ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
@@ -84,6 +87,11 @@ TABLE_NAMES = [
     "iprp_resistcost.2da",
     "autobalance.2da",
     "upgrade.2da",
+    "classes.2da",
+    "skills.2da",
+    "effecticon.2da",
+    "placeables.2da",
+    "chemicalcreate.2da",
 ]
 
 # Traductions EN exactes des 33 chaînes internes/renommées absentes des colonnes CSV directes
@@ -139,6 +147,95 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     ),
     "[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>": (
         "[Mod D20-Overhaul - Tactical Scan]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>"
+    ),
+    # === v1.2 : Refonte Droïdes & Capsule fumigène tactique (43 chaînes, source : Traducteur-EN/content/droides_extra_tlk_en.md) ===
+    # 1. Dons uniques des droïdes
+    "Surcharge Astromécano I": "Astromech Overclock I",
+    "Surcharge Astromécano II": "Astromech Overclock II",
+    "Surcharge Astromécano III": "Astromech Overclock III",
+    "Réseau de l'Échange I": "Exchange Network I",
+    "Réseau de l'Échange II": "Exchange Network II",
+    "Réseau de l'Échange III": "Exchange Network III",
+    "Protocole d'Assassinat I": "Assassination Protocol I",
+    "Protocole d'Assassinat II": "Assassination Protocol II",
+    "Protocole d'Assassinat III": "Assassination Protocol III",
+    # 2. Console Tactique Droïde (ITEM_ABILITY_DROID_CONSOLE)
+    "Console Tactique Droïde": "Droid Tactical Console",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nOuvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Opens the active droid's Tactical Console (usable in and out of combat) to trigger "
+        "tactical subroutines, activate its deflector shield, or install level-up modules."
+    ),
+    # 3. 6 capacités hostiles HUD ennemi (DROID_CAP_*)
+    "Impulsion IEM": "EMP Pulse",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nSurcharge et brise instantanément les boucliers ennemis tout en infligeant des dégâts ioniques. Coût : 1 charge.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Overloads and instantly shatters enemy shields while dealing Ion damage. Cost: 1 charge."
+    ),
+    "Balise de Ciblage": "Targeting Beacon",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nMarque la cible ennemie (-2/-3/-4 CA) et expose ses points faibles pour tout le groupe. Coût : 1 charge.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Marks the enemy target (-2/-3/-4 AC) and exposes its weak points for the entire party. Cost: 1 charge."
+    ),
+    "Ancre Magnétique": "Magnetic Anchor",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nAttraction gravitationnelle groupant les ennemis en zone tout en les ralentissant ou les immobilisant. Coût : 1 charge.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Gravitational pull that groups enemies in an area while slowing or immobilizing them. Cost: 1 charge."
+    ),
+    "Surcharge Optique": "Optical Overload",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nFlash aveuglant prenant les ennemis au dépourvu (déclenche les Attaques sournoises) et pénalisant leur attaque. Coût : 1 charge.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Blinding flash that catches enemies flat-footed (enables Sneak Attacks) and penalizes their Attack. Cost: 1 charge."
+    ),
+    "Décharge en Chaîne": "Chain Discharge",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nArc électrique rebondissant sur plusieurs ennemis (+50 % sur droïdes et armures lourdes). Coût : 1 charge.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Electrical arc jumping across multiple enemies (+50% vs. droids and heavy armor). Cost: 1 charge."
+    ),
+    "Rayon Découpeur": "Cutting Beam",
+    "[Mod D20-Overhaul — Refonte Droïdes]\nFaisceau plasma canalisé sur 3 rounds sans jet de sauvegarde (le droïde s'immobilise et subit -4 CA). Coût : 1 charge.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n"
+        "Channeled plasma beam over 3 rounds with no saving throw (droid is immobilized and suffers -4 AC). Cost: 1 charge."
+    ),
+    # 4. Noms effecticon.2da
+    "Dôme de Déflection": "Deflection Dome",
+    "Essaim de Nanobots": "Nanobot Swarm",
+    # 5. Placeables & item Console dédié (ov_drd_console.uti)
+    "Tourelle d'appui tactique": "Tactical Support Turret",
+    "Interface Tactique Droïde": "Droid Tactical Interface",
+    "[Mod D20-Overhaul - Refonte Droïdes]\n\nModule d'interface tactique dédié (emplacement de bouclier droïde, non vendable). Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien et gérer ses modules, en combat comme hors combat.\n\nTrois exemplaires sont fournis automatiquement dans l'inventaire (un pour T3-M4, G0-T0 et HK-47). Les boucliers déflecteurs droïdes classiques restent pleinement utilisables dans leur rôle normal.": (
+        "[Mod D20-Overhaul - Droid Overhaul]\n\n"
+        "Dedicated tactical interface module (droid shield slot, unsellable). Opens the droid's Tactical Console "
+        "to activate its support abilities and manage its modules, both in and out of combat.\n\n"
+        "Three copies are automatically added to your inventory (one for T3-M4, G0-T0, and HK-47). "
+        "Standard droid deflector shields remain fully usable in their normal role."
+    ),
+    # 6. Boutons d'action Console Tactique & Dialogue de mise à jour
+    "[Mise à jour] Attribuer mes points de module en attente": "[Upgrade] Spend pending module points",
+    "[T3-M4] Ouvrir l'établi portatif (Surcharge Astromécano)": "[T3-M4] Open portable workbench (Astromech Overclock)",
+    "[Continuer]": "[Continue]",
+    # 7. Boutons de capacités Console Tactique (TLK_DROID_U1..U9)
+    "[1 chg] Impulsion IEM / Brise-Bouclier (15 m, détruit boucliers + ion)": "[1 chg] EMP Pulse / Shield Breaker (15 m, shatters shields + ion)",
+    "[1 chg] Balise de Ciblage (18 m, +Atq groupe / ignore RD / crit)": "[1 chg] Targeting Beacon (18 m, party +Atk / ignores DR / crit)",
+    "[1 chg] Essaim de Nanobots (12 s, soin/réparation + purge / poison T3)": "[1 chg] Nanobot Swarm (12 s, heal/repair + purge / T3 poison)",
+    "[1 chg] Déploiement de Tourelle (18 s, 0 tir allié, salves auto)": "[1 chg] Deploy Turret (18 s, no friendly fire, auto bursts)",
+    "[1 chg] Ancre Magnétique (15 m, attraction zone + immobilisation)": "[1 chg] Magnetic Anchor (15 m, AoE pull + immobilize)",
+    "[1 chg] Surcharge Optique (12 m, zone 6 m, Pris au dépourvu + malus Atq)": "[1 chg] Optical Overload (12 m, 6 m AoE, Flat-footed + Atk penalty)",
+    "[1 chg] Décharge en Chaîne (15 m, rebonds élec. +50 % droïdes/lourd)": "[1 chg] Chain Discharge (15 m, elec. jumps +50% droids/heavy)",
+    "[1 chg] Dôme de Déflection (bouclier d'énergie allié + renvoi T3)": "[1 chg] Deflection Dome (ally energy shield + T3 reflect)",
+    "[1 chg] Rayon Découpeur (12 m, canalisé 9 s, plasma + fusion armure T3)": "[1 chg] Cutting Beam (12 m, channeled 9 s, plasma + T3 armor melt)",
+    # 8. Capsule fumigène tactique (OV_SP_SMOKE_GREN)
+    "Capsule fumigène tactique": "Tactical Smoke Canister",
+    "[Mod D20-Overhaul]\n\nConsommable sur soi (recharge : 30 s par personnage).\nDéploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\nBonus furtivité : si vous portez un générateur de furtivité ou pouvez vous camoufler sans ceinture grâce à la Force, déclenche également l'Embuscade furtive pendant 6 s (+50 à l'attaque, coup critique confirmé garanti).\n\nPrisée des éclaireurs de la République comme des agents clandestins de la Bordure Extérieure, cette capsule libère instantanément un écran d'aérosols opaques et de paillettes thermiques qui aveugle les capteurs comme les regards. En une fraction de seconde, l'utilisateur s'efface du champ de bataille pour rompre le contact ou préparer une frappe décisive.": (
+        "[Mod D20-Overhaul]\n\n"
+        "Self-consumable (cooldown: 30 s per character).\n"
+        "Deploys a dense smoke cloud for 6 s: grants invisibility, breaks targeting from pursuing enemies, "
+        "and opens targets to Sneak Attacks (invisibility ends upon your first attack).\n"
+        "Stealth bonus: if you wear a stealth field generator or can cloak without a belt through the Force, "
+        "also triggers Stealth Ambush for 6 s (+50 Attack, guaranteed confirmed critical hit).\n\n"
+        "Favored by Republic scouts and Outer Rim covert operatives alike, this canister instantaneously releases "
+        "a screen of opaque aerosols and thermal chaff that blinds sensors and eyes alike. In a split second, "
+        "the user vanishes from the battlefield to break contact or line up a decisive strike."
     ),
 }
 
@@ -280,7 +377,7 @@ def generate_info_rtf(lang: str = "fr") -> str:
     """Génère le texte RTF affiché dans la fenêtre de TSLPatcher (EN ou FR)."""
     if lang == "en":
         title = "Star Wars: Knights of the Old Republic II - The Sith Lords"
-        subtitle = "D20 Overhaul Mod - Version 1.1 (English)"
+        subtitle = "D20 Overhaul Mod - Version 1.2 (English)"
         content = (
             "Welcome to the KotOR 2 D20 Overhaul installer!\n\n"
             "MOD OVERVIEW:\n"
@@ -313,7 +410,7 @@ def generate_info_rtf(lang: str = "fr") -> str:
         deflang = "1033"
     else:
         title = "Star Wars: Knights of the Old Republic II - The Sith Lords"
-        subtitle = "D20 Overhaul Mod - Version 1.1 (Français)"
+        subtitle = "D20 Overhaul Mod - Version 1.2 (Français)"
         content = (
             "Bienvenue dans l'installateur du mod D20 Overhaul pour KotOR 2 !\n\n"
             "DESCRIPTION DU MOD :\n"
@@ -384,6 +481,36 @@ def _load_english_uti_descriptions() -> dict[str, str]:
     return en_desc
 
 
+def _load_droid_en_tlk_map() -> dict[str, str]:
+    """Charge les 90 blocs FR->EN de la Refonte Droïdes + les 27 écrans composites TLK_DROID_CONF_*."""
+    if not DROID_TEXTS_FR_MD.exists() or not DROID_TEXTS_EN_MD.exists():
+        raise FileNotFoundError(
+            f"Sources Refonte Droïdes manquantes : {DROID_TEXTS_FR_MD} / {DROID_TEXTS_EN_MD}"
+        )
+    bt3 = "`" * 3
+    fr_md = DROID_TEXTS_FR_MD.read_text(encoding="utf-8").replace("\r\n", "\n")
+    en_md = DROID_TEXTS_EN_MD.read_text(encoding="utf-8").replace("\r\n", "\n")
+    blocks_fr = [sanitize_tlk(b.strip()) for b in re.findall(bt3 + r"text\n(.*?)\n" + bt3, fr_md, re.S)]
+    blocks_en = [sanitize_tlk(b.strip()) for b in re.findall(bt3 + r"text\n(.*?)\n" + bt3, en_md, re.S)]
+    assert len(blocks_fr) == 90 and len(blocks_en) == 90, (
+        f"Attendu 90 blocs text FR/EN dans textes_refonte_droides, trouvé FR={len(blocks_fr)}, EN={len(blocks_en)}"
+    )
+
+    mapping: dict[str, str] = {}
+    for fr_b, en_b in zip(blocks_fr, blocks_en):
+        mapping[fr_b] = en_b
+
+    # 27 écrans composites TLK_DROID_CONF_{1..9}_{1..3} = f"[{short_name}]\n\n{desc_txt}\n\n{lvl_invite}"
+    # §2 = blocs 9..62 (27 paires short_name/desc), §4.0 bloc 0 = bloc 72 (lvl_invite)
+    lvl_invite_fr, lvl_invite_en = blocks_fr[72], blocks_en[72]
+    for k in range(27):
+        fr_sn, fr_desc = blocks_fr[9 + 2 * k], blocks_fr[9 + 2 * k + 1]
+        en_sn, en_desc = blocks_en[9 + 2 * k], blocks_en[9 + 2 * k + 1]
+        mapping[f"[{fr_sn}]\n\n{fr_desc}\n\n{lvl_invite_fr}"] = f"[{en_sn}]\n\n{en_desc}\n\n{lvl_invite_en}"
+
+    return mapping
+
+
 def build_append_tlks_and_map() -> tuple[TLK, TLK, dict[int, str], int]:
     """Construit append_fr.tlk (FR) et append_en.tlk (EN) + la table StrRef."""
     base_tlk = read_tlk(BASE_TLK)
@@ -430,6 +557,12 @@ def build_append_tlks_and_map() -> tuple[TLK, TLK, dict[int, str], int]:
         if dv.isdigit() and int(dv) >= base_len and desc_en:
             feat_strref_to_en[int(dv)] = desc_en
 
+    droid_en_map = _load_droid_en_tlk_map()
+    fallback_en_map: dict[str, str] = {}
+    for fk, fv in EN_TLK_FALLBACK_MAP.items():
+        fallback_en_map[fk.strip()] = fv.strip()
+        fallback_en_map[sanitize_tlk(fk.strip())] = sanitize_tlk(fv.strip())
+
     append_fr = TLK(Language.FRENCH)
     append_en = TLK(Language.ENGLISH)
     strref_map: dict[int, str] = {}
@@ -443,10 +576,15 @@ def build_append_tlks_and_map() -> tuple[TLK, TLK, dict[int, str], int]:
         append_fr.add(fr_text, voice)
 
         # Résolution du texte anglais correspondant
+        fr_key = fr_text.strip()
+        fr_key_san = sanitize_tlk(fr_key)
         en_text = (
             feat_strref_to_en.get(i)
-            or fr_to_en_spell_desc.get(fr_text.strip())
-            or EN_TLK_FALLBACK_MAP.get(fr_text.strip())
+            or fr_to_en_spell_desc.get(fr_key)
+            or droid_en_map.get(fr_key)
+            or droid_en_map.get(fr_key_san)
+            or fallback_en_map.get(fr_key)
+            or fallback_en_map.get(fr_key_san)
         )
         if not en_text:
             en_text = fr_text
@@ -498,6 +636,8 @@ def _generate_changes_ini(
     strref_map: dict[int, str],
     baseitem_row_to_mem: dict[int, int],
     feat_row_to_mem: dict[int, int],
+    spell_row_to_mem: dict[int, int],
+    placeable_row_to_mem: dict[int, int],
     gam2_feat_idx: int | None,
 ) -> list[str]:
     """Construit les lignes d'un fichier changes_<lang>.ini complet pour TSLPatcher."""
@@ -633,6 +773,10 @@ def _generate_changes_ini(
                 mem_id = baseitem_row_to_mem[r_idx]
             elif tname == "feat.2da" and r_idx in feat_row_to_mem:
                 mem_id = feat_row_to_mem[r_idx]
+            elif tname == "spells.2da" and r_idx in spell_row_to_mem:
+                mem_id = spell_row_to_mem[r_idx]
+            elif tname == "placeables.2da" and r_idx in placeable_row_to_mem:
+                mem_id = placeable_row_to_mem[r_idx]
 
             add_rows.append((r_idx, sec_name, row_cols, mem_id))
 
@@ -743,7 +887,7 @@ def build_installer() -> None:
         copied_2das += 1
     print(f"[OK] {copied_2das} tables .2da de base (TSLRCM) copiées dans tslpatchdata/")
 
-    # 6. Allouer les jetons 2DAMEMORY (baseitems >= 104 + MOD_GAMORREAN_2)
+    # 6. Allouer les jetons 2DAMEMORY (baseitems, MOD_GAMORREAN_2, spells, placeables)
     ref_bi = read_2da(REF_2DA / "baseitems_tslrcm.2da")
     mod_bi = read_2da(OVR_DIR / "baseitems.2da")
     next_mem_id = 1
@@ -763,6 +907,20 @@ def build_installer() -> None:
             next_mem_id += 1
             break
 
+    ref_sp = read_2da(REF_2DA / "spells_tslrcm.2da")
+    mod_sp = read_2da(OVR_DIR / "spells.2da")
+    spell_row_to_mem: dict[int, int] = {}
+    for sp_idx in range(len(ref_sp), len(mod_sp)):
+        spell_row_to_mem[sp_idx] = next_mem_id
+        next_mem_id += 1
+
+    ref_plc = read_2da(REF_2DA / "placeables_tslrcm.2da")
+    mod_plc = read_2da(OVR_DIR / "placeables.2da")
+    placeable_row_to_mem: dict[int, int] = {}
+    for plc_idx in range(len(ref_plc), len(mod_plc)):
+        placeable_row_to_mem[plc_idx] = next_mem_id
+        next_mem_id += 1
+
     # 7. Copier les fichiers Override dans tslpatchdata/
     #    - Les .dlg sont dupliqués en *_fr.dlg et *_en.dlg (traduits) avec !SaveAs
     #    - Les .uti reçoivent leur description EN dans Language.ENGLISH (tout en gardant FR dans Language.FRENCH)
@@ -781,6 +939,23 @@ def build_installer() -> None:
             continue
         ext = f.suffix.lower()
         if ext == ".dlg":
+            dlg_gff = read_gff(f)
+            dlg_fields: list[tuple[str, str]] = []
+            for list_key in ("EntryList", "ReplyList"):
+                if dlg_gff.root.exists(list_key):
+                    for idx_node, node in enumerate(dlg_gff.root.get_list(list_key)):
+                        if node.exists("Text"):
+                            sr = node.get_locstring("Text").stringref
+                            if sr in strref_map:
+                                dlg_fields.append((f"{list_key}\\{idx_node}\\Text(strref)", strref_map[sr]))
+            if dlg_fields:
+                # Dialogue 100 % piloté par dialog.tlk (ex. ov_drd_conv.dlg, ov_drd_lvl.dlg) :
+                # patché dynamiquement dans [GFFList] pour pointer vers les StrRef EN ou FR installés.
+                shutil.copy2(f, TSL_DATA_DIR / f.name)
+                gff_baseitem_patches.append((f.name, dlg_fields))
+                print(f"[OK] Dialogue TLK dynamique {f.name} -> [GFFList] ({len(dlg_fields)} StrRef patchés)")
+                continue
+
             fr_name = f"{f.stem}_fr.dlg"
             en_name = f"{f.stem}_en.dlg"
             shutil.copy2(f, TSL_DATA_DIR / fr_name)
@@ -791,7 +966,22 @@ def build_installer() -> None:
             continue
 
         dst_path = TSL_DATA_DIR / f.name
-        if ext == ".uti":
+        if ext == ".utp":
+            shutil.copy2(f, dst_path)
+            utp_gff = read_gff(f)
+            utp_fields: list[tuple[str, str]] = []
+            if utp_gff.root.exists("LocName"):
+                sr = utp_gff.root.get_locstring("LocName").stringref
+                if sr in strref_map:
+                    utp_fields.append(("LocName(strref)", strref_map[sr]))
+            if utp_gff.root.exists("Appearance"):
+                app_id = utp_gff.root.get_uint32("Appearance")
+                if app_id in placeable_row_to_mem:
+                    utp_fields.append(("Appearance", f"2DAMEMORY{placeable_row_to_mem[app_id]}"))
+            if utp_fields:
+                gff_baseitem_patches.append((f.name, utp_fields))
+                continue
+        elif ext == ".uti":
             uti = read_uti(f)
             # Enrichir le slot Language.ENGLISH depuis csv/en/ UNIQUEMENT si le .uti
             # ne porte pas déjà un bloc EN complet (armures/bures avec texte vanilla EN + Category:)
@@ -808,13 +998,22 @@ def build_installer() -> None:
                 shutil.copy2(f, dst_path)
 
             fields: list[tuple[str, str]] = []
+            if uti.name.stringref in strref_map:
+                fields.append(("LocalizedName(strref)", strref_map[uti.name.stringref]))
+            if uti.description.stringref in strref_map:
+                fields.append(("DescIdentified(strref)", strref_map[uti.description.stringref]))
             if uti.base_item in baseitem_row_to_mem:
                 fields.append(("BaseItem", f"2DAMEMORY{baseitem_row_to_mem[uti.base_item]}"))
-            if gam2_feat_idx is not None and gam2_feat_idx in feat_row_to_mem:
-                gam2_mem = feat_row_to_mem[gam2_feat_idx]
-                for p_idx, prop in enumerate(uti.properties):
-                    if prop.property_name == 57 and prop.subtype == gam2_feat_idx:
-                        fields.append((f"PropertiesList\\{p_idx}\\Subtype", f"2DAMEMORY{gam2_mem}"))
+            for p_idx, prop in enumerate(uti.properties):
+                if (
+                    gam2_feat_idx is not None
+                    and gam2_feat_idx in feat_row_to_mem
+                    and prop.property_name == 57
+                    and prop.subtype == gam2_feat_idx
+                ):
+                    fields.append((f"PropertiesList\\{p_idx}\\Subtype", f"2DAMEMORY{feat_row_to_mem[gam2_feat_idx]}"))
+                elif prop.property_name == 10 and prop.subtype in spell_row_to_mem:
+                    fields.append((f"PropertiesList\\{p_idx}\\Subtype", f"2DAMEMORY{spell_row_to_mem[prop.subtype]}"))
             if fields:
                 gff_baseitem_patches.append((f.name, fields))
                 continue
@@ -858,6 +1057,8 @@ def build_installer() -> None:
         strref_map=strref_map,
         baseitem_row_to_mem=baseitem_row_to_mem,
         feat_row_to_mem=feat_row_to_mem,
+        spell_row_to_mem=spell_row_to_mem,
+        placeable_row_to_mem=placeable_row_to_mem,
         gam2_feat_idx=gam2_feat_idx,
     )
 
@@ -959,7 +1160,7 @@ def generate_usage_readme_txt() -> str:
     return (
         "================================================================================\r\n"
         "  STAR WARS: KNIGHTS OF THE OLD REPUBLIC II - THE SITH LORDS\r\n"
-        "  D20 OVERHAUL MOD - Version 1.1 (English / Français)\r\n"
+        "  D20 OVERHAUL MOD - Version 1.2 (English / Français)\r\n"
         "================================================================================\r\n"
         "\r\n"
         "[ENGLISH]\r\n"
@@ -1001,6 +1202,15 @@ def generate_usage_readme_txt() -> str:
         "UPDATING:\r\n"
         "  Simply run the updated INSTALL.exe pointing to your KotOR 2 folder; existing\r\n"
         "  mod files are backed up and cleanly replaced.\r\n"
+        "\r\n"
+        "MOD UPDATES & RESPEC RECOMMENDATION:\r\n"
+        "  Whenever a mod update modifies a class (such as the v1.2 Droid Overhaul for\r\n"
+        "  T3-M4, G0-T0, and HK-47, or any progression table adjustment), it is strongly\r\n"
+        "  recommended to run a Respec on the affected characters using the bundled\r\n"
+        "  Kotor2_D20_Overhaul_Utilitaire.exe companion tool. It resets any character from\r\n"
+        "  Level 1 up to their current level without touching their XP (with automatic\r\n"
+        "  timestamped save backups) so ongoing playthroughs cleanly receive all updated\r\n"
+        "  rules, skills, and progression.\r\n"
         "\r\n"
         "UNINSTALLATION:\r\n"
         "  TSLPatcher automatically creates a backup/ folder next to INSTALL.exe.\r\n"
@@ -1051,6 +1261,14 @@ def generate_usage_readme_txt() -> str:
         "MISE À JOUR :\r\n"
         "  Relancez simplement le nouvel INSTALL.exe sur votre dossier de jeu : les fichiers\r\n"
         "  du mod seront automatiquement sauvegardés puis remplacés par la nouvelle version.\r\n"
+        "\r\n"
+        "MISE À JOUR D'UNE PARTIE EN COURS (RESPEC RECOMMANDÉ) :\r\n"
+        "  Après une mise à jour du mod, il est recommandé d'utiliser l'utilitaire compagnon\r\n"
+        "  Kotor2_D20_Overhaul_Utilitaire.exe (fonction Respec) dès qu'une classe a été\r\n"
+        "  modifiée (ex. la Refonte Droïdes en v1.2 pour T3-M4, G0-T0 et HK-47), afin que\r\n"
+        "  vos personnages déjà recrutés bénéficient proprement de leurs nouvelles règles\r\n"
+        "  et progressions. Une sauvegarde de secours horodatée est créée automatiquement\r\n"
+        "  avant toute écriture.\r\n"
         "\r\n"
         "DÉSINSTALLATION :\r\n"
         "  TSLPatcher crée automatiquement un dossier backup/ à côté de INSTALL.exe avant\r\n"

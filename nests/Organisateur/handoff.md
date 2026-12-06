@@ -1,16 +1,15 @@
-# Handoff — Session du 02-03/12/2026
+# Handoff — Session du 05-06/12/2026
 
 ## Ce qui a été fait
 
-- Audit de taille documentaire et surface opérationnelle des 8 nids, puis création du 9e nid **`Traducteur-EN`** via `create_nest` (transfert propre depuis `Rédacteur-en-chef` + mise à jour des renvois dans tous les nids concernés).
-- Extension validée du périmètre de **`Retours-Utilisateurs`** pour préparer les textes de vitrine communauté (changelogs, pages NexusMods/DeadlyStream, annonces, réponses joueurs) avec règle stricte d'aucune publication en ligne (contrôle exclusif utilisateur).
-- Orchestration complète du **Scanner tactique** (validé en jeu sur Peragus par `Mod-Moteur`) :
-  - Mise à jour des guides FR (`docs/07_combat_et_ennemis.md`, `docs/README.md`) et EN (`docs/en/07_combat_and_enemies.md`, `docs/en/README.md`).
-  - Mise à jour de `EN_TLK_FALLBACK_MAP` dans `tools/build_installer.py` pour la nouvelle description FR de `Scanner tactique` (`0` fallback FR).
-  - Régénération des 2 PDF FR/EN (`tools/build_pdf.py`), de l'installateur `installer/` et de l'archive `dist/KotOR2_D20_Overhaul_v1.1.zip` (1 108 fichiers, 50,79 Mo).
-  - Validation complète : `tools/verify_overhaul.py` (**`246 PASSED, 0 FAILED`**) et `tools/verify_coherence.py` (**`48 PASSED, 0 FAILED`**).
-- Intégration de `requirements-dev.txt` (`Patch-Binaire`) dans `Organisateur/documentation.md`, nettoyage de `Organisateur/inbox.md` et `Distribution/inbox.md`, puis `git commit` et `git push` sur `origin/main`.
+- Tour complet des 10 nids après `Backup-GLM`, remise à niveau des `inbox.md` manquants, clôture de `[D1]` (`BUG-004`) et `[D2]` (`BUG-005`).
+- Exécution complète de toute la chaîne **v1.2** :
+  - `Mod-Moteur` : Refonte Droïdes complète (`[Voir détail]`, T3-M4 sobre, B1–B7/I1/D1–D3), Capsule fumigène tactique `ov_smoke_gren` (Option B), correctifs `BUG-004`/`BUG-005` (`ligne 1 = 0`, `12/16/24` sur `2..30`, `0` niveau vide), `verify_overhaul.py` (`273 PASSED, 0 FAILED`), déploiement Steam (`1 228` fichiers).
+  - `Utilitaire` : v1.0.1 (`("ov1m_", "ov_")` sur `247/247` `.uti` `ov*`, `.exe` recompilé).
+  - `Rédacteur-en-chef` & `Traducteur-EN` : 5 guides FR + 5 guides EN v1.2, 90 blocs droïdes + 43 chaînes TLK EN.
+  - `Distribution` : correction de la boucle infinie `md_to_html()` dans `tools/build_pdf.py` + `--user-data-dir`, 2 PDF FR/EN, installateur TSLPatcher v1.2 (`16` tables `.2da`, `344` chaînes TLK, **0 fallback FR**), `dist/KotOR2_D20_Overhaul_v1.2.zip` (`51,16 Mo`, `1 237` fichiers), `verify_coherence.py` (`48 PASSED, 0 FAILED`).
+- Suppression de l'ancienne archive `dist/KotOR2_D20_Overhaul_v1.1.zip`, passage de `BUG-004`/`BUG-005` en `Déployé` (`v1.2`), `git commit` (incluant les 4 `_reference/2da/*_tslrcm.2da`), `git push origin main`, création et push du **tag `1.2`**.
 
 ## En attente
 
-- Aucune action bloquante.
+- Aucune action bloquante. *(Optionnel : rédaction du changelog v1.2 via `Retours-Utilisateurs` si souhaité par l'utilisateur.)*

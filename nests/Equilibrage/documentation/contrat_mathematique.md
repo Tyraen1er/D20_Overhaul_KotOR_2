@@ -20,7 +20,7 @@
 - **Grenades** : `DD = 10 + Niv + Mod INT` (cible ≥ `40 %` sur Vigueur élite `Set_3` à INT 14).
 - **Fléchettes & Roquettes spécialisées** : `DD = 12 + Niv + Mod INT`.
 - **Effets *On-Hit* d'armes** : table graduée `3 / 5 / 7 / 9 + Niv + Mod Carac directrice de l'arme` (`FOR/DEX` mêlée, `DEX/INT` distance).
-- **Embuscade furtive** : la première attaque portée depuis la furtivité (fenêtre `6,0 s` après sortie) touche quasi automatiquement (`+50 Atq`) et double la totalité des dégâts (Attaque sournoise incluse) pour simuler un critique confirmé.
+- **Embuscade furtive** : la première attaque portée depuis la furtivité (fenêtre `6,0 s` après sortie) touche quasi automatiquement (`+50 Atq`) et double la totalité des dégâts (Attaque sournoise incluse) pour simuler un critique confirmé. Accessible aussi en combat via la **Capsule fumigène tactique** (`ov_smoke_gren`, Laboratoire, Démolition `8`, `300` cr, cooldown `30 s`, consommable sur soi : Invisibilité `6 s` + drop d'aggro + sournoise native pour tous ; Embuscade `6 s` réservée si générateur de furtivité équipé ou *Spectre de la Force*, exclue de *Gand III*).
 - **Axe distance / mêlée** : parité de viabilité par chemins asymétriques (`DEX` à distance, `INT` via Gand II ; la mêlée paie l'approche/défense, la distance paie boucliers et déflexion).
 
 ## 3. Garde-fous de conception (décisions écartées à ne pas rouvrir sans raison forte)

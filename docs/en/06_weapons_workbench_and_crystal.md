@@ -110,6 +110,10 @@ In vanilla, stacking flat damage bonuses across every upgrade slot broke combat 
      - **Mk II**: **Level 10**
      - **Mk III**: **Level 15** *(or **Level 18** on 3-tier lines)*
      - **Mk IV / Mk V**: **Level 20**
+4. **New Tactical Consumable at the Lab Station: *Tactical Smoke Canister***
+   - **Crafting:** Lab Station (*Grenades* category), **Demolitions 8**, **300 credits**.
+   - **Effect (self-consumable, 30 s cooldown per character):** deploys a smoke screen for **6 seconds** granting standard invisibility — drops enemy aggro, opens targets to *Sneak Attacks*, and ends upon your first attack.
+   - **Stealth build bonus:** if the user wears a **stealth field generator** or has ***Force Wraith***, also triggers the **Stealth Ambush (`6 s`)** window (**`+50` Attack** and **guaranteed confirmed critical hit**).
 
 ---
 

@@ -12,7 +12,7 @@ from ..saves.models import CharacterRecord, SaveProfile
 from .loader import Ruleset
 from .reconstructor import CharacterBuild, reconstruct_character_build
 
-CUSTOM_ITEM_PREFIXES: tuple[str, ...] = ("ov1m_", "ov_crys_", "ov_hide_", "ov_gam_")
+CUSTOM_ITEM_PREFIXES: tuple[str, ...] = ("ov1m_", "ov_")
 
 
 @dataclass(slots=True)

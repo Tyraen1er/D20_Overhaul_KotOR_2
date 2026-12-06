@@ -1,21 +1,19 @@
-# Handoff — Session du 28/11 au 02/12/2026
+# Handoff — Session du 03–06/12/2026
 
 ## Ce qui a été fait
 
-- **Spécialisations de caractéristique** : 18 textes d'ambiance par rang + 3 renommages intégrés (CSV + guides FR/EN).
-- **Icônes de dons** : 4 triplets vanilla libres appliqués par `Mod-Moteur`.
-- **Inbox `Distribution`** : 3 traductions EN CP1252 de *Tactical Scan* (`StrRef174..176`) transmises.
-- **Variante C3** : 5 CSV FR/EN + 4 guides (`03_*`, `04_*` FR/EN) mis à jour.
-- **Lot `Armures items.csv`** : 20 descriptions FR/EN + 54 prix EN + annexes `08_*` FR/EN mis à jour.
-- **Étiquetage minimaliste Armes & Armures + préservation texte vanilla** : guides `03_*`/`06_*` FR/EN mis à jour ; implémenté par `Mod-Moteur` (`232 PASSED, 0 FAILED`).
-- **Lot 3 (5 armes T3 de maître, `w_blaste_30`, `a_robe_29`)** : `Craft.csv` FR/EN (`322 == 322`), `a_robe_29` FR/EN, guides `06_*`/`08_*` FR/EN et 5 textes d'ambiance FR/EN livrés.
-- **Étape 2/4 — 4 armures de base craftables Niv. 1 (`ov_a_robe/light/med/heavy_base`)** :
-  - `csv/fr/Kotor 2 - rééquilibrage - Armures items.csv` (4 `Description (mod)` ajoutées, aucune valeur mécanique touchée) & `csv/en/Kotor 2 - Rebalancing - Armor Items.csv` (4 lignes ajoutées, `90 == 90`, CP1252).
-  - `csv/en/Kotor 2 - Rebalancing - Craft.csv` (en-tête + 4 recettes synchronisées en miroir exact de FR, `327 == 327`).
-  - Guides `03_*`, `06_*` et `08_*` (FR & EN) mis à jour.
-- **Inbox `Utilitaire` v1.0.0 traité** : relecture complète des ~75 chaînes EN de `tools/utilitaire/kotor2_utilitaire/i18n.py` → déjà propres et idiomatiques (aucune modification nécessaire, pas de rebuild `.exe` requis) ; courte notice joueur FR/EN fournie à `Organisateur` pour `Distribution` ; `nests/Rédacteur-en-chef/inbox.md` vidé.
+- **Refonte Droïdes — Phase 1 (`csv/fr/textes_refonte_droides.md`)** : `90` blocs `text` CP1252 strict (`0` erreur) — 3 dons uniques × 3 paliers, 9 capacités × 3 Tiers (valeurs finales D1/D2/D3), 3 Consoles Tactiques, 3 Dialogues de Mise à jour (2 étapes sans report, `[Voir détail]`, T3-M4 technique sobre sans onomatopées).
+- **Capsule fumigène tactique (`ov_smoke_gren`)** : description en jeu FR CP1252 livrée + guides FR mis à jour (`docs/06_armes_ameliorations_et_cristal.md`, `docs/07_combat_et_ennemis.md`, `docs/README.md`).
+- **06/12 — Passe guides joueur FR v1.2 (Refonte Droïdes + BUG-004)** :
+  - `docs/01_classes_et_progression.md` : retrait de `(+2 au Niv. 1)` sur le Gardien Jedi + précision de répartition des pouvoirs sur les niveaux `2..30` sans niveau vide (`12 / 16 / 24` inchangés).
+  - `docs/02_dons_postures_et_specialisations.md` : précision que les 6 Spécialisations de Caractéristique sont réservées aux classes organiques (hors droïdes).
+  - `docs/03_armures_et_defenses.md` : blindages droïdes C3 documentés (`CA 5 / DEX +10`, `CA 7 / DEX +5 / RD 2/-`, `CA 10 / DEX +1 / RD 4/-`).
+  - `docs/05_acces_dons_et_compagnons.md` : ajout de la section complète **Refonte complète des Droïdes (T3-M4, G0-T0, HK-47)** (socle `ExpertDroid` `5/5` partagé & `CombatDroid` `3/5`, nettoyage dons, 3 dons uniques, Console Tactique via l'objet dédié **`Interface Tactique Droïde`** ×3 fournis dans l'inventaire + boucliers déflecteurs classiques rétablis, dialogue automatique 2 étapes `[Voir détail]` sans report, économie d'énergie, tableau complet des 9 capacités × 3 Tiers avec valeurs finales).
+  - `docs/README.md` : ajout de la Refonte Droïdes dans le résumé express et les règles de base modifiées, puis ajout de la section dédiée **`Utilitaire compagnon (Kotor2_D20_Overhaul_Utilitaire.exe) & Mises à jour du mod`** (incluse dans le PDF FR) avec la recommandation explicite de Respec après mise à jour dès qu'une classe a été modifiée.
+  - `README.md` (racine) : ajout de l'utilitaire compagnon et de la recommandation de Respec après mise à jour.
+  - Note courte FR pour `generate_usage_readme_txt()` (`README.txt` installateur) et encadré FR pour changelogs v1.2 transmis à `Distribution`.
+- `inbox.md` vidé ; `Traducteur-EN` et `Distribution` notifiés via leurs `inbox.md`.
 
 ## État pour la suite
 
-- Étape 2/4 terminée. Prêt pour le relais `Mod-Moteur` (Étape 3/4) puis `Distribution` (via `Organisateur`).
-- Aucun script de build, `.exe`, PDF, `installer/`, `dist/` ni commit Git touché.
+- En attente du retour de `Mod-Moteur` sur le nom exact des 3 objets dédiés d'activation de modules droïdes pour une retouche mineure dans `docs/05_acces_dons_et_compagnons.md`. Relais prêt pour `Traducteur-EN` puis `Distribution`.

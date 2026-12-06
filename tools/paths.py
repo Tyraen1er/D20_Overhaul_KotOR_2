@@ -17,6 +17,7 @@ CSV_ARMORS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Armures.csv"
 CSV_POWERS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Spé Pouvoirs.csv"
 CSV_CRAFT = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Craft.csv"
 CSV_UPGRADES = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Améliorations.csv"
+DROID_TEXTS_MD = CSV_FR_DIR / "textes_refonte_droides.md"
 
 GEAR_CSV_NAMES = [
     "Kotor 2 - rééquilibrage - Casques.csv",

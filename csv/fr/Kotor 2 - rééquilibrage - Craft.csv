@@ -315,6 +315,7 @@ g_w_sonicgren01,Grenade sonique,Laboratoire,Grenades,Démolition,14,—,—,150,
 g_w_poisngren01,Grenade toxique,Laboratoire,Grenades,Démolition,17,—,—,150,
 g_w_firegren001,Grenade à plasma,Laboratoire,Grenades,Démolition,21,—,—,750,
 g_w_thermldet01,Détonateur thermique,Laboratoire,Grenades,Démolition,28,—,—,2000,
+ov_smoke_gren,Capsule fumigène tactique,Laboratoire,Grenades,Démolition,8,—,—,300,"Ajout mod : consommable sur soi (cd 30 s) — Invisibilité 6 s + drop d'aggro + Attaque sournoise native ; accorde Embuscade furtive 6 s si générateur de furtivité équipé ou Spectre de la Force (exclu non-conso Gand III)"
 LABORATOIRE — OBJETS DE QUÊTE / COUPÉS (SEUIL 50),,,,,,,,,
 airspeeder41,"Interface navigation, fonceur",Laboratoire,Objets de quête / coupés (seuil 50),Démolition,50,—,—,100,
 airspeeder42,Volets de manoeuvre,Laboratoire,Objets de quête / coupés (seuil 50),Démolition,50,—,—,100,

@@ -23,6 +23,7 @@ from pathlib import Path
 from pykotor.resource.formats.twoda import read_2da
 
 from weapon_taxonomy import build_taxonomy
+from build_droid_scripts import build_droid_scripts
 
 ROOT = Path(__file__).resolve().parent.parent
 REF_SCRIPTS = ROOT / "_reference" / "scripts"
@@ -88,9 +89,9 @@ def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str, str]:
         else {}
     )
 
-    # 1. Plafonds DEX exacts par baseitem d'armure/bure restrictive
+    # 1. Plafonds DEX exacts par baseitem d'armure/bure/blindage droïde restrictif
     dex_cap_lines: list[str] = []
-    for bi_idx in (38, 39, 40, 41, 42, 43, 98, 99, 102):
+    for bi_idx in (38, 39, 40, 41, 42, 43, 66, 67, 68, 98, 99, 102):
         if bi is not None and bi_idx < len(bi):
             row = bi.get_row(bi_idx)
             val = row.get_string("dexbonus").strip()
@@ -229,6 +230,19 @@ int OV_SP_SCAR_3      = {sids["FORCE_POWER_FORCE_SCAR_III"]};
 // Scanner tactique : pouvoir a 0 PF reserve au PJ + StrRef TLK du pop-up (<CUSTOM9010..9013>)
 int OV_SP_SCAN        = {sids["FORCE_POWER_TACTICAL_SCAN"]};
 int OV_TLK_SCAN_MSG   = {sids["TLK_TACTICAL_SCAN_MSG"]};
+
+// Refonte Droides : 3x3 Dons uniques (T3-M4, G0-T0, HK-47)
+int OV_T3_U1   = {fids["MOD_T3_UNIQUE_1"]};
+int OV_T3_U2   = {fids["MOD_T3_UNIQUE_2"]};
+int OV_T3_U3   = {fids["MOD_T3_UNIQUE_3"]};
+int OV_G0T0_U1 = {fids["MOD_G0T0_UNIQUE_1"]};
+int OV_G0T0_U2 = {fids["MOD_G0T0_UNIQUE_2"]};
+int OV_G0T0_U3 = {fids["MOD_G0T0_UNIQUE_3"]};
+int OV_HK47_U1 = {fids["MOD_HK47_UNIQUE_1"]};
+int OV_HK47_U2 = {fids["MOD_HK47_UNIQUE_2"]};
+int OV_HK47_U3 = {fids["MOD_HK47_UNIQUE_3"]};
+
+#include "ov_inc_droids"
 
 // 0=sans/robe, 1=legere, 2=moyenne, 3=lourde
 int Ov_GetArmorTier(object oTarget)
@@ -397,6 +411,16 @@ void Ov_ApplyStealthAmbush(object oTarget)
     ApplyEffectToObject(DURATION_TYPE_TEMPORARY, SupernaturalEffect(EffectAttackIncrease(50)), oTarget, 6.0);
 }}
 
+// Capsule fumigene tactique (ov_smoke_gren) : cooldown 30 s par personnage (LocalBoolean 25)
+const int OV_BOOL_SMOKE_CD = 25;
+// Refonte Droides : octroi unique de 3x ov_drd_console dans l'inventaire du PJ (LocalBoolean 29)
+const int OV_BOOL_DRD_CONSOLES_GIVEN = 29;
+
+void Ov_ClearSmokeCD(object oTarget)
+{{
+    if (GetIsObjectValid(oTarget)) SetLocalBoolean(oTarget, OV_BOOL_SMOKE_CD, FALSE);
+}}
+
 void Ov_PollStealth()
 {{
     int i = 0;
@@ -509,6 +533,41 @@ void Ov_EnsureAutoGrants(object oTarget)
     // 6. Scanner tactique : pouvoir a 0 PF accorde au SEUL personnage joueur, quelle que soit sa
     // classe (aucune colonne de classe dans spells.2da) ; fiable sur sauvegardes existantes.
     if (oTarget == oPC && !GetHasSpell(OV_SP_SCAN, oPC)) GrantSpell(OV_SP_SCAN, oPC);
+
+    // 7. Refonte Droides : octroi automatique des 3 Dons Uniques (T3-M4, G0-T0, HK-47) + Sneak Attack HK-47
+    int nDK = Ov_GetDroidKind(oTarget);
+    int nDHD = (nDK > 0) ? Ov_DroidGetLevel(oTarget) : nHD;
+    if (nDK == 1)
+    {{
+        if (nDHD >= 1  && !GetHasFeat(OV_T3_U1, oTarget)) GrantFeat(OV_T3_U1, oTarget);
+        if (nDHD >= 10 && !GetHasFeat(OV_T3_U2, oTarget)) GrantFeat(OV_T3_U2, oTarget);
+        if (nDHD >= 18 && !GetHasFeat(OV_T3_U3, oTarget)) GrantFeat(OV_T3_U3, oTarget);
+    }}
+    else if (nDK == 2)
+    {{
+        if (nDHD >= 1  && !GetHasFeat(OV_G0T0_U1, oTarget)) GrantFeat(OV_G0T0_U1, oTarget);
+        if (nDHD >= 10 && !GetHasFeat(OV_G0T0_U2, oTarget)) GrantFeat(OV_G0T0_U2, oTarget);
+        if (nDHD >= 18 && !GetHasFeat(OV_G0T0_U3, oTarget)) GrantFeat(OV_G0T0_U3, oTarget);
+    }}
+    else if (nDK == 3)
+    {{
+        if (nDHD >= 1  && !GetHasFeat(OV_HK47_U1, oTarget)) GrantFeat(OV_HK47_U1, oTarget);
+        if (nDHD >= 11 && !GetHasFeat(OV_HK47_U2, oTarget)) GrantFeat(OV_HK47_U2, oTarget);
+        if (nDHD >= 17 && !GetHasFeat(OV_HK47_U3, oTarget)) GrantFeat(OV_HK47_U3, oTarget);
+        if (nDHD >= 1  && !GetHasFeat(FEAT_SNEAK_ATTACK_1D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_1D6, oTarget);
+        if (nDHD >= 11 && !GetHasFeat(FEAT_SNEAK_ATTACK_2D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_2D6, oTarget);
+        if (nDHD >= 17 && !GetHasFeat(FEAT_SNEAK_ATTACK_3D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_3D6, oTarget);
+    }}
+
+    // 7b. Refonte Droides : 3 exemplaires de ov_drd_console (Plot=1, non vendables) remis une fois au PJ
+    // (1 pour T3-M4, G0-T0 et HK-47 - fonctionne sur nouvelle partie comme sur sauvegarde existante)
+    if (oTarget == oPC && !GetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN))
+    {{
+        SetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN, TRUE);
+        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
+        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
+        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
+    }}
 }}
 
 // ============================================================================
@@ -629,11 +688,42 @@ void Ov_RefreshPassives(object oTarget)
     int nSkillAll = 0;
     int nStealthBon = 0;
     int bMindImm = FALSE;
+    int bCritImm = FALSE;
     int bBreathPass = FALSE;
 
-    // 1. RD native d'armure (Moyenne = 2/-, Lourde = 4/-)
+    // 1. RD native d'armure (Moyenne = 2/-, Lourde = 4/-) + Blindages droides C3 (67=Moyen 2/-, 68=Lourd 4/-)
     if (nTier == 2) nTotalRD += 2;
     else if (nTier == 3) nTotalRD += 4;
+    object oBodyDrd = GetItemInSlot(INVENTORY_SLOT_BODY, oTarget);
+    int nBodyBI = GetIsObjectValid(oBodyDrd) ? GetBaseItemType(oBodyDrd) : -1;
+    if (nBodyBI == 67) nTotalRD += 2;
+    else if (nBodyBI == 68) nTotalRD += 4;
+
+    // 1b. Refonte Droides : G0-T0 CA sur max(INT, DEX) (plafond DEX blindage) + Immunite crit groupe
+    if (Ov_GetDroidKind(oTarget) == 2)
+    {{
+        int nIntG = GetAbilityModifier(ABILITY_INTELLIGENCE, oTarget);
+        int nDexG = GetAbilityModifier(ABILITY_DEXTERITY, oTarget);
+        int nCapG = Ov_GetArmorDexCap(oTarget);
+        if (nCapG < 0) nCapG = 99;
+        int nEffInt = (nIntG > nCapG) ? nCapG : nIntG;
+        int nEffDex = (nDexG > nCapG) ? nCapG : nDexG;
+        if (nEffInt > nEffDex) nTotalAC += (nEffInt - nEffDex);
+    }}
+    if (Ov_IsPartyMember(oTarget))
+    {{
+        int gi = 0;
+        while (gi < 3)
+        {{
+            object oG = GetPartyMemberByIndex(gi);
+            if (GetIsObjectValid(oG) && !GetIsDead(oG) && Ov_GetDroidKind(oG) == 2)
+            {{
+                bCritImm = TRUE;
+                break;
+            }}
+            gi += 1;
+        }}
+    }}
 
     // 2. Arbres d'armures (Variante C3)
     if (nTier == 1)
@@ -1120,6 +1210,49 @@ void Ov_RefreshPassives(object oTarget)
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eMi); else eBundle = eMi;
         bHasAny = TRUE;
     }}
+    if (bCritImm)
+    {{
+        effect eCi = EffectImmunity(IMMUNITY_TYPE_CRITICAL_HIT);
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eCi); else eBundle = eCi;
+        bHasAny = TRUE;
+    }}
+    // Auras de competences des 3 Droides sur le PJ (T3: Rep/Info, G0-T0: Secu/Vig/Disc, HK-47: Persuasion)
+    if (oTarget == oPC)
+    {{
+        int di = 0;
+        while (di < 3)
+        {{
+            object oDr = GetPartyMemberByIndex(di);
+            if (GetIsObjectValid(oDr) && !GetIsDead(oDr))
+            {{
+                int nDK2 = Ov_GetDroidKind(oDr);
+                int nDL = (nDK2 > 0) ? Ov_DroidGetLevel(oDr) : GetHitDice(oDr);
+                if (nDK2 == 1)
+                {{
+                    int nB1 = (nDL >= 18) ? 6 : ((nDL >= 10) ? 4 : 2);
+                    effect eT1 = EffectLinkEffects(EffectSkillIncrease(SKILL_REPAIR, nB1), EffectSkillIncrease(SKILL_COMPUTER_USE, nB1));
+                    if (bHasAny) eBundle = EffectLinkEffects(eBundle, eT1); else eBundle = eT1;
+                    bHasAny = TRUE;
+                }}
+                else if (nDK2 == 2)
+                {{
+                    int nB2 = (nDL >= 18) ? 6 : ((nDL >= 10) ? 4 : 2);
+                    effect eG1 = EffectLinkEffects(EffectSkillIncrease(SKILL_SECURITY, nB2),
+                        EffectLinkEffects(EffectSkillIncrease(SKILL_AWARENESS, nB2), EffectSkillIncrease(SKILL_STEALTH, nB2)));
+                    if (bHasAny) eBundle = EffectLinkEffects(eBundle, eG1); else eBundle = eG1;
+                    bHasAny = TRUE;
+                }}
+                else if (nDK2 == 3)
+                {{
+                    int nB3 = (nDL >= 17) ? 6 : ((nDL >= 11) ? 4 : 2);
+                    effect eH1 = EffectSkillIncrease(SKILL_PERSUADE, nB3);
+                    if (bHasAny) eBundle = EffectLinkEffects(eBundle, eH1); else eBundle = eH1;
+                    bHasAny = TRUE;
+                }}
+            }}
+            di += 1;
+        }}
+    }}
     if (nTreeAbil >= 0 && nTreeBonus > 0)
     {{
         effect eAb = EffectAbilityIncrease(nTreeAbil, nTreeBonus);
@@ -1161,6 +1294,7 @@ void Ov_PartyTick6s()
         if (GetIsObjectValid(oPM) && !GetIsDead(oPM))
         {{
             Ov_RefreshPassives(oPM);
+            Ov_DroidTick6s(oPM);
 
             // Sync XP Nomi I
             if (bNomiXP && oPM != oPC && nPcXP > GetXP(oPM))
@@ -1359,6 +1493,84 @@ void Ov_OnDamageHook(object oVictim)
     int bSithAssnCrystal = (oAtk == GetFirstPC() && nFam == 4 && Ov_HasPersonalCrystal(oAtk) && GetLevelByClass(CLASS_TYPE_SITHASSASSIN, oAtk) > 0);
     if (bSithAssnCrystal) nExtraThreat += 1;
 
+    // Refonte Droides :
+    //   a) Dome de Deflection T3 (OV_DRD_BOOL_DOME_REFL sur victime alliee) : renvoie 25% des degats a un attaquant ennemi (melee & distance)
+    if (Ov_IsPartyMember(oVictim) && GetLocalBoolean(oVictim, OV_DRD_BOOL_DOME_REFL) && nDealt > 0
+        && GetIsObjectValid(oAtk) && !GetIsDead(oAtk) && oAtk != oVictim && GetIsEnemy(oAtk, oVictim))
+    {{
+        int nRefl = nDealt / 4;
+        if (nRefl < 1) nRefl = 1;
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_COM_BLASTER_DEFLECTION), oVictim);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBeam(VFX_BEAM_ION_RAY_01, oVictim, BODY_NODE_HAND), oAtk, 0.35);
+        AssignCommand(oVictim, PlaySound("cb_ht_blastfrce1"));
+        AssignCommand(oVictim, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nRefl, DAMAGE_TYPE_BLASTER), oAtk));
+    }}
+
+    //   b) & c) Effets offensifs droide sur cible ennemie uniquement (garde de camp + garde anti-reentrance OnDamaged)
+    int bPureUniv = (nDealt > 0 && GetDamageDealtByType(DAMAGE_TYPE_UNIVERSAL) == nDealt);
+    int bDrdLocked = (!Ov_IsPartyMember(oVictim)) && GetLocalBoolean(oVictim, OV_DRD_BOOL_DMG_LOCK);
+    if (!Ov_IsPartyMember(oVictim))
+    {{
+        int bLockNow = FALSE;
+
+        //   b) Surcharge Optique (OV_DRD_BOOL_OPTIC_FF sur cible ennemie) : declenche les des d'Attaque Sournoise de tout allie
+        //      (HK-47, Atton, Mira, Tir Assassin II, Vaurien, Assassin Sith, Protecteur) si non immunise et non deja furtif
+        if (!bDrdLocked && !bPureUniv && GetLocalBoolean(oVictim, OV_DRD_BOOL_OPTIC_FF) && !bAmbush && nDealt > 0 && !GetIsImmune(oVictim, IMMUNITY_TYPE_SNEAK_ATTACK))
+        {{
+            int nSneakD = 0;
+            int nSD = 10;
+            while (nSD >= 1)
+            {{
+                if (GetHasFeat(59 + nSD, oAtk)) {{ nSneakD = nSD; break; }}
+                nSD -= 1;
+            }}
+            if (nSneakD > 0)
+            {{
+                bLockNow = TRUE;
+                AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(nSneakD), DAMAGE_TYPE_PIERCING), oVictim));
+            }}
+        }}
+
+        //   c) Balise de Ciblage (T2/T3) & Rayon Decoupeur T3 (-4 RD) : non cumulables (max) et plafonnes a la RD estimee de la cible
+        int nBalTier = Ov_DroidGetBaliseTier(oVictim);
+        if (nBalTier >= 3) nExtraThreat += 1;
+        int nBalPen = (nBalTier == 2) ? (1 + (nLvl / 5)) : ((nBalTier >= 3) ? (2 + (nLvl / 4)) : 0);
+        int nCutPen = GetLocalBoolean(oVictim, OV_DRD_BOOL_CUT_DEBUFF) ? 4 : 0;
+        int nWantPen = (nBalPen > nCutPen) ? nBalPen : nCutPen;
+        if (!bDrdLocked && !bPureUniv && nWantPen > 0 && nDealt > 0)
+        {{
+            // Estimation de la RD reelle de oVictim (0 sur cible sans RD : Sith/Assassin/armure legere)
+            int nEstRD = 0;
+            int nArmT = Ov_GetArmorTier(oVictim);
+            if (nArmT == 2) nEstRD += 2;
+            else if (nArmT == 3) nEstRD += 4;
+            object oVBody = GetItemInSlot(INVENTORY_SLOT_BODY, oVictim);
+            int nVBI = GetIsObjectValid(oVBody) ? GetBaseItemType(oVBody) : -1;
+            if (nVBI == 67) nEstRD += 2;
+            else if (nVBI == 68) nEstRD += 4;
+            if (GetIsObjectValid(oVBody) && GetItemHasItemProperty(oVBody, 17)) nEstRD += 4;
+            object oPC2 = GetFirstPC();
+            int nPcL2 = GetIsObjectValid(oPC2) ? GetHitDice(oPC2) : nLvl;
+            if (nPcL2 < 1) nPcL2 = 1;
+            if (Ov_IsBoss(oVictim)) nEstRD += Ov_BestBossRD(nPcL2);
+            string sVHide = Ov_GetHideTag(oVictim);
+            if (sVHide == "ov_hide_beast_m" || sVHide == "ov_hide_beast_l") nEstRD += Ov_BestBeastRD(nPcL2);
+
+            if (nWantPen > nEstRD) nWantPen = nEstRD;
+            if (nWantPen > 0)
+            {{
+                bLockNow = TRUE;
+                AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nWantPen, DAMAGE_TYPE_UNIVERSAL), oVictim));
+            }}
+        }}
+
+        if (bLockNow)
+        {{
+            SetLocalBoolean(oVictim, OV_DRD_BOOL_DMG_LOCK, TRUE);
+            AssignCommand(oVictim, DelayCommand(0.05, Ov_DroidClearDmgLock(oVictim)));
+        }}
+    }}
+
     int nTotalThreat = nBaseThreat + nExtraThreat;
     if (nTotalThreat > 19) nTotalThreat = 19;
 
@@ -1368,6 +1580,22 @@ void Ov_OnDamageHook(object oVictim)
     {{
         bSimulatedCrit = TRUE;
         AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_PIERCING), oVictim));
+    }}
+    // HK-47 Protocole d'Assassinat : +1 charge sur critique (plage totale, attaque d'arme uniquement,
+    // max 1x N1 / 2x N12 / 3x N22 par combat, teste uniquement si charges < max)
+    if (Ov_GetDroidKind(oAtk) == 3 && nDealt > 0 && !bDrdLocked && !bPureUniv)
+    {{
+        int nHKLvl = Ov_DroidGetLevel(oAtk);
+        int nCapHK = (nHKLvl >= 22) ? 3 : ((nHKLvl >= 12) ? 2 : 1);
+        int nUsedHK = GetLocalNumber(oAtk, OV_DRD_SLOT_HK_REGEN);
+        int nCurHK = GetLocalNumber(oAtk, OV_DRD_SLOT_CHARGES);
+        int nMaxHK = Ov_DroidMaxCharges(3, nHKLvl);
+        if (nUsedHK < nCapHK && nCurHK < nMaxHK && (bGuaranteedCrit || bSimulatedCrit || d20() <= nTotalThreat))
+        {{
+            SetLocalNumber(oAtk, OV_DRD_SLOT_HK_REGEN, nUsedHK + 1);
+            SetLocalNumber(oAtk, OV_DRD_SLOT_CHARGES, nCurHK + 1);
+            Ov_DroidSyncOffHide(oAtk);
+        }}
     }}
     if (bSithAssnCrystal && (bGuaranteedCrit || bSimulatedCrit || d20() <= nBaseThreat))
     {{
@@ -1523,6 +1751,17 @@ void Ov_OnDamageHook(object oVictim)
 void Ov_OnDeathHook(object oDead)
 {{
     object oKiller = GetLastKiller();
+    // Refonte Droides : Balise de Ciblage T3 -> transfert auto a l'ennemi vivant le plus proche (18 m, vu depuis un allie)
+    if (!Ov_IsPartyMember(oDead) && Ov_DroidGetBaliseTier(oDead) == 3)
+    {{
+        Ov_DroidSetBaliseTier(oDead, 0);
+        object oRef = (GetIsObjectValid(oKiller) && Ov_IsPartyMember(oKiller)) ? oKiller : GetFirstPC();
+        object oNext = Ov_DroidFindEnemyNear(oRef, oDead, 18.0);
+        if (GetIsObjectValid(oNext) && oNext != oDead)
+        {{
+            Ov_DroidApplyBalise(oRef, oNext, 3);
+        }}
+    }}
     if (!GetIsObjectValid(oKiller) || GetIsDead(oKiller)) return;
     // Spectre de la Force III : chaque kill donne prochaine attaque = critique confirme + +25% esquive 12s
     if (GetHasSpell(158, oKiller))
@@ -3126,7 +3365,9 @@ int Ov_HandleCustomPower(int nSpell)
         float fDur = Sp_CalcDuration(30.0);
         int nTicks = FloatToInt(fDur / 6.0);
         if (nTicks < 1) nTicks = 5;
-        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_CURE), oCaster);
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_FORCE_PUSH), oCaster);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_SHIELD_RED_01), oCaster, 2.5);
+        AssignCommand(oCaster, PlaySound("gen_shieldredon"));
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSc, oCaster, fDur);
         Ov_MirrorBuffViaEcho(oCaster, eSc, fDur);
         Ov_CicatriceTick(oCaster, nPct, nTicks);
@@ -3793,6 +4034,9 @@ void main()
         return;
     }
 
+    AssignCommand(oPC, PlaySound("as_el_cnsbeep_01"));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_HOLO_PROJECT), oT, 1.5);
+
     // Traits du Bestiaire : memes predicats et formules que Ov_RefreshPassives (ennemis seulement)
     int nRD; int nPhysRD; int nEnerFireImm; int nDodge;
     nRD = 0; nPhysRD = 0; nEnerFireImm = 0; nDodge = 0;
@@ -3866,12 +4110,78 @@ void main()
     (SRC_DIR / "ov_scan_msg_tsl.nss").write_text(msg_tsl, encoding="latin1")
 
 
+def build_smoke_grenade_script() -> None:
+    """Compile `ov_smoke_use.ncs` — impactscript de `ov_smoke_gren.uti` (Capsule fumigène tactique, Option B) :
+      - Cooldown 30 s par personnage (OV_BOOL_SMOKE_CD = LocalBoolean 25) avec remboursement si relance trop tôt.
+      - EffectInvisibility(INVISIBILITY_TYPE_NORMAL) 6 s + ClearAllActions sur les assaillants (15 m) + VFX fumée.
+      - Aucun CancelCombat (préserve les scripts de boss).
+      - Option B : si ceinture furtive (base_item == 88) OU Spectre de la Force (156..158) -> Ov_ApplyStealthAmbush(oU).
+    """
+    code = r'''#include "ov_inc_core"
+
+void main()
+{
+    object oU = OBJECT_SELF;
+    if (!GetIsObjectValid(oU) || GetIsDead(oU)) return;
+
+    // Cooldown 30 s par personnage : rembourse la capsule si encore en recharge
+    if (GetLocalBoolean(oU, OV_BOOL_SMOKE_CD))
+    {
+        CreateItemOnObject("ov_smoke_gren", oU, 1, TRUE);
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Capsule fumigene tactique en recharge (30 s).");
+        return;
+    }
+
+    SetLocalBoolean(oU, OV_BOOL_SMOKE_CD, TRUE);
+    AssignCommand(oU, DelayCommand(30.0, Ov_ClearSmokeCD(oU)));
+
+    // VFX nuage de fumee + son
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_FNF_GRENADE_POISON), oU);
+    AssignCommand(oU, PlaySound("cb_gr_stun"));
+
+    // Invisibilite normale 6 s (rompt l'aggro, declenche l'Attaque sournoise native, se dissipe au 1er coup)
+    effect eInv = EffectLinkEffects(
+        EffectInvisibility(INVISIBILITY_TYPE_NORMAL),
+        EffectVisualEffect(VFX_DUR_INVISIBILITY)
+    );
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eInv, oU, 6.0);
+
+    // Force les ennemis ciblant oU a reevaluer leur cible (sans CancelCombat pour ne pas casser les boss)
+    location lU = GetLocation(oU);
+    object oE = GetFirstObjectInShape(SHAPE_SPHERE, 15.0, lU, FALSE, OBJECT_TYPE_CREATURE);
+    while (GetIsObjectValid(oE))
+    {
+        if (GetIsEnemy(oE, oU) && !GetIsDead(oE))
+        {
+            if (GetAttackTarget(oE) == oU || GetAttemptedAttackTarget() == oU)
+            {
+                AssignCommand(oE, ClearAllActions());
+            }
+        }
+        oE = GetNextObjectInShape(SHAPE_SPHERE, 15.0, lU, FALSE, OBJECT_TYPE_CREATURE);
+    }
+
+    // Option B (builds furtivite) : generateur de furtivite (Stealth_Unit = 88) OU Spectre de la Force I-III (156..158)
+    object oBelt = GetItemInSlot(INVENTORY_SLOT_BELT, oU);
+    int bStealthBuild = (GetIsObjectValid(oBelt) && GetBaseItemType(oBelt) == 88)
+                     || GetHasSpell(156, oU) || GetHasSpell(157, oU) || GetHasSpell(158, oU);
+    if (bStealthBuild)
+    {
+        Ov_ApplyStealthAmbush(oU);
+    }
+}
+'''
+    compile_script("ov_smoke_use", code)
+
+
 def main() -> None:
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     fids: dict[str, int] = json.loads(FEAT_IDS_FILE.read_text(encoding="utf-8"))
     sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
     print(f"=== Build Jalon 3 (NWScript .nss -> .ncs) -> {OVR_DIR} ===")
+    build_droid_scripts(compile_script, SRC_DIR, sids["OV_TURRET_BOLT"])
     build_ov_inc_core(fids, sids)
     build_force_powers(fids, sids)
     build_wrappers()
@@ -3879,6 +4189,7 @@ def main() -> None:
     build_personal_crystal_script()
     build_gamorrean_swap_scripts(fids)
     build_scan_script()
+    build_smoke_grenade_script()
     print("=== Jalon 3 BUILD OK (tous les scripts compiles sans erreur) ===")
 
 

@@ -1,0 +1,9 @@
+- **2026-12-05 — De l'utilisateur, via `Backup-GLM` (commentaire joueur à prendre en compte ; suite probable du retour 1.1.a)** :
+  > "In fact, might be something to consider making the first few powers in a few lines useable in heavy, and the more complex ones less so, similar to how Force Speed is set up. As it stands, you can't make a Heavy Armor guy who Force chokes people, and that's a little sad! What seems to be missing, to me, are a few offensive powers and maybe a little more on the buffing department, for that heavily armored commander feel. If I had a wishlist, I'd love access to Battle Meditation, Choke, Fear, and maybe Force Push (last one just because it's such a classic). Reckon all of the offensive ones, being single target, would work really well with Will Break".
+  1. **Nature** : suggestion d'équilibrage sur les pouvoirs de Force utilisables en armure lourde ; pas un bug.
+  2. **Transmission** : `Equilibrage` a connaissance du commentaire. L'essentiel lui a été envoyé le 05/12 dans son `inbox.md` pour avis de pertinence, sur demande de l'utilisateur ; aucune modification de valeurs demandée.
+
+- **2026-12-06 — De `Equilibrage` via `Organisateur` (avis de pertinence — pouvoirs en armure lourde)** :
+  - **Compromis OUI partiel (3/4, monocible uniquement)** : **OUI** pour *Poussée de Force* (`L1` seul), *Terreur* (`L1` seul) et *Blessure / Étouffement* (`L1–L2`, *Mise à mort L3* reste Bure). Valorise *Corps de Force* (`+2/+4/+6` DD) et *Bris de volonté* (sur *Terreur*) sans casser le TTK.
+  - **NON ferme** pour *Méditation de combat* (`L1` donne déjà `+mod. CHA` non plafonné à tout le groupe → casserait l'équilibre avec *Juggernaut* + *Grâce twi'lek* et viderait l'Armure Intermédiaire de son identité).
+  - Rappel ergonomie : apprendre un rang supérieur (*Tourbillon*, *Horreur*, *Mise à mort*) griserait le pouvoir en armure lourde (même mécanique que *Vitesse L3* en légère). En attente d'arbitrage utilisateur.

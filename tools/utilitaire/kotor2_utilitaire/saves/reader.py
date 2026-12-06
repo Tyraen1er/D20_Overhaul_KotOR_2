@@ -211,11 +211,11 @@ def _detect_profile(
             if sid > VANILLA_MAX_SPELL_ID:
                 custom_spells.add(sid)
         for resref in ch.equipped_resrefs:
-            if resref.lower().startswith(("ov1m_", "ov_crys_", "ov_hide_", "ov_gam_")):
+            if resref.lower().startswith(("ov1m_", "ov_")):
                 custom_items.add(resref)
 
     for resref in shared_items:
-        if resref.lower().startswith(("ov1m_", "ov_crys_", "ov_hide_", "ov_gam_")):
+        if resref.lower().startswith(("ov1m_", "ov_")):
             custom_items.add(resref)
 
     if custom_feats:

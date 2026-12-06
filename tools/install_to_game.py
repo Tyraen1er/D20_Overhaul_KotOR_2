@@ -8,9 +8,14 @@ GAME_OVR = GAME_DIR / "Override"
 MOD_DIR = Path(__file__).resolve().parent.parent / "mods" / "overhaul"
 MOD_OVR = MOD_DIR / "Override"
 
-# 1. Nettoyer les anciens fichiers fantômes de la v0 (m_w_*_1m.uti et anciens scripts ov_gam_*)
+# 1. Nettoyer les anciens fichiers fantômes (v0 m_w_*_1m.uti, anciens scripts ov_gam_*, boucliers droïdes rétablis en vanilla)
 removed_old = 0
-for old_f in list(GAME_OVR.glob("m_w_*_1m.uti")) + [GAME_OVR / f"{x}.ncs" for x in ("ov_gam_c_s2", "ov_gam_a_s1", "ov_gam_a_s2", "ov_gam_a_rst", "ov_gam_a_p3", "ov_gam_a_swup", "ov_gam_a_go", "ov_gam_a_p1", "ov_gam_a_p2")]:
+obsolete_game_files = (
+    list(GAME_OVR.glob("m_w_*_1m.uti"))
+    + [GAME_OVR / f"{x}.ncs" for x in ("ov_gam_c_s2", "ov_gam_a_s1", "ov_gam_a_s2", "ov_gam_a_rst", "ov_gam_a_p3", "ov_gam_a_swup", "ov_gam_a_go", "ov_gam_a_p1", "ov_gam_a_p2", "ov_drd_c_shld", "ov_drd_a_shld")]
+    + [GAME_OVR / f"{sh}.uti" for sh in ("d_shield_01", "d_shield_02", "d_shield_03", "d_shield_04", "d_shield_05", "d_shield_06", "d_t3m4_03")]
+)
+for old_f in obsolete_game_files:
     if old_f.exists():
         old_f.unlink()
         removed_old += 1

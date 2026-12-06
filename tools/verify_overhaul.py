@@ -98,11 +98,15 @@ for dead_r in (147, 148, 149, 170, 171, 172):
     check(r.get_string("sithlord") == "-1" and r.get_string("jedimaster") == "-1" and r.get_string("prerequisites") == "",
           f"spells.2da row {dead_r} (rank IV-VI) masked")
 
-# 1.2 classpowergain jgd Lv 1 = 2
+# 1.2 classpowergain + featgain : BUG-004 (lv1=0 sur jgd/jsn/jcn, totaux 12/16/24 sur 2..30) & BUG-005 (0 niveau vide 2..30)
 pg = read_2da(OVR / "classpowergain.2da")
-jgd_vals = [int(pg.get_row(i).get_string("jgd")) for i in range(30)]
-check(jgd_vals[0] == 2 and sum(jgd_vals[:15]) == 6 and sum(jgd_vals[:30]) == 12,
-      f"classpowergain jgd: lv1={jgd_vals[0]}, lv15={sum(jgd_vals[:15])}, lv30={sum(jgd_vals[:30])}")
+fg_2da = read_2da(OVR / "featgain.2da")
+for pcol, fcol, exp15, exp30 in (("jgd", "jgd_reg", 6, 12), ("jsn", "jsn_reg", 8, 16), ("jcn", "jcn_reg", 12, 24)):
+    pvals = [int(pg.get_row(i).get_string(pcol)) for i in range(30)]
+    fvals = [int(fg_2da.get_row(i).get_string(fcol)) for i in range(30)]
+    empty = [i + 1 for i in range(1, 30) if pvals[i] + fvals[i] < 1]
+    check(pvals[0] == 0 and sum(pvals[:15]) == exp15 and sum(pvals[:30]) == exp30 and not empty,
+          f"classpowergain/featgain {pcol}: lv1={pvals[0]}(0), lv15={sum(pvals[:15])}({exp15}), lv30={sum(pvals[:30])}({exp30}), empty_2_30={empty}")
 
 # 1.3 itemcreate.2da & itemcreatemira.2da + 2 missing weapon UTIs
 ic = read_2da(OVR / "itemcreate.2da")
@@ -421,8 +425,16 @@ check("GetLocalBoolean(oPC, 21)" in core_txt,
 import re
 base_tlk_len = len(read_tlk(BASE_TLK))
 scan_msg_ref = sids.get("TLK_TACTICAL_SCAN_MSG", -1)
-# Seule exception : le pop-up du Scanner tactique, qui utilise volontairement les tokens dedies <CUSTOM9010..9013>
-bad_tlk_tokens = [i for i in range(base_tlk_len, len(tlk)) if i != scan_msg_ref and re.search(r"<[^>]*>", tlk.get(i).text)]
+# Seules exceptions : le pop-up du Scanner tactique (<CUSTOM9010..9013>) et les 9 en-tetes de Console/Charges0/Mise a jour Droide (<CUSTOM9020..9022>)
+allowed_custom_refs = {
+    scan_msg_ref,
+    *(sids.get(k, -1) for k in (
+        "TLK_DROID_CONV_T3", "TLK_DROID_CONV_G0T0", "TLK_DROID_CONV_HK47",
+        "TLK_DROID_NOCHG_T3", "TLK_DROID_NOCHG_G0T0", "TLK_DROID_NOCHG_HK47",
+        "TLK_DROID_LVL_T3", "TLK_DROID_LVL_G0T0", "TLK_DROID_LVL_HK47",
+    )),
+}
+bad_tlk_tokens = [i for i in range(base_tlk_len, len(tlk)) if i not in allowed_custom_refs and re.search(r"<[^>]*>", tlk.get(i).text)]
 check(not bad_tlk_tokens, f"Zero <...> pseudo-tokens in all added TLK strings (bad={bad_tlk_tokens})")
 bad_cp1252_q = [i for i in range(base_tlk_len, len(tlk)) if re.search(r"(?:\s\?\s|\?\s*\d)", tlk.get(i).text)]
 check(not bad_cp1252_q, f"Zero CP1252 '?' corruption in added TLK strings (bad={bad_cp1252_q})")
@@ -933,6 +945,218 @@ check("EffectDamageIncrease(nTotalDmg" not in core_txt
       and "EffectDamageIncrease(nBonus)" not in k_inc_f_txt
       and "int nOvChInsp = (nOvRemInsp > 5) ? 5 : nOvRemInsp;" in k_inc_f_txt,
       "BUG-002: Ov_RefreshPassives, Battle Meditation & vanilla Inspire Followers VI chunk EffectDamageIncrease/Decrease into <=5 blocks")
+
+# =========================================================================
+# REFONTE DROÏDES (T3-M4, G0-T0, HK-47 — socle .2da/.utc, Console & 9×3)
+# =========================================================================
+from pykotor.resource.generics.utc import read_utc as _read_utc
+cl_2da = read_2da(OVR / "classes.2da")
+check(cl_2da.get_row(6).get_string("skillpointbase") == "2"
+      and cl_2da.get_row(7).get_string("skillpointbase") == "3",
+      "classes.2da: CombatDroid skillpointbase=2, ExpertDroid skillpointbase=3")
+
+sk_2da = read_2da(OVR / "skills.2da")
+check([sk_2da.get_row(i).get_string("drx_class") for i in range(8)] == ["1", "1", "0", "1", "0", "1", "1", "0"]
+      and [sk_2da.get_row(i).get_string("drc_class") for i in range(8)] == ["0", "1", "0", "1", "0", "1", "0", "0"]
+      and all(sk_2da.get_row(i).get_string("droidcanuse") == "0" for i in (2, 4, 7)),
+      "skills.2da: drx_class=5/5, drc_class=3/5 (Demo/Vig/Rep), Stealth/Persuade/TreatInjury droidcanuse=0")
+
+bi_drd = read_2da(OVR / "baseitems.2da")
+check((bi_drd.get_row(66).get_string("baseac"), bi_drd.get_row(66).get_string("dexbonus")) == ("5", "10")
+      and (bi_drd.get_row(67).get_string("baseac"), bi_drd.get_row(67).get_string("dexbonus")) == ("7", "5")
+      and (bi_drd.get_row(68).get_string("baseac"), bi_drd.get_row(68).get_string("dexbonus")) == ("10", "1"),
+      "baseitems.2da: droid platings 66/67/68 aligned C3 (5/+10, 7/+5, 10/+1)")
+
+droid_banned_feats = [
+    "MOD_GAMORREAN_1", "MOD_ECHANI_1", "MOD_KRAITH_CON_1", "MOD_GAND_1", "MOD_MATUKAI_SAG_1", "MOD_NOMI_1",
+    "MOD_ARMOR_LIGHT_1", "MOD_ARMOR_MED_1", "MOD_ARMOR_HEAVY_1",
+]
+check(all(ft.get_row(fids[lbl]).get_string("drx_list") == "4" and ft.get_row(fids[lbl]).get_string("drc_list") == "4" for lbl in droid_banned_feats)
+      and ft.get_row(185).get_string("drx_list") == "4" and ft.get_row(185).get_string("drc_list") == "4",
+      "feat.2da: 6 organic Carac specs, MOD_ARMOR_*_1 & CLASS_SKILL_DEMOLITIONS hidden for droids")
+
+droid_unique_lbls = [f"MOD_{d}_UNIQUE_{r}" for d in ("T3", "G0T0", "HK47") for r in (1, 2, 3)]
+check(all(lbl in fids and ft.get_row(fids[lbl]).get_string("allclassescanuse") == "0" for lbl in droid_unique_lbls),
+      "feat.2da: all 9 unique droid feats (T3/G0-T0/HK-47 x 3 tiers) present & auto-granted only")
+
+droid_utc_want = {
+    "p_t3m4": (8, 14, 14, 17, 12, 11),
+    "p_g0t0": (8, 14, 16, 18, 12, 12),
+    "p_hk47": (12, 16, 14, 14, 10, 14),
+}
+droid_utc_ok = True
+for rn, want in droid_utc_want.items():
+    p_c = OVR / f"{rn}.utc"
+    if not p_c.exists():
+        droid_utc_ok = False
+        break
+    uc = _read_utc(p_c)
+    if (uc.strength, uc.dexterity, uc.constitution, uc.intelligence, uc.wisdom, uc.charisma) != want:
+        droid_utc_ok = False
+        break
+check(droid_utc_ok, "Droid companion .utc stats match spec (T3 8/14/14/17/12/11, G0-T0 8/14/16/18/12/12, HK-47 12/16/14/14/10/14)")
+
+console_sp = sids.get("ITEM_ABILITY_DROID_CONSOLE", -1)
+u_con_chk = read_uti(OVR / "ov_drd_console.uti") if (OVR / "ov_drd_console.uti").exists() else None
+vanilla_shlds_untouched = all(
+    not (OVR / f"{sh}.uti").exists()
+    for sh in ("d_shield_01", "d_shield_02", "d_shield_03", "d_shield_04", "d_shield_05", "d_shield_06", "d_t3m4_03")
+)
+check(console_sp >= 0 and sp.get_row(console_sp).get_string("impactscript") == "ov_drd_menu"
+      and u_con_chk is not None and u_con_chk.base_item == 75 and bool(u_con_chk.plot)
+      and u_con_chk.cost == 0 and u_con_chk.add_cost == 0
+      and len(u_con_chk.properties) == 1 and u_con_chk.properties[0].subtype == console_sp
+      and u_con_chk.properties[0].cost_value == 13
+      and vanilla_shlds_untouched
+      and "OV_BOOL_DRD_CONSOLES_GIVEN" in core_txt
+      and core_txt.count('CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);') == 3,
+      "ov_drd_console.uti (Plot=1, Cost=0, bi=75, 3x auto-granted to PC) & vanilla droid shields untouched")
+
+drd_dlgs_ok = True
+for dn, exp_entries, exp_replies in (("ov_drd_conv.dlg", 6, 8), ("ov_drd_lvl.dlg", 33, 12)):
+    p_d = OVR / dn
+    if not p_d.exists():
+        drd_dlgs_ok = False
+        break
+    gd = read_gff(p_d)
+    el = gd.root.get_list("EntryList")
+    rl = gd.root.get_list("ReplyList")
+    if (gd.root.get_int32("ConversationType") != 1 or gd.root.get_string("VO_ID") != ""
+            or len(el) != exp_entries or len(rl) != exp_replies
+            or any(el.at(i).get_uint32("Delay") != 0 or el.at(i).get_locstring("Text").stringref < 0 for i in range(len(el)))
+            or any(rl.at(i).get_uint32("Delay") != 0 or rl.at(i).get_locstring("Text").stringref < 0 for i in range(len(rl)))):
+        drd_dlgs_ok = False
+        break
+check(drd_dlgs_ok, "ov_drd_conv.dlg (6 entries, 8 replies w/ nochg+per-droid quit) & ov_drd_lvl.dlg (3-step: 33 entries, 12 replies) valid COMPUTER DLGs")
+
+hostile_sp_lbls = ("DROID_CAP_IEM", "DROID_CAP_BALISE", "DROID_CAP_ANCRE", "DROID_CAP_OPTIQUE", "DROID_CAP_CHAINE", "DROID_CAP_RAYON")
+check(all(lbl in sids and sp.get_row(sids[lbl]).get_string("usertype") == "4"
+          and sp.get_row(sids[lbl]).get_string("category") == "0x8000"
+          and sp.get_row(sids[lbl]).get_string("hostilesetting") == "1"
+          for lbl in hostile_sp_lbls),
+      "spells.2da: 6 hostile droid capacities (usertype=4, 0x8000, hostilesetting=1) for 2nd enemy HUD slot")
+
+dh_ok = all((OVR / f"ov_dh_{m:02d}.uti").exists() for m in range(1, 64))
+if dh_ok:
+    u63 = read_uti(OVR / "ov_dh_63.uti")
+    dh_ok = (u63.base_item == 84 and len(u63.properties) == 6 and all(p.cost_value == 13 for p in u63.properties))
+check(dh_ok, "63 invisible droid hostile hides ov_dh_01..63.uti (base_item=84, Unlimited_Use) generated")
+
+eic_2da = read_2da(OVR / "effecticon.2da")
+check(len(eic_2da) >= 120
+      and eic_2da.get_row(114).get_string("label") == "DROID_CAP_DOME" and eic_2da.get_row(114).get_string("good") == "1"
+      and eic_2da.get_row(115).get_string("label") == "DROID_CAP_NANOBOTS" and eic_2da.get_row(115).get_string("good") == "1"
+      and all(eic_2da.get_row(r).get_string("good") == "0" for r in (116, 117, 118, 119)),
+      "effecticon.2da: 6 custom droid effect icons 114..119 (2 good=1 buffs + 4 good=0 debuffs)")
+
+drd_ncs_expected = [
+    "ov_drd_menu", "ov_drd_end", "ov_drd_lend", "ov_drd_is_t3", "ov_drd_is_g0t0", "ov_drd_is_hk47",
+    "ov_drd_t3_0", "ov_drd_g0_0", "ov_drd_hk_0",
+    "ov_drd_nxt_t3", "ov_drd_nxt_g0", "ov_drd_nxt_hk",
+    "ov_drd_c_wb", "ov_drd_a_wb",
+    "ov_drd_c_lvl", "ov_drd_a_lvl", "ov_drd_lvl_chk",
+    "ov_drd_cur0", "ov_drd_cur1", "ov_drd_lconf",
+    *(f"ov_drd_c{i}" for i in (3, 4, 8)),
+    *(f"ov_drd_u{i}" for i in range(1, 10)),
+    *(f"ov_drd_lc{i}" for i in range(1, 10)),
+    *(f"ov_drd_s{i}" for i in range(1, 10)),
+]
+missing_drd_ncs = [n for n in drd_ncs_expected if not (OVR / f"{n}.ncs").exists()]
+check(not missing_drd_ncs, f"All {len(drd_ncs_expected)} droid overhaul .ncs scripts compiled (missing={missing_drd_ncs[:5]})")
+
+inc_drd_src = (SRC / "ov_inc_droids.nss").read_text(encoding="latin1")
+u3_src = (SRC / "ov_drd_u3.nss").read_text(encoding="latin1")
+u4_src = (SRC / "ov_drd_u4.nss").read_text(encoding="latin1")
+u6_src = (SRC / "ov_drd_u6.nss").read_text(encoding="latin1")
+u8_src = (SRC / "ov_drd_u8.nss").read_text(encoding="latin1")
+menu_src = (SRC / "ov_drd_menu.nss").read_text(encoding="latin1")
+lvl_chk_src = (SRC / "ov_drd_lvl_chk.nss").read_text(encoding="latin1")
+lconf_src = (SRC / "ov_drd_lconf.nss").read_text(encoding="latin1")
+check("SetLocalBoolean(oE, OV_DRD_BOOL_OPTIC_FF, TRUE);" in u6_src
+      and "GetLocalBoolean(oVictim, OV_DRD_BOOL_OPTIC_FF)" in core_txt
+      and "GetHasFeat(59 + nSD, oAtk)" in core_txt
+      and "if (nWantPen > nEstRD) nWantPen = nEstRD;" in core_txt
+      and "int nWantPen = (nBalPen > nCutPen) ? nBalPen : nCutPen;" in core_txt
+      and all(dt in u8_src for dt in ("DAMAGE_TYPE_BLASTER", "DAMAGE_TYPE_ELECTRICAL", "DAMAGE_TYPE_FIRE", "DAMAGE_TYPE_ION"))
+      and "SetLocalBoolean(oPM, OV_DRD_BOOL_DOME_REFL, TRUE);" in u8_src
+      and "GetLocalBoolean(oVictim, OV_DRD_BOOL_DOME_REFL)" in core_txt
+      and "SetEffectIcon(" in u8_src and ", 114)" in u8_src
+      and "SetEffectIcon(EffectRegenerate(1, 3.0), 115)" in inc_drd_src
+      and "Ov_DroidSyncOffHide(" in inc_drd_src,
+      "Droid Overhaul: balance fixes, portrait/journal SetEffectIcon (114..119) & hostile HUD sync")
+
+# Audits B1-B7 & I1 : garde de camp, AssignCommand sur DelayCommand, anti-reentrance, zero slot brut
+raw_slot_re = re.compile(r"\b(?:Get|Set)Local(?:Number|Boolean)\s*\([^,]+,\s*\d+")
+drd_src_files = [SRC / "ov_inc_droids.nss", *(SRC / f"{n}.nss" for n in drd_ncs_expected)]
+raw_slot_hits = [p.name for p in drd_src_files if raw_slot_re.search(p.read_text(encoding="latin1"))]
+check(not raw_slot_hits, f"Droid Overhaul (B1-B4): zero raw LocalNumber/LocalBoolean slot numbers in droid scripts (hits={raw_slot_hits})")
+check("if (Ov_IsPartyMember(oVictim) && GetLocalBoolean(oVictim, OV_DRD_BOOL_DOME_REFL)" in core_txt
+      and "GetIsEnemy(oAtk, oVictim)" in core_txt
+      and "if (!Ov_IsPartyMember(oVictim))" in core_txt
+      and "if (!Ov_IsPartyMember(oDead) && Ov_DroidGetBaliseTier(oDead) == 3)" in core_txt
+      and "Ov_DroidFindEnemyNear(oRef, oDead, 18.0)" in core_txt
+      and "GetDamageDealtByType(DAMAGE_TYPE_UNIVERSAL)" in core_txt
+      and "OV_DRD_BOOL_DMG_LOCK" in core_txt,
+      "Droid Overhaul (B3/B4/B6/B7): camp guards, Balise III ally-relative transfer & OnDamaged re-entrancy guard")
+check("AssignCommand(oD, DelayCommand(" in u3_src
+      and "AssignCommand(oD, DelayCommand(" in u4_src
+      and "AssignCommand(oD, DelayCommand(" in u8_src
+      and "AssignCommand(oD, DelayCommand(3.0, Ov_DroidNanobotTick(" in inc_drd_src
+      and "AssignCommand(oD, DelayCommand(3.0, Ov_DroidTurretTick(" in inc_drd_src
+      and "OV_DRD_BOOL_LVL_PEND" in inc_drd_src and "OV_DRD_BOOL_LVL_PEND" in lvl_chk_src
+      and "DelayCommand(30.0, DestroyObject(oTerm" not in menu_src
+      and "DelayCommand(30.0, DestroyObject(oTerm" not in lvl_chk_src
+      and "GetHitDice(" not in inc_drd_src and "GetLevelByPosition(1, oD)" in inc_drd_src
+      and "SendMessageToPC(" not in inc_drd_src and "SendMessageToPC(" not in lconf_src,
+      "Droid Overhaul (B5/I1): AssignCommand on DelayCommand in u3/u4/u8/ticks, no 30s term self-destruct, real class level, single lvl_chk chain & no debug")
+
+# Arbitrages D1 & D2 : tourelle visible 8m (3/4 cibles), plafond DEX Optique, IEM 40/60/80 cap 100, HK-47 nTotalThreat, TLK resync
+tur_utp = read_gff(OVR / "ov_drd_turret.utp")
+plc_2da = read_2da(OVR / "placeables.2da")
+tur_plc_id = sids.get("PLC_DROID_TURRET", -1)
+t3_u1_desc = tlk.get(int(ft.get_row(fids["MOD_T3_UNIQUE_1"]).get_string("description"))).text
+g0_u1_desc = tlk.get(int(ft.get_row(fids["MOD_G0T0_UNIQUE_1"]).get_string("description"))).text
+check(tur_plc_id >= 0 and tur_utp.root.get_uint32("Appearance") == tur_plc_id
+      and plc_2da.get_row(tur_plc_id).get_string("modelname") == "C_Turret01"
+      and "float fRng = (nTier == 1) ? 15.0 : 8.0;" in inc_drd_src
+      and "int nMaxHits = (nTier == 1) ? 1 : ((nTier == 2) ? 3 : 4);" in inc_drd_src
+      and "Ov_DroidArmorDexCap(oE)" in u6_src
+      and "(nEst * 40) / 100" in inc_drd_src and "(nEst * 60) / 100" in inc_drd_src
+      and "(nEst * 80) / 100" in inc_drd_src and "if (nBonus > 100) nBonus = 100;" in inc_drd_src
+      and "nCurHK < nMaxHK && (bGuaranteedCrit || bSimulatedCrit || d20() <= nTotalThreat)" in core_txt
+      and "Taris" not in t3_u1_desc and "Peragus" not in t3_u1_desc and "République" not in g0_u1_desc
+      and all(tlk.get(sids[f"TLK_DROID_L{i}"]).text.startswith("[Voir détail]") for i in range(1, 10)),
+      "Droid Overhaul (D1/D2): visible turret 8m (3/4 targets), Optic DEX cap, IEM 40/60/80(100), HK-47 total threat, TLK resync & [Voir détail] buttons")
+
+# CAPSULE FUMIGÈNE TACTIQUE (ov_smoke_gren — Option B, Laboratoire Grenades / Démolition 8, cd 30 s)
+chem_2da = read_2da(OVR / "chemicalcreate.2da")
+chem_smoke = [
+    chem_2da.get_row(i) for i in range(len(chem_2da))
+    if chem_2da.get_row(i).get_string("label").lower() == "ov_smoke_gren"
+]
+smoke_sp = sids.get("OV_SP_SMOKE_GREN", -1)
+smoke_uti = read_uti(OVR / "ov_smoke_gren.uti") if (OVR / "ov_smoke_gren.uti").exists() else None
+smoke_src = (SRC / "ov_smoke_use.nss").read_text(encoding="latin1") if (SRC / "ov_smoke_use.nss").exists() else ""
+check(len(chem_smoke) == 1
+      and chem_smoke[0].get_string("skilllevel") == "8"
+      and chem_smoke[0].get_string("group") == "3"
+      and chem_smoke[0].get_string("base_skill") == "1",
+      "chemicalcreate.2da: ov_smoke_gren recipe present (Grenades group=3, Demolitions base_skill=1, threshold=8)")
+check(smoke_sp >= 0
+      and sp.get_row(smoke_sp).get_string("usertype") == "4"
+      and sp.get_row(smoke_sp).get_string("hostilesetting") == "0"
+      and sp.get_row(smoke_sp).get_string("impactscript") == "ov_smoke_use"
+      and smoke_uti is not None and smoke_uti.cost == 300 and smoke_uti.add_cost == 300 and smoke_uti.base_item == 53
+      and len(smoke_uti.properties) == 1 and smoke_uti.properties[0].subtype == smoke_sp and smoke_uti.properties[0].cost_value == 1,
+      "ov_smoke_gren.uti + OV_SP_SMOKE_GREN: self-cast single-use consumable (300 cr, hostilesetting=0, base_item=53)")
+check((OVR / "ov_smoke_use.ncs").exists()
+      and "OV_BOOL_SMOKE_CD" in smoke_src
+      and "EffectInvisibility(INVISIBILITY_TYPE_NORMAL)" in smoke_src
+      and "GetBaseItemType(oBelt) == 88" in smoke_src
+      and "GetHasSpell(156, oU)" in smoke_src
+      and "Ov_ApplyStealthAmbush(oU);" in smoke_src
+      and "CancelCombat(" not in smoke_src,
+      "ov_smoke_use.ncs: 30s cooldown, Invis NORMAL 6s, Option B Stealth_Unit/Spectre ambush & zero CancelCombat")
 
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:

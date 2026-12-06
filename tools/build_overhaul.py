@@ -40,6 +40,7 @@ from paths import (
     CSV_FEATS,
     CSV_POWERS,
     CSV_WEAPONS,
+    DROID_TEXTS_MD,
     OUT_MOD as OUT_DIR,
     OVR_DIR,
     REF_2DA,
@@ -58,6 +59,78 @@ _CP1252_FALLBACKS = str.maketrans({
 def sanitize_tlk(text: str) -> str:
     """Remplace les caractères Unicode absents de CP1252 pour éviter les '?' en jeu."""
     return text.translate(_CP1252_FALLBACKS)
+
+
+def load_droid_texts() -> dict:
+    """Lit `csv/fr/textes_refonte_droides.md` (source unique D2/D3) et retourne tous les blocs structurés."""
+    assert DROID_TEXTS_MD.exists(), f"Fichier textes droïdes introuvable : {DROID_TEXTS_MD}"
+    md = DROID_TEXTS_MD.read_text(encoding="utf-8").replace("\r\n", "\n")
+    bt3 = "`" * 3
+
+    def _section(header: str) -> str:
+        m = re.search(rf"^{re.escape(header)}[^\n]*\n(.*?)(?=^## |\Z)", md, re.M | re.S)
+        assert m, f"Section introuvable dans {DROID_TEXTS_MD.name} : {header}"
+        return m.group(1)
+
+    def _sub_blocks(parent_md: str, sub_prefix: str, expected: int) -> list[str]:
+        m = re.search(rf"^{re.escape(sub_prefix)}[^\n]*\n(.*?)(?=^### |\Z)", parent_md, re.M | re.S)
+        assert m, f"Sous-section introuvable dans {DROID_TEXTS_MD.name} : {sub_prefix}"
+        blocks = [sanitize_tlk(b.strip()) for b in re.findall(bt3 + r"text\n(.*?)\n" + bt3, m.group(1), re.S)]
+        assert len(blocks) == expected, f"{sub_prefix}: attendu {expected} blocs text, trouvé {len(blocks)}"
+        return blocks
+
+    # §1 : 9 dons uniques
+    s1 = _section("## 1.")
+    unique_feats = {
+        name.strip(): sanitize_tlk(body.strip())
+        for name, body in re.findall(r"^#### ([^\n]+)\n" + bt3 + r"text\n(.*?)\n" + bt3, s1, re.M | re.S)
+    }
+    assert len(unique_feats) == 9, f"Attendu 9 dons uniques droïdes, trouvé {len(unique_feats)}"
+
+    # §2 : 27 tiers de capacités
+    s2 = _section("## 2.")
+    tier_blocks = [
+        (sanitize_tlk(sn.strip()), sanitize_tlk(desc.strip()))
+        for _rom, sn, desc in re.findall(
+            r"#### Tier (I+)[^\n]*\n- \*\*Nom court \(bouton\)\*\* :\n" + bt3 + r"text\n(.*?)\n" + bt3
+            + r"\n- \*\*Description en jeu\*\* :\n" + bt3 + r"text\n(.*?)\n" + bt3,
+            s2,
+            re.S,
+        )
+    ]
+    assert len(tier_blocks) == 27, f"Attendu 27 blocs de Tier droïdes, trouvé {len(tier_blocks)}"
+
+    # §3 : Consoles Tactiques (normal, charges insuffisantes, fermeture) x 3 droïdes
+    s3 = _section("## 3.")
+    conv = {}
+    for key, sub in (("T3", "### 3.1"), ("G0T0", "### 3.2"), ("HK47", "### 3.3")):
+        b_norm, b_nochg, b_quit = _sub_blocks(s3, sub, 3)
+        conv[f"TLK_DROID_CONV_{key}"] = b_norm
+        conv[f"TLK_DROID_NOCHG_{key}"] = b_nochg
+        conv[f"TLK_DROID_QUIT_{key}"] = b_quit
+
+    # §4 : Mise à jour (4.0 commun + 4.1..4.3 en-tête Étape 1 & confirmation + 4.4 boutons [Voir détail] 1..9)
+    s4 = _section("## 4.")
+    lvl_invite, lvl_btn_conf, lvl_btn_back = _sub_blocks(s4, "### 4.0", 3)
+    lvl = {
+        "TLK_DROID_R_CONFIRM": lvl_btn_conf,
+        "TLK_DROID_R_BACK": lvl_btn_back,
+    }
+    for key, sub in (("T3", "### 4.1"), ("G0T0", "### 4.2"), ("HK47", "### 4.3")):
+        b_hdr, b_ok = _sub_blocks(s4, sub, 2)
+        lvl[f"TLK_DROID_LVL_{key}"] = b_hdr
+        lvl[f"TLK_DROID_LOK_{key}"] = b_ok
+    lvl_btns = _sub_blocks(s4, "### 4.4", 9)
+    for idx_btn, btn_txt in enumerate(lvl_btns, start=1):
+        lvl[f"TLK_DROID_L{idx_btn}"] = btn_txt
+
+    return {
+        "unique_feats": unique_feats,
+        "tier_blocks": tier_blocks,
+        "conv": conv,
+        "lvl": lvl,
+        "lvl_invite": lvl_invite,
+    }
 
 
 def norm(s: str) -> str:
@@ -139,22 +212,65 @@ def build_featgain() -> TwoDA:
 # 2. classpowergain.2da (budgets 12 / 16 / 24 sur 30 niveaux)
 # ============================================================================
 
-def build_classpowergain() -> TwoDA:
+def _distribute_powers_no_empty_levels(
+    total_15: int, total_30: int, feat_dist: list[int], n_rows: int = 50
+) -> list[int]:
+    """Répartit `total_15` pouvoirs sur les niveaux 2..15 et `total_30 - total_15` sur 16..30,
+    avec strictement 0 pouvoir au niveau 1 (BUG-004 : ignoré par le moteur pour le PJ)
+    et au moins 1 don ou 1 pouvoir à chaque niveau 2..30 (BUG-005 : évite le blocage level-up
+    lors de la notification automatique des formes de sabre aux niveaux 11..14)."""
+    vals = [0] * n_rows
+    for start, end, budget in ((1, 15, total_15), (15, 30, total_30 - total_15)):
+        # 1. Couvrir en priorité tous les niveaux sans don (feat_dist[i] == 0)
+        empty_lvls = [i for i in range(start, end) if feat_dist[i] == 0]
+        assert len(empty_lvls) <= budget, (
+            f"Budget pouvoirs ({budget}) insuffisant pour couvrir {len(empty_lvls)} niveaux sans don ({start + 1}..{end})"
+        )
+        for i in empty_lvls:
+            vals[i] = 1
+        # 2. Répartir régulièrement les pouvoirs restants sur les autres niveaux du bloc
+        rem = budget - len(empty_lvls)
+        free_lvls = [i for i in range(start, end) if vals[i] == 0]
+        for k in range(rem):
+            pos = int(round((k + 0.5) * len(free_lvls) / rem)) - 1
+            pos = max(0, min(len(free_lvls) - 1, pos))
+            while vals[free_lvls[pos]] > 0 and pos < len(free_lvls) - 1:
+                pos += 1
+            vals[free_lvls[pos]] += 1
+    for idx in range(30, n_rows):
+        vals[idx] = 1 if (idx % 2 == 0) else 0
+    assert vals[0] == 0, vals[0]
+    assert sum(vals[:15]) == total_15, (sum(vals[:15]), total_15)
+    assert sum(vals[:30]) == total_30, (sum(vals[:30]), total_30)
+    assert all(feat_dist[i] + vals[i] >= 1 for i in range(1, 30)), "Niveau vide détecté en 2..30"
+    return vals
+
+
+def build_classpowergain(fg: TwoDA) -> TwoDA:
     pg = read_2da(REF_2DA / "classpowergain_tslrcm.2da")
     n = len(pg)
-    # (total_15, total_30, lvl1_val) — Gardien : +2 pouvoirs au Niv. 1 (decisions_finales.md §1)
-    plan = {
-        "jgd": (6, 12, 2),
+    # Classes Jedi de base : ligne 1 = 0 (BUG-004), quotas 12/16/24 sur 2..30 et 0 niveau vide 2..30 (BUG-005)
+    base_jedi_plan = {
+        "jgd": ("jgd_reg", 6, 12),
+        "jsn": ("jsn_reg", 8, 16),
+        "jcn": ("jcn_reg", 12, 24),
+    }
+    for col, (fg_col, t15, t30) in base_jedi_plan.items():
+        if col in pg.get_headers():
+            feat_dist = [int(fg.get_row(i).get_string(fg_col)) for i in range(n)]
+            dist = _distribute_powers_no_empty_levels(t15, t30, feat_dist, n)
+            for i in range(n):
+                pg.get_row(i).set_string(col, str(dist[i]))
+    # Classes de prestige : ligne 1 normale (= 1), car choisies en cours de partie
+    prestige_plan = {
         "jwm": (6, 12, 1),
         "sma": (6, 12, 1),
-        "jsn": (8, 16, 1),
         "jwa": (8, 16, 1),
         "sas": (8, 16, 1),
-        "jcn": (12, 24, 2),
         "jma": (12, 24, 1),
         "sld": (12, 24, 1),
     }
-    for col, (t15, t30, l1) in plan.items():
+    for col, (t15, t30, l1) in prestige_plan.items():
         if col in pg.get_headers():
             dist = _distribute_points(t15, t30, n, lvl1_val=l1)
             for i in range(n):
@@ -208,9 +324,9 @@ def _allowed_classes_for_new_feat(label: str, cat: str, prereq_txt: str) -> tupl
     if "UNBOUND_FORCE" in lbl:
         return [], 0
 
-    # Spécialisations de caractéristique : ouvertes à toutes les classes (paliers Niv. 1 / 8 / 15)
+    # Spécialisations de caractéristique : réservées aux organiques (Option 3A Refonte Droïdes)
     if "caracteristique" in c_n:
-        return ALL_LIST_COLS, 0
+        return ALL_NON_DROID, 0
 
     # Postures (Styles de combat)
     if "styles de combat" in c_n:
@@ -252,7 +368,7 @@ def _allowed_classes_for_new_feat(label: str, cat: str, prereq_txt: str) -> tupl
     # orreqfeat0=MOD_PRESTIGE_HYBRID (octroyé à Visas Niv. 15+, bloquant un PJ Sentinelle non prestige).
     if "armure" in c_n or "ARMOR_" in lbl:
         if rank == 1:
-            return ALL_LIST_COLS, 0
+            return ALL_NON_DROID, 0
         if "HEAVY" in lbl:  # Juggernaut
             if rank == 2:
                 return ["jgd_list", "jwm_list", "sma_list", "sol_list"], 0
@@ -706,6 +822,40 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
                 entry[gcol] = glvl
         feat.add_row(str(fid), entry)
 
+    # 4. Refonte Droïdes : masquer CLASS_SKILL_DEMOLITIONS (185) pour drx/drc + ajouter les 3×3 Dons uniques droïdes
+    r_csd = feat.get_row(185)
+    if r_csd.get_string("label") == "CLASS_SKILL_DEMOLITIONS":
+        r_csd.set_string("drx_list", "4")
+        r_csd.set_string("drc_list", "4")
+
+    drd_texts = load_droid_texts()
+    uf = drd_texts["unique_feats"]
+    droid_unique_specs = [
+        ("MOD_T3_UNIQUE_1", "Surcharge Astromécano I", uf["Surcharge Astromécano I"], "if_droidupg01", "1"),
+        ("MOD_T3_UNIQUE_2", "Surcharge Astromécano II", uf["Surcharge Astromécano II"], "if_droidupg02", "2"),
+        ("MOD_T3_UNIQUE_3", "Surcharge Astromécano III", uf["Surcharge Astromécano III"], "if_droidupg03", "3"),
+        ("MOD_G0T0_UNIQUE_1", "Réseau de l'Échange I", uf["Réseau de l'Échange I"], "if_focsense", "1"),
+        ("MOD_G0T0_UNIQUE_2", "Réseau de l'Échange II", uf["Réseau de l'Échange II"], "if_focaware", "2"),
+        ("MOD_G0T0_UNIQUE_3", "Réseau de l'Échange III", uf["Réseau de l'Échange III"], "if_focmaster", "3"),
+        ("MOD_HK47_UNIQUE_1", "Protocole d'Assassinat I", uf["Protocole d'Assassinat I"], "if_sniper01", "1"),
+        ("MOD_HK47_UNIQUE_2", "Protocole d'Assassinat II", uf["Protocole d'Assassinat II"], "if_sniper02", "2"),
+        ("MOD_HK47_UNIQUE_3", "Protocole d'Assassinat III", uf["Protocole d'Assassinat III"], "if_sniper03", "3"),
+    ]
+    for dlbl, dname, ddesc, dicon, dpips in droid_unique_specs:
+        fid = len(feat)
+        feat_ids[dlbl] = fid
+        name_ref = len(tlk)
+        tlk.add(dname)
+        desc_ref = len(tlk)
+        tlk.add(ddesc)
+        entry = dict(tmpl)
+        entry["label"] = dlbl
+        entry["name"] = str(name_ref)
+        entry["description"] = str(desc_ref)
+        entry["icon"] = dicon
+        entry["pips"] = dpips
+        feat.add_row(str(fid), entry)
+
     assert_no_literal_stars(feat, "feat.2da")
     write_2da(feat, OVR_DIR / "feat.2da")
     write_tlk(tlk, OUT_DIR / "dialog.tlk")
@@ -728,6 +878,10 @@ ARMOR_BASEITEM_MAP = {
     "Armor_Class_7": (8, 4),
     "Armor_Class_8": (10, 1),
     "Armor_Class_9": (11, 0),
+    # Blindages droïdes (baseitems 66/67/68) alignés Variante C3 (Refonte Droïdes)
+    "Droid_Light_Plating": (5, 10),
+    "Droid_Medium_Plating": (7, 5),
+    "Droid_Heavy_Plating": (10, 1),
     "Armor_Armd_Flight_Suit": (6, 8),
     "Armor_Zeison_Sha": (5, 10),
 }
@@ -1149,6 +1303,273 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     spell_ids["FORCE_POWER_TACTICAL_SCAN"] = scan_idx
     spell_ids["TLK_TACTICAL_SCAN_MSG"] = scan_msg_ref
 
+    # 2d. Console Tactique Droïdes (Refonte Droïdes — T3-M4, G0-T0, HK-47)
+    # Capacité illimitée sur bouclier droïde (base_item=75) ouvrant ov_drd_conv.dlg (CONVERSATION_TYPE_COMPUTER).
+    drd_src = sp.get_row(by_label0["DROID_ITEM_ENERGY_SHIELD_1"])
+    drd_dict = {h: drd_src.get_string(h) for h in headers}
+    drd_name_ref = len(tlk)
+    tlk.add("Console Tactique Droïde")
+    drd_desc_ref = len(tlk)
+    tlk.add(
+        "[Mod D20-Overhaul — Refonte Droïdes]\n"
+        "Ouvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher "
+        "ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau."
+    )
+    drd_dict["label"] = "ITEM_ABILITY_DROID_CONSOLE"
+    drd_dict["name"] = str(drd_name_ref)
+    drd_dict["spelldesc"] = str(drd_desc_ref)
+    drd_dict["forcepoints"] = "0"
+    drd_dict["goodevil"] = "-"
+    drd_dict["usertype"] = "4"
+    drd_dict["category"] = "0x1808"
+    drd_dict["hostilesetting"] = "0"
+    drd_dict["range"] = "T"
+    drd_dict["exclusion"] = "0x00"
+    drd_dict["itemtargeting"] = "1"
+    drd_dict["iconresref"] = "ip_focsense"
+    drd_dict["impactscript"] = "ov_drd_menu"
+    drd_idx = len(sp)
+    sp.add_row(str(drd_idx), drd_dict)
+    spell_ids["ITEM_ABILITY_DROID_CONSOLE"] = drd_idx
+
+    # 2e. 6 capacités droïdes hostiles (2e slot HUD au-dessus d'un ennemi, défilant avec le bras électrique de T3-M4)
+    # Portées par des peaux invisibles ov_dh_01..63.uti (INVENTORY_SLOT_CARMOUR, base_item=84, Unlimited_Use).
+    hostile_src = sp.get_row(by_label0["DROID_ITEM_STUN_RAY_1"])
+    hostile_caps = [
+        (
+            "DROID_CAP_IEM",
+            "Impulsion IEM",
+            "Surcharge et brise instantanément les boucliers ennemis tout en infligeant des dégâts ioniques. Coût : 1 charge.",
+            "ov_drd_u1",
+            "M",
+            "ip_droidstun",
+        ),
+        (
+            "DROID_CAP_BALISE",
+            "Balise de Ciblage",
+            "Marque la cible ennemie (-2/-3/-4 CA) et expose ses points faibles pour tout le groupe. Coût : 1 charge.",
+            "ov_drd_u2",
+            "L",
+            "ip_focsense",
+        ),
+        (
+            "DROID_CAP_ANCRE",
+            "Ancre Magnétique",
+            "Attraction gravitationnelle groupant les ennemis en zone tout en les ralentissant ou les immobilisant. Coût : 1 charge.",
+            "ov_drd_u5",
+            "M",
+            "ip_push",
+        ),
+        (
+            "DROID_CAP_OPTIQUE",
+            "Surcharge Optique",
+            "Flash aveuglant prenant les ennemis au dépourvu (déclenche les Attaques sournoises) et pénalisant leur attaque. Coût : 1 charge.",
+            "ov_drd_u6",
+            "M",
+            "ip_affectmind",
+        ),
+        (
+            "DROID_CAP_CHAINE",
+            "Décharge en Chaîne",
+            "Arc électrique rebondissant sur plusieurs ennemis (+50 % sur droïdes et armures lourdes). Coût : 1 charge.",
+            "ov_drd_u7",
+            "M",
+            "ip_lightning",
+        ),
+        (
+            "DROID_CAP_RAYON",
+            "Rayon Découpeur",
+            "Faisceau plasma canalisé sur 3 rounds sans jet de sauvegarde (le droïde s'immobilise et subit -4 CA). Coût : 1 charge.",
+            "ov_drd_u9",
+            "M",
+            "ip_droiddestroy",
+        ),
+    ]
+    for h_label, h_name, h_desc, h_script, h_range, h_icon in hostile_caps:
+        hd = {h: hostile_src.get_string(h) for h in headers}
+        n_ref = len(tlk)
+        tlk.add(h_name)
+        d_ref = len(tlk)
+        tlk.add(f"[Mod D20-Overhaul — Refonte Droïdes]\n{h_desc}")
+        hd["label"] = h_label
+        hd["name"] = str(n_ref)
+        hd["spelldesc"] = str(d_ref)
+        hd["forcepoints"] = "0"
+        hd["goodevil"] = "-"
+        hd["usertype"] = "4"
+        hd["category"] = "0x8000"
+        hd["hostilesetting"] = "1"
+        hd["range"] = h_range
+        hd["exclusion"] = "0x00"
+        hd["iconresref"] = h_icon
+        hd["impactscript"] = h_script
+        h_idx = len(sp)
+        sp.add_row(str(h_idx), hd)
+        spell_ids[h_label] = h_idx
+
+    # 2e-bis. Sort projectile interne OV_TURRET_BOLT (tir laser rouge w_laserfire_r pour ActionCastFakeSpellAtObject)
+    tb = {h: sp.get_row(185).get_string(h) for h in headers}
+    tb["label"] = "OV_TURRET_BOLT"
+    tb["name"] = ""
+    tb["spelldesc"] = ""
+    tb["forcepoints"] = "0"
+    tb["goodevil"] = "-"
+    tb["usertype"] = "4"
+    tb["range"] = "L"
+    tb["impactscript"] = ""
+    tb["conjtime"] = "0"
+    tb["casttime"] = "0"
+    tb["proj"] = "1"
+    tb["projmodel"] = "w_laserfire_r"
+    tb["projtype"] = "homing"
+    tb["projspwnpoint"] = "throw"
+    tb["projsound"] = "cb_sh_blast1"
+    tb["projorientation"] = "target"
+    for col in ALL_SPELL_CLASS_COLS + ("inate",):
+        if col in tb:
+            tb[col] = "-1"
+    tb_idx = len(sp)
+    sp.add_row(str(tb_idx), tb)
+    spell_ids["OV_TURRET_BOLT"] = tb_idx
+
+    # 2e-ter. Sort consommable sur soi OV_SP_SMOKE_GREN (Capsule fumigène tactique, ov_smoke_gren.uti)
+    sm_name_ref = len(tlk)
+    tlk.add(sanitize_tlk("Capsule fumigène tactique"))
+    spell_ids["TLK_SMOKE_GREN_NAME"] = sm_name_ref
+    sm_desc_ref = len(tlk)
+    # Description FR validée par Rédacteur-en-chef (CP1252 strict)
+    tlk.add(sanitize_tlk(
+        "[Mod D20-Overhaul]\n\n"
+        "Consommable sur soi (recharge : 30 s par personnage).\n"
+        "Déploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis "
+        "qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\n"
+        "Bonus furtivité : si vous portez un générateur de furtivité ou pouvez vous camoufler sans ceinture grâce à la Force, "
+        "déclenche également l'Embuscade furtive pendant 6 s (+50 à l'attaque, coup critique confirmé garanti).\n\n"
+        "Prisée des éclaireurs de la République comme des agents clandestins de la Bordure Extérieure, cette capsule libère "
+        "instantanément un écran d'aérosols opaques et de paillettes thermiques qui aveugle les capteurs comme les regards. "
+        "En une fraction de seconde, l'utilisateur s'efface du champ de bataille pour rompre le contact ou préparer une frappe décisive."
+    ))
+    spell_ids["TLK_SMOKE_GREN_DESC"] = sm_desc_ref
+
+    sm = {h: sp.get_row(110).get_string(h) for h in headers}
+    sm["label"] = "OV_SP_SMOKE_GREN"
+    sm["name"] = str(sm_name_ref)
+    sm["spelldesc"] = str(sm_desc_ref)
+    sm["forcepoints"] = "0"
+    sm["goodevil"] = "-"
+    sm["usertype"] = "4"
+    sm["hostilesetting"] = "0"
+    sm["range"] = "T"
+    sm["conjtime"] = "0"
+    sm["casttime"] = "0"
+    sm["iconresref"] = "iw_stungren_001"
+    sm["impactscript"] = "ov_smoke_use"
+    for col in ALL_SPELL_CLASS_COLS + ("inate",):
+        if col in sm:
+            sm[col] = "-1"
+    sm_idx = len(sp)
+    sp.add_row(str(sm_idx), sm)
+    spell_ids["OV_SP_SMOKE_GREN"] = sm_idx
+
+    # 2f. effecticon.2da : 6 icônes dédiées (flèche verte portrait + Effets positifs / négatifs dans le journal)
+    eic = read_2da(REF_2DA / "effecticon_tslrcm.2da")
+    eic_specs = [
+        ("DROID_CAP_DOME", "ii_DrdShld_001", "1", "5", "Dôme de Déflection"),
+        ("DROID_CAP_NANOBOTS", "ip_breath", "1", "5", "Essaim de Nanobots"),
+        ("DROID_CAP_BALISE", "ip_focsense", "0", "51", "Balise de Ciblage"),
+        ("DROID_CAP_ANCRE", "ii_DrdUtlDev_010", "0", "51", "Ancre Magnétique"),
+        ("DROID_CAP_OPTIQUE", "iw_StunGren_001", "0", "51", "Surcharge Optique"),
+        ("DROID_CAP_RAYON", "ip_droiddestroy", "0", "51", "Rayon Découpeur"),
+    ]
+    for e_label, e_icon, e_good, e_prio, e_name in eic_specs:
+        e_ref = len(tlk)
+        tlk.add(e_name)
+        e_idx = len(eic)
+        eic.add_row(str(e_idx), {
+            "label": e_label,
+            "iconresref": e_icon,
+            "good": e_good,
+            "description": "",
+            "priority": e_prio,
+            "namestrref": str(e_ref),
+        })
+        spell_ids[f"EICON_{e_label}"] = e_idx
+    assert_no_literal_stars(eic, "effecticon.2da")
+    write_2da(eic, OVR_DIR / "effecticon.2da")
+    print(f"[OK] effecticon.2da ({len(eic)} rows: +6 icônes portrait/journal Refonte Droïdes 114..119)")
+
+    # placeables.2da : ajout d'une ligne compacte OV_Droid_Turret (C_Turret01, trépied blaster 0,56 m au sol)
+    plc = read_2da(REF_2DA / "placeables_tslrcm.2da")
+    plc_idx = len(plc)
+    plc.add_row(str(plc_idx), {
+        "label": "OV_Droid_Turret",
+        "strref": "",
+        "modelname": "C_Turret01",
+        "lightcolor": "",
+        "lightoffsetx": "",
+        "lightoffsety": "",
+        "lightoffsetz": "",
+        "soundapptype": "",
+        "shadowsize": "1",
+        "bodybag": "0",
+        "lowgore": "",
+        "preciseuse": "0",
+        "hitcheck": "0",
+        "canseeheight": "1",
+        "hostile": "0",
+        "noncull": "0",
+        "ignorestatichitcheck": "0",
+        "usesearch": "0",
+    })
+    assert_no_literal_stars(plc, "placeables.2da")
+    write_2da(plc, OVR_DIR / "placeables.2da")
+    spell_ids["PLC_DROID_TURRET"] = plc_idx
+    print(f"[OK] placeables.2da ({len(plc)} rows: +OV_Droid_Turret #{plc_idx} -> C_Turret01)")
+
+    # StrRefs dialog.tlk dédiés aux terminaux CONVERSATION_TYPE_COMPUTER (ov_drd_conv.dlg & ov_drd_lvl.dlg)
+    # Lus depuis `csv/fr/textes_refonte_droides.md` (D2 Option B + D3 Option A).
+    drd_texts = load_droid_texts()
+    droid_tlk_entries = {
+        "TLK_DROID_TERM_NAME": "Console Tactique Droïde",
+        "TLK_DROID_TURRET_NAME": "Tourelle d'appui tactique",
+        "TLK_DROID_CONSOLE_ITEM": "Interface Tactique Droïde",
+        "TLK_DROID_CONSOLE_DESC": (
+            "[Mod D20-Overhaul - Refonte Droïdes]\n\n"
+            "Module d'interface tactique dédié (emplacement de bouclier droïde, non vendable). "
+            "Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien "
+            "et gérer ses modules, en combat comme hors combat.\n\n"
+            "Trois exemplaires sont fournis automatiquement dans l'inventaire (un pour T3-M4, G0-T0 et HK-47). "
+            "Les boucliers déflecteurs droïdes classiques restent pleinement utilisables dans leur rôle normal."
+        ),
+        **drd_texts["conv"],
+        **drd_texts["lvl"],
+        "TLK_DROID_R_OPENLVL": "[Mise à jour] Attribuer mes points de module en attente",
+        "TLK_DROID_R_WB": "[T3-M4] Ouvrir l'établi portatif (Surcharge Astromécano)",
+        "TLK_DROID_R_CONT": "[Continuer]",
+        "TLK_DROID_U1": "[1 chg] Impulsion IEM / Brise-Bouclier (15 m, détruit boucliers + ion)",
+        "TLK_DROID_U2": "[1 chg] Balise de Ciblage (18 m, +Atq groupe / ignore RD / crit)",
+        "TLK_DROID_U3": "[1 chg] Essaim de Nanobots (12 s, soin/réparation + purge / poison T3)",
+        "TLK_DROID_U4": "[1 chg] Déploiement de Tourelle (18 s, 0 tir allié, salves auto)",
+        "TLK_DROID_U5": "[1 chg] Ancre Magnétique (15 m, attraction zone + immobilisation)",
+        "TLK_DROID_U6": "[1 chg] Surcharge Optique (12 m, zone 6 m, Pris au dépourvu + malus Atq)",
+        "TLK_DROID_U7": "[1 chg] Décharge en Chaîne (15 m, rebonds élec. +50 % droïdes/lourd)",
+        "TLK_DROID_U8": "[1 chg] Dôme de Déflection (bouclier d'énergie allié + renvoi T3)",
+        "TLK_DROID_U9": "[1 chg] Rayon Découpeur (12 m, canalisé 9 s, plasma + fusion armure T3)",
+    }
+    for k, txt in droid_tlk_entries.items():
+        ref = len(tlk)
+        tlk.add(sanitize_tlk(txt))
+        spell_ids[k] = ref
+
+    # 27 écrans de confirmation (Étape 2 du dialogue de mise à jour) lus depuis csv/fr/textes_refonte_droides.md
+    for idx_b, (short_name, desc_txt) in enumerate(drd_texts["tier_blocks"]):
+        cap_i = (idx_b // 3) + 1
+        tier_i = (idx_b % 3) + 1
+        conf_txt = f"[{short_name}]\n\n{desc_txt}\n\n{drd_texts['lvl_invite']}"
+        ref = len(tlk)
+        tlk.add(conf_txt)
+        spell_ids[f"TLK_DROID_CONF_{cap_i}_{tier_i}"] = ref
+
     # 3. Harmoniser les paliers 1/5/9 des pouvoirs de prestige & masquer les rangs IV–VI obsolètes
     prestige_schedules = [
         ((167, 168, 169), "jedimaster"),  # Écho des Liens I–III
@@ -1443,11 +1864,67 @@ def build_upgrade_2da() -> TwoDA:
     return up
 
 
+# ============================================================================
+# 11. classes.2da & skills.2da (Refonte Droïdes : skillpointbase & compétences)
+# ============================================================================
+
+def build_classes_2da() -> TwoDA:
+    """Aligne `skillpointbase` des classes droïdes dans `classes.2da` :
+      - `CombatDroid` (6, HK-47) : `skillpointbase = 2` (3 pts/niv avec INT 14)
+      - `ExpertDroid` (7, T3-M4 & G0-T0) : `skillpointbase = 3` (T3-M4 : 4 puis 5 à INT 18 ; G0-T0 : 5/5 sans pt mort)."""
+    cl = read_2da(REF_2DA / "classes_tslrcm.2da")
+    r_drc = cl.get_row(6)
+    r_drx = cl.get_row(7)
+    assert r_drc.get_string("label") == "CombatDroid"
+    assert r_drx.get_string("label") == "ExpertDroid"
+    r_drc.set_string("skillpointbase", "2")
+    r_drx.set_string("skillpointbase", "3")
+    assert_no_literal_stars(cl, "classes.2da")
+    write_2da(cl, OVR_DIR / "classes.2da")
+    print(f"[OK] classes.2da ({len(cl)} rows: CombatDroid skillpointbase=2, ExpertDroid skillpointbase=3)")
+    return cl
+
+
+def build_skills_2da() -> TwoDA:
+    """Aligne les compétences de classe des droïdes dans `skills.2da` :
+      - `drx_class` (ExpertDroid) : 5/5 (ComputerUse, Demolitions, Awareness, Repair, Security = 1)
+      - `drc_class` (CombatDroid) : 3/5 (Demolitions, Awareness, Repair = 1 ; ComputerUse, Security = 0)
+      - `Stealth` (2), `Persuade` (4), `TreatInjury` (7) : `droidcanuse = 0` inchangé."""
+    sk = read_2da(REF_2DA / "skills_tslrcm.2da")
+    drx_class_rows = {0, 1, 3, 5, 6}
+    drc_class_rows = {1, 3, 5}
+    for i in range(len(sk)):
+        r = sk.get_row(i)
+        r.set_string("drx_class", "1" if i in drx_class_rows else "0")
+        r.set_string("drc_class", "1" if i in drc_class_rows else "0")
+    assert_no_literal_stars(sk, "skills.2da")
+    write_2da(sk, OVR_DIR / "skills.2da")
+    print(f"[OK] skills.2da ({len(sk)} rows: drx_class=5/5, drc_class=3/5, droidcanuse=0 conservé sur Stealth/Persuade/TreatInjury)")
+    return sk
+
+
+def build_chemicalcreate_2da() -> TwoDA:
+    """Ajoute la recette Laboratoire `ov_smoke_gren` (Grenades group=3, Démolition base_skill=1, seuil 8) dans `chemicalcreate.2da`."""
+    ch = read_2da(REF_2DA / "chemicalcreate_tslrcm.2da")
+    existing = {ch.get_row(i).get_string("label").lower() for i in range(len(ch))}
+    if "ov_smoke_gren" not in existing:
+        ch.add_row(str(len(ch)), {
+            "label": "ov_smoke_gren",
+            "skilllevel": "8",
+            "group": "3",
+            "base_skill": "1",
+        })
+    assert_no_literal_stars(ch, "chemicalcreate.2da")
+    write_2da(ch, OVR_DIR / "chemicalcreate.2da")
+    print(f"[OK] chemicalcreate.2da ({len(ch)} rows: +ov_smoke_gren Grenades/Démolition 8)")
+    return ch
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     print(f"=== Build Jalon 1 (.2da + dialog.tlk) -> {OUT_DIR} ===")
-    build_featgain()
-    build_classpowergain()
+    fg = build_featgain()
+    build_classpowergain(fg)
     _, feat_ids = build_feats_and_tlk()
     build_custom_feat_icons()
     build_baseitems(feat_ids)
@@ -1458,6 +1935,9 @@ def main() -> None:
     build_iprp_resistcost()
     build_autobalance()
     build_upgrade_2da()
+    build_classes_2da()
+    build_skills_2da()
+    build_chemicalcreate_2da()
     print("=== Jalon 1 BUILD OK ===")
 
 
