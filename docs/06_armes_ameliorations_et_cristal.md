@@ -14,7 +14,7 @@
 3. **Armes haute cadence (`HC` — armes doubles et blasters à répétition)**
    - Toutes les armes doubles et blasters à répétition sont désormais **équilibrés** et ne subissent plus l'ancien malus d'attaque à deux armes (`-6/-10`). À la place, ils appliquent un **malus natif de `-5 CA`**, réductible jusqu'à `-1 CA` avec la posture *Maniement d'Arme haute cadence*.
 4. **Chaque arme indique ses catégories et son maniement en jeu**
-   - La description de toute arme (y compris les sabres laser, les outils de combat comme la *Balise de guidage* et les variantes 1M de l'*Adaptateur Gamorréen*) conserve son texte d'origine suivi d'un bloc `[Mod D20-Overhaul]` indiquant sa **famille** (`Famille : …`) et son **maniement avec éventuel malus** (`Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (2M, -5 CA)`, ou variante 1M).
+   - La description de toute arme (y compris les sabres laser, les outils de combat comme la *Balise de guidage* et les variantes 1M de l'*Adaptateur Gamorréen*) conserve son texte d'origine suivi d'un encadré récapitulatif indiquant sa **famille** (`Famille : …`) et son **maniement avec éventuel malus** (`Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (2M, -5 CA)`, ou variante 1M).
 
 ---
 

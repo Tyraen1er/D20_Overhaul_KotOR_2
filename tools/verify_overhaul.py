@@ -39,14 +39,14 @@ sp_by_lbl = {sp.get_row(i).get_string("label"): i for i in range(len(sp))}
 
 # 1.1 Previously missed 17+6 spells synced cleanly
 expected_spells = [
-    ("FORCE_POWER_DROID_STUN", "0x0030", "10"),
-    ("FORCE_POWER_DROID_DISABLE", "0x0030", "20"),
-    ("FORCE_POWER_DROID_DESTROY", "0x0030", "35"),
-    ("FORCE_POWER_LIGHTNING", "0x003f", "30"),
+    ("FORCE_POWER_DROID_STUN", "0x0000", "10"),
+    ("FORCE_POWER_DROID_DISABLE", "0x0000", "20"),
+    ("FORCE_POWER_DROID_DESTROY", "0x0000", "35"),
+    ("FORCE_POWER_LIGHTNING", "0x0030", "30"),
     ("FORCE_POWER_SPEED_BURST", "0x003c", "15"),
     ("FORCE_POWER_KNIGHT_SPEED", "0x003c", "30"),
-    ("FORCE_POWER_SPEED_MASTERY", "0x003f", "45"),
-    ("FORCE_POWER_MASS_STASIS", "0x003f", "50"),
+    ("FORCE_POWER_SPEED_MASTERY", "0x003c", "45"),
+    ("FORCE_POWER_MASS_STASIS", "0x0000", "50"),
     ("FORCE_POWER_RESIST_ENERGY_1", "0x0030", "15"),
     ("FORCE_POWER_RESIST_ENERGY_2", "0x0030", "25"),
     ("FORCE_POWER_MASTER_ENERGY_RESISTANCE", "0x0030", "35"),
@@ -383,8 +383,8 @@ check("établi de campagne" in adapt_desc_fr and "posture hors combat" in adapt_
 
 gam2_desc_ref = int(ft.get_row(fids["MOD_GAMORREAN_2"]).get_string("description"))
 gam2_desc_txt = tlk.get(gam2_desc_ref).text
-check(gam2_desc_txt.startswith("[Mod D20-Overhaul]") and "Adaptateur Gamorréen" in gam2_desc_txt and "Validé en jeu" not in gam2_desc_txt,
-      "MOD_GAMORREAN_2 TLK description aligned cleanly (CSV col 8 fixed, no dev note leak)")
+check(not gam2_desc_txt.startswith("[Mod D20-Overhaul]") and "Adaptateur Gamorréen" in gam2_desc_txt and "Validé en jeu" not in gam2_desc_txt,
+      "MOD_GAMORREAN_2 TLK description aligned cleanly (CSV col 8 fixed, no dev note or mod tag leak)")
 
 r_gam_sp = sp.get_row(sids["ITEM_ABILITY_GAMORREAN_ADAPT"])
 check(r_gam_sp.get_string("category") == "0x1808" and r_gam_sp.get_string("impactscript") == "ov_gam_use",
@@ -517,17 +517,17 @@ for pf in sorted(OVR.glob("*.uti")):
     cat_by_baseitem[u.base_item] = cat_by_baseitem.get(u.base_item, 0) + 1
     d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
     d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
-    want_fr = ("[Mod D20-Overhaul]", f"Famille : {FAMILY_TEXT[fam][0]}", f"Maniement : {WIELD_TEXT[wield][0]}")
-    want_en = ("[Mod D20-Overhaul]", f"Family: {FAMILY_TEXT[fam][1]}", f"Wielding: {WIELD_TEXT[wield][1]}")
-    forbid_fr = ("(don :", "posture :", "[Mod D20-Overhaul — Catégories]")
-    forbid_en = ("(feat:", "stance:", "[Mod D20-Overhaul — Categories]")
+    want_fr = (f"Famille : {FAMILY_TEXT[fam][0]}", f"Maniement : {WIELD_TEXT[wield][0]}")
+    want_en = (f"Family: {FAMILY_TEXT[fam][1]}", f"Wielding: {WIELD_TEXT[wield][1]}")
+    forbid_fr = ("(don :", "posture :", "[Mod D20-Overhaul")
+    forbid_en = ("(feat:", "stance:", "[Mod D20-Overhaul")
     if (not all(w in d_fr for w in want_fr) or not all(w in d_en for w in want_en)
             or any(b in d_fr for b in forbid_fr) or any(b in d_en for b in forbid_en)):
         cat_wrong.append(pf.name)
     if d_fr.count("Famille : ") != 1 or d_en.count("Family: ") != 1:
         cat_missing.append(pf.name)
 check(cat_count >= 200 and not cat_wrong,
-      f"All {cat_count} weapon UTIs in Override/ state minimalist [Mod D20-Overhaul] Family + Wielding (FR/EN) (bad={cat_wrong[:4]})")
+      f"All {cat_count} weapon UTIs in Override/ state minimalist Family + Wielding (FR/EN, no [Mod D20-Overhaul] tag) (bad={cat_wrong[:4]})")
 check(not cat_missing, f"Exactly one weapon Family/Wielding block per weapon UTI, no duplicate (bad={cat_missing[:4]})")
 sabers_tagged = sum(cat_by_baseitem.get(b, 0) for b in (8, 9, 10))
 check(sabers_tagged >= 35, f"Lightsabers (baseitems 8/9/10) carry the weapon block too (found {sabers_tagged})")
@@ -553,14 +553,14 @@ for pf in sorted(OVR.glob("*.uti")):
     c_fr, c_en = _ARMOR_CAT_TEXT[u.base_item]
     d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
     d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
-    if "[Mod D20-Overhaul]" not in d_fr or c_fr not in d_fr or "[Mod D20-Overhaul]" not in d_en or c_en not in d_en:
+    if c_fr not in d_fr or c_en not in d_en or "[Mod D20-Overhaul" in d_fr or "[Mod D20-Overhaul" in d_en:
         armor_bad.append(pf.name)
-    if d_fr.count("[Mod D20-Overhaul]") != 1 or d_en.count("[Mod D20-Overhaul]") != 1:
+    if d_fr.count("Catégorie : ") != 1 or d_en.count("Category: ") != 1:
         armor_bad.append(f"{pf.name}(dup)")
 check(armor_tagged_cnt >= 95 and not armor_bad,
-      f"All {armor_tagged_cnt} armor/robe UTIs in Override/ have exactly one [Mod D20-Overhaul] Category/DR/Force block FR+EN (bad={armor_bad[:4]})")
+      f"All {armor_tagged_cnt} armor/robe UTIs in Override/ have exactly one Category/DR/Force block FR+EN without [Mod D20-Overhaul] (bad={armor_bad[:4]})")
 
-# Vérifier que le texte vanilla FR et EN est préservé avant le bloc [Mod D20-Overhaul] sur les armures modifiées + Tenue de danse
+# Vérifier que le texte vanilla FR et EN est préservé avant le bloc catégorie sur les armures modifiées + Tenue de danse
 vanilla_preserved_ok = True
 for rr_chk, exp_fr_note, exp_en_note in (
     ("a_light_09", "FOR +2", "STR +2"),
@@ -572,12 +572,12 @@ for rr_chk, exp_fr_note, exp_en_note in (
     u_chk = read_uti(OVR / f"{rr_chk}.uti")
     d_fr = u_chk.description.get(Language.FRENCH, Gender.MALE) or ""
     d_en = u_chk.description.get(Language.ENGLISH, Gender.MALE) or ""
-    idx_fr = d_fr.find("[Mod D20-Overhaul]")
-    idx_en = d_en.find("[Mod D20-Overhaul]")
+    idx_fr = d_fr.find("Catégorie : ")
+    idx_en = d_en.find("Category: ")
     if not (idx_fr > 20 and idx_en > 20 and exp_fr_note in d_fr[idx_fr:] and exp_en_note in d_en[idx_en:] and d_fr[:idx_fr] != d_en[:idx_en]):
         vanilla_preserved_ok = False
         break
-check(vanilla_preserved_ok, "Modified armors (a_light_09/medium_11/heavy_10/robe_10) & g_danceroutfit preserve distinct vanilla FR/EN text before [Mod D20-Overhaul] + Notable properties")
+check(vanilla_preserved_ok, "Modified armors (a_light_09/medium_11/heavy_10/robe_10) & g_danceroutfit preserve distinct vanilla FR/EN text before Category/DR/Force + Notable properties")
 
 # =========================================================================
 # SCANNER TACTIQUE (pouvoir actif à 0 PF, accordé au seul PJ par script)
@@ -596,7 +596,7 @@ check(tlk.get(int(r_scan.get_string("name"))).text == "Scanner tactique"
       and "Sans coût de points" in tlk.get(int(r_scan.get_string("spelldesc"))).text,
       "dialog.tlk: tactical scan has its FR name and description")
 scan_msg = tlk.get(sids["TLK_TACTICAL_SCAN_MSG"]).text
-check(scan_msg == "[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>",
+check(scan_msg == "Scanner tactique\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>",
       "dialog.tlk: tactical scan pop-up StrRef uses only the dedicated high-index tokens 9010..9013")
 scan_ncs = OVR / "ov_scan_use.ncs"
 check(scan_ncs.exists() and scan_ncs.stat().st_size > 2000, "ov_scan_use.ncs compiled (tactical scan impact script)")
@@ -903,9 +903,9 @@ for rr, bi_id, bvar, tvar, ulvl, price, _sk, is_robe in base_armor_specs:
     d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
     props = [(pr.property_name, pr.subtype, pr.cost_table, pr.cost_value) for pr in u.properties]
     props_ok = (len(props) == 0) if is_robe else ((20, 2, 20, 1) in props and (45, 6, 0, 0) in props and len(props) == 2)
-    # Vérifier absence de duplication du texte d'ambiance dans le bloc [Mod D20-Overhaul]
-    fr_parts = d_fr.split("[Mod D20-Overhaul]")
-    en_parts = d_en.split("[Mod D20-Overhaul]")
+    # Vérifier absence de duplication du texte d'ambiance dans le bloc catégorie
+    fr_parts = d_fr.split("Catégorie : ")
+    en_parts = d_en.split("Category: ")
     desc_ok = (
         len(fr_parts) == 2 and len(en_parts) == 2
         and len(fr_parts[0].strip()) > 40 and len(en_parts[0].strip()) > 40
@@ -974,6 +974,40 @@ droid_banned_feats = [
 check(all(ft.get_row(fids[lbl]).get_string("drx_list") == "4" and ft.get_row(fids[lbl]).get_string("drc_list") == "4" for lbl in droid_banned_feats)
       and ft.get_row(185).get_string("drx_list") == "4" and ft.get_row(185).get_string("drc_list") == "4",
       "feat.2da: 6 organic Carac specs, MOD_ARMOR_*_1 & CLASS_SKILL_DEMOLITIONS hidden for droids")
+
+# Ports d'armure sans cascade (4/5/6) + octrois Niv. 1 + 3 arbres d'armures ouverts I-III à tous les organiques
+organic_list_cols = ("jgd_list", "jsn_list", "jcn_list", "jwm_list", "sma_list", "jwa_list", "sas_list", "jma_list", "sld_list", "sol_list", "sct_list", "scd_list", "tec_list")
+prof_grants_want = {
+    5: {"sol", "jcn", "scd", "sct"},
+    6: {"sol", "jsn", "tec"},
+    4: {"sol", "jgd"},
+}
+armor_prof_ok = True
+for pid, want_g in prof_grants_want.items():
+    pr = ft.get_row(pid)
+    if pr.get_string("prereqfeat1") != "" or pr.get_string("prereqfeat2") != "" or pr.get_string("successor") != "" or pr.get_string("pips") != "1":
+        armor_prof_ok = False
+    if pr.get_string("drx_list") != "4" or pr.get_string("drc_list") != "4":
+        armor_prof_ok = False
+    for c in organic_list_cols:
+        pref = c[:-5]
+        exp_l = "3" if pref in want_g else "1"
+        exp_g = "1" if pref in want_g else "-1"
+        if pr.get_string(c) != exp_l or pr.get_string(f"{pref}_granted") != exp_g:
+            armor_prof_ok = False
+        if pref in ("jgd", "jsn", "jcn") and pr.get_string(f"{pref}_pc_granted") != exp_g:
+            armor_prof_ok = False
+check(armor_prof_ok, "feat.2da: armor proficiencies 4/5/6 decoupled (0 cascade) & exact Lv1 grants (sol=L+M+H, jgd=H, jsn/tec=M, jcn/scd/sct=L)")
+
+armor_trees_open_ok = all(
+    all(ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string(c) == "1" for c in organic_list_cols)
+    and ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string("drx_list") == "4"
+    and ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string("drc_list") == "4"
+    and ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string("orreqfeat0") == ""
+    and ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string("orreqfeat1") == ""
+    for fam in ("LIGHT", "MED", "HEAVY") for rk in (1, 2, 3)
+)
+check(armor_trees_open_ok, "feat.2da: all 3 armor trees (MOD_ARMOR_LIGHT/MED/HEAVY I-III) open to all organic classes, hidden for droids")
 
 droid_unique_lbls = [f"MOD_{d}_UNIQUE_{r}" for d in ("T3", "G0T0", "HK47") for r in (1, 2, 3)]
 check(all(lbl in fids and ft.get_row(fids[lbl]).get_string("allclassescanuse") == "0" for lbl in droid_unique_lbls),
@@ -1149,7 +1183,7 @@ check(smoke_sp >= 0
       and smoke_uti is not None and smoke_uti.cost == 300 and smoke_uti.add_cost == 300 and smoke_uti.base_item == 53
       and len(smoke_uti.properties) == 1 and smoke_uti.properties[0].subtype == smoke_sp and smoke_uti.properties[0].cost_value == 1,
       "ov_smoke_gren.uti + OV_SP_SMOKE_GREN: self-cast single-use consumable (300 cr, hostilesetting=0, base_item=53)")
-check((OVR / "ov_smoke_use.ncs").exists()
+check(smoke_src != "" and (OVR / "ov_smoke_use.ncs").exists()
       and "OV_BOOL_SMOKE_CD" in smoke_src
       and "EffectInvisibility(INVISIBILITY_TYPE_NORMAL)" in smoke_src
       and "GetBaseItemType(oBelt) == 88" in smoke_src
@@ -1157,6 +1191,59 @@ check((OVR / "ov_smoke_use.ncs").exists()
       and "Ov_ApplyStealthAmbush(oU);" in smoke_src
       and "CancelCombat(" not in smoke_src,
       "ov_smoke_use.ncs: 30s cooldown, Invis NORMAL 6s, Option B Stealth_Unit/Spectre ambush & zero CancelCombat")
+
+# RESTRICTION D'ARMURE GRADUELLE SUR 9 LIGNÉES (forbiditemmask ouvert au max L1 + fallback scripté + remboursement PF)
+gradual_armor_lineages = [
+    (("FORCE_POWER_SPEED_BURST", "FORCE_POWER_KNIGHT_SPEED", "FORCE_POWER_SPEED_MASTERY"), "0x003c", ("15", "30", "45")),
+    (("FORCE_POWER_FORCE_PUSH", "FORCE_POWER_FORCE_WHIRLWIND", "FORCE_POWER_FORCE_WAVE"), "0x0000", ("15", "25", "40")),
+    (("FORCE_POWER_FEAR", "FORCE_POWER_HORROR", "FORCE_POWER_INSANITY"), "0x0000", ("15", "25", "45")),
+    (("FORCE_POWER_WOUND", "FORCE_POWER_CHOKE", "FORCE_POWER_KILL"), "0x0000", ("15", "30", "45")),
+    (("FORCE_POWER_STUN", "FORCE_POWER_STASIS", "FORCE_POWER_MASS_STASIS"), "0x0000", ("15", "30", "50")),
+    (("FORCE_POWER_SHOCK", "FORCE_POWER_LIGHTNING", "FORCE_POWER_FORCE_STORM"), "0x0030", ("15", "30", "50")),
+    (("FORCE_POWER_DROID_STUN", "FORCE_POWER_DROID_DISABLE", "FORCE_POWER_DROID_DESTROY"), "0x0000", ("10", "20", "35")),
+    (("FORCE_POWER_SLOW", "FORCE_POWER_AFFLICTION", "FORCE_POWER_PLAGUE"), "0x0000", ("15", "25", "35")),
+    (("FORCE_POWER_FORCE_SCREAM", "FORCE_POWER_IMPROVED_FORCE_SCREAM", "FORCE_POWER_MASTER_FORCE_SCREAM"), "0x0030", ("15", "25", "40")),
+]
+gradual_2da_ok = all(
+    sp.get_row(sp_by_lbl[lbl]).get_string("forbiditemmask") == mask
+    and sp.get_row(sp_by_lbl[lbl]).get_string("forcepoints") == fp
+    for lbls, mask, fps in gradual_armor_lineages
+    for lbl, fp in zip(lbls, fps)
+)
+sp1_src = (SRC / "k_sp1_generic.nss").read_text(encoding="latin1")
+pow_src = (SRC / "ov_inc_powers.nss").read_text(encoding="latin1")
+kinc_src = (SRC / "k_inc_force.nss").read_text(encoding="latin1")
+check(gradual_2da_ok, "spells.2da: all 9 gradual armor power lineages (27 spells) match exact L1 max mask & FP costs")
+check("Ov_ResolveArmorPowerFallback(" in sp1_src
+      and "Ov_RefundArmorFallbackFP(" in sp1_src
+      and "OV_EFFECTIVE_SPELL = nOvSp;" in sp1_src
+      and "EffectHealForcePoints(nDiff)" in pow_src
+      and "switch ((OV_EFFECTIVE_SPELL >= 0) ? OV_EFFECTIVE_SPELL : GetSpellId())" in kinc_src,
+      "k_sp1_generic/ov_inc_powers/k_inc_force: gradual armor fallback & instant FP refund wired for custom + vanilla powers")
+
+# =========================================================================
+# ABSENCE TOTALE DU TAG [Mod D20-Overhaul...] DANS dialog.tlk ET LES .uti
+# =========================================================================
+tlk_leaks = [i for i in range(len(tlk)) if "[Mod D20-Overhaul" in (tlk.get(i).text or "")]
+uti_leaks: list[str] = []
+for pf in sorted(OVR.glob("*.uti")):
+    u = read_uti(pf)
+    d_fr = u.description.get(Language.FRENCH, Gender.MALE) or ""
+    d_en = u.description.get(Language.ENGLISH, Gender.MALE) or ""
+    if "[Mod D20-Overhaul" in d_fr or "[Mod D20-Overhaul" in d_en:
+        uti_leaks.append(pf.name)
+check(not tlk_leaks, f"dialog.tlk: 0 remaining [Mod D20-Overhaul...] tag (leaks={tlk_leaks[:5]})")
+check(not uti_leaks, f"Override/*.uti: 0 remaining [Mod D20-Overhaul...] tag in FR/EN descriptions (leaks={uti_leaks[:5]})")
+
+# Logo d'écran d'accueil kotor2logo.tga (badge D20 Overhaul V. X.Y sous TSLRCM)
+logo_p = OVR / "kotor2logo.tga"
+logo_ok = False
+if logo_p.exists():
+    from PIL import Image
+    _lim = Image.open(logo_p)
+    _badge_px = sum(1 for y in range(768, 808, 2) for x in range(280, 744, 4) if _lim.getpixel((x, y))[0] > 180)
+    logo_ok = (_lim.size == (1024, 1024) and _lim.mode == "RGBA" and _badge_px > 50)
+check(logo_ok, "Override/kotor2logo.tga: 1024x1024 RGBA main menu logo with D20 Overhaul version badge")
 
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:

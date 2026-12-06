@@ -2,14 +2,16 @@
 
 ## Ce qui a été fait
 
-- Tour complet des 10 nids après `Backup-GLM`, remise à niveau des `inbox.md` manquants, clôture de `[D1]` (`BUG-004`) et `[D2]` (`BUG-005`).
-- Exécution complète de toute la chaîne **v1.2** :
-  - `Mod-Moteur` : Refonte Droïdes complète (`[Voir détail]`, T3-M4 sobre, B1–B7/I1/D1–D3), Capsule fumigène tactique `ov_smoke_gren` (Option B), correctifs `BUG-004`/`BUG-005` (`ligne 1 = 0`, `12/16/24` sur `2..30`, `0` niveau vide), `verify_overhaul.py` (`273 PASSED, 0 FAILED`), déploiement Steam (`1 228` fichiers).
-  - `Utilitaire` : v1.0.1 (`("ov1m_", "ov_")` sur `247/247` `.uti` `ov*`, `.exe` recompilé).
-  - `Rédacteur-en-chef` & `Traducteur-EN` : 5 guides FR + 5 guides EN v1.2, 90 blocs droïdes + 43 chaînes TLK EN.
-  - `Distribution` : correction de la boucle infinie `md_to_html()` dans `tools/build_pdf.py` + `--user-data-dir`, 2 PDF FR/EN, installateur TSLPatcher v1.2 (`16` tables `.2da`, `344` chaînes TLK, **0 fallback FR**), `dist/KotOR2_D20_Overhaul_v1.2.zip` (`51,16 Mo`, `1 237` fichiers), `verify_coherence.py` (`48 PASSED, 0 FAILED`).
-- Suppression de l'ancienne archive `dist/KotOR2_D20_Overhaul_v1.1.zip`, passage de `BUG-004`/`BUG-005` en `Déployé` (`v1.2`), `git commit` (incluant les 4 `_reference/2da/*_tslrcm.2da`), `git push origin main`, création et push du **tag `1.2`**.
+- Release **v1.2** committée (`79e69c9`), taguée **`1.2`** et poussée sur `origin/main`.
+- Orchestration complète, packaging, commit, push et tag **`1.3`** de la **release v1.3** :
+  - Simplification des ports d'armure (fin de cascade, 1 port gratuit Niv. 1 par classe, Soldat = 3) et ouverture des 3 arbres d'armures à toutes les classes organiques.
+  - 9 lignées de pouvoirs de Force à restriction d'armure graduelle (`L1/L2/L3`) avec fallback scripté et remboursement instantané des PF (format Option A FR & EN).
+  - Suppression complète de la balise `[Mod D20-Overhaul]` (`473/473` occurrences FR/EN).
+  - 2 nouveaux PDF Mémento Builds 6 pages A4 FR & EN + logo menu principal `kotor2logo.tga` (`D20 OVERHAUL  V. 1.3`, piloté par `MOD_VERSION = "1.3"` dans `tools/paths.py`).
+  - Mention **Trieste** (`https://trieste.app/`, logiciel gratuit) ajoutée dans `README.md`.
+  - Nettoyage de `Retours-Utilisateurs` et remise en réserve de `Backup-GLM`.
+  - Archive `dist/KotOR2_D20_Overhaul_v1.3.zip` (`52,33 Mo`, `1 240` fichiers ; `v1.2.zip` supprimée), `CHANGELOG_v1.3.md`, `verify_overhaul.py` (**`280 PASSED, 0 FAILED`**), `verify_coherence.py` (**`54 PASSED, 0 FAILED`**), `git commit` + `git push origin main` + tag **`1.3`**.
 
 ## En attente
 
-- Aucune action bloquante. *(Optionnel : rédaction du changelog v1.2 via `Retours-Utilisateurs` si souhaité par l'utilisateur.)*
+- Aucune action en attente.

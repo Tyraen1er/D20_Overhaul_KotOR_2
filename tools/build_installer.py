@@ -45,6 +45,7 @@ from paths import (
     CSV_POWERS,
     DIST_DIR,
     INSTALLER_DIR,
+    MOD_VERSION,
     OUT_MOD,
     OVR_DIR,
     REF_2DA,
@@ -56,12 +57,14 @@ SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
 OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
-RELEASE_ZIP_NAME = "KotOR2_D20_Overhaul_v1.2.zip"
+RELEASE_ZIP_NAME = f"KotOR2_D20_Overhaul_v{MOD_VERSION}.zip"
 DROID_TEXTS_FR_MD = ROOT / "csv" / "fr" / "textes_refonte_droides.md"
 DROID_TEXTS_EN_MD = ROOT / "nests" / "Traducteur-EN" / "content" / "textes_refonte_droides_en.md"
 PDF_GUIDES = [
     ROOT / "docs" / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
     ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
+    ROOT / "docs" / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf",
+    ROOT / "docs" / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf",
 ]
 HOW_TO_TRANSLATE_MD = ROOT / "docs" / "HOW_TO_TRANSLATE.md"
 UTILITAIRE_EXE = ROOT / "tools" / "utilitaire" / "dist" / "Kotor2_D20_Overhaul_Utilitaire.exe"
@@ -97,28 +100,28 @@ TABLE_NAMES = [
 # Traductions EN exactes des 33 chaînes internes/renommées absentes des colonnes CSV directes
 EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "Voie des Arcanes": "Path of the Arcane",
-    "[Mod D20-Overhaul]\nMaîtrise avancée de la Force ouvrant l'accès au Rang III d'Éveil de Force (Maître Jedi, Seigneur Sith et Kreia Niv. 15+).": (
-        "[Mod D20-Overhaul]\nAdvanced Force mastery unlocking Rank III Force Awakening (Jedi Master, Sith Lord, and Kreia Lv. 15+)."
+    "Maîtrise avancée de la Force ouvrant l'accès au Rang III d'Éveil de Force (Maître Jedi, Seigneur Sith et Kreia Niv. 15+).": (
+        "Advanced Force mastery unlocking Rank III Force Awakening (Jedi Master, Sith Lord, and Kreia Lv. 15+)."
     ),
     "Voie de l'Ombre": "Path of the Shadow",
-    "[Mod D20-Overhaul]\nMaîtrise tactique et furtive ouvrant l'accès aux dons de prestige hybrides (Protecteur, Assassin, Visas Niv. 15+ et spécialistes).": (
-        "[Mod D20-Overhaul]\nTactical and stealth mastery unlocking hybrid prestige feats (Watchman, Assassin, Visas Lv. 15+, and specialists)."
+    "Maîtrise tactique et furtive ouvrant l'accès aux dons de prestige hybrides (Protecteur, Assassin, Visas Niv. 15+ et spécialistes).": (
+        "Tactical and stealth mastery unlocking hybrid prestige feats (Watchman, Assassin, Visas Lv. 15+, and specialists)."
     ),
     "Voie Martiale": "Martial Path",
-    "[Mod D20-Overhaul]\nMaîtrise martiale avancée ouvrant l'accès aux spécialisations d'armure de Rang III (Maître d'Armes, Maraudeur et Soldat).": (
-        "[Mod D20-Overhaul]\nAdvanced martial mastery unlocking Rank III armor specializations (Weapon Master, Marauder, and Soldier)."
+    "Maîtrise martiale avancée ouvrant l'accès aux spécialisations d'armure de Rang III (Maître d'Armes, Maraudeur et Soldat).": (
+        "Advanced martial mastery unlocking Rank III armor specializations (Weapon Master, Marauder, and Soldier)."
     ),
     "Endurance d'Élite": "Elite Endurance",
-    "[Mod D20-Overhaul]\nRésistance aux dégâts passive de sous-boss et de boss (RD 2 / 5 / 8 selon le palier de niveau).": (
-        "[Mod D20-Overhaul]\nPassive damage reduction for sub-bosses and bosses (DR 2 / 5 / 8 depending on level tier)."
+    "Résistance aux dégâts passive de sous-boss et de boss (RD 2 / 5 / 8 selon le palier de niveau).": (
+        "Passive damage reduction for sub-bosses and bosses (DR 2 / 5 / 8 depending on level tier)."
     ),
     "Prémonition du combat (Echani)": "Battle Precognition (Echani)",
-    "[Mod D20-Overhaul]\nEnseignement de la Servante : accorde passivement +10 % d'esquive au corps à corps (remplace le bonus SAG à la CA).": (
-        "[Mod D20-Overhaul]\nHandmaiden's teaching: passively grants +10% melee dodge (replaces the WIS bonus to Defense)."
+    "Enseignement de la Servante : accorde passivement +10 % d'esquive au corps à corps (remplace le bonus SAG à la CA).": (
+        "Handmaiden's teaching: passively grants +10% melee dodge (replaces the WIS bonus to Defense)."
     ),
     "Adaptation Gamorréenne (2M / 1M)": "Gamorrean Adaptation (2H / 1H)",
-    "[Mod D20-Overhaul]\nPermet à un personnage possédant Raffinement Gamorréen II d'ouvrir en posture hors combat l'établi d'amélioration portatif à tout moment (indépendamment de l'arme équipée) ou de convertir l'arme 2M / Double tenue en main droite vers son équivalent à une main (1M), et inversement.": (
-        "[Mod D20-Overhaul]\nAllows a character with Gamorrean Refinement II to open the portable upgrade workbench at any time out of combat (regardless of equipped weapon), or to convert the 2H / Double weapon held in the main hand to its 1H equivalent and vice versa."
+    "Permet à un personnage possédant Raffinement Gamorréen II d'ouvrir en posture hors combat l'établi d'amélioration portatif à tout moment (indépendamment de l'arme équipée) ou de convertir l'arme 2M / Double tenue en main droite vers son équivalent à une main (1M), et inversement.": (
+        "Allows a character with Gamorrean Refinement II to open the portable upgrade workbench at any time out of combat (regardless of equipped weapon), or to convert the 2H / Double weapon held in the main hand to its 1H equivalent and vice versa."
     ),
     "Écho des Liens I": "Echo of Bonds I",
     "Écho des Liens II": "Echo of Bonds II",
@@ -142,13 +145,22 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "Résistance 6/-": "Resistance 6/-",
     "Résistance 12/-": "Resistance 12/-",
     "Scanner tactique": "Tactical Scan",
-    "[Mod D20-Overhaul]\nAffiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances et les immunités de l'ennemi ciblé (organique ou droïde). Sans coût de points de Force. Réservé au personnage joueur.": (
-        "[Mod D20-Overhaul]\nDisplays the vitality points, armor class, evasion, damage reduction, resistances, and immunities of the targeted enemy (organic or droid). No Force Point cost. Player character only."
+    "Affiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances et les immunités de l'ennemi ciblé (organique ou droïde). Sans coût de points de Force. Réservé au personnage joueur.": (
+        "Displays the vitality points, armor class, evasion, damage reduction, resistances, and immunities of the targeted enemy (organic or droid). No Force Point cost. Player character only."
     ),
-    "[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>": (
-        "[Mod D20-Overhaul - Tactical Scan]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>"
+    "Scanner tactique\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>": (
+        "Tactical Scan\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>"
     ),
-    # === v1.2 : Refonte Droïdes & Capsule fumigène tactique (43 chaînes, source : Traducteur-EN/content/droides_extra_tlk_en.md) ===
+    "Conditions :\nAucune\n\nCe don permet de porter une armure légère, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.": (
+        "Prerequisites:\nNone\n\nThis feat allows a character to wear light armor, which is otherwise impossible. Wookiees and droids cannot wear armor."
+    ),
+    "Conditions :\nAucune\n\nCe don permet de porter une armure intermédiaire, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.": (
+        "Prerequisites:\nNone\n\nThis feat allows a character to wear medium armor, which is otherwise impossible. Wookiees and droids cannot wear armor."
+    ),
+    "Conditions :\nAucune\n\nCe don permet de porter une armure lourde, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.": (
+        "Prerequisites:\nNone\n\nThis feat allows a character to wear heavy armor, which is otherwise impossible. Wookiees and droids cannot wear armor."
+    ),
+    # === v1.2/v1.3 : Refonte Droïdes & Capsule fumigène tactique (42 chaînes, source : Traducteur-EN/content/droides_extra_tlk_en.md) ===
     # 1. Dons uniques des droïdes
     "Surcharge Astromécano I": "Astromech Overclock I",
     "Surcharge Astromécano II": "Astromech Overclock II",
@@ -161,40 +173,33 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "Protocole d'Assassinat III": "Assassination Protocol III",
     # 2. Console Tactique Droïde (ITEM_ABILITY_DROID_CONSOLE)
     "Console Tactique Droïde": "Droid Tactical Console",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nOuvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Ouvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau.": (
         "Opens the active droid's Tactical Console (usable in and out of combat) to trigger "
         "tactical subroutines, activate its deflector shield, or install level-up modules."
     ),
     # 3. 6 capacités hostiles HUD ennemi (DROID_CAP_*)
     "Impulsion IEM": "EMP Pulse",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nSurcharge et brise instantanément les boucliers ennemis tout en infligeant des dégâts ioniques. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Surcharge et brise instantanément les boucliers ennemis tout en infligeant des dégâts ioniques. Coût : 1 charge.": (
         "Overloads and instantly shatters enemy shields while dealing Ion damage. Cost: 1 charge."
     ),
     "Balise de Ciblage": "Targeting Beacon",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nMarque la cible ennemie (-2/-3/-4 CA) et expose ses points faibles pour tout le groupe. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Marque la cible ennemie (-2/-3/-4 CA) et expose ses points faibles pour tout le groupe. Coût : 1 charge.": (
         "Marks the enemy target (-2/-3/-4 AC) and exposes its weak points for the entire party. Cost: 1 charge."
     ),
     "Ancre Magnétique": "Magnetic Anchor",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nAttraction gravitationnelle groupant les ennemis en zone tout en les ralentissant ou les immobilisant. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Attraction gravitationnelle groupant les ennemis en zone tout en les ralentissant ou les immobilisant. Coût : 1 charge.": (
         "Gravitational pull that groups enemies in an area while slowing or immobilizing them. Cost: 1 charge."
     ),
     "Surcharge Optique": "Optical Overload",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nFlash aveuglant prenant les ennemis au dépourvu (déclenche les Attaques sournoises) et pénalisant leur attaque. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Flash aveuglant prenant les ennemis au dépourvu (déclenche les Attaques sournoises) et pénalisant leur attaque. Coût : 1 charge.": (
         "Blinding flash that catches enemies flat-footed (enables Sneak Attacks) and penalizes their Attack. Cost: 1 charge."
     ),
     "Décharge en Chaîne": "Chain Discharge",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nArc électrique rebondissant sur plusieurs ennemis (+50 % sur droïdes et armures lourdes). Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Arc électrique rebondissant sur plusieurs ennemis (+50 % sur droïdes et armures lourdes). Coût : 1 charge.": (
         "Electrical arc jumping across multiple enemies (+50% vs. droids and heavy armor). Cost: 1 charge."
     ),
     "Rayon Découpeur": "Cutting Beam",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nFaisceau plasma canalisé sur 3 rounds sans jet de sauvegarde (le droïde s'immobilise et subit -4 CA). Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Faisceau plasma canalisé sur 3 rounds sans jet de sauvegarde (le droïde s'immobilise et subit -4 CA). Coût : 1 charge.": (
         "Channeled plasma beam over 3 rounds with no saving throw (droid is immobilized and suffers -4 AC). Cost: 1 charge."
     ),
     # 4. Noms effecticon.2da
@@ -203,8 +208,7 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     # 5. Placeables & item Console dédié (ov_drd_console.uti)
     "Tourelle d'appui tactique": "Tactical Support Turret",
     "Interface Tactique Droïde": "Droid Tactical Interface",
-    "[Mod D20-Overhaul - Refonte Droïdes]\n\nModule d'interface tactique dédié (emplacement de bouclier droïde, non vendable). Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien et gérer ses modules, en combat comme hors combat.\n\nTrois exemplaires sont fournis automatiquement dans l'inventaire (un pour T3-M4, G0-T0 et HK-47). Les boucliers déflecteurs droïdes classiques restent pleinement utilisables dans leur rôle normal.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n\n"
+    "Module d'interface tactique dédié (emplacement de bouclier droïde, non vendable). Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien et gérer ses modules, en combat comme hors combat.\n\nTrois exemplaires sont fournis automatiquement dans l'inventaire (un pour T3-M4, G0-T0 et HK-47). Les boucliers déflecteurs droïdes classiques restent pleinement utilisables dans leur rôle normal.": (
         "Dedicated tactical interface module (droid shield slot, unsellable). Opens the droid's Tactical Console "
         "to activate its support abilities and manage its modules, both in and out of combat.\n\n"
         "Three copies are automatically added to your inventory (one for T3-M4, G0-T0, and HK-47). "
@@ -226,8 +230,7 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "[1 chg] Rayon Découpeur (12 m, canalisé 9 s, plasma + fusion armure T3)": "[1 chg] Cutting Beam (12 m, channeled 9 s, plasma + T3 armor melt)",
     # 8. Capsule fumigène tactique (OV_SP_SMOKE_GREN)
     "Capsule fumigène tactique": "Tactical Smoke Canister",
-    "[Mod D20-Overhaul]\n\nConsommable sur soi (recharge : 30 s par personnage).\nDéploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\nBonus furtivité : si vous portez un générateur de furtivité ou pouvez vous camoufler sans ceinture grâce à la Force, déclenche également l'Embuscade furtive pendant 6 s (+50 à l'attaque, coup critique confirmé garanti).\n\nPrisée des éclaireurs de la République comme des agents clandestins de la Bordure Extérieure, cette capsule libère instantanément un écran d'aérosols opaques et de paillettes thermiques qui aveugle les capteurs comme les regards. En une fraction de seconde, l'utilisateur s'efface du champ de bataille pour rompre le contact ou préparer une frappe décisive.": (
-        "[Mod D20-Overhaul]\n\n"
+    "Consommable sur soi (recharge : 30 s par personnage).\nDéploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\nBonus furtivité : si vous portez un générateur de furtivité ou pouvez vous camoufler sans ceinture grâce à la Force, déclenche également l'Embuscade furtive pendant 6 s (+50 à l'attaque, coup critique confirmé garanti).\n\nPrisée des éclaireurs de la République comme des agents clandestins de la Bordure Extérieure, cette capsule libère instantanément un écran d'aérosols opaques et de paillettes thermiques qui aveugle les capteurs comme les regards. En une fraction de seconde, l'utilisateur s'efface du champ de bataille pour rompre le contact ou préparer une frappe décisive.": (
         "Self-consumable (cooldown: 30 s per character).\n"
         "Deploys a dense smoke cloud for 6 s: grants invisibility, breaks targeting from pursuing enemies, "
         "and opens targets to Sneak Attacks (invisibility ends upon your first attack).\n"
@@ -377,7 +380,7 @@ def generate_info_rtf(lang: str = "fr") -> str:
     """Génère le texte RTF affiché dans la fenêtre de TSLPatcher (EN ou FR)."""
     if lang == "en":
         title = "Star Wars: Knights of the Old Republic II - The Sith Lords"
-        subtitle = "D20 Overhaul Mod - Version 1.2 (English)"
+        subtitle = f"D20 Overhaul Mod - Version {MOD_VERSION} (English)"
         content = (
             "Welcome to the KotOR 2 D20 Overhaul installer!\n\n"
             "MOD OVERVIEW:\n"
@@ -410,7 +413,7 @@ def generate_info_rtf(lang: str = "fr") -> str:
         deflang = "1033"
     else:
         title = "Star Wars: Knights of the Old Republic II - The Sith Lords"
-        subtitle = "D20 Overhaul Mod - Version 1.2 (Français)"
+        subtitle = f"D20 Overhaul Mod - Version {MOD_VERSION} (Français)"
         content = (
             "Bienvenue dans l'installateur du mod D20 Overhaul pour KotOR 2 !\n\n"
             "DESCRIPTION DU MOD :\n"
@@ -1160,20 +1163,22 @@ def generate_usage_readme_txt() -> str:
     return (
         "================================================================================\r\n"
         "  STAR WARS: KNIGHTS OF THE OLD REPUBLIC II - THE SITH LORDS\r\n"
-        "  D20 OVERHAUL MOD - Version 1.2 (English / Français)\r\n"
+        f"  D20 OVERHAUL MOD - Version {MOD_VERSION} (English / Français)\r\n"
         "================================================================================\r\n"
         "\r\n"
         "[ENGLISH]\r\n"
         "---------\r\n"
         "\r\n"
         "ARCHIVE CONTENTS:\r\n"
-        "  - INSTALL.exe                               : TSLPatcher installer (language selector)\r\n"
-        "  - tslpatchdata/                             : Mod data folder (keep next to INSTALL.exe)\r\n"
-        "  - Kotor2_D20_Overhaul_Utilitaire.exe        : Companion Save Converter & Respec tool (EN/FR)\r\n"
-        "  - KotOR2_D20_Overhaul_Player_Guide_EN.pdf   : Complete Player Guide (EN)\r\n"
-        "  - KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf   : Guide complet du joueur (FR)\r\n"
-        "  - HOW_TO_TRANSLATE.md                       : Guide for modders to add a new language\r\n"
-        "  - Readme.rtf                                : Mod overview\r\n"
+        "  - INSTALL.exe                                  : TSLPatcher installer (language selector)\r\n"
+        "  - tslpatchdata/                                : Mod data folder (keep next to INSTALL.exe)\r\n"
+        "  - Kotor2_D20_Overhaul_Utilitaire.exe           : Companion Save Converter & Respec tool (EN/FR)\r\n"
+        "  - KotOR2_D20_Overhaul_Player_Guide_EN.pdf      : Complete Player Guide (EN)\r\n"
+        "  - KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf  : Quick Build Reference Cheatsheet (6 pp., EN)\r\n"
+        "  - KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf      : Guide complet du joueur (FR)\r\n"
+        "  - KotOR2_D20_Overhaul_Memento_Builds_FR.pdf    : Mémento rapide des builds (6 pp., FR)\r\n"
+        "  - HOW_TO_TRANSLATE.md                          : Guide for modders to add a new language\r\n"
+        "  - Readme.rtf                                   : Mod overview\r\n"
         "\r\n"
         "COMPANION TOOL (SAVE CONVERTER & RESPEC):\r\n"
         "  Companion tool included (Kotor2_D20_Overhaul_Utilitaire.exe): convert an entire save\r\n"
@@ -1225,13 +1230,15 @@ def generate_usage_readme_txt() -> str:
         "----------\r\n"
         "\r\n"
         "CONTENU DE L'ARCHIVE :\r\n"
-        "  - INSTALL.exe                               : Installateur TSLPatcher (choix de langue)\r\n"
-        "  - tslpatchdata/                             : Données du mod (NE PAS déplacer)\r\n"
-        "  - Kotor2_D20_Overhaul_Utilitaire.exe        : Outil compagnon Conversion de sauvegarde & Respec (EN/FR)\r\n"
-        "  - KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf   : Guide complet du joueur (FR)\r\n"
-        "  - KotOR2_D20_Overhaul_Player_Guide_EN.pdf   : Complete Player Guide (EN)\r\n"
-        "  - HOW_TO_TRANSLATE.md                       : Tutoriel pour ajouter une nouvelle langue\r\n"
-        "  - Readme.rtf                                : Résumé rapide du mod\r\n"
+        "  - INSTALL.exe                                  : Installateur TSLPatcher (choix de langue)\r\n"
+        "  - tslpatchdata/                                : Données du mod (NE PAS déplacer)\r\n"
+        "  - Kotor2_D20_Overhaul_Utilitaire.exe           : Outil compagnon Conversion de sauvegarde & Respec (EN/FR)\r\n"
+        "  - KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf      : Guide complet du joueur (FR)\r\n"
+        "  - KotOR2_D20_Overhaul_Memento_Builds_FR.pdf    : Mémento rapide des builds (6 pages, FR)\r\n"
+        "  - KotOR2_D20_Overhaul_Player_Guide_EN.pdf      : Complete Player Guide (EN)\r\n"
+        "  - KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf  : Quick Build Reference Cheatsheet (6 pp., EN)\r\n"
+        "  - HOW_TO_TRANSLATE.md                          : Tutoriel pour ajouter une nouvelle langue\r\n"
+        "  - Readme.rtf                                   : Résumé rapide du mod\r\n"
         "\r\n"
         "OUTIL COMPAGNON (CONVERSION DE SAUVEGARDE & RESPEC) :\r\n"
         "  Outil compagnon inclus (Kotor2_D20_Overhaul_Utilitaire.exe) : convertissez une sauvegarde\r\n"

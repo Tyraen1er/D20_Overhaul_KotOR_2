@@ -39,9 +39,13 @@ REF_ANALYSES_KOTOR = REF_DIR / "analyses_kotor"
 REF_ASSETS_KOTOR = REF_DIR / "assets_kotor"
 REF_JDR = REF_DIR / "jdr"
 
+# Version courante du mod (utilisée par le logo d'écran d'accueil kotor2logo.tga)
+MOD_VERSION = "1.3"
+
 # Assets personnels du mod (sources graphiques custom)
 ASSETS_DIR = ROOT / "assets"
 ASSETS_FEAT_ICONS_DIR = ASSETS_DIR / "icones_dons"
+ASSETS_LOGO_BASE = ASSETS_DIR / "logo" / "kotor2logo_tslrcm_base.tga"
 
 # Sorties de build, documentation et distribution
 OUT_MOD = ROOT / "mods" / "overhaul"

@@ -831,13 +831,13 @@ def build_gamorrean_1m_utis(inst: Installation) -> int:
             if not orig_desc_en and en_tlk is not None and uti.description.stringref is not None and 0 <= uti.description.stringref < len(en_tlk):
                 orig_desc_en = re.sub(r"\{[^}]*\}", "", en_tlk.get(uti.description.stringref).text).strip()
             hc_note_fr = (
-                "[Mod D20-Overhaul — Arme haute cadence (1M)]\n"
+                "Arme haute cadence (1M) :\n"
                 "En main principale (main droite), cette arme conserve +1 attaque supplémentaire par round "
                 "(plafond moteur +2 avec Vitesse de Force ou Tir d'Assaut III, sans malus de CA). "
                 "Équipée en main gauche, elle n'octroie pas d'attaque supplémentaire."
             )
             hc_note_en = (
-                "[Mod D20-Overhaul — High-Rate Weapon (1H)]\n"
+                "High-Rate Weapon (1H):\n"
                 "When equipped in your main hand (right hand), this weapon retains +1 extra attack per round "
                 "(engine cap +2 with Force Speed or Assault Fire III, with no AC penalty). "
                 "When equipped in your off-hand, it grants no extra attack."
@@ -894,7 +894,6 @@ def build_gamorrean_adapter_item_and_dlg(inst: Installation) -> tuple[int, int, 
     uti.name = ls_name
     set_uti_desc(
         uti,
-        "[Mod D20-Overhaul]\n"
         "Le goût insatiable des Gamorréens pour la guerre les a poussés à bricoler cet établi de campagne "
         "sommaire mais indestructible, pensé pour ajuster, démonter et rééquilibrer n'importe quel armement "
         "lourd sur le terrain, en tout lieu.\n\n"
@@ -908,7 +907,6 @@ def build_gamorrean_adapter_item_and_dlg(inst: Installation) -> tuple[int, int, 
         "ATTENTION : retirez toujours les améliorations de votre arme à l'établi AVANT de la convertir "
         "(sinon elles seront définitivement perdues), puis remontez-les après conversion. "
         "Les armes converties en 1M requièrent le don Raffinement Gamorréen II pour être équipées.",
-        "[Mod D20-Overhaul]\n"
         "The Gamorreans' insatiable appetite for warfare led them to cobble together this crude yet "
         "indestructible field workbench, built to tune, strip down, and rebalance any heavy armament "
         "in the field, anywhere.\n\n"
@@ -1413,9 +1411,8 @@ def build_mining_lasers_k2cp(inst: Installation) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Bloc `[Mod D20-Overhaul]` minimaliste : Armes (Famille/Maniement) & Armures (Catégorie/RD/Force)
+# Bloc minimaliste : Armes (Famille/Maniement) & Armures (Catégorie/RD/Force)
 # ---------------------------------------------------------------------------
-CAT_HEADER = ("[Mod D20-Overhaul]", "[Mod D20-Overhaul]")
 LEGACY_CAT_HEADERS = ("[Mod D20-Overhaul — Catégories]", "[Mod D20-Overhaul — Categories]", "[Mod D20-Overhaul]")
 CAT_LINE_PREFIXES = ("Famille : ", "Maniement : ", "Tenue : ", "Family: ", "Wielding: ", "Wield style: ")
 
@@ -1471,16 +1468,20 @@ def _strip_category_block(text: str) -> str:
             while i < len(raw_lines) and raw_lines[i].startswith(CAT_LINE_PREFIXES):
                 i += 1
             continue
+        if raw_lines[i].startswith(CAT_LINE_PREFIXES):
+            while i < len(raw_lines) and raw_lines[i].startswith(CAT_LINE_PREFIXES):
+                i += 1
+            continue
         out.append(raw_lines[i])
         i += 1
     return "\n".join(out)
 
 
-def _insert_category_block(text: str, lines: list[str], header: str) -> str:
+def _insert_category_block(text: str, lines: list[str]) -> str:
     """Idempotent : retire un éventuel bloc existant, puis l'ajoute en fin de description,
     comme bloc distinct (séparé par une ligne vide du texte et des notes précédentes)."""
     base = _strip_category_block(text).rstrip()
-    block = header + "\n" + "\n".join(lines)
+    block = "\n".join(lines)
     return f"{base}\n\n{block}" if base else block
 
 
@@ -1563,17 +1564,19 @@ def build_armor_category_tags(inst: Installation) -> tuple[int, int]:
             fr_base = uti.description.get(Language.FRENCH, Gender.MALE) or ""
         if not en_base:
             en_base = uti.description.get(Language.ENGLISH, Gender.MALE) or fr_base
-        # Idempotence : retirer un éventuel bloc `[Mod D20-Overhaul]` préexistant (ex. item issu de Override/)
-        if "[Mod D20-Overhaul]" in fr_base:
-            fr_base = fr_base.split("[Mod D20-Overhaul]", 1)[0].rstrip()
-        if "[Mod D20-Overhaul]" in en_base:
-            en_base = en_base.split("[Mod D20-Overhaul]", 1)[0].rstrip()
+        # Idempotence : retirer un éventuel bloc catégorie préexistant (ex. item issu de Override/)
+        for sep in ("[Mod D20-Overhaul]", "Catégorie : "):
+            if sep in fr_base:
+                fr_base = fr_base.split(sep, 1)[0].rstrip()
+        for sep in ("[Mod D20-Overhaul]", "Category: "):
+            if sep in en_base:
+                en_base = en_base.split(sep, 1)[0].rstrip()
 
         cat_fr, cat_en = ARMOR_CATEGORY_TEXT[uti.base_item]
-        fr_block_lines = ["[Mod D20-Overhaul]", cat_fr]
+        fr_block_lines = [cat_fr]
         if rr in fr_notes and fr_notes[rr] and fr_notes[rr] != fr_base:
             fr_block_lines.append(fr_notes[rr])
-        en_block_lines = ["[Mod D20-Overhaul]", cat_en]
+        en_block_lines = [cat_en]
         if rr in en_notes and en_notes[rr] and en_notes[rr] != en_base:
             en_block_lines.append(en_notes[rr])
         elif rr in fr_notes and fr_notes[rr] and fr_notes[rr] != fr_base and not rr.startswith("ov_a_"):
@@ -1646,8 +1649,8 @@ def build_weapon_category_tags(inst: Installation) -> tuple[int, int]:
         fr_lines, en_lines = _category_lines(fam, wield)
         set_uti_desc(
             uti,
-            _insert_category_block(fr, fr_lines, CAT_HEADER[0]),
-            _insert_category_block(en, en_lines, CAT_HEADER[1]),
+            _insert_category_block(fr, fr_lines),
+            _insert_category_block(en, en_lines),
         )
         if not ovr_path.exists():
             new_files += 1
@@ -1896,8 +1899,8 @@ def build_craftable_base_weapons(inst: Installation) -> int:
             2,
             "Lame de guerre wookie",
             "Wookiee Warblade",
-            "[Mod D20-Overhaul]\nLame de guerre wookie de facture standard (arme double, 2 slots : Poignée + Lame).",
-            "[Mod D20-Overhaul]\nStandard-issue Wookiee warblade (double-bladed weapon, 2 slots: Grip + Edge).",
+            "Lame de guerre wookie de facture standard (arme double, 2 slots : Poignée + Lame).",
+            "Standard-issue Wookiee warblade (double-bladed weapon, 2 slots: Grip + Edge).",
         ),
         (
             "w_brifle_17",
@@ -1906,8 +1909,8 @@ def build_craftable_base_weapons(inst: Installation) -> int:
             3,
             "Blaster lourd à répétition",
             "Heavy Repeating Blaster",
-            "[Mod D20-Overhaul]\nBlaster lourd à répétition de série (arme à répétition, 3 slots : Lunette + Pack + Chambrage).",
-            "[Mod D20-Overhaul]\nStandard-issue heavy repeating blaster (repeating weapon, 3 slots: Scope + Power Pack + Firing Chamber).",
+            "Blaster lourd à répétition de série (arme à répétition, 3 slots : Lunette + Pack + Chambrage).",
+            "Standard-issue heavy repeating blaster (repeating weapon, 3 slots: Scope + Power Pack + Firing Chamber).",
         ),
     ]
     count = 0

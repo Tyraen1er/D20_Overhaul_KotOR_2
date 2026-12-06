@@ -24,6 +24,7 @@ from __future__ import annotations
 import html
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -184,6 +185,117 @@ th {
 }
 td {
   padding: 5.5px 7px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #f8fafc; }
+"""
+
+CHEATSHEET_CSS = """
+@page {
+  size: A4;
+  margin: 10mm 11mm 12mm 11mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8pt;
+    color: #64748b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-size: 8.1pt;
+  line-height: 1.34;
+  color: #1e293b;
+  margin: 0;
+}
+.banner {
+  background: linear-gradient(135deg, #0b1628 0%, #10243d 60%, #0d3b52 100%);
+  color: #f8fafc;
+  border-radius: 6px;
+  padding: 9px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.banner .title {
+  font-size: 13pt;
+  font-weight: 700;
+  color: #ffffff;
+}
+.banner .sub {
+  font-size: 7.8pt;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+.banner .badge {
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 7.2pt;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sheet { page-break-before: always; }
+.sheet.first-sheet { page-break-before: auto; }
+h1 {
+  font-size: 11.8pt;
+  color: #0f172a;
+  border-bottom: 1.8px solid #0284c7;
+  padding-bottom: 3px;
+  margin: 0 0 6px 0;
+}
+h2 {
+  font-size: 9.4pt;
+  color: #0369a1;
+  margin: 8px 0 4px 0;
+  page-break-after: avoid;
+}
+p { margin: 3px 0 4px 0; }
+ul, ol { margin: 3px 0 5px 0; padding-left: 15px; }
+li { margin: 1.5px 0; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.3pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 0.5px 3px;
+  border-radius: 2px;
+}
+blockquote {
+  margin: 4px 0 6px 0;
+  padding: 5px 9px;
+  background: #f0f9ff;
+  border-left: 3px solid #0284c7;
+  border-radius: 0 3px 3px 0;
+  color: #1e293b;
+  font-size: 7.8pt;
+}
+blockquote p:first-child { margin-top: 0; }
+blockquote p:last-child { margin-bottom: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 7px 0;
+  font-size: 7.35pt;
+  line-height: 1.28;
+}
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th {
+  background: #0f1e36;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 3.5px 5px;
+  border: 1px solid #1e293b;
+}
+td {
+  padding: 3px 5px;
   border: 1px solid #cbd5e1;
   vertical-align: top;
 }
@@ -387,7 +499,104 @@ def build_pdf(lang: str, pdf_out: Path, cover_meta: dict, md_files: list[Path]) 
     print(f"OK: {pdf_out} ({pdf_out.stat().st_size:,} bytes)")
 
 
+def build_cheatsheet_pdf(lang: str, pdf_out: Path, meta: dict, md_path: Path) -> None:
+    raw = md_path.read_text(encoding="utf-8")
+    parts = [p.strip() for p in re.split(r"<!--\s*PAGEBREAK\s*-->", raw) if p.strip()]
+    banner_html = f"""
+    <div class="banner">
+      <div>
+        <div class="title">{html.escape(meta["title"])}</div>
+        <div class="sub">{html.escape(meta["subtitle"])}</div>
+      </div>
+      <div class="badge">{html.escape(meta["badge"])}</div>
+    </div>
+    """
+    sheets = []
+    for idx, part in enumerate(parts):
+        cls = "sheet first-sheet" if idx == 0 else "sheet"
+        prefix = banner_html if idx == 0 else ""
+        sheets.append(f'<div class="{cls}">{prefix}{md_to_html(part)}</div>')
+
+    full_html = f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<title>{html.escape(meta["doc_title"])}</title>
+<style>{CHEATSHEET_CSS}</style>
+</head>
+<body>
+{"".join(sheets)}
+</body>
+</html>"""
+
+    html_path = Path(tempfile.gettempdir()) / f"kotor2_memento_{lang}.html"
+    html_path.write_text(full_html, encoding="utf-8")
+
+    chrome = find_chrome()
+    with tempfile.TemporaryDirectory(prefix="k2_pdf_") as profile_dir:
+        cmd = [
+            str(chrome),
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--user-data-dir={profile_dir}",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={pdf_out}",
+            html_path.as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    html_path.unlink(missing_ok=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"Cheatsheet PDF build failed ({lang}): {res.stderr}")
+    print(f"OK: {pdf_out} ({pdf_out.stat().st_size:,} bytes)")
+
+
+def build_memento_fr() -> None:
+    md_path = ROOT / "docs" / "MEMENTO_BUILDS.md"
+    if not md_path.exists():
+        return
+    build_cheatsheet_pdf(
+        "fr",
+        ROOT / "docs" / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf",
+        {
+            "doc_title": "KotOR 2 : D20 Overhaul \u2014 M\u00e9mento Builds (FR)",
+            "title": "KotOR 2 : D20 Overhaul \u2014 M\u00e9mento Builds",
+            "subtitle": "Synth\u00e8se de r\u00e9f\u00e9rence rapide pour la cr\u00e9ation et l'optimisation de personnages (Niv. 1 \u2192 30)",
+            "badge": "R\u00c9F\u00c9RENCE RAPIDE FR",
+        },
+        md_path,
+    )
+
+
+def build_memento_en() -> None:
+    md_path = ROOT / "docs" / "en" / "BUILD_CHEATSHEET.md"
+    if not md_path.exists():
+        return
+    build_cheatsheet_pdf(
+        "en",
+        ROOT / "docs" / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf",
+        {
+            "doc_title": "KotOR 2: D20 Overhaul \u2014 Build Cheatsheet (EN)",
+            "title": "KotOR 2: D20 Overhaul \u2014 Build Cheatsheet",
+            "subtitle": "Quick-reference summary for character creation & build planning (Lvl 1 \u2192 30)",
+            "badge": "QUICK REFERENCE EN",
+        },
+        md_path,
+    )
+
+
 def main() -> None:
+    if "--memento-fr" in sys.argv:
+        build_memento_fr()
+        return
+    if "--memento-en" in sys.argv:
+        build_memento_en()
+        return
+    if "--mementos" in sys.argv:
+        build_memento_fr()
+        build_memento_en()
+        return
     build_pdf(
         "fr",
         ROOT / "docs" / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
@@ -455,6 +664,9 @@ def main() -> None:
             ROOT / "docs" / "en" / "08_appendix_rebalanced_equipment.md",
         ],
     )
+
+    build_memento_fr()
+    build_memento_en()
 
 
 if __name__ == "__main__":

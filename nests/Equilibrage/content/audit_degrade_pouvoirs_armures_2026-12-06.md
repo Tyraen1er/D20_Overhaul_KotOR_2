@@ -1,7 +1,7 @@
 # Audit — Dégradé par palier (`L1 / L2 / L3`) & Fallback Scripté des Pouvoirs sous Armure
 
-> Date : 2026-12-06 · Statut : **APPROUVÉ EN DESIGN — EN RÉSERVE** (stocké dans `choices.md` `## Projects on hold` en attente d'autres retours joueurs ; aucun CSV ni script modifié).
-> Principe technique : **fallback dégradé en script** (`Ov_GetArmorTier(oCaster)` dans `k_sp1_generic.nss`) — si un joueur connaît un rang supérieur (ex. `L3`) mais porte une armure qui n'autorise que `L1` ou `L2`, le pouvoir reste lançable et applique automatiquement l'effet du rang autorisé **au coût PF du rang connu**, avec avertissement explicite dans la description.
+> Date : 2026-12-06 · Statut : **VALIDÉ & TRANSMIS À `Organisateur`** (`Spé Pouvoirs.csv` et `documentation/equipement_etabli_et_armures.md` mis à jour).
+> Principe technique : **fallback dégradé en script** (`Ov_GetArmorTier(oCaster)` dans `k_sp1_generic.nss`) — si un joueur connaît un rang supérieur (ex. `L3`) mais porte une armure qui n'autorise que `L1` ou `L2`, le pouvoir reste lançable, applique automatiquement l'effet du rang autorisé et **rembourse instantanément la différence de PF** (`coût_lancé − coût_effectif`), avec avertissement explicite (armures autorisées/interdites par rang) dans chaque description.
 
 ---
 

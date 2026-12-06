@@ -14,7 +14,7 @@
 3. **High-Rate Weapons (`HR` — Double-Bladed Weapons & Repeating Blasters)**
    - All double-bladed weapons and repeating blasters are now **balanced** and no longer suffer the vanilla `-6/-10` two-weapon attack penalty. Instead, they carry a **native `-5 AC` penalty**, reducible down to `-1 AC` via *High-Rate Weapon Handling*.
 4. **Every weapon shows its categories and wielding rules in game**
-   - The description of every weapon (including lightsabers, combat tools such as the *Guidon Beacon*, and the 1H variants from the *Gamorrean Adapter*) preserves its vanilla text followed by a `[Mod D20-Overhaul]` block stating its **family** (`Family: …`) and its **wielding style and any penalty** (`One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (2H, -5 AC)`, or 1H variant).
+   - The description of every weapon (including lightsabers, combat tools such as the *Guidon Beacon*, and the 1H variants from the *Gamorrean Adapter*) preserves its vanilla text followed by a summary block stating its **family** (`Family: …`) and its **wielding style and any penalty** (`One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (2H, -5 AC)`, or 1H variant).
 
 ---
 

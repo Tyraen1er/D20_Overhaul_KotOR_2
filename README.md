@@ -10,8 +10,8 @@ Refonte complète d20 de **Star Wars: Knights of the Old Republic II — The Sit
 - **Utilitaire compagnon (`Kotor2_D20_Overhaul_Utilitaire.exe`)** : inclus dans la release pour convertir une sauvegarde entre **Vanilla (TSLRCM)** et **D20-Overhaul** ou effectuer une **réinitialisation (Respec) complète** de n'importe quel personnage du niveau 1 au niveau cible sans toucher à son XP (renommage et multiclassage libres, avec **sauvegarde de secours horodatée automatique** avant toute écriture).
   - *Recommandation mise à jour :* il est **recommandé d'utiliser l'utilitaire de Respec après une mise à jour du mod dès qu'une classe a été modifiée** (ex. la **Refonte Droïdes** en v1.2).
 - **Guides du joueur** :
-  - 🇫🇷 [Guide du Joueur (FR)](docs/README.md) · [Version PDF FR](docs/KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf)
-  - 🇬🇧 [Player Guide (EN)](docs/en/README.md) · [PDF Version EN](docs/KotOR2_D20_Overhaul_Player_Guide_EN.pdf)
+  - 🇫🇷 [Guide du Joueur (FR)](docs/README.md) · [PDF Complet FR](docs/KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf) · [Mémento Builds PDF FR (6 pages)](docs/KotOR2_D20_Overhaul_Memento_Builds_FR.pdf)
+  - 🇬🇧 [Player Guide (EN)](docs/en/README.md) · [Full PDF EN](docs/KotOR2_D20_Overhaul_Player_Guide_EN.pdf) · [Build Cheatsheet PDF EN (6 pages)](docs/KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf)
 - **Contribuer à une traduction** : voir [`docs/HOW_TO_TRANSLATE.md`](docs/HOW_TO_TRANSLATE.md).
 
 ## Architecture du dépôt
@@ -47,3 +47,9 @@ Simulateur d'équilibrage DPR :
 .\.venv\Scripts\python.exe tools\dpr_check.py --selftest
 .\.venv\Scripts\python.exe tools\dpr_check.py --feats "Duel 3,Spécialisation Arme Laser 3,Coup critique 3"
 ```
+
+## Organisation & notes de maintenance
+
+- Ce projet est organisé avec [Trieste](https://trieste.app/) (`https://trieste.app/`), un logiciel gratuit (gestionnaire de projet et IDE de bureau) pensé pour travailler avec plusieurs agents de code en parallèle. Le travail est découpé par domaine dans [`nests/`](nests/) : chaque nid contient le périmètre, les règles et la documentation de son sujet, et héberge une conversation d'agent dédiée.
+- Cette organisation est recommandée si vous souhaitez reprendre ou contribuer au mod avec des LLMs : chaque agent repart directement de l'état à jour de son sujet au lieu de tout redécouvrir. Elle n'est pas nécessaire pour compiler ou jouer au mod.
+- [`nests/Organisateur/documentation.md`](nests/Organisateur/documentation.md) cartographie les responsabilités de chaque nid, et [`nests/GUIDE.fr.md`](nests/GUIDE.fr.md) explique le fonctionnement des nids.

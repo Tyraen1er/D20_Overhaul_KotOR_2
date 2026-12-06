@@ -10,9 +10,11 @@
 2. **No dice caps at Tier III**: Tier III powers scale cleanly all the way to Level 30.
 3. **Scaling Force Point (FP) costs**: in vanilla, higher tiers often cost the same (or less) than Tier I. Now each tier scales up (`T1: 10–20 FP`, `T2: 20–35 FP`, `T3: 35–65 FP`), making cross-alignment Tier III spam genuinely expensive.
 4. **Power restored through Force Awakening**: overpowered vanilla outliers (*Force Storm*, *Kill*, *Insanity*…) have been toned down at baseline; Consulars, Jedi Masters, and Sith Lords can reclaim devastating output through **Force Awakening** (*Empower*, *Penetrate*, *Extend*).
-5. **Clear armor restrictions**: every power clearly indicates the heaviest armor allowed (*Robes only*, *Light*, *Medium*, or *Heavy*).
+5. **Armor restrictions by tier & safety net (9 lines)**: every power lists its maximum allowed armor (*Robes only*, *Light*, *Medium*, or *Heavy*). Across **9 offensive and control lines**, lower tiers remain usable in heavier armor than higher tiers: **if your armor is too heavy for the cast tier, the power automatically casts the allowed tier and instantaneously refunds excess FP** *(no risk of locking yourself out on level-up)*.
 
 ---
+
+> **Reminder (9 gradual lines):** on rows listing multiple armor tiers below (`Heavy / Med. / Robes`, etc.), if you wear armor too heavy for the cast tier, the highest compatible tier activates automatically and excess FP are refunded.
 
 ## Light Side Powers
 
@@ -23,8 +25,8 @@
 | **Force / Knight / Master Valor** | **Light Armor** | `15 / 30 / 45` | Bonus adjusted to **`+2 / +3 / +4`** to all 6 attributes (party) + Poison immunity at T2/T3. Now usable in **Light armor**. |
 | **Cure / Heal / Master Heal** | Medium Armor | `20 / 35 / 50` | Effects unchanged. FP cost updated. |
 | **Revitalize** *(I / II / III)* | Medium Armor | `35 / 50 / 65` | **Buffed:** revives with **`10%`** VP (nearest ally at T1), **`20%`** VP (2 nearest at T2), **`30%`** VP (entire party at T3). |
-| **Stun / Stasis / Stasis Field** | Robes only | `15 / 30 / 50` | **T3 (*Stasis Field*, 10 m radius):** max duration raised to **36 s** (6 rounds), with a Fortitude save each round at a **decaying DC (`-3` per round)** to break free *(if initial save succeeds: slowed 12 s)*. |
-| **Stun / Disable / Destroy Droid** | Medium Armor | `10 / 20 / 35` | Effects unchanged. FP cost updated. |
+| **Stun / Stasis / Stasis Field** | Heavy (T1) / Med. (T2) / Robes (T3) | `15 / 30 / 50` | **T3 (*Stasis Field*, 10 m radius):** max duration raised to **36 s** (6 rounds), with a Fortitude save each round at a **decaying DC (`-3` per round)** to break free *(if initial save succeeds: slowed 12 s)*. |
+| **Stun / Disable / Destroy Droid** | Heavy (T1) / Med. (T2–T3) | `10 / 20 / 35` | Effects unchanged. FP cost updated. |
 
 ---
 
@@ -34,11 +36,11 @@
 | :--- | :---: | :---: | :--- |
 | **Affect Mind / Dominate Mind** | Heavy Armor | `0` | Unchanged (dialogue options). |
 | **Battle Meditation** *(I / II / III)* | Medium Armor | `25 / 35 / 50` | **Scales with Charisma:**<br>• **T1:** party **`+ CHA mod`** (Atk, Dmg, Will + VP regen, uncapped).<br>• **T2:** adds **`- CHA mod`** penalty to enemies within 10 m *(Will negates)*.<br>• **T3:** **`+2`** extra to both bonus and penalty, radius **15 m** *(Will negates)*. |
-| **Burst / Knight / Master Speed** | **Light Armor (T1–T2)** / Robes only (T3) | `15 / 30 / 45` | Effects unchanged (`+2/+4/+4` AC and `0/+1/+2` attacks/round). **T1–T2 allowed up to Light armor** (`+1 atk/rd`); **T3 Robes only** (`+2 atk/rd`). FP cost updated. |
+| **Burst / Knight / Master Speed** | Light (T1–T2) / Robes (T3) | `15 / 30 / 45` | Effects unchanged (`+2/+4/+4` AC and `0/+1/+2` attacks/round). **T1–T2 allowed up to Light armor** (`+1 atk/rd`); **T3 Robes only** (`+2 atk/rd`). FP cost updated. |
 | **Energy Resistance** *(I / II / III)* | **Medium Armor** | `15 / 25 / 35` | Aligned with *Force Barrier*: **DR `2 / 4 / 6`** (energy, sonic, fire, cold, electrical), **self only**, **60 s**. No longer party-wide or Poison-immune. |
 | **Force Body** *(I / II / III)* | Heavy Armor | `0` | **Buffed:** in addition to paying 50/40/30% of power costs with VP, adds **`+2 / +4 / +6` to the DC** of armor-compatible powers! |
 | **Force Deflection / Redirection** | Heavy Armor | `0` | **Buffed:** in addition to deflecting/redirecting blaster fire unarmed, grants **`+2 / +4` Defense against ranged attacks**. |
-| **Force Push / Whirlwind / Wave** | Medium Armor | `15 / 25 / 40` | • **T2 (*Whirlwind*, single target):** a successful Reflex save now still deals **half damage immediately** (`1 × Lvl`) instead of negating everything.<br>• **T3 (*Force Wave*):** transformed into an **AoE Whirlwind (6 m radius, 12 s)** dealing `1/3 Lvl` every 2 s *(total `2 × Lvl`; Reflex save = half immediate damage and not lifted)*. |
+| **Force Push / Whirlwind / Wave** | Heavy (T1) / Med. (T2–T3) | `15 / 25 / 40` | • **T2 (*Whirlwind*, single target):** a successful Reflex save now still deals **half damage immediately** (`1 × Lvl`) instead of negating everything.<br>• **T3 (*Force Wave*):** transformed into an **AoE Whirlwind (6 m radius, 12 s)** dealing `1/3 Lvl` every 2 s *(total `2 × Lvl`; Reflex save = half immediate damage and not lifted)*. |
 | **Force Resistance / Immunity** | Heavy Armor | `20 / 35` | Effects unchanged. FP cost updated. |
 | **Force Suppression / Breach** | Light Armor | `20 / 35` | Effects unchanged. FP cost updated. |
 | **Mind Trick / Force Confusion** | Medium Armor | `15 / 35` | Effects unchanged. FP cost updated. |
@@ -52,11 +54,11 @@
 | :--- | :---: | :---: | :--- |
 | **Drain Force** *(I / II / III)* | Heavy Armor | `5 / 10 / 15` | **Buffed:** drains **`15 / 30 / 45 + Level` FP** and deals **half that amount as direct damage** to Force users. |
 | **Drain Life / Death Field / Death Feast** | Robes only | `20 / 40 / 55` | • **T1 (Lvl 9, 1 target) & T2 (Lvl 15, 10 m):** **`1d3 / Lvl`** uncapped, 100% of damage heals you *(Fort half)*.<br>• **New T3 — *Death Feast* (Lvl 18, 10 m):** `1d3 / Lvl`, 100% lifesteal, and **any healing above your max VP becomes Temporary VP** for 24 s *(non-stacking, refreshed on recast; Fort half)*. |
-| **Fear / Horror / Insanity** | Light Armor | `15 / 25 / 45` | **Reworked (no more full stun-lock):** deals **mental damage over time (`Level` dmg/round)** and a heavy Attack penalty (**`-4` T1 / `-6` T2 in 5 m / `-8` T3 in 10 m**) for **24 s** (4 rounds) on a failed Will save, or **6 s** (1 round) on a successful save. |
-| **Force Scream** *(I / II / III)* | Light Armor | `15 / 25 / 40` | **Scaling damage:** **T1 `1d3 / Lvl`** (`-2` attrs), **T2 `1d4 / Lvl`** (`-4` attrs), **T3 `1d4 / Lvl`** uncapped (`-6` attrs). *Will save: half damage and negates attribute penalty.* |
-| **Shock / Force Lightning / Force Storm** | Robes only | `15 / 30 / 50` | **`1d6 / Lvl`** uncapped at T3 *(target / cone / 10 m radius)*. **Removed enemy FP drain** from *Force Storm*. Saving throw changed from Will to **Reflex** *(half damage, countered by Total Evasion)*. |
-| **Slow / Affliction / Plague** | Medium Armor | `15 / 25 / 35` | **Reworked into a contagious disease** *(no more unsaveable DC 100 Plague)*: lasts up to **42 s** (ticks every 6 s) and **spreads 5 m when the host dies**. Applies slow (`-50%` movement), **`½ Lvl` dmg per tick**, and **`-3 / -6 / -9`** to all 6 attributes. **Fortitude save** each tick to cure *(normal DC at T1, `+4` at T2, `+8` at T3)*. |
-| **Wound / Choke / Kill** | Robes only | `15 / 30 / 45` | **Removed 50% max VP loss** on *Kill*.<br>• **T1:** `1d4 / Lvl` *(Fort half)*.<br>• **T2:** `1d6 / Lvl` + stun 6 s.<br>• **T3:** `1d8 / Lvl` uncapped + stun 6 s *(Fort half and negates stun)*. |
+| **Fear / Horror / Insanity** | Heavy (T1) / Med. (T2) / Light (T3) | `15 / 25 / 45` | **Reworked (no more full stun-lock):** deals **mental damage over time (`Level` dmg/round)** and a heavy Attack penalty (**`-4` T1 / `-6` T2 in 5 m / `-8` T3 in 10 m**) for **24 s** (4 rounds) on a failed Will save, or **6 s** (1 round) on a successful save. |
+| **Force Scream** *(I / II / III)* | Med. (T1) / Light (T2–T3) | `15 / 25 / 40` | **Scaling damage:** **T1 `1d3 / Lvl`** (`-2` attrs), **T2 `1d4 / Lvl`** (`-4` attrs), **T3 `1d4 / Lvl`** uncapped (`-6` attrs). *Will save: half damage and negates attribute penalty.* |
+| **Shock / Force Lightning / Force Storm** | Med. (T1) / Light (T2) / Robes (T3) | `15 / 30 / 50` | **`1d6 / Lvl`** uncapped at T3 *(target / cone / 10 m radius)*. **Removed enemy FP drain** from *Force Storm*. Saving throw changed from Will to **Reflex** *(half damage, countered by Total Evasion)*. |
+| **Slow / Affliction / Plague** | Heavy (T1) / Med. (T2–T3) | `15 / 25 / 35` | **Reworked into a contagious disease** *(no more unsaveable DC 100 Plague)*: lasts up to **42 s** (ticks every 6 s) and **spreads 5 m when the host dies**. Applies slow (`-50%` movement), **`½ Lvl` dmg per tick**, and **`-3 / -6 / -9`** to all 6 attributes. **Fortitude save** each tick to cure *(normal DC at T1, `+4` at T2, `+8` at T3)*. |
+| **Wound / Choke / Kill** | Heavy (T1–T2) / Robes (T3) | `15 / 30 / 45` | **Removed 50% max VP loss** on *Kill*.<br>• **T1:** `1d4 / Lvl` *(Fort half)*.<br>• **T2:** `1d6 / Lvl` + stun 6 s.<br>• **T3:** `1d8 / Lvl` uncapped + stun 6 s *(Fort half and negates stun)*. |
 
 ---
 

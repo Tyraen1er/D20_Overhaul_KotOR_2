@@ -34,6 +34,7 @@ from pykotor.resource.formats.twoda import TwoDA, read_2da, write_2da
 
 from paths import (
     ASSETS_FEAT_ICONS_DIR,
+    ASSETS_LOGO_BASE,
     BASE_TLK,
     CSV_ARMORS,
     CSV_CRAFT,
@@ -41,6 +42,7 @@ from paths import (
     CSV_POWERS,
     CSV_WEAPONS,
     DROID_TEXTS_MD,
+    MOD_VERSION,
     OUT_MOD as OUT_DIR,
     OVR_DIR,
     REF_2DA,
@@ -363,24 +365,9 @@ def _allowed_classes_for_new_feat(label: str, cat: str, prereq_txt: str) -> tupl
             return ALL_NON_MAGE, 0
         return MARTIAL_PRESTIGE + ["sol_list", "sct_list", "scd_list", "tec_list", "drc_list"], 0
 
-    # Armures (Juggernaut, Armure Tactique, Esquive Balistique)
-    # Note : jsn_list sur Armure Tactique III et Esquive Balistique III est verrouillé via
-    # orreqfeat0=MOD_PRESTIGE_HYBRID (octroyé à Visas Niv. 15+, bloquant un PJ Sentinelle non prestige).
+    # Armures (Juggernaut, Armure Tactique, Esquive Balistique) : ouverts I–III à toutes les classes organiques (droïdes exclus)
     if "armure" in c_n or "ARMOR_" in lbl:
-        if rank == 1:
-            return ALL_NON_DROID, 0
-        if "HEAVY" in lbl:  # Juggernaut
-            if rank == 2:
-                return ["jgd_list", "jwm_list", "sma_list", "sol_list"], 0
-            return MARTIAL_PRESTIGE + ["sol_list"], 0
-        if "MED" in lbl:  # Armure Tactique
-            if rank == 2:
-                return ["jsn_list", "jwa_list", "sas_list", "sct_list", "scd_list", "tec_list"], 0
-            return HYBRID_PRESTIGE + ["jsn_list", "sct_list", "scd_list", "tec_list"], 0
-        if "LIGHT" in lbl:  # Esquive Balistique
-            if rank == 2:
-                return ["jgd_list", "jsn_list", "jwm_list", "sma_list", "jwa_list", "sas_list", "sol_list", "sct_list", "scd_list"], 0
-            return MARTIAL_PRESTIGE + HYBRID_PRESTIGE + ["jsn_list", "sol_list", "sct_list", "scd_list"], 0
+        return ALL_NON_DROID, 0
 
     if "tous sauf mages" in p_n:
         return ALL_NON_MAGE, 0
@@ -560,35 +547,35 @@ INTERNAL_MARKER_FEATS: list[tuple[str, str, str, str, dict[str, str]]] = [
     (
         "MOD_PRESTIGE_MAGE",
         "Voie des Arcanes",
-        "[Mod D20-Overhaul]\nMaîtrise avancée de la Force ouvrant l'accès au Rang III d'Éveil de Force (Maître Jedi, Seigneur Sith et Kreia Niv. 15+).",
+        "Maîtrise avancée de la Force ouvrant l'accès au Rang III d'Éveil de Force (Maître Jedi, Seigneur Sith et Kreia Niv. 15+).",
         "if_focmaster",
         {"jma_granted": "1", "sld_granted": "1"},
     ),
     (
         "MOD_PRESTIGE_HYBRID",
         "Voie de l'Ombre",
-        "[Mod D20-Overhaul]\nMaîtrise tactique et furtive ouvrant l'accès aux dons de prestige hybrides (Protecteur, Assassin, Visas Niv. 15+ et spécialistes).",
+        "Maîtrise tactique et furtive ouvrant l'accès aux dons de prestige hybrides (Protecteur, Assassin, Visas Niv. 15+ et spécialistes).",
         "if_focaware",
         {"jwa_granted": "1", "sas_granted": "1", "sct_granted": "1", "scd_granted": "1", "tec_granted": "1"},
     ),
     (
         "MOD_PRESTIGE_MARTIAL",
         "Voie Martiale",
-        "[Mod D20-Overhaul]\nMaîtrise martiale avancée ouvrant l'accès aux spécialisations d'armure de Rang III (Maître d'Armes, Maraudeur et Soldat).",
+        "Maîtrise martiale avancée ouvrant l'accès aux spécialisations d'armure de Rang III (Maître d'Armes, Maraudeur et Soldat).",
         "if_pattack03",
         {"jwm_granted": "1", "sma_granted": "1", "sol_granted": "1"},
     ),
     (
         "MOD_BOSS_RD",
         "Endurance d'Élite",
-        "[Mod D20-Overhaul]\nRésistance aux dégâts passive de sous-boss et de boss (RD 2 / 5 / 8 selon le palier de niveau).",
+        "Résistance aux dégâts passive de sous-boss et de boss (RD 2 / 5 / 8 selon le palier de niveau).",
         "if_armprof03",
         {},
     ),
     (
         "MOD_BATTLE_PRECOG",
         "Prémonition du combat (Echani)",
-        "[Mod D20-Overhaul]\nEnseignement de la Servante : accorde passivement +10 % d'esquive au corps à corps (remplace le bonus SAG à la CA).",
+        "Enseignement de la Servante : accorde passivement +10 % d'esquive au corps à corps (remplace le bonus SAG à la CA).",
         "if_finesse02",
         {},
     ),
@@ -662,21 +649,50 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
             tlk.add(nm)
             feat.get_row(fid).set_string("name", str(nref))
 
-    # 1d. Ports d'armure gratuits au Niveau 1 par classe Jedi (décision 27/11) :
-    #     Gardien = Légère + Interm. + Lourde | Sentinelle = Légère + Interm. | Consulaire = Légère
-    armor_prof_grants = {
-        5: ("jgd", "jsn", "jcn"),  # ARMOUR_PROF_LIGHT
-        6: ("jgd", "jsn"),         # ARMOUR_PROF_MEDIUM
-        4: ("jgd",),               # ARMOUR_PROF_HEAVY
+    # 1d. Ports d'armure indépendants (0 cascade, 1 seul don) & gratuits Niv. 1 par classe (décision 06/12) :
+    #     Soldat = Légère + Interm. + Lourde | Gardien = Lourde | Sentinelle/Tech = Interm. | Consulaire/Voyou/Éclaireur = Légère
+    armor_prof_specs = {
+        5: (
+            ("sol", "jcn", "scd", "sct"),
+            "Conditions :\nAucune\n\nCe don permet de porter une armure légère, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.",
+        ),  # ARMOUR_PROF_LIGHT
+        6: (
+            ("sol", "jsn", "tec"),
+            "Conditions :\nAucune\n\nCe don permet de porter une armure intermédiaire, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.",
+        ),  # ARMOUR_PROF_MEDIUM
+        4: (
+            ("sol", "jgd"),
+            "Conditions :\nAucune\n\nCe don permet de porter une armure lourde, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.",
+        ),  # ARMOUR_PROF_HEAVY
     }
-    for fid, prefixes in armor_prof_grants.items():
+    feat_headers = set(feat.get_headers())
+    for fid, (grant_prefixes, desc_txt) in armor_prof_specs.items():
         if fid < len(feat):
             frow = feat.get_row(fid)
-            for pref in prefixes:
-                if f"{pref}_list" in feat.get_headers():
+            # Supprimer la cascade (3 dons autonomes)
+            frow.set_string("prereqfeat1", "")
+            frow.set_string("prereqfeat2", "")
+            frow.set_string("successor", "")
+            frow.set_string("pips", "1")
+            # Mettre à jour la description TLK (sans mention de prérequis/cascade)
+            dref = len(tlk)
+            tlk.add(sanitize_tlk(desc_txt))
+            frow.set_string("description", str(dref))
+            # Réinitialiser toutes les classes : 1 pour organiques, 4 pour droïdes, -1 pour tous les *_granted
+            for col in ALL_LIST_COLS:
+                if col in feat_headers:
+                    frow.set_string(col, "4" if col in ("drx_list", "drc_list") else "1")
+            for gcol in ALL_GRANT_COLS:
+                if gcol in feat_headers and gcol not in ("handmaiden", "baodur"):
+                    frow.set_string(gcol, "-1")
+            # Appliquer les octrois gratuits Niv. 1 exacts (incluant *_pc_granted pour jgd/jsn/jcn)
+            for pref in grant_prefixes:
+                if f"{pref}_list" in feat_headers:
                     frow.set_string(f"{pref}_list", "3")
-                if f"{pref}_granted" in feat.get_headers():
+                if f"{pref}_granted" in feat_headers:
                     frow.set_string(f"{pref}_granted", "1")
+                if f"{pref}_pc_granted" in feat_headers:
+                    frow.set_string(f"{pref}_pc_granted", "1")
 
     # 2. Recenser les 73 nouveaux dons + 5 marqueurs internes afin de connaître tous les IDs avant chaînage
     feat_ids: dict[str, int] = {}
@@ -784,14 +800,9 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
             entry["orreqfeat0"] = "39"  # WEAPON_PROF_BLASTER
             entry["orreqfeat1"] = "40"  # WEAPON_PROF_BLASTER_RIFLE
 
-        # Verrous prestige compagnons Kreia / Visas (via orreqfeat0 / orreqfeat1)
+        # Verrous prestige compagnons Kreia (via orreqfeat0 ; les 3 arbres d'armures sont ouverts à tous les organiques)
         if label in ("MOD_META_EMPOWER_3", "MOD_META_PENETRATE_3"):
             entry["orreqfeat0"] = str(id_prest_mage)
-        elif label == "MOD_ARMOR_MED_3":
-            entry["orreqfeat0"] = str(id_prest_hyb)
-        elif label == "MOD_ARMOR_LIGHT_3":
-            entry["orreqfeat0"] = str(id_prest_hyb)
-            entry["orreqfeat1"] = str(id_prest_mart)
 
         # Affranchi de la Force I–III : octroyé automatiquement au Jedi Protecteur aux niv. 1 / 5 / 9
         if label in unbound_grant_lvls:
@@ -1093,11 +1104,46 @@ ARMOR_MASK_MAP = [
     (("armure lourde", "lourde"), "0x0000"),
 ]
 
-# Overrides de masque par rang (Variante C3 : Vitesse L1-L2 autorisée en Armure légère, L3 Bure uniquement)
+# Overrides de masque par rang (Restriction d'armure graduelle 06/12 — 9 lignées avec fallback scripté) :
+# Tous les rangs L1/L2/L3 de chaque lignée sont ouverts jusqu'à l'armure max du Rang 1 dans spells.2da,
+# puis k_sp1_generic rétrograde l'effet et rembourse la différence de PF selon Ov_GetArmorTier(oCaster).
 PER_SPELL_ARMOR_MASK: dict[str, str] = {
-    "FORCE_POWER_SPEED_BURST":   "0x003c",
-    "FORCE_POWER_KNIGHT_SPEED":  "0x003c",
-    "FORCE_POWER_SPEED_MASTERY": "0x003f",
+    # 1. Vitesse (L1-L2 Légère, L3 Bure -> max L1 = Légère 0x003c)
+    "FORCE_POWER_SPEED_BURST":         "0x003c",
+    "FORCE_POWER_KNIGHT_SPEED":        "0x003c",
+    "FORCE_POWER_SPEED_MASTERY":       "0x003c",
+    # 2. Poussée / Tourbillon / Vague (L1 Lourde, L2-L3 Interm. -> max L1 = Lourde 0x0000)
+    "FORCE_POWER_FORCE_PUSH":          "0x0000",
+    "FORCE_POWER_FORCE_WHIRLWIND":     "0x0000",
+    "FORCE_POWER_FORCE_WAVE":          "0x0000",
+    # 3. Terreur / Horreur / Insanité (L1 Lourde, L2 Interm., L3 Légère -> max L1 = Lourde 0x0000)
+    "FORCE_POWER_FEAR":                "0x0000",
+    "FORCE_POWER_HORROR":              "0x0000",
+    "FORCE_POWER_INSANITY":            "0x0000",
+    # 4. Blessure / Étouffement / Mise à mort (L1-L2 Lourde, L3 Bure -> max L1 = Lourde 0x0000)
+    "FORCE_POWER_WOUND":               "0x0000",
+    "FORCE_POWER_CHOKE":               "0x0000",
+    "FORCE_POWER_KILL":                "0x0000",
+    # 5. Étourdissement / Stase / Champ de stase (L1 Lourde, L2 Interm., L3 Bure -> max L1 = Lourde 0x0000)
+    "FORCE_POWER_STUN":                "0x0000",
+    "FORCE_POWER_STASIS":              "0x0000",
+    "FORCE_POWER_MASS_STASIS":         "0x0000",
+    # 6. Choc / Foudre / Tempête de Force (L1 Interm., L2 Légère, L3 Bure -> max L1 = Interm. 0x0030)
+    "FORCE_POWER_SHOCK":               "0x0030",
+    "FORCE_POWER_LIGHTNING":           "0x0030",
+    "FORCE_POWER_FORCE_STORM":         "0x0030",
+    # 7. Étourdissement / Désact. / Destr. droïde (L1 Lourde, L2-L3 Interm. -> max L1 = Lourde 0x0000)
+    "FORCE_POWER_DROID_STUN":          "0x0000",
+    "FORCE_POWER_DROID_DISABLE":       "0x0000",
+    "FORCE_POWER_DROID_DESTROY":       "0x0000",
+    # 8. Lenteur / Affliction / Peste (L1 Lourde, L2-L3 Interm. -> max L1 = Lourde 0x0000)
+    "FORCE_POWER_SLOW":                "0x0000",
+    "FORCE_POWER_AFFLICTION":          "0x0000",
+    "FORCE_POWER_PLAGUE":              "0x0000",
+    # 9. Cri de Force I-III (L1 Interm., L2-L3 Légère -> max L1 = Interm. 0x0030)
+    "FORCE_POWER_FORCE_SCREAM":          "0x0030",
+    "FORCE_POWER_IMPROVED_FORCE_SCREAM": "0x0030",
+    "FORCE_POWER_MASTER_FORCE_SCREAM":   "0x0030",
 }
 
 ALL_SPELL_CLASS_COLS = (
@@ -1234,7 +1280,7 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     tlk.add("Adaptation Gamorréenne (2M / 1M)")
     gam_desc_ref = len(tlk)
     tlk.add(
-        "[Mod D20-Overhaul]\nPermet à un personnage possédant Raffinement Gamorréen II d'ouvrir en posture "
+        "Permet à un personnage possédant Raffinement Gamorréen II d'ouvrir en posture "
         "hors combat l'établi d'amélioration portatif à tout moment (indépendamment de l'arme équipée) ou de "
         "convertir l'arme 2M / Double tenue en main droite vers son équivalent à une main (1M), et inversement."
     )
@@ -1263,13 +1309,12 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     tlk.add("Scanner tactique")
     scan_desc_ref = len(tlk)
     tlk.add(
-        "[Mod D20-Overhaul]\n"
         "Affiche les points de vie, la classe d'armure, l'esquive, la réduction de dégâts, les résistances "
         "et les immunités de l'ennemi ciblé (organique ou droïde). Sans coût de points "
         "de Force. Réservé au personnage joueur."
     )
     scan_msg_ref = len(tlk)
-    tlk.add("[Mod D20-Overhaul — Scanner tactique]\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>")
+    tlk.add("Scanner tactique\n<CUSTOM9010>\n<CUSTOM9011>\n<CUSTOM9012>\n<CUSTOM9013>")
     scan_dict["label"] = "FORCE_POWER_TACTICAL_SCAN"
     scan_dict["name"] = str(scan_name_ref)
     scan_dict["spelldesc"] = str(scan_desc_ref)
@@ -1311,7 +1356,6 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     tlk.add("Console Tactique Droïde")
     drd_desc_ref = len(tlk)
     tlk.add(
-        "[Mod D20-Overhaul — Refonte Droïdes]\n"
         "Ouvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher "
         "ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau."
     )
@@ -1390,7 +1434,7 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
         n_ref = len(tlk)
         tlk.add(h_name)
         d_ref = len(tlk)
-        tlk.add(f"[Mod D20-Overhaul — Refonte Droïdes]\n{h_desc}")
+        tlk.add(h_desc)
         hd["label"] = h_label
         hd["name"] = str(n_ref)
         hd["spelldesc"] = str(d_ref)
@@ -1439,7 +1483,6 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     sm_desc_ref = len(tlk)
     # Description FR validée par Rédacteur-en-chef (CP1252 strict)
     tlk.add(sanitize_tlk(
-        "[Mod D20-Overhaul]\n\n"
         "Consommable sur soi (recharge : 30 s par personnage).\n"
         "Déploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis "
         "qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\n"
@@ -1534,7 +1577,6 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
         "TLK_DROID_TURRET_NAME": "Tourelle d'appui tactique",
         "TLK_DROID_CONSOLE_ITEM": "Interface Tactique Droïde",
         "TLK_DROID_CONSOLE_DESC": (
-            "[Mod D20-Overhaul - Refonte Droïdes]\n\n"
             "Module d'interface tactique dédié (emplacement de bouclier droïde, non vendable). "
             "Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien "
             "et gérer ses modules, en combat comme hors combat.\n\n"
@@ -1920,6 +1962,37 @@ def build_chemicalcreate_2da() -> TwoDA:
     return ch
 
 
+def build_mainmenu_logo() -> None:
+    """Incruste la mention `D20 OVERHAUL  V. {MOD_VERSION}` sous le texte TSLRCM dans `kotor2logo.tga`."""
+    if not ASSETS_LOGO_BASE.exists():
+        print(f"[WARN] Logo source introuvable : {ASSETS_LOGO_BASE}")
+        return
+    from PIL import Image, ImageDraw, ImageFont
+
+    im = Image.open(ASSETS_LOGO_BASE).convert("RGBA")
+    font = ImageFont.truetype(r"C:\Windows\Fonts\pala.ttf", 38)
+    text = f"D20 OVERHAUL  V. {MOD_VERSION}"
+    tracking = 3
+    color = (242, 206, 118, 255)  # Doré chaud assorti au titre KotOR II
+
+    dummy = ImageDraw.Draw(im)
+    widths = [dummy.textlength(ch, font=font) for ch in text]
+    total_w = sum(widths) + tracking * (len(text) - 1)
+    cur_x = (im.width - total_w) / 2.0
+    y = 768
+
+    overlay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    for ch, cw in zip(text, widths):
+        draw.text((cur_x, y), ch, font=font, fill=color)
+        cur_x += cw + tracking
+
+    out = Image.alpha_composite(im, overlay)
+    dst = OVR_DIR / "kotor2logo.tga"
+    out.save(dst, format="TGA", compression=None)
+    print(f"[OK] kotor2logo.tga ({im.width}x{im.height} RGBA, badge {text!r})")
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     print(f"=== Build Jalon 1 (.2da + dialog.tlk) -> {OUT_DIR} ===")
@@ -1927,6 +2000,7 @@ def main() -> None:
     build_classpowergain(fg)
     _, feat_ids = build_feats_and_tlk()
     build_custom_feat_icons()
+    build_mainmenu_logo()
     build_baseitems(feat_ids)
     build_spells()
     build_itemcreate()

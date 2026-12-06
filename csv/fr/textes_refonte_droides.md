@@ -12,8 +12,6 @@
 
 #### Surcharge Astromécano I
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, T3-M4) : Établi portatif illimité accessible en dialogue ; aura (+2 en Réparation et Informatique pour le personnage principal) ; +1 aux DD des capacités droïdes de T3-M4.
 
 Au fil des années passées à bord de l'Ebon Hawk et de ses innombrables dépannages d'urgence, T3-M4 a accumulé bien plus d'outils que sa fiche constructeur ne l'autorise. Ses compartiments internes abritent un véritable établi de fortune, tandis que ses routines d'assistance technique affûtent la précision de ses propres sous-programmes comme celle de son compagnon.
@@ -21,8 +19,6 @@ Au fil des années passées à bord de l'Ebon Hawk et de ses innombrables dépan
 
 #### Surcharge Astromécano II
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, T3-M4) : Établi portatif illimité accessible en dialogue ; aura (+4 en Réparation et Informatique pour le personnage principal) ; +2 aux DD des capacités droïdes de T3-M4.
 
 Poussant ses circuits auxiliaires bien au-delà des tolérances d'usine de la série T3, l'astromécano recalibre ses propres processeurs à la volée. Ses diagnostics instantanés guident chaque soudure et chaque intrusion informatique, tandis que ses impulsions tactiques deviennent nettement plus difficiles à contrer.
@@ -30,8 +26,6 @@ Poussant ses circuits auxiliaires bien au-delà des tolérances d'usine de la s�
 
 #### Surcharge Astromécano III
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, T3-M4) : Établi portatif illimité accessible en dialogue ; aura (+6 en Réparation et Informatique pour le personnage principal) ; +3 aux DD des capacités droïdes de T3-M4.
 
 Chef-d'oeuvre d'ingénierie bricolée et de loyauté sans faille, T3-M4 fonctionne désormais comme un atelier mobile et un noeud de guerre électronique de pointe. Nul verrou numérique ni système avarié ne lui résiste longtemps, et ses propres modules de combat opèrent à leur rendement maximal.
@@ -43,8 +37,6 @@ Chef-d'oeuvre d'ingénierie bricolée et de loyauté sans faille, T3-M4 fonction
 
 #### Réseau de l'Échange I
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, G0-T0) : Aura (+2 en Sécurité, Vigilance et Discrétion pour le personnage principal) ; CA calculée sur le meilleur modificateur entre INT et DEX (soumis au plafond de DEX du blindage) ; immunité aux coups critiques pour tout le groupe tant que G0-T0 est actif.
 
 Relié en permanence aux réseaux de renseignement de l'Échange, G0-T0 veille sur ses associés comme sur un investissement stratégique. Ses capteurs de contre-espionnage anticipent les angles morts du champ de bataille et calculent chaque trajectoire pour empêcher tout coup fatal sur le groupe.
@@ -52,8 +44,6 @@ Relié en permanence aux réseaux de renseignement de l'Échange, G0-T0 veille s
 
 #### Réseau de l'Échange II
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, G0-T0) : Aura (+4 en Sécurité, Vigilance et Discrétion pour le personnage principal) ; CA calculée sur le meilleur modificateur entre INT et DEX (soumis au plafond de DEX du blindage) ; immunité aux coups critiques pour tout le groupe tant que G0-T0 est actif.
 
 Relié à ses relais chiffrés de la Bordure Extérieure, G0-T0 croise en temps réel codes de sécurité, profils de patrouille et modèles balistiques. Sa sphère blindée pivote toujours une fraction de seconde avant l'impact, tandis que ses alertes froides maintiennent ses associés hors de portée des frappes critiques.
@@ -61,8 +51,6 @@ Relié à ses relais chiffrés de la Bordure Extérieure, G0-T0 croise en temps 
 
 #### Réseau de l'Échange III
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, G0-T0) : Aura (+6 en Sécurité, Vigilance et Discrétion pour le personnage principal) ; CA calculée sur le meilleur modificateur entre INT et DEX (soumis au plafond de DEX du blindage) ; immunité aux coups critiques pour tout le groupe tant que G0-T0 est actif.
 
 Maître incontesté de la surveillance clandestine et de la gestion du risque, G0-T0 transforme chaque escarmouche en opération calculée au crédit près. Aucune faille de sécurité n'échappe à ses analyses, son intelligence pure dicte ses esquives et tout le groupe demeure intégralement protégé contre les coups critiques.
@@ -74,8 +62,6 @@ Maître incontesté de la surveillance clandestine et de la gestion du risque, G
 
 #### Protocole d'Assassinat I
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, HK-47) : Attaque sournoise +1d6 ; aura (+2 en Persuasion pour le personnage principal) ; micro-régénération (+1 charge d'énergie sur coup critique confirmé, max 1 fois par combat, sans dépasser la réserve max).
 
 Assemblé pour servir de traducteur protocolaire autant que d'assassin de haute précision, HK-47 manie l'étiquette diplomatique avec une politesse glaciale qui facilite bien des négociations. Sur le terrain, sa connaissance intime de l'anatomie organique lui permet d'exploiter la moindre ouverture et de récupérer une surtension exploitable lorsqu'il porte un tir dévastateur.
@@ -83,8 +69,6 @@ Assemblé pour servir de traducteur protocolaire autant que d'assassin de haute 
 
 #### Protocole d'Assassinat II
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, HK-47) : Attaque sournoise +2d6 ; aura (+4 en Persuasion pour le personnage principal) ; micro-régénération (+1 charge d'énergie sur coup critique confirmé, max 1 fois par combat, puis 2 fois à partir du Niv. 12, sans dépasser la réserve max).
 
 Les routines de combat d'HK-47 s'affinent à mesure que les mémoires de ses anciennes chasses refont surface. Sa présence menaçante pèse lourdement dans toute tractation, ses tirs ciblent systématiquement les organes vitaux des cibles surprises, et ses condensateurs recyclent encore plus efficacement l'énergie libérée par un coup critique.
@@ -92,8 +76,6 @@ Les routines de combat d'HK-47 s'affinent à mesure que les mémoires de ses anc
 
 #### Protocole d'Assassinat III
 ```text
-[Mod D20-Overhaul]
-
 Effets (Passif, HK-47) : Attaque sournoise +3d6 ; aura (+6 en Persuasion pour le personnage principal) ; micro-régénération (+1 charge d'énergie sur coup critique confirmé, max 2 fois par combat, puis 3 fois à partir du Niv. 22, sans dépasser la réserve max).
 
 Modèle assassin-protocole porté à son plein potentiel, HK-47 incarne la synthèse parfaite entre diplomatie intimidante et élimination méthodique. Chaque angle mort devient une sentence de mort pour ses cibles, et chaque tir critique alimente directement ses réserves tactiques pour prolonger le carnage.
@@ -117,7 +99,7 @@ Impulsion IEM I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 15 m). Détruit le bouclier actif sans jet de sauvegarde. Inflige 1d6 + 1d4/2 Niv. dégâts ioniques (Réflexes 1/2) + 40 % de la valeur maximale du bouclier brisé en dégâts ioniques purs (sans sauvegarde).
 
@@ -131,7 +113,7 @@ Impulsion IEM II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Zone 6 m (portée 15 m). Détruit tous les boucliers actifs dans la zone sans jet de sauvegarde. Inflige 1d6 + 1d4/2 Niv. dégâts ioniques (Réflexes 1/2) + 60 % de la valeur maximale du bouclier brisé en dégâts ioniques purs (sans sauvegarde).
 
@@ -145,7 +127,7 @@ Impulsion IEM III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Zone 6 m (portée 15 m). Détruit tous les boucliers actifs sans sauvegarde. Inflige 1d6 + 1d4/2 Niv. dégâts ioniques (Réflexes 1/2) + 80 % de la valeur maximale du bouclier brisé (plafond 100 dégâts bonus, sans sauvegarde). Cibles au bouclier brisé et droïdes : étourdis 6 s (Vigueur annule).
 
@@ -163,7 +145,7 @@ Balise de Ciblage I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 18 m, sans sauvegarde), durée 12 s (4 rounds). Tout le groupe gagne +2 à l'attaque contre la cible marquée.
 
@@ -177,7 +159,7 @@ Balise de Ciblage II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 18 m, sans sauvegarde), durée 15 s (5 rounds). Tout le groupe gagne +3 à l'attaque et ignore 50 % de la RD contre la cible marquée (non cumulable avec d'autres réductions de RD, le plus élevé s'applique, plafonné à la RD réelle de la cible).
 
@@ -191,7 +173,7 @@ Balise de Ciblage III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 18 m, sans sauvegarde), durée 18 s (6 rounds). Tout le groupe gagne +4 à l'attaque, ignore 75 % de la RD (non cumulable avec d'autres réductions de RD, le plus élevé s'applique, plafonné à la RD réelle de la cible) et obtient +1 à la plage de critique contre la cible. Si la cible meurt, la balise se transfère automatiquement à l'ennemi le plus proche.
 
@@ -209,7 +191,7 @@ Essaim de Nanobots I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Personnel, durée 12 s (4 impulsions, 1 toutes les 3 s). Répare 3 + Niv./2 PV par impulsion et purge étourdissement et désactivation.
 
@@ -223,7 +205,7 @@ Essaim de Nanobots II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Groupe (rayon 6 m), durée 12 s (4 impulsions, 1 toutes les 3 s). Soigne/répare 3 + Niv./2 PV par impulsion (+ mod. INT sur la 1re impulsion) et purge Poison, Étourdissement et Peur.
 
@@ -237,7 +219,7 @@ Essaim de Nanobots III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Groupe (rayon 6 m), durée 12 s (4 impulsions, 1 toutes les 3 s). Soigne/répare 4 + Niv./2 PV par impulsion (+ mod. INT sur la 1re impulsion), purge Poison, Étourdissement et Peur, et confère 6 s d'immunité à ces effets. Ennemis organiques (6 m) : Vigueur ou Poison 12 s (1d6 + Niv./4 dégâts/impulsion, -2 à l'attaque et aux sauvegardes).
 
@@ -255,7 +237,7 @@ Déploiement Tourelle I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Déploie une petite tourelle laser d'appui de feu autonome (non ciblable) pendant 18 s (max 1 active, 0 tir allié). 1 tir monocible/round (portée 15 m, attaque Niv. + mod. INT) : 1d6 + Niv./3 dégâts d'Énergie.
 
@@ -269,7 +251,7 @@ Déploiement Tourelle II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Déploie une tourelle Gatling d'appui de feu autonome (non ciblable) pendant 18 s (max 1 active, 0 tir allié). Salve multi-cible/round arrosant jusqu'à 3 ennemis dans un rayon de 8 m (attaque Niv. + mod. INT) : 1d8 + Niv./3 dégâts d'Énergie.
 
@@ -283,7 +265,7 @@ Déploiement Tourelle III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Déploie une tourelle Gatling explosive d'appui de feu autonome (non ciblable) pendant 18 s (max 1 active, 0 tir allié). Salve multi-cible/round arrosant jusqu'à 4 ennemis dans un rayon de 8 m (attaque Niv. + mod. INT) : 1d10 + Niv./2 dégâts d'Énergie. Explose en fin de durée (rayon 5 m) : 1d6/2 Niv. dégâts Feu/Énergie (Réflexes 1/2) et Ralentissement -50 % pendant 6 s (Vigueur annule).
 
@@ -301,7 +283,7 @@ Ancre Magnétique I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Rayon 6 m (portée 15 m). Attire les ennemis vers le centre (Vigueur annule le déplacement) et inflige 1d4/3 Niv. dégâts contondants.
 
@@ -315,7 +297,7 @@ Ancre Magnétique II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Rayon 6 m (portée 15 m). Attire les ennemis vers le centre, inflige 1d4/3 Niv. dégâts contondants et les immobilise pendant 6 s (2 rounds) sur échec de Vigueur (ralentis 3 s en cas de réussite).
 
@@ -329,7 +311,7 @@ Ancre Magnétique III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Rayon 8 m (portée 15 m). Attire les ennemis vers le centre, inflige 1d4/3 Niv. dégâts contondants, les immobilise 9 s (3 rounds) et leur inflige -4 aux Réflexes sur échec de Vigueur (en cas de réussite : -2 aux Réflexes pendant 6 s).
 
@@ -347,7 +329,7 @@ Surcharge Optique I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Zone 6 m (portée 12 m), durée 6 s (2 rounds). Échec de Réflexes : cible prise au dépourvu (perd son bonus de DEX à la CA et devient vulnérable aux attaques sournoises, même de face).
 
@@ -361,7 +343,7 @@ Surcharge Optique II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Zone 6 m (portée 12 m), durée 9 s (3 rounds). Échec de Réflexes : cible prise au dépourvu (perd son bonus de DEX à la CA, vulnérable aux attaques sournoises, même de face) et -4 à l'attaque.
 
@@ -375,7 +357,7 @@ Surcharge Optique III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Zone 6 m (portée 12 m), durée 9 s (3 rounds). Échec de Réflexes : cible prise au dépourvu (perd son bonus de DEX à la CA, vulnérable aux attaques sournoises, même de face) et -6 à l'attaque. Réussite de Réflexes : -2 à l'attaque pendant 6 s.
 
@@ -393,7 +375,7 @@ Décharge en Chaîne I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Portée 15 m, rebond 6 m (cible + 2 rebonds, 3 cibles max). Inflige 1d6/2 Niv. dégâts Électriques (+50 % contre les droïdes). Réflexes 1/2.
 
@@ -407,7 +389,7 @@ Décharge en Chaîne II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Portée 15 m, rebond 6 m (cible + 3 rebonds, 4 cibles max). Inflige 1d6/2 Niv. + mod. INT dégâts Électriques (+50 % contre les droïdes et les armures lourdes) et interrompt l'action en cours. Réflexes 1/2.
 
@@ -421,7 +403,7 @@ Décharge en Chaîne III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Portée 15 m, rebond 6 m (cible + 4 rebonds, 5 cibles max). Inflige 1d8/2 Niv. + mod. INT dégâts Électriques (+50 % contre les droïdes et les armures lourdes), interrompt l'action en cours et étourdit 3 s (Vigueur annule l'étourdissement). Réflexes 1/2.
 
@@ -439,7 +421,7 @@ Dôme de Déflection I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Droïde et alliés dans un rayon de 4 m, durée 15 s. Absorbe 20 + 2 x Niv. dégâts d'Énergie (blasters et sabres laser), Électricité, Feu et Ion par allié (sans effet sur les dégâts physiques).
 
@@ -453,7 +435,7 @@ Dôme de Déflection II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Tout le groupe (rayon 10 m), durée 18 s. Absorbe 30 + 3 x Niv. dégâts d'Énergie (blasters et sabres laser), Électricité, Feu et Ion par allié (sans effet sur les dégâts physiques).
 
@@ -467,7 +449,7 @@ Dôme de Déflection III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : Tout le groupe (rayon 12 m), durée 21 s. Absorbe 40 + 4 x Niv. dégâts d'Énergie (blasters et sabres laser), Électricité, Feu et Ion par allié (sans effet sur les dégâts physiques) et renvoie 25 % des dégâts d'énergie subis à l'attaquant (mêlée et distance).
 
@@ -485,7 +467,7 @@ Rayon Découpeur I
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 12 m), canalisé 9 s (3 rounds), sans jet de sauvegarde. Inflige 1d6/2 Niv. dégâts de Plasma par round. Le droïde est immobilisé et subit -4 à la CA pendant la canalisation.
 
@@ -499,7 +481,7 @@ Rayon Découpeur II
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 12 m), canalisé 9 s (3 rounds), sans sauvegarde, ignore 50 % de la RD (non cumulable avec d'autres réductions de RD, le plus élevé s'applique, plafonné à la RD réelle de la cible). Surchauffe progressive : Round 1 = 1d6/2 Niv., Round 2 = 1d8/2 Niv., Round 3 = 1d10/2 Niv. dégâts de Plasma. Le droïde est immobilisé et subit -4 à la CA pendant la canalisation.
 
@@ -513,7 +495,7 @@ Rayon Découpeur III
 ```
 - **Description en jeu** :
 ```text
-[Mod D20-Overhaul - Capacité droïde | Coût : 1 charge]
+[Capacité droïde | Coût : 1 charge]
 
 Effets : 1 cible (portée 12 m), canalisé 9 s (3 rounds), sans sauvegarde, ignore 50 % de la RD (non cumulable avec d'autres réductions de RD, le plus élevé s'applique, plafonné à la RD réelle de la cible). Fusion d'armure : Round 1 = 1d6/2 Niv. + mod. INT, Round 2 = 1d8/2 Niv. + mod. INT, Round 3 = 1d12/2 Niv. + mod. INT dégâts de Plasma. Si les 3 rounds sont canalisés jusqu'au bout : -4 CA et -4 RD sur la cible pendant 12 s (sans sauvegarde, non cumulable avec d'autres réductions de RD, plafonné à la RD réelle de la cible). Le droïde est immobilisé et subit -4 à la CA pendant la canalisation.
 

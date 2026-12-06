@@ -14,9 +14,9 @@ Maintenant que tous les arbres de dons ont été présentés, voici le tableau r
 | **Posture : Duel** *(Niv. 1 / 4 / 8)* | Toutes classes | Toutes classes *(Niv. 4+)* | Toutes classes *(Niv. 8+)* |
 | **Postures : Ambidextrie, Arme Lourde, Haute cadence** *(Niv. 1 / 4 / 8)* | Toutes classes | Toutes classes *(Niv. 4+)* | **Toutes classes sauf classes de Force** *(Niv. 8+ ; interdit aux Consulaires, Maîtres Jedi et Seigneurs Sith)* |
 | **Spécialisations d'armes (8 familles)** | Toutes classes | Gardien, Sentinelle et leurs prestiges *(+ non-Jedi)* | **Maître d'Armes**, **Maraudeur Sith** *(+ non-Jedi Niv. 15+)* |
-| **Armure : Juggernaut** *(lourde)* | Tous (avec Port d'armure lourde) | Gardien, Maître d'Armes, Maraudeur *(+ Soldat)* | **Maître d'Armes**, **Maraudeur Sith** *(+ Soldat Niv. 15+)* |
-| **Armure : Armure Tactique** *(intermédiaire)* | Tous (avec Port d'armure interm.) | Sentinelle, Jedi Protecteur, Assassin *(+ Éclaireur, Voyou, Technicien)* | **Jedi Protecteur**, **Assassin Sith** *(+ Éclaireur, Voyou, Technicien Niv. 15+ ; Visas Niv. 15+)* |
-| **Armure : Esquive Balistique** *(légère)* | Tous (avec Port d'armure légère) | Gardien, Sentinelle et leurs prestiges *(+ Soldat, Éclaireur, Voyou)* | **Maître d'Armes**, **Maraudeur**, **Jedi Protecteur**, **Assassin** *(+ Soldat, Éclaireur, Voyou Niv. 15+ ; Visas Niv. 15+)* |
+| **Armure : Juggernaut** *(lourde)* | Toutes classes organiques *(avec Port d'armure lourde)* | Toutes classes organiques | Toutes classes organiques |
+| **Armure : Armure Tactique** *(intermédiaire)* | Toutes classes organiques *(avec Port d'armure interm.)* | Toutes classes organiques | Toutes classes organiques |
+| **Armure : Esquive Balistique** *(légère)* | Toutes classes organiques *(avec Port d'armure légère)* | Toutes classes organiques | Toutes classes organiques |
 | **Éveil de Force** *(Amplifié, Pénétrant)* | Tous Jedi / Sith | **Consulaire**, **Maître Jedi**, **Seigneur Sith** | **Maître Jedi**, **Seigneur Sith** *(+ Kreia Niv. 15+)* |
 | **Esquive Totale** | — | — | **Jedi Protecteur**, **Assassin Sith** *(+ Visas Niv. 15+ ; Mira auto au Niv. 6)* |
 
@@ -28,9 +28,7 @@ Vos compagnons ne sont pas oubliés par ce système de classes de prestige :
 
 ### 1. Compagnons non-Jedi (Soldat, Éclaireur, Voyou, Technicien, Droïdes)
 Les personnages qui ne choisissent pas une classe Jedi **peuvent sélectionner** les **Rangs III** correspondant à leur classe lors de leurs passages de niveau dès le **niveau 15** *(sans avoir besoin d'une classe de prestige)* :
-- **Soldat** *(ex. Mandalore, Servante avant conversion)* : Spécialisations d'arme III, *Juggernaut III*, *Esquive Balistique III*.
-- **Éclaireur / Voyou** *(ex. Mira, Atton, Hanharr)* : Spécialisations d'arme III, *Esquive Balistique III*, *Armure Tactique III*.
-- **Technicien** *(ex. Bao-Dur)* : Spécialisations d'arme III, *Armure Tactique III*.
+- **Soldat, Éclaireur, Voyou, Technicien** *(ex. Mandalore, Mira, Atton, Hanharr, Bao-Dur, Servante avant conversion)* : Spécialisations d'armes III *(les 3 arbres d'armures sont ouverts à toutes les classes organiques)*.
 - **Droïde de combat** *(HK-47)* : Spécialisations d'armes à distance III.
 - **Droïde d'expertise** *(T3-M4, G0-T0)* : Spécialisations d'armes à distance II.
 
@@ -38,7 +36,7 @@ Les personnages qui ne choisissent pas une classe Jedi **peuvent sélectionner**
 
 ### 2. Exceptions dédiées à l'histoire
 - **Kreia (à partir du niveau 15)** : bien qu'elle ne prenne pas de classe de prestige, elle est considérée comme un **Maître Jedi** lors de ses passages de niveau. Elle a donc accès à **tout l'Éveil de Force**, y compris les Rangs III.
-- **Visas Marr (à partir du niveau 15)** : considérée comme un **Assassin Sith** lors de ses passages de niveau. Elle accède ainsi à *Armure Tactique III*, *Esquive Balistique III* et *Esquive Totale*.
+- **Visas Marr (à partir du niveau 15)** : considérée comme un **Assassin Sith** lors de ses passages de niveau. Elle accède ainsi à *Esquive Totale* *(les 3 arbres d'armures étant désormais ouverts à toutes les classes organiques)*.
 - **La Servante (récompense d'entraînement Echani)** : le don d'histoire *Prémonition du combat* (qui ajoutait la Sagesse à la Défense) est remplacé par **`+10 %` d'esquive en mêlée** *(pour éviter tout doublon avec le nouvel arbre de caractéristique Sérénité Ithorienne)*.
 
 ---

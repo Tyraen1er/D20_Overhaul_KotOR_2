@@ -11,9 +11,7 @@ a_shield_04,Echani Shield,Forearm Bands,—,—,,Activate Item +1 Charge/Use,—
 a_shield_05,Mandalorian Power Shield,Forearm Bands,Fixed Loot / Quest,—,,Activate Item +1 Charge/Use,—,"Dxun - Mandalorian Ruins ×2, Dxun - Mandalorian Ruins ×2, Citadel Station - Residential, Citadel Station - Residential",,
 a_shield_06,Echani Dueling Shield,Forearm Bands,—,—,,Activate Item +1 Charge/Use,—,—,,
 a_shield_07,Verpine Prototype Shield,Forearm Bands,—,—,,Activate Item +1 Charge/Use,—,—,,
-g_i_cermshield,Ceremonial Shield,Forearm Bands,Fixed Loot / Quest,—,,"Damage Resistance (Dark_Side) +10/-, Improved Saving Throws +4",—,"Dxun - Sith Tomb, Dxun - Sith Tomb","Capped: DR +10/- → DR +3/- (Dark Side), Saves +4 → Saves +3","[Mod D20-Overhaul]
-
-Notable properties:
+g_i_cermshield,Ceremonial Shield,Forearm Bands,Fixed Loot / Quest,—,,"Damage Resistance (Dark_Side) +10/-, Improved Saving Throws +4",—,"Dxun - Sith Tomb, Dxun - Sith Tomb","Capped: DR +10/- → DR +3/- (Dark Side), Saves +4 → Saves +3","Notable properties:
 • Dark Side DR +3/-
 • Saves +3"
 ith_shield,Prototype Shield,Forearm Bands,—,—,,—,—,—,,

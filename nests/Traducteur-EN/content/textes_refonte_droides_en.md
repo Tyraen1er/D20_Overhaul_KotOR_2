@@ -12,8 +12,6 @@
 
 #### Astromech Overclock I
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, T3-M4): Unlimited portable workbench accessible via dialogue; aura (+2 Repair and Computer Use for the main character); +1 DC to T3-M4's droid abilities.
 
 Over the years spent aboard the Ebon Hawk and through countless emergency repairs, T3-M4 has accumulated far more tools than his factory specification allows. His internal compartments house a genuine makeshift workbench, while his technical assistance routines sharpen the precision of both his own subroutines and his companion's work.
@@ -21,8 +19,6 @@ Over the years spent aboard the Ebon Hawk and through countless emergency repair
 
 #### Astromech Overclock II
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, T3-M4): Unlimited portable workbench accessible via dialogue; aura (+4 Repair and Computer Use for the main character); +2 DC to T3-M4's droid abilities.
 
 Pushing his auxiliary circuits well beyond the factory tolerances of the T3 series, the astromech recalibrates his own processors on the fly. His instant diagnostics guide every weld and computer intrusion, while his tactical pulses become markedly harder to resist.
@@ -30,8 +26,6 @@ Pushing his auxiliary circuits well beyond the factory tolerances of the T3 seri
 
 #### Astromech Overclock III
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, T3-M4): Unlimited portable workbench accessible via dialogue; aura (+6 Repair and Computer Use for the main character); +3 DC to T3-M4's droid abilities.
 
 A masterpiece of jury-rigged engineering and unwavering loyalty, T3-M4 now operates as both a mobile workshop and a cutting-edge electronic warfare node. No digital lock or damaged system resists him for long, and his own combat modules run at peak output.
@@ -43,8 +37,6 @@ A masterpiece of jury-rigged engineering and unwavering loyalty, T3-M4 now opera
 
 #### Exchange Network I
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, G0-T0): Aura (+2 Security, Awareness, and Stealth for the main character); AC calculated using the higher of INT or DEX modifier (subject to armor Max DEX bonus); critical hit immunity for the entire party while G0-T0 is active.
 
 Permanently linked to the Exchange's intelligence networks, G0-T0 watches over his associates like a strategic investment. His counter-espionage sensors anticipate every blind spot on the battlefield and compute each trajectory to prevent any fatal blow against the party.
@@ -52,8 +44,6 @@ Permanently linked to the Exchange's intelligence networks, G0-T0 watches over h
 
 #### Exchange Network II
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, G0-T0): Aura (+4 Security, Awareness, and Stealth for the main character); AC calculated using the higher of INT or DEX modifier (subject to armor Max DEX bonus); critical hit immunity for the entire party while G0-T0 is active.
 
 Linked to his encrypted Outer Rim relays, G0-T0 cross-references security codes, patrol profiles, and ballistic models in real time. His armored sphere pivots a fraction of a second before impact, while his cold warnings keep his associates out of reach of critical strikes.
@@ -61,8 +51,6 @@ Linked to his encrypted Outer Rim relays, G0-T0 cross-references security codes,
 
 #### Exchange Network III
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, G0-T0): Aura (+6 Security, Awareness, and Stealth for the main character); AC calculated using the higher of INT or DEX modifier (subject to armor Max DEX bonus); critical hit immunity for the entire party while G0-T0 is active.
 
 Unrivaled master of covert surveillance and risk management, G0-T0 turns every skirmish into an operation calculated down to the last credit. No security flaw escapes his analysis, pure intellect governs his evasion, and the entire party remains completely shielded from critical hits.
@@ -74,8 +62,6 @@ Unrivaled master of covert surveillance and risk management, G0-T0 turns every s
 
 #### Assassination Protocol I
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, HK-47): Sneak Attack +1d6; aura (+2 Persuade for the main character); micro-regeneration (+1 energy charge on a confirmed critical hit, max 1 time per combat, without exceeding max reserve).
 
 Assembled to serve as both protocol translator and high-precision assassin, HK-47 wields diplomatic etiquette with a chilling politeness that smooths over many negotiations. In the field, his intimate grasp of organic anatomy lets him exploit the slightest opening and siphon a usable power surge whenever he lands a devastating shot.
@@ -83,8 +69,6 @@ Assembled to serve as both protocol translator and high-precision assassin, HK-4
 
 #### Assassination Protocol II
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, HK-47): Sneak Attack +2d6; aura (+4 Persuade for the main character); micro-regeneration (+1 energy charge on a confirmed critical hit, max 1 time per combat, rising to 2 times from Lvl 12, without exceeding max reserve).
 
 HK-47's combat routines grow sharper as memories of past hunts resurface. His menacing presence weighs heavily on any parley, his shots systematically target the vital organs of caught-off-guard foes, and his capacitors recycle the energy unleashed by a critical hit even more efficiently.
@@ -92,8 +76,6 @@ HK-47's combat routines grow sharper as memories of past hunts resurface. His me
 
 #### Assassination Protocol III
 ```text
-[Mod D20-Overhaul]
-
 Effects (Passive, HK-47): Sneak Attack +3d6; aura (+6 Persuade for the main character); micro-regeneration (+1 energy charge on a confirmed critical hit, max 2 times per combat, rising to 3 times from Lvl 22, without exceeding max reserve).
 
 An assassin-protocol unit operating at full potential, HK-47 embodies the perfect synthesis of intimidating diplomacy and methodical elimination. Every blind spot becomes a death sentence for his targets, and every critical shot feeds directly into his tactical reserves to prolong the carnage.
@@ -117,7 +99,7 @@ EMP Pulse I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (15 m range). Destroys active shield with no saving throw. Deals 1d6 + 1d4/2 Lvl Ion damage (Reflex half) + 40% of the shattered shield's maximum capacity as pure Ion damage (no save).
 
@@ -131,7 +113,7 @@ EMP Pulse II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (15 m range). Destroys all active shields in the area with no saving throw. Deals 1d6 + 1d4/2 Lvl Ion damage (Reflex half) + 60% of each shattered shield's maximum capacity as pure Ion damage (no save).
 
@@ -145,7 +127,7 @@ EMP Pulse III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (15 m range). Destroys all active shields with no save. Deals 1d6 + 1d4/2 Lvl Ion damage (Reflex half) + 80% of each shattered shield's maximum capacity (capped at 100 bonus damage, no save). Targets whose shields shatter and droids: stunned for 6 s (Fortitude negates).
 
@@ -163,7 +145,7 @@ Targeting Beacon I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (18 m range, no save), duration 12 s (4 rounds). Entire party gains +2 Attack against the marked target.
 
@@ -177,7 +159,7 @@ Targeting Beacon II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (18 m range, no save), duration 15 s (5 rounds). Entire party gains +3 Attack and ignores 50% DR against the marked target (does not stack with other DR reductions; highest applies, capped at the target's actual DR).
 
@@ -191,7 +173,7 @@ Targeting Beacon III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (18 m range, no save), duration 18 s (6 rounds). Entire party gains +4 Attack, ignores 75% DR (does not stack with other DR reductions; highest applies, capped at the target's actual DR), and gains +1 threat range against the target. If the target dies, the beacon automatically transfers to the nearest enemy.
 
@@ -209,7 +191,7 @@ Nanobot Swarm I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Self, duration 12 s (4 pulses, 1 every 3 s). Repairs 3 + Lvl/2 VP per pulse and purges Stun and Disable.
 
@@ -223,7 +205,7 @@ Nanobot Swarm II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Party (6 m radius), duration 12 s (4 pulses, 1 every 3 s). Heals/repairs 3 + Lvl/2 VP per pulse (+ INT mod on the 1st pulse) and purges Poison, Stun, and Fear.
 
@@ -237,7 +219,7 @@ Nanobot Swarm III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Party (6 m radius), duration 12 s (4 pulses, 1 every 3 s). Heals/repairs 4 + Lvl/2 VP per pulse (+ INT mod on the 1st pulse), purges Poison, Stun, and Fear, and grants 6 s immunity to those effects. Organic enemies (6 m): Fortitude or Poisoned for 12 s (1d6 + Lvl/4 damage/pulse, -2 Attack and saves).
 
@@ -255,7 +237,7 @@ Deploy Turret I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Deploys an autonomous light laser fire-support turret (untargetable) for 18 s (max 1 active, no friendly fire). 1 single-target shot/round (15 m range, Attack Lvl + INT mod): 1d6 + Lvl/3 Energy damage.
 
@@ -269,7 +251,7 @@ Deploy Turret II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Deploys an autonomous Gatling fire-support turret (untargetable) for 18 s (max 1 active, no friendly fire). Multi-target burst/round sweeping up to 3 enemies within an 8 m radius (Attack Lvl + INT mod): 1d8 + Lvl/3 Energy damage.
 
@@ -283,7 +265,7 @@ Deploy Turret III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Deploys an autonomous explosive Gatling fire-support turret (untargetable) for 18 s (max 1 active, no friendly fire). Multi-target burst/round sweeping up to 4 enemies within an 8 m radius (Attack Lvl + INT mod): 1d10 + Lvl/2 Energy damage. Explodes when its duration ends (5 m radius): 1d6/2 Lvl Fire/Energy damage (Reflex half) and Slowed -50% for 6 s (Fortitude negates).
 
@@ -301,7 +283,7 @@ Magnetic Anchor I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (15 m range). Pulls enemies toward the center (Fortitude negates pull) and deals 1d4/3 Lvl Bludgeoning damage.
 
@@ -315,7 +297,7 @@ Magnetic Anchor II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (15 m range). Pulls enemies toward the center, deals 1d4/3 Lvl Bludgeoning damage, and immobilizes them for 6 s (2 rounds) on a failed Fortitude save (slowed 3 s on a successful save).
 
@@ -329,7 +311,7 @@ Magnetic Anchor III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 8 m radius (15 m range). Pulls enemies toward the center, deals 1d4/3 Lvl Bludgeoning damage, immobilizes them for 9 s (3 rounds), and inflicts -4 Reflex on a failed Fortitude save (on a successful save: -2 Reflex for 6 s).
 
@@ -347,7 +329,7 @@ Optical Overload I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (12 m range), duration 6 s (2 rounds). Failed Reflex save: target is flat-footed (loses DEX bonus to AC and becomes vulnerable to Sneak Attack, even from the front).
 
@@ -361,7 +343,7 @@ Optical Overload II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (12 m range), duration 9 s (3 rounds). Failed Reflex save: target is flat-footed (loses DEX bonus to AC, vulnerable to Sneak Attack, even from the front) and suffers -4 Attack.
 
@@ -375,7 +357,7 @@ Optical Overload III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 6 m radius (12 m range), duration 9 s (3 rounds). Failed Reflex save: target is flat-footed (loses DEX bonus to AC, vulnerable to Sneak Attack, even from the front) and suffers -6 Attack. Successful Reflex save: -2 Attack for 6 s.
 
@@ -393,7 +375,7 @@ Chain Discharge I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 15 m range, 6 m jump (primary target + 2 jumps, 3 targets max). Deals 1d6/2 Lvl Electrical damage (+50% vs droids). Reflex half.
 
@@ -407,7 +389,7 @@ Chain Discharge II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 15 m range, 6 m jump (primary target + 3 jumps, 4 targets max). Deals 1d6/2 Lvl + INT mod Electrical damage (+50% vs droids and heavy armor) and interrupts current action. Reflex half.
 
@@ -421,7 +403,7 @@ Chain Discharge III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 15 m range, 6 m jump (primary target + 4 jumps, 5 targets max). Deals 1d8/2 Lvl + INT mod Electrical damage (+50% vs droids and heavy armor), interrupts current action, and stuns for 3 s (Fortitude negates stun). Reflex half.
 
@@ -439,7 +421,7 @@ Deflection Dome I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Droid and allies within 4 m radius, duration 15 s. Absorbs 20 + 2 x Lvl Energy (blasters and lightsabers), Electrical, Fire, and Ion damage per ally (no effect against physical damage).
 
@@ -453,7 +435,7 @@ Deflection Dome II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Entire party (10 m radius), duration 18 s. Absorbs 30 + 3 x Lvl Energy (blasters and lightsabers), Electrical, Fire, and Ion damage per ally (no effect against physical damage).
 
@@ -467,7 +449,7 @@ Deflection Dome III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: Entire party (12 m radius), duration 21 s. Absorbs 40 + 4 x Lvl Energy (blasters and lightsabers), Electrical, Fire, and Ion damage per ally (no effect against physical damage) and reflects 25% of energy damage taken back to the attacker (melee and ranged).
 
@@ -485,7 +467,7 @@ Cutting Beam I
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (12 m range), channeled 9 s (3 rounds), no saving throw. Deals 1d6/2 Lvl Plasma damage per round. The droid is immobilized and suffers -4 AC while channeling.
 
@@ -499,7 +481,7 @@ Cutting Beam II
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (12 m range), channeled 9 s (3 rounds), no save, ignores 50% DR (does not stack with other DR reductions; highest applies, capped at the target's actual DR). Progressive Overheat: Round 1 = 1d6/2 Lvl, Round 2 = 1d8/2 Lvl, Round 3 = 1d10/2 Lvl Plasma damage. The droid is immobilized and suffers -4 AC while channeling.
 
@@ -513,7 +495,7 @@ Cutting Beam III
 ```
 - **In-game description**:
 ```text
-[Mod D20-Overhaul - Droid Ability | Cost: 1 charge]
+[Droid Ability | Cost: 1 charge]
 
 Effects: 1 target (12 m range), channeled 9 s (3 rounds), no save, ignores 50% DR (does not stack with other DR reductions; highest applies, capped at the target's actual DR). Armor Melt: Round 1 = 1d6/2 Lvl + INT mod, Round 2 = 1d8/2 Lvl + INT mod, Round 3 = 1d12/2 Lvl + INT mod Plasma damage. If all 3 rounds are channeled to completion: -4 AC and -4 DR on the target for 12 s (no save, does not stack with other DR reductions, capped at the target's actual DR). The droid is immobilized and suffers -4 AC while channeling.
 

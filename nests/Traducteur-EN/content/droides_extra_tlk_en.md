@@ -19,41 +19,34 @@ EN_TLK_V12_EXTRA: dict[str, str] = {
 
     # 2. Tactical Console Spell (ITEM_ABILITY_DROID_CONSOLE, build_overhaul.py L1311-1317)
     "Console Tactique Droïde": "Droid Tactical Console",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nOuvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Ouvre la Console Tactique du droïde actif (accessible en combat et hors combat) pour déclencher ses sous-programmes tactiques, activer son bouclier déflecteur ou installer ses modules de niveau.": (
         "Opens the active droid's Tactical Console (usable in and out of combat) to trigger "
         "tactical subroutines, activate its deflector shield, or install level-up modules."
     ),
 
     # 3. 6 Hostile Droid HUD Abilities (DROID_CAP_*, build_overhaul.py L1338-1393)
     "Impulsion IEM": "EMP Pulse",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nSurcharge et brise instantanément les boucliers ennemis tout en infligeant des dégâts ioniques. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Surcharge et brise instantanément les boucliers ennemis tout en infligeant des dégâts ioniques. Coût : 1 charge.": (
         "Overloads and instantly shatters enemy shields while dealing Ion damage. Cost: 1 charge."
     ),
     "Balise de Ciblage": "Targeting Beacon",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nMarque la cible ennemie (-2/-3/-4 CA) et expose ses points faibles pour tout le groupe. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Marque la cible ennemie (-2/-3/-4 CA) et expose ses points faibles pour tout le groupe. Coût : 1 charge.": (
         "Marks the enemy target (-2/-3/-4 AC) and exposes its weak points for the entire party. Cost: 1 charge."
     ),
     "Ancre Magnétique": "Magnetic Anchor",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nAttraction gravitationnelle groupant les ennemis en zone tout en les ralentissant ou les immobilisant. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Attraction gravitationnelle groupant les ennemis en zone tout en les ralentissant ou les immobilisant. Coût : 1 charge.": (
         "Gravitational pull that groups enemies in an area while slowing or immobilizing them. Cost: 1 charge."
     ),
     "Surcharge Optique": "Optical Overload",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nFlash aveuglant prenant les ennemis au dépourvu (déclenche les Attaques sournoises) et pénalisant leur attaque. Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Flash aveuglant prenant les ennemis au dépourvu (déclenche les Attaques sournoises) et pénalisant leur attaque. Coût : 1 charge.": (
         "Blinding flash that catches enemies flat-footed (enables Sneak Attacks) and penalizes their Attack. Cost: 1 charge."
     ),
     "Décharge en Chaîne": "Chain Discharge",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nArc électrique rebondissant sur plusieurs ennemis (+50 % sur droïdes et armures lourdes). Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Arc électrique rebondissant sur plusieurs ennemis (+50 % sur droïdes et armures lourdes). Coût : 1 charge.": (
         "Electrical arc jumping across multiple enemies (+50% vs. droids and heavy armor). Cost: 1 charge."
     ),
     "Rayon Découpeur": "Cutting Beam",
-    "[Mod D20-Overhaul — Refonte Droïdes]\nFaisceau plasma canalisé sur 3 rounds sans jet de sauvegarde (le droïde s'immobilise et subit -4 CA). Coût : 1 charge.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n"
+    "Faisceau plasma canalisé sur 3 rounds sans jet de sauvegarde (le droïde s'immobilise et subit -4 CA). Coût : 1 charge.": (
         "Channeled plasma beam over 3 rounds with no saving throw (droid is immobilized and suffers -4 AC). Cost: 1 charge."
     ),
 
@@ -64,8 +57,7 @@ EN_TLK_V12_EXTRA: dict[str, str] = {
     # 5. Placeables & Dedicated Console Item (build_overhaul.py L1533-1542)
     "Tourelle d'appui tactique": "Tactical Support Turret",
     "Interface Tactique Droïde": "Droid Tactical Interface",
-    "[Mod D20-Overhaul - Refonte Droïdes]\n\nModule d'interface tactique dédié (emplacement de bouclier droïde, non vendable). Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien et gérer ses modules, en combat comme hors combat.\n\nTrois exemplaires sont fournis automatiquement dans l'inventaire (un pour T3-M4, G0-T0 et HK-47). Les boucliers déflecteurs droïdes classiques restent pleinement utilisables dans leur rôle normal.": (
-        "[Mod D20-Overhaul - Droid Overhaul]\n\n"
+    "Module d'interface tactique dédié (emplacement de bouclier droïde, non vendable). Permet d'ouvrir la Console Tactique du droïde pour activer ses capacités de soutien et gérer ses modules, en combat comme hors combat.\n\nTrois exemplaires sont fournis automatiquement dans l'inventaire (un pour T3-M4, G0-T0 et HK-47). Les boucliers déflecteurs droïdes classiques restent pleinement utilisables dans leur rôle normal.": (
         "Dedicated tactical interface module (droid shield slot, unsellable). Opens the droid's Tactical Console "
         "to activate its support abilities and manage its modules, both in and out of combat.\n\n"
         "Three copies are automatically added to your inventory (one for T3-M4, G0-T0, and HK-47). "
@@ -90,8 +82,8 @@ EN_TLK_V12_EXTRA: dict[str, str] = {
 
     # 8. Tactical Smoke Canister (OV_SP_SMOKE_GREN, build_overhaul.py L1437-1451)
     "Capsule fumigène tactique": "Tactical Smoke Canister",
-    "[Mod D20-Overhaul]\n\nConsommable sur soi (recharge : 30 s par personnage).\nDéploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\nBonus furtivité : si vous portez un générateur de furtivité ou pouvez vous camoufler sans ceinture grâce à la Force, déclenche également l'Embuscade furtive pendant 6 s (+50 à l'attaque, coup critique confirmé garanti).\n\nPrisée des éclaireurs de la République comme des agents clandestins de la Bordure Extérieure, cette capsule libère instantanément un écran d'aérosols opaques et de paillettes thermiques qui aveugle les capteurs comme les regards. En une fraction de seconde, l'utilisateur s'efface du champ de bataille pour rompre le contact ou préparer une frappe décisive.": (
-        "[Mod D20-Overhaul]\n\n"
+    "Consommable sur soi (recharge : 30 s par personnage).\nDéploie un nuage de fumée dense pendant 6 s : confère l'invisibilité, rompt le ciblage des ennemis qui vous poursuivent et ouvre la cible aux attaques sournoises (l'invisibilité se dissipe dès votre première attaque).\nBonus furtivité : si vous portez un générateur de furtivité ou pouvez vous camoufler sans ceinture grâce à la Force, déclenche également l'Embuscade furtive pendant 6 s (+50 à l'attaque, coup critique confirmé garanti).\n\nPrisée des éclaireurs de la République comme des agents clandestins de la Bordure Extérieure, cette capsule libère instantanément un écran d'aérosols opaques et de paillettes thermiques qui aveugle les capteurs comme les regards. En une fraction de seconde, l'utilisateur s'efface du champ de bataille pour rompre le contact ou préparer une frappe décisive.": (
+        ""
         "Self-consumable (cooldown: 30 s per character).\n"
         "Deploys a dense smoke cloud for 6 s: grants invisibility, breaks targeting from pursuing enemies, "
         "and opens targets to Sneak Attacks (invisibility ends upon your first attack).\n"

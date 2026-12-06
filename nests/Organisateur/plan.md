@@ -1,3 +1,3 @@
 # Plan d'exécution — Organisateur
 
-Aucune étape technique en attente : la **release v1.2** (Refonte Droïdes, Capsule fumigène tactique `ov_smoke_gren`, correctifs `BUG-004`/`BUG-005`, `Utilitaire` v1.0.1, guides FR/EN + PDF, installateur TSLPatcher et archive `dist/KotOR2_D20_Overhaul_v1.2.zip`) est vérifiée (`273 PASSED` / `48 PASSED`), committée, taguée `1.2` et poussée sur `origin/main`.
+Aucune étape technique en attente : la **release v1.3** (ports d'armure sans cascade + 3 arbres ouverts, 9 lignées de pouvoirs graduels par armure avec remboursement PF, retrait `[Mod D20-Overhaul]`, 2 PDF Mémento Builds 6 pages FR/EN, logo `kotor2logo.tga` `V. 1.3`, `README.md` Trieste) est vérifiée (`280 PASSED` / `54 PASSED`), committée, taguée **`1.3`** et poussée sur `origin/main`.

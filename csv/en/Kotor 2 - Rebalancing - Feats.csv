@@ -2,9 +2,9 @@
 1,ADVANCED_JEDI_DEFENSE,Advanced Jedi Defense,Defense & survival,Lvl 4 ; JEDI_DEFENSE,Redirect bonus +3 (auto Jedi),,,
 2,XXXX_ADVANCED_GUARD_STANCE,Advanced Guard Stance (cut),Hidden / internal,,Hidden (XXXX) — unused,,,
 3,TWO_WEAPON_FIGHTING,Two-Weapon Fighting,Style & stance,,Two-weapon penalty: -4/-8 (balanced off-hand weapon: -2/-6),removed,,
-4,ARMOUR_PROF_HEAVY,Armor Proficiency: Heavy,Defense & survival,ARMOUR_PROF_LIGHT ; ARMOUR_PROF_MEDIUM,Wear heavy armor without penalty,Free at Lvl 1 for Jedi Guardian,feat.2da row 4: jgd_list=3 jgd_granted=1,
-5,ARMOUR_PROF_LIGHT,Armor Proficiency: Light,Defense & survival,,Wear light armor without penalty,"Free at Lvl 1 for Jedi Guardian, Sentinel, and Consular",feat.2da row 5: jgd/jsn/jcn_list=3 granted=1,
-6,ARMOUR_PROF_MEDIUM,Armor Proficiency: Medium,Defense & survival,ARMOUR_PROF_LIGHT,Wear medium armor without penalty,Free at Lvl 1 for Jedi Guardian and Sentinel,feat.2da row 6: jgd/jsn_list=3 granted=1,
+4,ARMOUR_PROF_HEAVY,Armor Proficiency: Heavy,Defense & survival,ARMOUR_PROF_LIGHT ; ARMOUR_PROF_MEDIUM,Wear heavy armor without penalty,No cascade prerequisite ; free at Lvl 1 for Jedi Guardian and Soldier,feat.2da row 4: prereqfeat1/2=**** ; jgd/sol_list=3 granted=1 ; jsn/jcn/sct/scd/tec=1 (selectable) ; droids=4,
+5,ARMOUR_PROF_LIGHT,Armor Proficiency: Light,Defense & survival,,Wear light armor without penalty,"No prerequisite ; free at Lvl 1 for Jedi Consular, Scoundrel, Scout, and Soldier",feat.2da row 5: jcn/scd/sct/sol_list=3 granted=1 ; jgd/jsn/tec=1 (selectable) ; droids=4,
+6,ARMOUR_PROF_MEDIUM,Armor Proficiency: Medium,Defense & survival,ARMOUR_PROF_LIGHT,Wear medium armor without penalty,"No cascade prerequisite ; free at Lvl 1 for Jedi Sentinel, Tech Specialist, and Soldier",feat.2da row 6: prereqfeat1=**** ; jsn/tec/sol_list=3 granted=1 ; jgd/jcn/sct/scd=1 (selectable) ; droids=4,
 7,CAUTIOUS,Caution,Skill & utility,,+1 Demolitions and Treat Injury,,,
 8,CRITICAL_STRIKE,Critical Strike,Active — melee,,"Threat range ×2, -5 AC ; stuns for 1 round on a failed Fortitude save (DC = Level + STR mod)",,,
 9,TWO_WEAPON_ADVANCED,Improved Two-Weapon Fighting,Style & stance,Lvl 4 ; TWO_WEAPON_FIGHTING,-2/-4 (0/-2 if balanced),removed,,
@@ -93,9 +93,7 @@
 94,BATTLE_MEDITATION,Battle Meditation,Hidden — prestige power,,Hidden — tied to the Battle Meditation power (see Force Powers CSV),,,
 95,WOOKIEE_TOUGHNESS,Wookiee Toughness I,Companion / NPC,,+VP (Hanharr),,,
 96,BLASTER_INTEGRATION,Blaster Integration,Companion / NPC,,Internal HK-47,,,
-97,XXXFORCE_CAMOFLAGE,Force Camouflage I (cut),Hidden — prestige power,,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith I"" (Sith Assassin exclusive): +4 Stealth + belt-free stealth + auto Stealth Run (see Force Powers CSV ; Watchman migrated to Unbound from the Force)",,"[Mod D20-Overhaul]
-
-Effects: +4 Stealth, belt-free stealth and automatic Stealth Run.
+97,XXXFORCE_CAMOFLAGE,Force Camouflage I (cut),Hidden — prestige power,,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith I"" (Sith Assassin exclusive): +4 Stealth + belt-free stealth + auto Stealth Run (see Force Powers CSV ; Watchman migrated to Unbound from the Force)",,"Effects: +4 Stealth, belt-free stealth and automatic Stealth Run.
 
 By its very nature as an open wound in the Force, the Exile is a blind spot in the weave that binds every living thing. Letting that void slip between himself and the world, he becomes a wraith in the eyes of Jedi and common mortals alike: no instinct heralds him, no generator is needed to erase his passing. Striking from that absence brutally stuns his prey; and each life he snuffs out deepens the echo of his void a little further, clouding his enemies' perception while his blade unerringly finds the next opening."
 98,FORCE_IMMUNITY_FEAR,Force Immunity: Fear,Class (auto),,Immunity to Fear (auto Sentinel),,,
@@ -125,9 +123,7 @@ By its very nature as an open wound in the Force, the Exile is a blind spot in t
 122,MASTER__EMPATHY,Master Empathy,Skill & utility,Lvl 8 ; EMPATHY ; IMPROVED_EMPATHY,+3 to all three skills,,,
 123,IMPROVED_TOUGHNESS,Improved Toughness,Defense & survival,Lvl 4 ; TOUGHNESS,+1 extra VP/level and DR 2/- on each attack received,,,
 124,MASTER_TOUGHNESS,Master Toughness,Defense & survival,Lvl 8 ; TOUGHNESS ; IMPROVED_TOUGHNESS,+1 extra VP/level (total +3 VP/level),,,
-125,EVASION,Evasion,Defense & survival,,Auto Scout lvl 6 ; successful Reflex save vs AoE → 0 damage (failure → 100% damage),"Total Evasion: successful Reflex save vs AoE → 0 damage, failure → half damage ; selectable for the Jedi Watchman and Sith Assassin prestige classes (and Visas Lvl 15+) ; auto for enemy Jedi/Sith 20+ ; remains auto for Scout lvl 6 (Mira)",,"[Mod D20-Overhaul]
-
-Effects: Total Evasion: successful Reflex save vs AoE → 0 damage, failure → half damage ; selectable for the Jedi Watchman and Sith Assassin prestige classes (and Visas Lvl 15+) ; auto for enemy Jedi/Sith 20+ ; remains auto for Scout lvl 6 (Mira)
+125,EVASION,Evasion,Defense & survival,,Auto Scout lvl 6 ; successful Reflex save vs AoE → 0 damage (failure → 100% damage),"Total Evasion: successful Reflex save vs AoE → 0 damage, failure → half damage ; selectable for the Jedi Watchman and Sith Assassin prestige classes (and Visas Lvl 15+) ; auto for enemy Jedi/Sith 20+ ; remains auto for Scout lvl 6 (Mira)",,"Effects: Total Evasion: successful Reflex save vs AoE → 0 damage, failure → half damage ; selectable for the Jedi Watchman and Sith Assassin prestige classes (and Visas Lvl 15+) ; auto for enemy Jedi/Sith 20+ ; remains auto for Scout lvl 6 (Mira)
 
 Thanks to reflexes honed by training or by the Force, this feat allows the character to anticipate explosions and area bursts and slip out of them at the last instant."
 126,TARGETING_1,Targeting I,Hidden / internal,,Internal NPC — accuracy bonus (AI),,,
@@ -145,30 +141,20 @@ Thanks to reflexes honed by training or by the Force, this feat allows the chara
 138,XXXPRECISE_SHOT_III,Precise Shot III (NPC cut),Hidden / internal,Lvl 12 ; XXXPRECISE_SHOT_I ; XXXPRECISE_SHOT_II,Hidden (XXX) — NPC version of Sniper Shot,,,
 139,CLOSE_COMBAT,Close Combat,Active — ranged,Lvl 4,Reduces the -10 AC firing penalty by 2 when shooting next to a melee enemy,,,
 140,IMPROVED_CLOSE_COMBAT,Improved Close Combat,Active — ranged,Lvl 8 ; CLOSE_COMBAT,Reduces the -10 AC point-blank firing penalty by 4,,,
-141,XXXIMPROVED_FORCE_CAMOUFLAGE,Force Camouflage II (cut),Hidden — prestige power,XXXFORCE_CAMOFLAGE,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith II"" (Sith Assassin exclusive): +8 Stealth + ambush +2d6 damage and Stun 1 round (Fort negates, DC 10 + Lvl + Attr)",,"[Mod D20-Overhaul]
-
-Effects: +8 Stealth, any ambush from stealth deals +2d6 damage and Stuns for 1 round (Fort negates, DC 10 + Lvl + Attr).
+141,XXXIMPROVED_FORCE_CAMOUFLAGE,Force Camouflage II (cut),Hidden — prestige power,XXXFORCE_CAMOFLAGE,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith II"" (Sith Assassin exclusive): +8 Stealth + ambush +2d6 damage and Stun 1 round (Fort negates, DC 10 + Lvl + Attr)",,"Effects: +8 Stealth, any ambush from stealth deals +2d6 damage and Stuns for 1 round (Fort negates, DC 10 + Lvl + Attr).
 
 By its very nature as an open wound in the Force, the Exile is a blind spot in the weave that binds every living thing. Letting that void slip between himself and the world, he becomes a wraith in the eyes of Jedi and common mortals alike: no instinct heralds him, no generator is needed to erase his passing. Striking from that absence brutally stuns his prey; and each life he snuffs out deepens the echo of his void a little further, clouding his enemies' perception while his blade unerringly finds the next opening."
-142,XXXMASTER_FORCE_CAMOUFLAGE,Force Camouflage III (cut),Hidden — prestige power,XXXFORCE_CAMOFLAGE ; XXXIMPROVED_FORCE_CAMOUFLAGE,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith III"" (Sith Assassin exclusive): +12 Stealth + each kill grants a confirmed critical on the next attack (2 rounds) and +25% dodge for 2 rounds",,"[Mod D20-Overhaul]
-
-Effects: +12 Stealth, each kill makes your next attack a confirmed critical (within 2 rounds / 12 s) and grants +25% dodge for 2 rounds.
+142,XXXMASTER_FORCE_CAMOUFLAGE,Force Camouflage III (cut),Hidden — prestige power,XXXFORCE_CAMOFLAGE ; XXXIMPROVED_FORCE_CAMOUFLAGE,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith III"" (Sith Assassin exclusive): +12 Stealth + each kill grants a confirmed critical on the next attack (2 rounds) and +25% dodge for 2 rounds",,"Effects: +12 Stealth, each kill makes your next attack a confirmed critical (within 2 rounds / 12 s) and grants +25% dodge for 2 rounds.
 
 By its very nature as an open wound in the Force, the Exile is a blind spot in the weave that binds every living thing. Letting that void slip between himself and the world, he becomes a wraith in the eyes of Jedi and common mortals alike: no instinct heralds him, no generator is needed to erase his passing. Striking from that absence brutally stuns his prey; and each life he snuffs out deepens the echo of his void a little further, clouding his enemies' perception while his blade unerringly finds the next opening."
 143,REGENERATE_FORCE_POINTS,Regenerate Force Points,Class (auto),Lvl 4,Regenerates FP over time (internal),,,
-144,XXXX_CRUSH_OPPOSITION_I,Crush Opposition I (cut),Hidden — prestige power,,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend I"" (Sith Lord, lvl 1): -2 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"[Mod D20-Overhaul]
-
-Effects (45 s, 15 m radius): inflicts -2 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
+144,XXXX_CRUSH_OPPOSITION_I,Crush Opposition I (cut),Hidden — prestige power,,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend I"" (Sith Lord, lvl 1): -2 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"Effects (45 s, 15 m radius): inflicts -2 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
 
 Even those who are blind to the Force lean on it with every heartbeat, like an invisible ground whose existence they never suspect. By ceasing to contain the echo of his own severance, the Exile projects the muffled reality of his void around him and briefly tears the weave that upholds the battlefield. Plunged into an absence they have never learned to endure, his enemies feel their instinct give way: their strikes lose their accuracy, their guard collapses, and their mind wavers. Only a will able to stand on its own can resist that silence."
-145,XXXX_CRUSH_OPPOSITION_II,Crush Opposition II (cut),Hidden — prestige power,XXXX_CRUSH_OPPOSITION_I,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend II"" (Sith Lord, lvl 5): -4 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"[Mod D20-Overhaul]
-
-Effects (45 s, 15 m radius): inflicts -4 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
+145,XXXX_CRUSH_OPPOSITION_II,Crush Opposition II (cut),Hidden — prestige power,XXXX_CRUSH_OPPOSITION_I,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend II"" (Sith Lord, lvl 5): -4 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"Effects (45 s, 15 m radius): inflicts -4 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
 
 Even those who are blind to the Force lean on it with every heartbeat, like an invisible ground whose existence they never suspect. By ceasing to contain the echo of his own severance, the Exile projects the muffled reality of his void around him and briefly tears the weave that upholds the battlefield. Plunged into an absence they have never learned to endure, his enemies feel their instinct give way: their strikes lose their accuracy, their guard collapses, and their mind wavers. Only a will able to stand on its own can resist that silence."
-146,XXXX_CRUSH_OPPOSITION_III,Crush Opposition III (cut),Hidden — prestige power,XXXX_CRUSH_OPPOSITION_I ; XXXX_CRUSH_OPPOSITION_II,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend III"" (Sith Lord, lvl 9): -6 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"[Mod D20-Overhaul]
-
-Effects (45 s, 15 m radius): inflicts -6 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
+146,XXXX_CRUSH_OPPOSITION_III,Crush Opposition III (cut),Hidden — prestige power,XXXX_CRUSH_OPPOSITION_I ; XXXX_CRUSH_OPPOSITION_II,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend III"" (Sith Lord, lvl 9): -6 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"Effects (45 s, 15 m radius): inflicts -6 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
 
 Even those who are blind to the Force lean on it with every heartbeat, like an invisible ground whose existence they never suspect. By ceasing to contain the echo of his own severance, the Exile projects the muffled reality of his void around him and briefly tears the weave that upholds the battlefield. Plunged into an absence they have never learned to endure, his enemies feel their instinct give way: their strikes lose their accuracy, their guard collapses, and their mind wavers. Only a will able to stand on its own can resist that silence."
 147,XXXX_CRUSH_OPPOSITION_IV,Crush Opposition IV (cut),Hidden — prestige power,,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)",removed / unused (Force Rend standardized to 3 ranks max),,
@@ -186,19 +172,13 @@ Even those who are blind to the Force lean on it with every heartbeat, like an i
 159,SUPER_WEAPON_FOCUS_2_WEAPON_I,Superior Two-Weapon Fighting I,Style & stance,TWO_WEAPON_MASTERY,+1 Attack & Damage with the right hand (martial prestige classes),removed,,
 160,SUPER_WEAPON_FOCUS_2_WEAPON_II,Superior Two-Weapon Fighting II,Style & stance,SUPER_WEAPON_FOCUS_2_WEAPON_I,+2 Attack & Damage with the right hand,removed,,
 161,SUPER_WEAPON_FOCUS_2_WEAPON_III,Superior Two-Weapon Fighting III,Style & stance,SUPER_WEAPON_FOCUS_2_WEAPON_I ; SUPER_WEAPON_FOCUS_2_WEAPON_II,+3 Attack & Damage with the right hand,removed,,
-162,XXXX_INSPIRE_FOLLOWERS_I,Inspire Followers I (cut),Hidden — prestige power,,"Hidden — Jedi Master (party buff, see Force Powers CSV)","Reworked into ""Echo of Bonds I"" (Jedi Master, lvl 1, 30 s): shares personal buffs with the nearest ally",,"[Mod D20-Overhaul]
-
-Effects (30 s): shares your personal buffs with the nearest ally (no armor restriction).
+162,XXXX_INSPIRE_FOLLOWERS_I,Inspire Followers I (cut),Hidden — prestige power,,"Hidden — Jedi Master (party buff, see Force Powers CSV)","Reworked into ""Echo of Bonds I"" (Jedi Master, lvl 1, 30 s): shares personal buffs with the nearest ally",,"Effects (30 s): shares your personal buffs with the nearest ally (no armor restriction).
 
 The void the Exile carries acts on the Force like a silent gravity: all who walk in his wake end up bound to him, captives of his echo. Where a predator would use it to drain them of their essence, the Exile reverses the polarity of those Bonds and turns his absence into a resonating chamber. Every protection, every discipline, even the healing of his own flesh echoes in those attached to him — not through the ordinary currents of the Force, but through the Bond itself, overcoming any armor restriction. Never once commanding, his mere existence becomes the measure of those who follow him."
-163,XXXX_INSPIRE_FOLLOWERS_II,Inspire Followers II (cut),Hidden — prestige power,XXXX_INSPIRE_FOLLOWERS_I,"Hidden — Jedi Master (party buff, see Force Powers CSV)","Reworked into ""Echo of Bonds II"" (Jedi Master, lvl 5, 45 s): shares personal buffs with the entire party",,"[Mod D20-Overhaul]
-
-Effects (45 s): shares your personal buffs with the entire party (no armor restriction).
+163,XXXX_INSPIRE_FOLLOWERS_II,Inspire Followers II (cut),Hidden — prestige power,XXXX_INSPIRE_FOLLOWERS_I,"Hidden — Jedi Master (party buff, see Force Powers CSV)","Reworked into ""Echo of Bonds II"" (Jedi Master, lvl 5, 45 s): shares personal buffs with the entire party",,"Effects (45 s): shares your personal buffs with the entire party (no armor restriction).
 
 The void the Exile carries acts on the Force like a silent gravity: all who walk in his wake end up bound to him, captives of his echo. Where a predator would use it to drain them of their essence, the Exile reverses the polarity of those Bonds and turns his absence into a resonating chamber. Every protection, every discipline, even the healing of his own flesh echoes in those attached to him — not through the ordinary currents of the Force, but through the Bond itself, overcoming any armor restriction. Never once commanding, his mere existence becomes the measure of those who follow him."
-164,XXXX_INSPIRE_FOLLOWERS_III,Inspire Followers III (cut),Hidden — prestige power,XXXX_INSPIRE_FOLLOWERS_I ; XXXX_INSPIRE_FOLLOWERS_II,"Hidden — Jedi Master (party buff, see Force Powers CSV)","Reworked into ""Echo of Bonds III"" (Jedi Master, lvl 9, 60 s): shares personal buffs + healing with the entire party (no armor restriction)",,"[Mod D20-Overhaul]
-
-Effects (60 s): shares your personal buffs and healing (powers, medpacs, regeneration) with the entire party (no armor restriction).
+164,XXXX_INSPIRE_FOLLOWERS_III,Inspire Followers III (cut),Hidden — prestige power,XXXX_INSPIRE_FOLLOWERS_I ; XXXX_INSPIRE_FOLLOWERS_II,"Hidden — Jedi Master (party buff, see Force Powers CSV)","Reworked into ""Echo of Bonds III"" (Jedi Master, lvl 9, 60 s): shares personal buffs + healing with the entire party (no armor restriction)",,"Effects (60 s): shares your personal buffs and healing (powers, medpacs, regeneration) with the entire party (no armor restriction).
 
 The void the Exile carries acts on the Force like a silent gravity: all who walk in his wake end up bound to him, captives of his echo. Where a predator would use it to drain them of their essence, the Exile reverses the polarity of those Bonds and turns his absence into a resonating chamber. Every protection, every discipline, even the healing of his own flesh echoes in those attached to him — not through the ordinary currents of the Force, but through the Bond itself, overcoming any armor restriction. Never once commanding, his mere existence becomes the measure of those who follow him."
 165,XXXX_INSPIRE_FOLLOWERS_IV,Inspire Followers IV (cut),Hidden — prestige power,,"Hidden — Jedi Master (party buff, see Force Powers CSV)",removed / unused (Echo of Bonds standardized to 3 ranks max),,
@@ -248,19 +228,13 @@ The void the Exile carries acts on the Force like a silent gravity: all who walk
 209,ECHANI_STRIKE_I,Echani Strike I,Companion / NPC,,Combat bonus (Handmaiden),,,
 210,ECHANI_STRIKE_II,Echani Strike II,Companion / NPC,ECHANI_STRIKE_I,Increased bonus,,,
 211,ECHANI_STRIKE_III,Echani Strike III,Companion / NPC,ECHANI_STRIKE_I ; ECHANI_STRIKE_II,Maximum bonus,,,
-212,UNARMED_SPECIALIST_I,Unarmed Specialist I,Class (auto),,Increased unarmed damage (automatic progression),Mod calibration (B4-1): +1d4 unarmed damage (auto Lvl 4 base class / Lvl 1 prestige / Handmaiden & Bao-Dur Lvl 4),,"[Mod D20-Overhaul]
-
-Conditions: Jedi, Handmaiden or Bao-Dur level 4 (granted automatically).
+212,UNARMED_SPECIALIST_I,Unarmed Specialist I,Class (auto),,Increased unarmed damage (automatic progression),Mod calibration (B4-1): +1d4 unarmed damage (auto Lvl 4 base class / Lvl 1 prestige / Handmaiden & Bao-Dur Lvl 4),,"Conditions: Jedi, Handmaiden or Bao-Dur level 4 (granted automatically).
 
 Specially trained in unarmed combat, the character deals +1d4 extra points of damage on all their unarmed attacks."
-213,UNARMED_SPECIALIST_II,Unarmed Specialist II,Class (auto),UNARMED_SPECIALIST_I,Increased unarmed damage (automatic progression),Mod calibration (B4-1): +2d4 unarmed damage (auto Lvl 12 base class / Lvl 1 prestige / Handmaiden & Bao-Dur Lvl 12),,"[Mod D20-Overhaul]
-
-Conditions: Jedi, Handmaiden or Bao-Dur level 12 (granted automatically).
+213,UNARMED_SPECIALIST_II,Unarmed Specialist II,Class (auto),UNARMED_SPECIALIST_I,Increased unarmed damage (automatic progression),Mod calibration (B4-1): +2d4 unarmed damage (auto Lvl 12 base class / Lvl 1 prestige / Handmaiden & Bao-Dur Lvl 12),,"Conditions: Jedi, Handmaiden or Bao-Dur level 12 (granted automatically).
 
 Specially trained in unarmed combat, the character deals +2d4 extra points of damage on all their unarmed attacks (replaces Unarmed Specialist I)."
-214,UNARMED_SPECIALIST_III,Unarmed Specialist III,Class (auto),UNARMED_SPECIALIST_I ; UNARMED_SPECIALIST_II,Increased unarmed damage (automatic progression),Mod calibration (B4-1): +3d4 unarmed damage — final cap (auto Lvl 19 base class / Lvl 4 prestige / Handmaiden & Bao-Dur Lvl 19),,"[Mod D20-Overhaul]
-
-Conditions: Jedi, Handmaiden or Bao-Dur level 19 — or prestige class level 4 (granted automatically).
+214,UNARMED_SPECIALIST_III,Unarmed Specialist III,Class (auto),UNARMED_SPECIALIST_I ; UNARMED_SPECIALIST_II,Increased unarmed damage (automatic progression),Mod calibration (B4-1): +3d4 unarmed damage — final cap (auto Lvl 19 base class / Lvl 4 prestige / Handmaiden & Bao-Dur Lvl 19),,"Conditions: Jedi, Handmaiden or Bao-Dur level 19 — or prestige class level 4 (granted automatically).
 
 Final tier of unarmed combat mastery: the character deals +3d4 extra points of damage on all their unarmed attacks (replaces Unarmed Specialist II)."
 215,UNARMED_SPECIALIST_IV,Unarmed Specialist IV,Class (auto),,Increased unarmed damage (automatic progression),Removed (progression capped at Rank III: +3d4 max),,
@@ -294,379 +268,233 @@ Final tier of unarmed combat mastery: the character deals +3d4 extra points of d
 243,PRECISE_SHOT_IV,Precise Shot IV,Active — ranged,Lvl 16 ; PRECISE_SHOT_III,+4 Attack & Damage ; +8 AC vs blasters ; reduced melee penalty,,,
 244,PRECISE_SHOT_V,Precise Shot V,Active — ranged,Lvl 20 ; PRECISE_SHOT_IV,+5 Attack & Damage ; +10 AC vs blasters ; reduced melee penalty,,,
 ,,══ COMBAT STYLES ══,,,,,,
-new (245+),MOD_AMBIDEXTRY_1,Ambidexterity I,COMBAT STYLES,Lvl 1+ ; one weapon in each hand equipped,CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -6/-6, +2 AC (baseline penalty without the feat: -6/-10 ; +2/0 with a balanced off-hand weapon)",,"[Mod D20-Overhaul]
-
-Effects: two-weapon combat: Atk -6/-6, +2 AC (baseline penalty without the feat: -6/-10 ; +2/0 with a balanced off-hand weapon)
+new (245+),MOD_AMBIDEXTRY_1,Ambidexterity I,COMBAT STYLES,Lvl 1+ ; one weapon in each hand equipped,CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -6/-6, +2 AC (baseline penalty without the feat: -6/-10 ; +2/0 with a balanced off-hand weapon)",,"Effects: two-weapon combat: Atk -6/-6, +2 AC (baseline penalty without the feat: -6/-10 ; +2/0 with a balanced off-hand weapon)
 
 Born of the two-blade and twin-blaster disciplines of the Outer Rim, this training coordinates main hand and off hand to turn dual wielding into a true defensive wall."
-new (245+),MOD_AMBIDEXTRY_2,Ambidexterity II,COMBAT STYLES,Lvl 4+ ; Rank I + two weapons equipped (one per hand),CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -4/-4, +4 AC",,"[Mod D20-Overhaul]
-
-Effects: two-weapon combat: Atk -4/-4, +4 AC
+new (245+),MOD_AMBIDEXTRY_2,Ambidexterity II,COMBAT STYLES,Lvl 4+ ; Rank I + two weapons equipped (one per hand),CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -4/-4, +4 AC",,"Effects: two-weapon combat: Atk -4/-4, +4 AC
 
 Born of the two-blade and twin-blaster disciplines of the Outer Rim, this training coordinates main hand and off hand to turn dual wielding into a true defensive wall."
-new (245+),MOD_AMBIDEXTRY_3,Ambidexterity III,COMBAT STYLES,Lvl 8+ ; Rank II + two weapons equipped ; all except Force classes (Guardian / Sentinel / non-Force prestige classes),CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -2/-2, +6 AC",,"[Mod D20-Overhaul]
-
-Effects: two-weapon combat: Atk -2/-2, +6 AC
+new (245+),MOD_AMBIDEXTRY_3,Ambidexterity III,COMBAT STYLES,Lvl 8+ ; Rank II + two weapons equipped ; all except Force classes (Guardian / Sentinel / non-Force prestige classes),CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -2/-2, +6 AC",,"Effects: two-weapon combat: Atk -2/-2, +6 AC
 
 Born of the two-blade and twin-blaster disciplines of the Outer Rim, this training coordinates main hand and off hand to turn dual wielding into a true defensive wall."
-new (245+),MOD_HEAVY_WEAPON_1,Heavy Weapon Handling I,COMBAT STYLES,Lvl 1+ ; two-handed (2H) weapon equipped,CUSTOM — not present in the vanilla game,+1 Attack ; melee damage 215% STR ; ranged damage 165% DEX (modded baseline: 200% STR / 150% DEX),,"[Mod D20-Overhaul]
-
-Effects: +1 Attack ; melee damage 215% STR ; ranged damage 165% DEX
+new (245+),MOD_HEAVY_WEAPON_1,Heavy Weapon Handling I,COMBAT STYLES,Lvl 1+ ; two-handed (2H) weapon equipped,CUSTOM — not present in the vanilla game,+1 Attack ; melee damage 215% STR ; ranged damage 165% DEX (modded baseline: 200% STR / 150% DEX),,"Effects: +1 Attack ; melee damage 215% STR ; ranged damage 165% DEX
 
 Wielding a two-handed weapon demands perfect grounding and a full transfer of body weight into every strike or burst, unleashing superior kinetic power."
-new (245+),MOD_HEAVY_WEAPON_2,Heavy Weapon Handling II,COMBAT STYLES,Lvl 4+ ; Heavy Weapon Handling I,CUSTOM — not present in the vanilla game,+2 Attack ; melee damage 235% STR ; ranged damage 185% DEX,,"[Mod D20-Overhaul]
-
-Effects: +2 Attack ; melee damage 235% STR ; ranged damage 185% DEX
+new (245+),MOD_HEAVY_WEAPON_2,Heavy Weapon Handling II,COMBAT STYLES,Lvl 4+ ; Heavy Weapon Handling I,CUSTOM — not present in the vanilla game,+2 Attack ; melee damage 235% STR ; ranged damage 185% DEX,,"Effects: +2 Attack ; melee damage 235% STR ; ranged damage 185% DEX
 
 Wielding a two-handed weapon demands perfect grounding and a full transfer of body weight into every strike or burst, unleashing superior kinetic power."
-new (245+),MOD_HEAVY_WEAPON_3,Heavy Weapon Handling III,COMBAT STYLES,Lvl 8+ ; Heavy Weapon Handling II ; all except Force classes (Guardian / Sentinel / non-Force prestige classes),CUSTOM — not present in the vanilla game,+3 Attack ; melee damage 250% STR ; ranged damage 200% DEX,,"[Mod D20-Overhaul]
-
-Effects: +3 Attack ; melee damage 250% STR ; ranged damage 200% DEX
+new (245+),MOD_HEAVY_WEAPON_3,Heavy Weapon Handling III,COMBAT STYLES,Lvl 8+ ; Heavy Weapon Handling II ; all except Force classes (Guardian / Sentinel / non-Force prestige classes),CUSTOM — not present in the vanilla game,+3 Attack ; melee damage 250% STR ; ranged damage 200% DEX,,"Effects: +3 Attack ; melee damage 250% STR ; ranged damage 200% DEX
 
 Wielding a two-handed weapon demands perfect grounding and a full transfer of body weight into every strike or burst, unleashing superior kinetic power."
-new (245+),MOD_DUEL_1,Dueling I,COMBAT STYLES,Lvl 1+ ; one-handed weapon or unarmed,CUSTOM — not present in the vanilla game,"+2 Attack, crit threat range +1",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack, crit threat range +1
+new (245+),MOD_DUEL_1,Dueling I,COMBAT STYLES,Lvl 1+ ; one-handed weapon or unarmed,CUSTOM — not present in the vanilla game,"+2 Attack, crit threat range +1",,"Effects: +2 Attack, crit threat range +1
 
 A school of fencing and precision shooting that favors a single weapon. The free hand provides balance, mobility, and a constant search for gaps in the opponent's guard."
-new (245+),MOD_DUEL_2,Dueling II,COMBAT STYLES,Lvl 4+ ; Rank I + one-handed weapon or unarmed,CUSTOM — not present in the vanilla game,"+4 Attack, crit threat range +2",,"[Mod D20-Overhaul]
-
-Effects: +4 Attack, crit threat range +2
+new (245+),MOD_DUEL_2,Dueling II,COMBAT STYLES,Lvl 4+ ; Rank I + one-handed weapon or unarmed,CUSTOM — not present in the vanilla game,"+4 Attack, crit threat range +2",,"Effects: +4 Attack, crit threat range +2
 
 A school of fencing and precision shooting that favors a single weapon. The free hand provides balance, mobility, and a constant search for gaps in the opponent's guard."
-new (245+),MOD_DUEL_3,Dueling III,COMBAT STYLES,Lvl 8+ ; Rank II + one-handed weapon or unarmed (open to all classes),CUSTOM — not present in the vanilla game,"+6 Attack, crit threat range +3","Implicit synergy: the wider crit range raises the frequency of weapon specialization on-crit procs (proc = range / 20 per hit). Native baseline kept: melee damage 150% STR with a single weapon (1H engine rule, off-hand empty).","[Mod D20-Overhaul]
-
-Effects: +6 Attack, crit threat range +3
+new (245+),MOD_DUEL_3,Dueling III,COMBAT STYLES,Lvl 8+ ; Rank II + one-handed weapon or unarmed (open to all classes),CUSTOM — not present in the vanilla game,"+6 Attack, crit threat range +3","Implicit synergy: the wider crit range raises the frequency of weapon specialization on-crit procs (proc = range / 20 per hit). Native baseline kept: melee damage 150% STR with a single weapon (1H engine rule, off-hand empty).","Effects: +6 Attack, crit threat range +3
 
 A school of fencing and precision shooting that favors a single weapon. The free hand provides balance, mobility, and a constant search for gaps in the opponent's guard."
 new (245+),MOD_DOUBLE_WEAPON_1,High-Rate Weapon Handling I,COMBAT STYLES,Lvl 1+ ; double-bladed weapon or repeating blaster equipped,CUSTOM — not present in the vanilla game,"Replaces the -5 AC dual-weapon use penalty with:
-Damage +1/+1 (each end) ; AC penalty reduced to -3",,"[Mod D20-Overhaul]
-
-Effects: Damage +1/+1 (each end) ; AC penalty reduced to -3
+Damage +1/+1 (each end) ; AC penalty reduced to -3",,"Effects: Damage +1/+1 (each end) ; AC penalty reduced to -3
 
 Double-bladed weapons and high-rate blasters overwhelm the opponent with sheer volume of blows, at the cost of an exposed guard that only rigorous training can close."
-new (245+),MOD_DOUBLE_WEAPON_2,High-Rate Weapon Handling II,COMBAT STYLES,Lvl 4+ ; Rank I,CUSTOM — not present in the vanilla game,Damage +2/+2 ; AC penalty -2,,"[Mod D20-Overhaul]
-
-Effects: Damage +2/+2 ; AC penalty -2
+new (245+),MOD_DOUBLE_WEAPON_2,High-Rate Weapon Handling II,COMBAT STYLES,Lvl 4+ ; Rank I,CUSTOM — not present in the vanilla game,Damage +2/+2 ; AC penalty -2,,"Effects: Damage +2/+2 ; AC penalty -2
 
 Double-bladed weapons and high-rate blasters overwhelm the opponent with sheer volume of blows, at the cost of an exposed guard that only rigorous training can close."
-new (245+),MOD_DOUBLE_WEAPON_3,High-Rate Weapon Handling III,COMBAT STYLES,Lvl 8+ ; Rank II ; all except Force classes (Guardian / Sentinel / non-Force prestige classes),CUSTOM — not present in the vanilla game,Damage +3/+3 ; AC penalty -1,,"[Mod D20-Overhaul]
-
-Effects: Damage +3/+3 ; AC penalty -1
+new (245+),MOD_DOUBLE_WEAPON_3,High-Rate Weapon Handling III,COMBAT STYLES,Lvl 8+ ; Rank II ; all except Force classes (Guardian / Sentinel / non-Force prestige classes),CUSTOM — not present in the vanilla game,Damage +3/+3 ; AC penalty -1,,"Effects: Damage +3/+3 ; AC penalty -1
 
 Double-bladed weapons and high-rate blasters overwhelm the opponent with sheer volume of blows, at the cost of an exposed guard that only rigorous training can close."
 ,,══ WEAPON SPECIALIZATIONS BY FAMILY ══,,,CUSTOM — not present in the vanilla game,,,
-new (245+),MOD_SPEC_BLUNT_1,Impact Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: melee + impact weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (impact weapons: unarmed, stun baton, plasma torch, quarterstaff, Force pike)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (impact weapons: unarmed, stun baton, plasma torch, quarterstaff, Force pike)
+new (245+),MOD_SPEC_BLUNT_1,Impact Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: melee + impact weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (impact weapons: unarmed, stun baton, plasma torch, quarterstaff, Force pike)",,"Effects: +2 Attack and +2 Damage (impact weapons: unarmed, stun baton, plasma torch, quarterstaff, Force pike)
 
 From the stun baton to unarmed combat, mastery of impact weapons rests on raw percussive force, able to break an opponent's balance and hurl them to the ground."
-new (245+),MOD_SPEC_BLUNT_2,Impact Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + impact weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC),CUSTOM — not present in the vanilla game,Knockdown 1 round (Fort negates). Proc = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier,,"[Mod D20-Overhaul]
-
-Effects: Knockdown 1 round (Fort negates). Trigger = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier
+new (245+),MOD_SPEC_BLUNT_2,Impact Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + impact weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC),CUSTOM — not present in the vanilla game,Knockdown 1 round (Fort negates). Proc = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier,,"Effects: Knockdown 1 round (Fort negates). Trigger = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier
 
 From the stun baton to unarmed combat, mastery of impact weapons rests on raw percussive force, able to break an opponent's balance and hurl them to the ground."
-new (245+),MOD_SPEC_BLUNT_3,Impact Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC Lvl 15+),CUSTOM — not present in the vanilla game,Knockdown 2 rounds,,"[Mod D20-Overhaul]
-
-Effects: Knockdown 2 rounds
+new (245+),MOD_SPEC_BLUNT_3,Impact Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC Lvl 15+),CUSTOM — not present in the vanilla game,Knockdown 2 rounds,,"Effects: Knockdown 2 rounds
 
 From the stun baton to unarmed combat, mastery of impact weapons rests on raw percussive force, able to break an opponent's balance and hurl them to the ground."
-new (245+),MOD_SPEC_PRIM_1,Traditional Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: melee + traditional weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (swords, axes, traditional double-bladed swords)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (swords, axes, traditional double-bladed swords)
+new (245+),MOD_SPEC_PRIM_1,Traditional Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: melee + traditional weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (swords, axes, traditional double-bladed swords)",,"Effects: +2 Attack and +2 Damage (swords, axes, traditional double-bladed swords)
 
 Forged from the densest alloys in the galaxy, traditional blades make up for their lack of energy with a fearsome mass that cracks the thickest armor plates."
-new (245+),MOD_SPEC_PRIM_2,Traditional Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + traditional weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC),CUSTOM — not present in the vanilla game,"Armor Break: -3 AC, 2 rounds (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier",,"[Mod D20-Overhaul]
-
-Effects: Armor Break: -3 AC, 2 rounds (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier
+new (245+),MOD_SPEC_PRIM_2,Traditional Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + traditional weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC),CUSTOM — not present in the vanilla game,"Armor Break: -3 AC, 2 rounds (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier",,"Effects: Armor Break: -3 AC, 2 rounds (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier
 
 Forged from the densest alloys in the galaxy, traditional blades make up for their lack of energy with a fearsome mass that cracks the thickest armor plates."
-new (245+),MOD_SPEC_PRIM_3,Traditional Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC Lvl 15+),CUSTOM — not present in the vanilla game,Aggravated Armor Break: stackable ; +1 round,,"[Mod D20-Overhaul]
-
-Effects: Aggravated Armor Break: stackable ; +1 round
+new (245+),MOD_SPEC_PRIM_3,Traditional Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC Lvl 15+),CUSTOM — not present in the vanilla game,Aggravated Armor Break: stackable ; +1 round,,"Effects: Aggravated Armor Break: stackable ; +1 round
 
 Forged from the densest alloys in the galaxy, traditional blades make up for their lack of energy with a fearsome mass that cracks the thickest armor plates."
-new (245+),MOD_SPEC_VIBRO_1,Resonance Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: melee + resonance weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (vibroblades, vibroswords, double-bladed vibroswords)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (vibroblades, vibroswords, double-bladed vibroswords)
+new (245+),MOD_SPEC_VIBRO_1,Resonance Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: melee + resonance weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (vibroblades, vibroswords, double-bladed vibroswords)",,"Effects: +2 Attack and +2 Damage (vibroblades, vibroswords, double-bladed vibroswords)
 
 Ultrasonic resonance blades tear through tendons and servomotors with every nick, lastingly crippling the target's ability to strike back."
 new (245+),MOD_SPEC_VIBRO_2,Resonance Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + resonance weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC),CUSTOM — not present in the vanilla game,"Rattle: -4 Attack and -4 Damage, 1 round (Reflex negates). DC = 5 + attacker Lvl + weapon attribute modifier.
-Proc chance for each attack.",,"[Mod D20-Overhaul]
-
-Effects: Rattle: -4 Attack and -4 Damage, 1 round (Reflex negates). DC = 5 + attacker Lvl + weapon attribute modifier. Trigger chance for each attack.
+Proc chance for each attack.",,"Effects: Rattle: -4 Attack and -4 Damage, 1 round (Reflex negates). DC = 5 + attacker Lvl + weapon attribute modifier. Trigger chance for each attack.
 
 Ultrasonic resonance blades tear through tendons and servomotors with every nick, lastingly crippling the target's ability to strike back."
-new (245+),MOD_SPEC_VIBRO_3,Resonance Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC Lvl 15+),CUSTOM — not present in the vanilla game,"Stacking Rattle: -2 extra per proc, capped at -8 Atk/Damage, duration refreshed by 1 round",,"[Mod D20-Overhaul]
-
-Effects: stacking Rattle: -2 extra per trigger, capped at -8 Atk/Damage, duration refreshed by 1 round
+new (245+),MOD_SPEC_VIBRO_3,Resonance Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC Lvl 15+),CUSTOM — not present in the vanilla game,"Stacking Rattle: -2 extra per proc, capped at -8 Atk/Damage, duration refreshed by 1 round",,"Effects: stacking Rattle: -2 extra per trigger, capped at -8 Atk/Damage, duration refreshed by 1 round
 
 Ultrasonic resonance blades tear through tendons and servomotors with every nick, lastingly crippling the target's ability to strike back."
-new (245+),MOD_SPEC_LASER_1,Laser Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: lightsabers + lightsaber equipped,CUSTOM — not present in the vanilla game,+2 Attack and +2 Damage (lightsabers),,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (lightsabers)
+new (245+),MOD_SPEC_LASER_1,Laser Weapon Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: lightsabers + lightsaber equipped,CUSTOM — not present in the vanilla game,+2 Attack and +2 Damage (lightsabers),,"Effects: +2 Attack and +2 Damage (lightsabers)
 
 A Jedi's or a Sith's weapon is more than a blade of plasma: wielding it wears down the concentration and the will of any who try to resist its bearer."
-new (245+),MOD_SPEC_LASER_2,Laser Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + lightsaber equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin,CUSTOM — not present in the vanilla game,"Will Break: -4 to saving throws, 2 rounds (Will negates). DC = 5 + attacker Lvl + weapon attribute modifier",,"[Mod D20-Overhaul]
-
-Effects: Will Break: -4 to saving throws, 2 rounds (Will negates). DC = 5 + attacker Lvl + weapon attribute modifier
+new (245+),MOD_SPEC_LASER_2,Laser Weapon Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + lightsaber equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin,CUSTOM — not present in the vanilla game,"Will Break: -4 to saving throws, 2 rounds (Will negates). DC = 5 + attacker Lvl + weapon attribute modifier",,"Effects: Will Break: -4 to saving throws, 2 rounds (Will negates). DC = 5 + attacker Lvl + weapon attribute modifier
 
 A Jedi's or a Sith's weapon is more than a blade of plasma: wielding it wears down the concentration and the will of any who try to resist its bearer."
-new (245+),MOD_SPEC_LASER_3,Laser Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder,CUSTOM — not present in the vanilla game,Aggravated Will Break: no saving throw to resist Will Break anymore.,,"[Mod D20-Overhaul]
-
-Effects: Aggravated Will Break: no saving throw to resist Will Break anymore.
+new (245+),MOD_SPEC_LASER_3,Laser Weapon Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II ; Weapon Master / Sith Marauder,CUSTOM — not present in the vanilla game,Aggravated Will Break: no saving throw to resist Will Break anymore.,,"Effects: Aggravated Will Break: no saving throw to resist Will Break anymore.
 
 A Jedi's or a Sith's weapon is more than a blade of plasma: wielding it wears down the concentration and the will of any who try to resist its bearer."
-new (245+),MOD_SPEC_ASSAULT_1,Assault Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: blasters + assault weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (blaster pistol, blaster carbine, repeating blaster)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (blaster pistol, blaster carbine, repeating blaster)
+new (245+),MOD_SPEC_ASSAULT_1,Assault Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: blasters + assault weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (blaster pistol, blaster carbine, repeating blaster)",,"Effects: +2 Attack and +2 Damage (blaster pistol, blaster carbine, repeating blaster)
 
 Close-quarters combat training of Republic commandos, designed to sustain concentrated blaster fire without ever yielding ground, even in melee."
-new (245+),MOD_SPEC_ASSAULT_2,Assault Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + assault weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,No penalty in melee,,"[Mod D20-Overhaul]
-
-Effects: no penalty in melee
+new (245+),MOD_SPEC_ASSAULT_2,Assault Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + assault weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,No penalty in melee,,"Effects: no penalty in melee
 
 Close-quarters combat training of Republic commandos, designed to sustain concentrated blaster fire without ever yielding ground, even in melee."
-new (245+),MOD_SPEC_ASSAULT_3,Assault Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + assault weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,+1 Attack per round with the main hand,,"[Mod D20-Overhaul]
-
-Effects: +1 Attack per round with the main hand
+new (245+),MOD_SPEC_ASSAULT_3,Assault Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + assault weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,+1 Attack per round with the main hand,,"Effects: +1 Attack per round with the main hand
 
 Close-quarters combat training of Republic commandos, designed to sustain concentrated blaster fire without ever yielding ground, even in melee."
-new (245+),MOD_SPEC_HEAVY_1,Penetrating Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: rifles + penetrating weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (heavy blaster, blaster rifle, bowcaster, heavy repeating blaster)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (heavy blaster, blaster rifle, bowcaster, heavy repeating blaster)
+new (245+),MOD_SPEC_HEAVY_1,Penetrating Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: rifles + penetrating weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (heavy blaster, blaster rifle, bowcaster, heavy repeating blaster)",,"Effects: +2 Attack and +2 Damage (heavy blaster, blaster rifle, bowcaster, heavy repeating blaster)
 
 The specialty of heavy gunners and Wookiee hunters, using high-recoil blasts able to punch through defenses and physically push the enemy back."
-new (245+),MOD_SPEC_HEAVY_2,Penetrating Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + penetrating weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,"Knocks the opponent back 3 m (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier. Save per hit that connects ; the effect only applies once per round, even after multiple failures",,"[Mod D20-Overhaul]
-
-Effects: knocks the opponent back 3 m (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier. Save per hit that connects ; the effect only applies once per round, even after multiple failures
+new (245+),MOD_SPEC_HEAVY_2,Penetrating Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + penetrating weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,"Knocks the opponent back 3 m (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier. Save per hit that connects ; the effect only applies once per round, even after multiple failures",,"Effects: knocks the opponent back 3 m (Fort negates). DC = 5 + attacker Lvl + weapon attribute modifier. Save per hit that connects ; the effect only applies once per round, even after multiple failures
 
 The specialty of heavy gunners and Wookiee hunters, using high-recoil blasts able to punch through defenses and physically push the enemy back."
-new (245+),MOD_SPEC_HEAVY_3,Penetrating Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + penetrating weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,+5 Damage,,"[Mod D20-Overhaul]
-
-Effects: +5 Damage
+new (245+),MOD_SPEC_HEAVY_3,Penetrating Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + penetrating weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,+5 Damage,,"Effects: +5 Damage
 
 The specialty of heavy gunners and Wookiee hunters, using high-recoil blasts able to punch through defenses and physically push the enemy back."
-new (245+),MOD_SPEC_TAC_1,Tactical Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: blasters + tactical weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (ion blaster, ion rifle, sonic pistol, sonic rifle)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (ion blaster, ion rifle, sonic pistol, sonic rifle)
+new (245+),MOD_SPEC_TAC_1,Tactical Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: blasters + tactical weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (ion blaster, ion rifle, sonic pistol, sonic rifle)",,"Effects: +2 Attack and +2 Damage (ion blaster, ion rifle, sonic pistol, sonic rifle)
 
 A denial tactic combining ion discharges and sonic waves to neutralize combat droids and organic nervous systems alike."
-new (245+),MOD_SPEC_TAC_2,Tactical Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + tactical weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,Stun 1 round (Fort negates). Proc = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier ; droid stun on mechanical enemies,,"[Mod D20-Overhaul]
-
-Effects: Stun 1 round (Fort negates). Trigger = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier ; droid stun on mechanical enemies
+new (245+),MOD_SPEC_TAC_2,Tactical Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + tactical weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,Stun 1 round (Fort negates). Proc = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier ; droid stun on mechanical enemies,,"Effects: Stun 1 round (Fort negates). Trigger = weapon threat range / 20 per hit ; DC = 10 + attacker Lvl + weapon attribute modifier ; droid stun on mechanical enemies
 
 A denial tactic combining ion discharges and sonic waves to neutralize combat droids and organic nervous systems alike."
-new (245+),MOD_SPEC_TAC_3,Tactical Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + tactical weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,Stun 2 rounds,,"[Mod D20-Overhaul]
-
-Effects: Stun 2 rounds
+new (245+),MOD_SPEC_TAC_3,Tactical Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + tactical weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,Stun 2 rounds,,"Effects: Stun 2 rounds
 
 A denial tactic combining ion discharges and sonic waves to neutralize combat droids and organic nervous systems alike."
-new (245+),MOD_SPEC_ASSASSIN_1,Assassin Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: blasters + assassin weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (hold-out blaster, disruptor pistol, disruptor rifle)",,"[Mod D20-Overhaul]
-
-Effects: +2 Attack and +2 Damage (hold-out blaster, disruptor pistol, disruptor rifle)
+new (245+),MOD_SPEC_ASSASSIN_1,Assassin Fire Specialization I,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 1+ ; Weapon Proficiency: blasters + assassin weapon equipped,CUSTOM — not present in the vanilla game,"+2 Attack and +2 Damage (hold-out blaster, disruptor pistol, disruptor rifle)",,"Effects: +2 Attack and +2 Damage (hold-out blaster, disruptor pistol, disruptor rifle)
 
 The doctrine of hitmen and snipers using discreet or disruptor weapons to exploit the slightest opening on a surprised or neutralized target."
-new (245+),MOD_SPEC_ASSASSIN_2,Assassin Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + assassin weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,Sneak attacks gain +2d6 Damage. Grants the ability to sneak attack if you do not already have it,,"[Mod D20-Overhaul]
-
-Effects: sneak attacks gain +2d6 Damage. Grants the ability to sneak attack if you do not already have it
+new (245+),MOD_SPEC_ASSASSIN_2,Assassin Fire Specialization II,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 8+ ; Rank I + assassin weapon equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD/TEC/DRC/DRX),CUSTOM — not present in the vanilla game,Sneak attacks gain +2d6 Damage. Grants the ability to sneak attack if you do not already have it,,"Effects: sneak attacks gain +2d6 Damage. Grants the ability to sneak attack if you do not already have it
 
 The doctrine of hitmen and snipers using discreet or disruptor weapons to exploit the slightest opening on a surprised or neutralized target."
-new (245+),MOD_SPEC_ASSASSIN_3,Assassin Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + assassin weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,Critical multiplier +1,,"[Mod D20-Overhaul]
-
-Effects: critical multiplier +1
+new (245+),MOD_SPEC_ASSASSIN_3,Assassin Fire Specialization III,WEAPON SPECIALIZATIONS BY FAMILY,Lvl 15+ ; Rank II + assassin weapon equipped ; Weapon Master / Sith Marauder (or SOL/SCT/SCD/TEC/DRC Lvl 15+),CUSTOM — not present in the vanilla game,Critical multiplier +1,,"Effects: critical multiplier +1
 
 The doctrine of hitmen and snipers using discreet or disruptor weapons to exploit the slightest opening on a surprised or neutralized target."
 ,,"══ ARMOR — 3 trees (§8.B, finalized) ══",,,,,,
-new (245+),MOD_ARMOR_LIGHT_1,Ballistic Evasion I,ARMOR,Lvl 1+ ; Light Armor Proficiency + light armor equipped,CUSTOM — not present in the vanilla game,Dodge +10% ; +2 AC,,"[Mod D20-Overhaul]
-
-Effects: dodge +10% ; +2 AC
+new (245+),MOD_ARMOR_LIGHT_1,Ballistic Evasion I,ARMOR,Lvl 1+ ; Light Armor Proficiency + light armor equipped,CUSTOM — not present in the vanilla game,Dodge +10% ; +2 AC,,"Effects: dodge +10% ; +2 AC
 
 Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
-new (245+),MOD_ARMOR_LIGHT_2,Ballistic Evasion II,ARMOR,Lvl 8+ ; Rank I + light armor equipped ; Guardian / Sentinel / Weapon Master / Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD),CUSTOM — not present in the vanilla game,Dodge +20% ; +3 AC,,"[Mod D20-Overhaul]
-
-Effects: dodge +20% ; +3 AC
+new (245+),MOD_ARMOR_LIGHT_2,Ballistic Evasion II,ARMOR,Lvl 8+ ; Rank I + light armor equipped (all organic classes),CUSTOM — not present in the vanilla game,Dodge +20% ; +3 AC,,"Effects: dodge +20% ; +3 AC
 
 Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
-new (245+),MOD_ARMOR_LIGHT_3,Ballistic Evasion III,ARMOR,Lvl 15+ ; Rank II + light armor equipped ; Weapon Master / Sith Marauder / Jedi Watchman / Sith Assassin (or SOL/SCT/SCD Lvl 15+ ; Visas Lvl 15+),CUSTOM — not present in the vanilla game,Dodge +25% ; +4 AC,,"[Mod D20-Overhaul]
-
-Effects: dodge +25% ; +4 AC
+new (245+),MOD_ARMOR_LIGHT_3,Ballistic Evasion III,ARMOR,Lvl 15+ ; Rank II + light armor equipped (all organic classes),CUSTOM — not present in the vanilla game,Dodge +25% ; +4 AC,,"Effects: dodge +25% ; +4 AC
 
 Light-armor fighters rely on reading lines of fire and mobile evasion rather than on the thickness of their plating."
-new (245+),MOD_ARMOR_MED_1,Tactical Armor I,ARMOR,Lvl 1+ ; Medium Armor Proficiency + medium armor equipped,CUSTOM — not present in the vanilla game,DR 1/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor,,"[Mod D20-Overhaul]
-
-Effects: DR 1/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor
+new (245+),MOD_ARMOR_MED_1,Tactical Armor I,ARMOR,Lvl 1+ ; Medium Armor Proficiency + medium armor equipped,CUSTOM — not present in the vanilla game,DR 1/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor,,"Effects: DR 1/- ; +1 AC ; shield duration +100% ; allows stealth even without a stealth belt under medium armor
 
 Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
-new (245+),MOD_ARMOR_MED_2,Tactical Armor II,ARMOR,Lvl 8+ ; Rank I + medium armor ; Sentinel / Jedi Watchman / Sith Assassin (or SCT/SCD/TEC),CUSTOM — not present in the vanilla game,DR 2/- ; +2 AC ; shield absorption +50% (×1.5) ; access to Stealth Run under medium armor,,"[Mod D20-Overhaul]
-
-Effects: DR 2/- ; +2 AC ; shield absorption +50% (×1.5) ; access to Stealth Run under medium armor
+new (245+),MOD_ARMOR_MED_2,Tactical Armor II,ARMOR,Lvl 8+ ; Rank I + medium armor equipped (all organic classes),CUSTOM — not present in the vanilla game,DR 2/- ; +2 AC ; shield absorption +50% (×1.5) ; access to Stealth Run under medium armor,,"Effects: DR 2/- ; +2 AC ; shield absorption +50% (×1.5) ; access to Stealth Run under medium armor
 
 Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
-new (245+),MOD_ARMOR_MED_3,Tactical Armor III,ARMOR,Lvl 15+ ; Rank II + medium armor ; Jedi Watchman / Sith Assassin (or SCT/SCD/TEC Lvl 15+ ; Visas Lvl 15+),CUSTOM — not present in the vanilla game,DR 3/- ; +3 AC ; doubled shield absorption (×2),,"[Mod D20-Overhaul]
-
-Effects: DR 3/- ; +3 AC ; doubled shield absorption (×2)
+new (245+),MOD_ARMOR_MED_3,Tactical Armor III,ARMOR,Lvl 15+ ; Rank II + medium armor equipped (all organic classes),CUSTOM — not present in the vanilla game,DR 3/- ; +3 AC ; doubled shield absorption (×2),,"Effects: DR 3/- ; +3 AC ; doubled shield absorption (×2)
 
 Designed for scouts, sentinels, and infiltration agents, this training optimizes shield generators and discretion under medium armor."
-new (245+),MOD_ARMOR_HEAVY_1,Juggernaut I,ARMOR,Lvl 1+ ; Heavy Armor Proficiency + heavy armor equipped,CUSTOM — not present in the vanilla game,DR 1/- ; damage immunity +5%,,"[Mod D20-Overhaul]
-
-Effects: DR 1/- ; damage immunity +5%
+new (245+),MOD_ARMOR_HEAVY_1,Juggernaut I,ARMOR,Lvl 1+ ; Heavy Armor Proficiency + heavy armor equipped,CUSTOM — not present in the vanilla game,DR 1/- ; damage immunity +5%,,"Effects: DR 1/- ; damage immunity +5%
 
 Reserved for assault troops and Mandalorian veterans, this discipline turns heavy armor into a mobile fortress able to absorb the worst onslaughts."
-new (245+),MOD_ARMOR_HEAVY_2,Juggernaut II,ARMOR,Lvl 8+ ; Rank I + heavy armor ; Guardian / Weapon Master / Marauder (or SOL),CUSTOM — not present in the vanilla game,DR 2/- ; damage immunity +10%,,"[Mod D20-Overhaul]
-
-Effects: DR 2/- ; damage immunity +10%
+new (245+),MOD_ARMOR_HEAVY_2,Juggernaut II,ARMOR,Lvl 8+ ; Rank I + heavy armor equipped (all organic classes),CUSTOM — not present in the vanilla game,DR 2/- ; damage immunity +10%,,"Effects: DR 2/- ; damage immunity +10%
 
 Reserved for assault troops and Mandalorian veterans, this discipline turns heavy armor into a mobile fortress able to absorb the worst onslaughts."
-new (245+),MOD_ARMOR_HEAVY_3,Juggernaut III,ARMOR,Lvl 15+ ; Rank II + heavy armor ; Weapon Master / Sith Marauder (or SOL Lvl 15+),CUSTOM — not present in the vanilla game,DR 3/- ; damage immunity +15%,,"[Mod D20-Overhaul]
-
-Effects: DR 3/- ; damage immunity +15%
+new (245+),MOD_ARMOR_HEAVY_3,Juggernaut III,ARMOR,Lvl 15+ ; Rank II + heavy armor equipped (all organic classes),CUSTOM — not present in the vanilla game,DR 3/- ; damage immunity +15%,,"Effects: DR 3/- ; damage immunity +15%
 
 Reserved for assault troops and Mandalorian veterans, this discipline turns heavy armor into a mobile fortress able to absorb the worst onslaughts."
 ,,══ FORCE AWAKENING (Consular budget) ══,,,,,,
-new (245+),MOD_META_EMPOWER_1,Empowered Force I,FORCE AWAKENING,Lvl 1+ ; Jedi/Sith class,,Offensive power damage +15% ; cost +2 FP,,"[Mod D20-Overhaul]
-
-Effects: offensive power damage +15% ; cost +2 FP
+new (245+),MOD_META_EMPOWER_1,Empowered Force I,FORCE AWAKENING,Lvl 1+ ; Jedi/Sith class,,Offensive power damage +15% ; cost +2 FP,,"Effects: offensive power damage +15% ; cost +2 FP
 
 By drawing more deeply on the currents of the Force, the practitioner amplifies the destructive intensity of their offensive powers at the cost of greater expenditure."
 new (245+),MOD_META_EMPOWER_2,Empowered Force II,FORCE AWAKENING,"Lvl 8+ ; Rank I
-Jedi Consular / Sith Lord / Jedi Master",,+30% ; cost +4 FP,,"[Mod D20-Overhaul]
-
-Effects: +30% ; cost +4 FP
+Jedi Consular / Sith Lord / Jedi Master",,+30% ; cost +4 FP,,"Effects: +30% ; cost +4 FP
 
 By drawing more deeply on the currents of the Force, the practitioner amplifies the destructive intensity of their offensive powers at the cost of greater expenditure."
 new (245+),MOD_META_EMPOWER_3,Empowered Force III,FORCE AWAKENING,"Lvl 15+ ; Rank II
-Sith Lord / Jedi Master (or Kreia Lvl 15+)",,+50% ; cost +6 FP,,"[Mod D20-Overhaul]
-
-Effects: +50% ; cost +6 FP
+Sith Lord / Jedi Master (or Kreia Lvl 15+)",,+50% ; cost +6 FP,,"Effects: +50% ; cost +6 FP
 
 By drawing more deeply on the currents of the Force, the practitioner amplifies the destructive intensity of their offensive powers at the cost of greater expenditure."
-new (245+),MOD_META_PENETRATE_1,Penetrating Force I,FORCE AWAKENING,Lvl 1+ ; Jedi/Sith class,,+2 to the DC of offensive and control powers,,"[Mod D20-Overhaul]
-
-Effects: +2 to the DC of offensive and control powers
+new (245+),MOD_META_PENETRATE_1,Penetrating Force I,FORCE AWAKENING,Lvl 1+ ; Jedi/Sith class,,+2 to the DC of offensive and control powers,,"Effects: +2 to the DC of offensive and control powers
 
 A relentless focus that lets Force powers crack the most resilient mental and physical defenses."
 new (245+),MOD_META_PENETRATE_2,Penetrating Force II,FORCE AWAKENING,"Lvl 8+ ; Rank I
-Jedi Consular / Sith Lord / Jedi Master",,+4 to the DC,,"[Mod D20-Overhaul]
-
-Effects: +4 to the DC
+Jedi Consular / Sith Lord / Jedi Master",,+4 to the DC,,"Effects: +4 to the DC
 
 A relentless focus that lets Force powers crack the most resilient mental and physical defenses."
 new (245+),MOD_META_PENETRATE_3,Penetrating Force III,FORCE AWAKENING,"Lvl 15+ ; Rank II
-Sith Lord / Jedi Master (or Kreia Lvl 15+)",,+6 to the DC,,"[Mod D20-Overhaul]
-
-Effects: +6 to the DC
+Sith Lord / Jedi Master (or Kreia Lvl 15+)",,+6 to the DC,,"Effects: +6 to the DC
 
 A relentless focus that lets Force powers crack the most resilient mental and physical defenses."
-new (245+),MOD_META_EXTEND,Extended Force,FORCE AWAKENING,Lvl 1+ ; Jedi/Sith class,,Duration of all Force buffs ×2,,"[Mod D20-Overhaul]
-
-Effects: duration of all Force buffs ×2
+new (245+),MOD_META_EXTEND,Extended Force,FORCE AWAKENING,Lvl 1+ ; Jedi/Sith class,,Duration of all Force buffs ×2,,"Effects: duration of all Force buffs ×2
 
 A serene mastery of the flows of the Force that maintains protections and enhancements longer without extra effort."
 ,,"══ ATTRIBUTE SPECIALIZATIONS (canonical order STR, DEX, CON, INT, WIS, CHA ; one per attribute, mutually exclusive trees) ══",,,,,,
-new (245+),MOD_GAMORREAN_1,Gamorrean Refinement I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 STR ; adds ½ STR mod as bonus ranks to all skills ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
-
-Effects: +1 STR ; adds ½ STR mod as bonus ranks to all skills ; sets your active tree (the other 5 trees remain selectable but have no effect)
+new (245+),MOD_GAMORREAN_1,Gamorrean Refinement I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 STR ; adds ½ STR mod as bonus ranks to all skills ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","Effects: +1 STR ; adds ½ STR mod as bonus ranks to all skills ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
 Inspired by the Gamorrean school of thought, you apply this ""finesse"" to every field: a bent lock, a gently shaken console, or a bystander convinced by the size of your biceps are worth every manual in the Republic."
-new (245+),MOD_GAMORREAN_2,Gamorrean Refinement II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,"+2 STR ; grants the Gamorrean Adapter (unlimited-use item, usable out of combat) that opens an upgrade workbench at any time (regardless of the equipped weapon) and converts any 2H or HR weapon (melee AND ranged) between 2H/HR and 1H handling ; a high-rate (1H) weapon held in the main hand keeps +1 attack/round (0 AC, no bonus in the off hand) ; no longer locks out the Heavy Weapon (2H) and High-Rate Weapon (HR) stances","Validated in game (25/11): T1/T2 OK (baseitems.2da 104-123 with equipableslots=0x00030, weaponwield=2/4, weaponsize=3, reqfeat0=MOD_GAMORREAN_2 + Use_Limitation_Feat prop 57) ; 69 exact twins ov1m_*.uti (melee and ranged, incl. Peragus) + Gamorrean Adapter (ov_gam_adapt.uti bi=54 + ov_gam_conv.dlg: portable workbench always accessible + 2H/HR - 1H conversion, GetIsInCombat bOnlyCountReal=TRUE). Option B validated: +1 main-hand attack (EffectModifyAttacks, 0 AC) on 1H high-rate weapons in the right hand only (0 bonus in the left hand). The Heavy Weapon and High-Rate Weapon stances remain fully usable.","[Mod D20-Overhaul]
-
-Effects: +2 STR ; grants the Gamorrean Adapter (unlimited-use item, usable out of combat) that opens an upgrade workbench at any time (regardless of the equipped weapon) and converts any two-handed (2H) or high-rate (HR) weapon (melee and ranged) between 2H/HR and one-handed (1H) handling. An adapted high-rate (1H) weapon keeps +1 extra attack per round in the main hand only (no attack bonus in the off hand, no AC penalty). 1H-converted weapons require Gamorrean Refinement II to equip.
+new (245+),MOD_GAMORREAN_2,Gamorrean Refinement II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,"+2 STR ; grants the Gamorrean Adapter (unlimited-use item, usable out of combat) that opens an upgrade workbench at any time (regardless of the equipped weapon) and converts any 2H or HR weapon (melee AND ranged) between 2H/HR and 1H handling ; a high-rate (1H) weapon held in the main hand keeps +1 attack/round (0 AC, no bonus in the off hand) ; no longer locks out the Heavy Weapon (2H) and High-Rate Weapon (HR) stances","Validated in game (25/11): T1/T2 OK (baseitems.2da 104-123 with equipableslots=0x00030, weaponwield=2/4, weaponsize=3, reqfeat0=MOD_GAMORREAN_2 + Use_Limitation_Feat prop 57) ; 69 exact twins ov1m_*.uti (melee and ranged, incl. Peragus) + Gamorrean Adapter (ov_gam_adapt.uti bi=54 + ov_gam_conv.dlg: portable workbench always accessible + 2H/HR - 1H conversion, GetIsInCombat bOnlyCountReal=TRUE). Option B validated: +1 main-hand attack (EffectModifyAttacks, 0 AC) on 1H high-rate weapons in the right hand only (0 bonus in the left hand). The Heavy Weapon and High-Rate Weapon stances remain fully usable.","Effects: +2 STR ; grants the Gamorrean Adapter (unlimited-use item, usable out of combat) that opens an upgrade workbench at any time (regardless of the equipped weapon) and converts any two-handed (2H) or high-rate (HR) weapon (melee and ranged) between 2H/HR and one-handed (1H) handling. An adapted high-rate (1H) weapon keeps +1 extra attack per round in the main hand only (no attack bonus in the off hand, no AC penalty). 1H-converted weapons require Gamorrean Refinement II to equip.
 
 On Gamorr, warriors spend their lives forging and patching up colossal weapons between clan wars. Inspired by that field pragmatism, you improvise an upgrade workbench anywhere and rebalance your arsenal; as for wielding two-handed, double, or repeating weapons in one hand, that is a feat only your extraordinary physical might makes possible."
-new (245+),MOD_GAMORREAN_3,Gamorrean Refinement III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 STR ; immunity to mind-affecting effects,,"[Mod D20-Overhaul]
-
-Effects: +3 STR ; immunity to mind-affecting effects
+new (245+),MOD_GAMORREAN_3,Gamorrean Refinement III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 STR ; immunity to mind-affecting effects,,"Effects: +3 STR ; immunity to mind-affecting effects
 
 You have finally reached the pinnacle of Gamorrean wisdom: a head so hard that even the Force gives up on it. By reducing every situation to its simplest physical terms, your mind becomes a wall of durasteel against which fear, illusions, and mental intrusions shatter without leaving a trace."
-new (245+),MOD_ECHANI_1,Echani Precision I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 DEX ; melee attack: STR/DEX (if DEX > STR) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
-
-Effects: +1 DEX ; melee attack: STR/DEX (if DEX > STR) ; sets your active tree (the other 5 trees remain selectable but have no effect)
+new (245+),MOD_ECHANI_1,Echani Precision I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 DEX ; melee attack: STR/DEX (if DEX > STR) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","Effects: +1 DEX ; melee attack: STR/DEX (if DEX > STR) ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
 You embrace the foundations of the Echani martial discipline, for whom combat is a language of truth. By learning to read an opponent's footing, breathing, and intent, you replace brute strength with precision and anticipation to guide every strike home."
-new (245+),MOD_ECHANI_2,Echani Precision II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 DEX ; melee damage: STR/DEX (if DEX > STR),,"[Mod D20-Overhaul]
-
-Effects: +2 DEX ; melee damage: STR/DEX (if DEX > STR)
+new (245+),MOD_ECHANI_2,Echani Precision II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 DEX ; melee damage: STR/DEX (if DEX > STR),,"Effects: +2 DEX ; melee damage: STR/DEX (if DEX > STR)
 
 The Echani use combat as a true means of dialogue: where your first steps taught you its syntax, you now command the weight of every gesture. Like a philosopher of the duel, you strike with enough accuracy to break the guard and bring down any opponent without ever forcing a blow."
-new (245+),MOD_ECHANI_3,Echani Precision III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 DEX ; removes the Max DEX cap on armor,,"[Mod D20-Overhaul]
-
-Effects: +3 DEX ; removes the Max DEX cap on armor
+new (245+),MOD_ECHANI_3,Echani Precision III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 DEX ; removes the Max DEX cap on armor,,"Effects: +3 DEX ; removes the Max DEX cap on armor
 
 Though Eshan's ritual duels are fought unarmored, Echani forges nonetheless craft some of the most sought-after armor in the galaxy, built to follow motion rather than restrict it. Embracing that paradox, your balance and breathing are so thoroughly mastered that even the heaviest plating extends your body like a second skin, never hindering your reflexes."
-new (245+),MOD_KRAITH_CON_1,Zabrak Resilience I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
-
-Effects: +1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect)
+new (245+),MOD_KRAITH_CON_1,Zabrak Resilience I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","Effects: +1 CON ; DR + ½ CON mod (rounded up) ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
 Forged amid Iridonia's acid pools, craggy canyons, and fierce predators, survival forgives no weakness - a memory every Zabrak carries in their facial tattoos. By adopting this discipline of physical hardening, you learn to absorb blows and stay standing where others would collapse."
-new (245+),MOD_KRAITH_CON_2,Zabrak Resilience II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP),,"[Mod D20-Overhaul]
-
-Effects: +2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP)
+new (245+),MOD_KRAITH_CON_2,Zabrak Resilience II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP),,"Effects: +2 CON ; every 6 s: converts 5% max VP into 5% max FP if FP < 50% (never below 75% VP)
 
 Renowned for their two hearts and an extraordinary tolerance for pain, Zabraks treat suffering not as a limit, but as fuel. By mastering this fierce discipline of breath and endurance, you learn to draw on your own vitality to rekindle your inner energy and feed your connection to the Force in the thick of battle."
-new (245+),MOD_KRAITH_CON_3,Zabrak Resilience III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CON ; all saving throws + CON mod,,"[Mod D20-Overhaul]
-
-Effects: +3 CON ; all saving throws + CON mod
+new (245+),MOD_KRAITH_CON_3,Zabrak Resilience III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CON ; all saving throws + CON mod,,"Effects: +3 CON ; all saving throws + CON mod
 
 Upon reaching adulthood, every Zabrak faces the Res Selenoren, a rite of physical and mental trials meant to prove that nothing can break them. You now embody the spirit of that ordeal: poisons, shockwaves, fear, and psychic assaults crash against a tenacity forged to conquer adversity rather than endure it."
-new (245+),MOD_GAND_1,Gand Findsman I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 INT ; grenade and mine damage +5% per total Demolitions rank ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 trees handled by a scripted guard (LocalNumber). Grenade/mine scaling via GetSkillRank(SKILL_DEMOLITIONS, OBJECT_SELF) in k_sup_grenade.nss / mine scripts.","[Mod D20-Overhaul]
-
-Effects: +1 INT ; grenade and mine damage +5% per total Demolitions rank ; sets your active tree (the other 5 trees remain selectable but have no effect)
+new (245+),MOD_GAND_1,Gand Findsman I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 INT ; grenade and mine damage +5% per total Demolitions rank ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 trees handled by a scripted guard (LocalNumber). Grenade/mine scaling via GetSkillRank(SKILL_DEMOLITIONS, OBJECT_SELF) in k_sup_grenade.nss / mine scripts.","Effects: +1 INT ; grenade and mine damage +5% per total Demolitions rank ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
 In the thick ammonia mists of Gand, where sight reaches barely two paces, Findsmen offset blindness with method: studying the terrain, predicting the quarry's path, and placing every charge to the millimeter. Inspired by their rigor, you turn every mine and grenade into a trap of surgical precision."
-new (245+),MOD_GAND_2,Gand Findsman II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 INT ; ranged attack and damage: DEX/INT (if INT > DEX),,"[Mod D20-Overhaul]
-
-Effects: +2 INT ; ranged attack and damage: DEX/INT (if INT > DEX)
+new (245+),MOD_GAND_2,Gand Findsman II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 INT ; ranged attack and damage: DEX/INT (if INT > DEX),,"Effects: +2 INT ; ranged attack and damage: DEX/INT (if INT > DEX)
 
 Among the Gand, the hunt is as much a matter of calculation as patience: there is no need for lightning reflexes when you already know where the target will be. Applying this analytical discipline to ranged combat, you replace instinct with pure ballistics - trajectory, angle, and weak point are solved before you even pull the trigger."
-new (245+),MOD_GAND_3,Gand Findsman III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 INT ; grenade radius 4 m → 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade,"100% implementable in k_sup_grenade.nss: 6.0f radius, bypass of the FEAT_EVASION check, and d2()==1 -> CreateItemOnObject to restore the grenade.","[Mod D20-Overhaul]
-
-Effects: +3 INT ; grenade radius 4 m -> 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade
+new (245+),MOD_GAND_3,Gand Findsman III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 INT ; grenade radius 4 m → 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade,"100% implementable in k_sup_grenade.nss: 6.0f radius, bypass of the FEAT_EVASION check, and d2()==1 -> CreateItemOnObject to restore the grenade.","Effects: +3 INT ; grenade radius 4 m -> 6 m ; pierces Total Evasion (minimum half damage) ; 50% chance not to consume the grenade
 
 A Gand earns the right to bear a personal name and say ""I"" only by reaching the rank of janwuine through unmatched deeds. Your mastery of explosives reaches that legendary standard: finely tuned charges, a blast wave that catches even the nimblest foes, and a knack for salvage that often preserves your stock for the next quarry."
-new (245+),MOD_MATUKAI_SAG_1,Ithorian Serenity I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
-
-Effects: +1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect)
+new (245+),MOD_MATUKAI_SAG_1,Ithorian Serenity I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","Effects: +1 WIS ; adds WIS mod to attack (on top of the primary weapon attribute) ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
 Aboard Ithor's Herdships, healers, botanists, and diplomats learn to observe the deep structure of a being or situation before acting, so as never to waste a motion. Applied to combat, this analytical patience lets you read your target's rhythm, stance, and breaking points: blade or blaster, your strike finds its opening with an accuracy added to your usual technique."
-new (245+),MOD_MATUKAI_SAG_2,Ithorian Serenity II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker,"Limitation: save-based punishment hooks only for scripted saves (k_inc_force, grenades) ; engine-internal saves (iprp_onhit, e.g. sonic DC 14) offer no handle.","[Mod D20-Overhaul]
-
-Effects: +2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker
+new (245+),MOD_MATUKAI_SAG_2,Ithorian Serenity II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker,"Limitation: save-based punishment hooks only for scripted saves (k_inc_force, grenades) ; engine-internal saves (iprp_onhit, e.g. sonic DC 14) offer no handle.","Effects: +2 WIS ; saves + ½ WIS mod ; succeeding at a saving throw deals WIS mod as direct damage to the attacker
 
 Ithor's priests and diplomats, guardians of the Mother Jungle, practice a discipline of breath and mind designed to stay unmoved by toxins, psychic pressure, and chaos. Through this inner grounding, any aggression that fails to break you rebounds immediately against whoever unleashed it."
-new (245+),MOD_MATUKAI_SAG_3,Ithorian Serenity III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack,"T3 engine test TODO: miss detection — event 1005 (OnAttacked) must fire on EVERY attack received (otherwise reconstruction impossible) ; punishment = count(1005) - count(1006) per attacker, regularized at 1003 ; event order not guaranteed. Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> all custom AC bonuses are summed into a single EffectACIncrease.","[Mod D20-Overhaul]
-
-Effects: +3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack
+new (245+),MOD_MATUKAI_SAG_3,Ithorian Serenity III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack,"T3 engine test TODO: miss detection — event 1005 (OnAttacked) must fire on EVERY attack received (otherwise reconstruction impossible) ; punishment = count(1005) - count(1006) per attacker, regularized at 1003 ; event order not guaranteed. Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> all custom AC bonuses are summed into a single EffectACIncrease.","Effects: +3 WIS ; WIS replaces DEX for AC ; any enemy that misses you takes WIS mod as direct damage per failed attack
 
 True to Ithorian wisdom, you refuse to give in to the cycle of violence and the extremes that blind so many fighters. This unshakable calm replaces haste: you read every assault with a clarity that lets it pass into empty air, and every battle you refuse to feed forces your opponent to take the full brunt of the absurdity of their own rage."
-new (245+),MOD_NOMI_1,Twi'lek Grace I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","[Mod D20-Overhaul]
-
-Effects: +1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect)
+new (245+),MOD_NOMI_1,Twi'lek Grace I,ATTRIBUTE SPECIALIZATIONS,Lvl 1+ (open to all classes),,+1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect),"Validated in game (23/11): feat.2da exclusion = KO -> mutual exclusivity of the 6 attribute trees handled by a scripted guard (first tree acquired stored in a LocalNumber, the others ignored).","Effects: +1 CHA ; companions earn 100% XP ; sets your active tree (the other 5 trees remain selectable but have no effect)
 
 Inspired by the Twi'lek art of diplomacy, where gestures and silences carry as much weight as words, you know how to read your companions, bring out their strengths, and draw the best from each of them: at your side, no one falls behind and everyone grows at your pace."
-new (245+),MOD_NOMI_2,Twi'lek Grace II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CHA ; party: saving throws + CHA mod,,"[Mod D20-Overhaul]
-
-Effects: +2 CHA ; party: saving throws + CHA mod
+new (245+),MOD_NOMI_2,Twi'lek Grace II,ATTRIBUTE SPECIALIZATIONS,Rank I ; Lvl 8+,,+2 CHA ; party: saving throws + CHA mod,,"Effects: +2 CHA ; party: saving throws + CHA mod
 
 An old Ryloth proverb teaches that ""one cannot defeat a heat storm, one must ride it"": against an overwhelming threat, survival belongs to those who bend without breaking rather than resisting head-on. You pass this mental flexibility on to your entire party, making your allies far harder to shake against traps, toxins, and mental assaults."
-new (245+),MOD_NOMI_3,Twi'lek Grace III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CHA ; AC + CHA mod,"Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> AC bonus summed into a single EffectACIncrease. (Note: Battle Precognition was replaced by +10% melee dodge in Force Powers CSV.)","[Mod D20-Overhaul]
-
-Effects: +3 CHA ; AC + CHA mod
+new (245+),MOD_NOMI_3,Twi'lek Grace III,ATTRIBUTE SPECIALIZATIONS,Rank II ; Lvl 15+,,+3 CHA ; AC + CHA mod,"Validated (23/11, T4): EffectACIncrease does not stack across separate effects -> AC bonus summed into a single EffectACIncrease. (Note: Battle Precognition was replaced by +10% melee dodge in Force Powers CSV.)","Effects: +3 CHA ; AC + CHA mod
 
 Far from the clichés of Outer Rim cantinas, the traditional dances of Ryloth's Twi'lek clans are a demanding art of dignity, balance, and presence. Carrying this fluid grace and assured bearing into combat, you unsettle opponents by poise alone and turn aside blows that should have struck home."
 ,,══ PRESTIGE PASSIVES — Spé Pouvoirs.csv ══,,,,,,
-new (245+),MOD_UNBOUND_FORCE_1,Unbound by the Force I,Hidden — prestige power,Jedi Watchman (auto at prestige level 1),CUSTOM — not present in the vanilla game,"Passive, all armors: +1 per 8 combined ranks across 4 skill pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap +3/axis",Replaces Force Camouflage for the Jedi Watchman (see Force Powers CSV).,"[Mod D20-Overhaul]
-
-Effects (Passive, all armors): +1 per 8 combined ranks across 4 skill pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap +3/axis.
+new (245+),MOD_UNBOUND_FORCE_1,Unbound by the Force I,Hidden — prestige power,Jedi Watchman (auto at prestige level 1),CUSTOM — not present in the vanilla game,"Passive, all armors: +1 per 8 combined ranks across 4 skill pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap +3/axis",Replaces Force Camouflage for the Jedi Watchman (see Force Powers CSV).,"Effects (Passive, all armors): +1 per 8 combined ranks across 4 skill pairs — Attack (Computer Use+Security), Damage (Demolitions+Repair), AC (Awareness+Stealth), Saves (Persuade+Treat Injury) ; cap +3/axis.
 
 Having survived the tearing away of the Force, the Exile is living proof that it is not life itself, but a crutch that withers those who abandon themselves to it. Rather than repair his severance, he raises it into sovereignty: by willfully withdrawing from the whisper that dictates the steps of Jedi and Sith alike, he restores full rigor to the lucid mind. Technique, observation, cunning, and the use of material tools become the direct extension of his fight; and as he renounces the invisible grip that binds the galaxy, the silence he keeps within ends up leaving the Force almost powerless to reach him."
-new (245+),MOD_UNBOUND_FORCE_2,Unbound by the Force II,Hidden — prestige power,Jedi Watchman (auto at prestige level 5),CUSTOM — not present in the vanilla game,"Cap +5/axis ; +25% effectiveness of consumables (medpacs, grenades, mines, shields)",,"[Mod D20-Overhaul]
-
-Effects (Passive): cap raised to +5/axis ; +25% effectiveness of consumables (medpacs, grenades, mines, shields).
+new (245+),MOD_UNBOUND_FORCE_2,Unbound by the Force II,Hidden — prestige power,Jedi Watchman (auto at prestige level 5),CUSTOM — not present in the vanilla game,"Cap +5/axis ; +25% effectiveness of consumables (medpacs, grenades, mines, shields)",,"Effects (Passive): cap raised to +5/axis ; +25% effectiveness of consumables (medpacs, grenades, mines, shields).
 
 Having survived the tearing away of the Force, the Exile is living proof that it is not life itself, but a crutch that withers those who abandon themselves to it. Rather than repair his severance, he raises it into sovereignty: by willfully withdrawing from the whisper that dictates the steps of Jedi and Sith alike, he restores full rigor to the lucid mind. Technique, observation, cunning, and the use of material tools become the direct extension of his fight; and as he renounces the invisible grip that binds the galaxy, the silence he keeps within ends up leaving the Force almost powerless to reach him."
-new (245+),MOD_UNBOUND_FORCE_3,Unbound by the Force III,Hidden — prestige power,Jedi Watchman (auto at prestige level 9),CUSTOM — not present in the vanilla game,Cap +7/axis ; passive Force Resistance (15 + Level),,"[Mod D20-Overhaul]
-
-Effects (Passive): cap raised to +7/axis ; passive Force Resistance (15 + Level).
+new (245+),MOD_UNBOUND_FORCE_3,Unbound by the Force III,Hidden — prestige power,Jedi Watchman (auto at prestige level 9),CUSTOM — not present in the vanilla game,Cap +7/axis ; passive Force Resistance (15 + Level),,"Effects (Passive): cap raised to +7/axis ; passive Force Resistance (15 + Level).
 
 Having survived the tearing away of the Force, the Exile is living proof that it is not life itself, but a crutch that withers those who abandon themselves to it. Rather than repair his severance, he raises it into sovereignty: by willfully withdrawing from the whisper that dictates the steps of Jedi and Sith alike, he restores full rigor to the lucid mind. Technique, observation, cunning, and the use of material tools become the direct extension of his fight; and as he renounces the invisible grip that binds the galaxy, the silence he keeps within ends up leaving the Force almost powerless to reach him."

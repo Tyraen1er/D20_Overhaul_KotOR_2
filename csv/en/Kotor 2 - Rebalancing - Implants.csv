@@ -5,9 +5,7 @@ e_imp1_03,Cardio Package,Implant 1,Lvl 13+ (rare 8+),Attr. ≥ 12,CON +1,"Attrib
 e_imp1_04,Strength Package,Implant 1,Lvl 16+ (rare 11+),Attr. ≥ 12,STR +1,"Attribute Bonus (Strength) +1, Attribute Restriction ≥ 12",tier 4 lvl 16+ (rare from 11),—,,
 e_imp1_05,Response Package,Implant 1,Lvl 19+ (rare 14+),Attr. ≥ 12,DEX +1,"Attribute Bonus (Dexterity) +1, Attribute Restriction ≥ 12, Skill Bonus +1",tier 5 lvl 19+ (rare from 14),—,,
 e_imp1_06,Fitness Package,Implant 1,Lvl 22+ (rare 17+),Attr. ≥ 12,"STR +1, CON +1","Attribute Bonus (Constitution) +1, Attribute Bonus (Strength) +1, Attribute Restriction ≥ 12",tier 6 lvl 22+ (rare from 17),—,,
-e_imp1_07,Skills Package,Implant 1,Lvl 25+ (rare 20+),Attr. ≥ 12,,"Attribute Restriction ≥ 12, Skill Bonus +1, Skill Bonus +1, Skill Bonus +1, Skill Bonus +1, Skill Bonus +1 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +1 (Skills Package),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp1_07,Skills Package,Implant 1,Lvl 25+ (rare 20+),Attr. ≥ 12,,"Attribute Restriction ≥ 12, Skill Bonus +1, Skill Bonus +1, Skill Bonus +1, Skill Bonus +1, Skill Bonus +1 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +1 (Skills Package),"Notable properties:
 • INT +1 (Skills Package)"
 e_imp1_08,Health Package,Implant 1,Lvl 28+ (rare 23+),Attr. ≥ 12,CON +1,"Attribute Bonus (Constitution) +1, Attribute Restriction ≥ 12, Regeneration +1",tier 8 lvl 28+ (rare from 23),—,,
 e_imp1_09,Physical Boost Package,Implant 1,Lvl 30+ (rare 26+),Attr. ≥ 12,"STR +1, DEX +1, CON +1","Attribute Bonus (Constitution) +1, Attribute Bonus (Dexterity) +1, Attribute Bonus (Strength) +1, Attribute Restriction ≥ 12",tier 9 lvl 30+ (rare from 26),—,,
@@ -18,13 +16,9 @@ e_imp2_03,Biotech Implant,Implant 2,Lvl 13+ (rare 8+),Attr. ≥ 14,,"Attribute R
 e_imp2_04,Power Implant,Implant 2,Lvl 16+ (rare 11+),Attr. ≥ 14,STR +2,"Attribute Bonus (Strength) +2, Attribute Restriction ≥ 14, Improved Saving Throws +1",tier 4 lvl 16+ (rare from 11),"Nar Shaddaa - Landing Pad, Nar Shaddaa - Landing Pad, Dantooine - Khoonda Plains",,
 e_imp2_05,Alacrity Implant,Implant 2,Lvl 19+ (rare 14+),Attr. ≥ 14,DEX +2,"Attribute Bonus (Dexterity) +2, Attribute Restriction ≥ 14, Improved Saving Throws +1",tier 5 lvl 19+ (rare from 14),—,,
 e_imp2_06,Insight Implant,Implant 2,Lvl 22+ (rare 17+),Attr. ≥ 14,WIS +2,"Attribute Bonus (Wisdom) +2, Attribute Restriction ≥ 14, Improved Saving Throws +1",tier 6 lvl 22+ (rare from 17),—,,
-e_imp2_07,Skills Implant,Implant 2,Lvl 25+ (rare 20+),Attr. ≥ 14,,"Attribute Restriction ≥ 14, Skill Bonus +2, Skill Bonus +2, Skill Bonus +2, Skill Bonus +2, Skill Bonus +2 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +2 (Skills Implant),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp2_07,Skills Implant,Implant 2,Lvl 25+ (rare 20+),Attr. ≥ 14,,"Attribute Restriction ≥ 14, Skill Bonus +2, Skill Bonus +2, Skill Bonus +2, Skill Bonus +2, Skill Bonus +2 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +2 (Skills Implant),"Notable properties:
 • INT +2 (Skills Implant)"
-e_imp2_08,Durability Implant,Implant 2,Lvl 28+ (rare 23+),Attr. ≥ 14,CON +1,"Attribute Bonus (Constitution) +1, Attribute Restriction ≥ 14, Damage Resistance (Electrical) +5/-, Damage Resistance (Energy) +5/-",tier 8 lvl 28+ (rare from 23),—,Capped: DR +5/- → DR +2/- (Energy),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp2_08,Durability Implant,Implant 2,Lvl 28+ (rare 23+),Attr. ≥ 14,CON +1,"Attribute Bonus (Constitution) +1, Attribute Restriction ≥ 14, Damage Resistance (Electrical) +5/-, Damage Resistance (Energy) +5/-",tier 8 lvl 28+ (rare from 23),—,Capped: DR +5/- → DR +2/- (Energy),"Notable properties:
 • DR +2/- (Energy)"
 e_imp2_09,Physical Boost Implant,Implant 2,Lvl 30+ (rare 26+),Attr. ≥ 14,"STR +2, DEX +2, CON +1","Attribute Bonus (Constitution) +1, Attribute Bonus (Dexterity) +2, Attribute Bonus (Strength) +2, Attribute Restriction ≥ 14",tier 9 lvl 30+ (rare from 26),—,,
 e_imp2_10,Mental Boost Implant,Implant 2,Lvl 30+ (rare 29+),Attr. ≥ 14,"INT +1, WIS +2, CHA +2","Attribute Bonus (Charisma) +2, Attribute Bonus (Intelligence) +1, Attribute Bonus (Wisdom) +2, Attribute Restriction ≥ 14",tier 10 lvl 30+ (rare from 29),—,,
@@ -33,48 +27,28 @@ e_imp3_02,Nerve Enhancement System,Implant 3,Lvl 10+ (rare 5+),Attr. ≥ 16,,"At
 e_imp3_03,Reaction System,Implant 3,Lvl 13+ (rare 8+),Attr. ≥ 16,DEX +3,"Attribute Bonus (Dexterity) +3, Attribute Restriction ≥ 16",tier 3 lvl 13+ (rare from 8),—,,
 e_imp3_04,Advanced Combat System,Implant 3,Lvl 16+ (rare 11+),Attr. ≥ 16,,"Attack Bonus +1, Attribute Restriction ≥ 16, Bonus Feat, Bonus Feat, Bonus Feat, Bonus Feat",tier 4 lvl 16+ (rare from 11),—,,
 e_imp3_05,Bavakar Strength System,Implant 3,Lvl 19+ (rare 14+),Attr. ≥ 16,STR +3,"Attribute Bonus (Strength) +3, Attribute Restriction ≥ 16",tier 5 lvl 19+ (rare from 14),—,,
-e_imp3_06,Cardio Power System,Implant 3,Lvl 22+ (rare 17+),Attr. ≥ 16,CON +4,"Attribute Bonus (Constitution) +4, Attribute Restriction ≥ 16",tier 6 lvl 22+ (rare from 17),—,Capped: CON +4 → CON +3,"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp3_06,Cardio Power System,Implant 3,Lvl 22+ (rare 17+),Attr. ≥ 16,CON +4,"Attribute Bonus (Constitution) +4, Attribute Restriction ≥ 16",tier 6 lvl 22+ (rare from 17),—,Capped: CON +4 → CON +3,"Notable properties:
 • CON +3"
-e_imp3_07,Skills System,Implant 3,Lvl 25+ (rare 20+),Attr. ≥ 16,,"Attribute Restriction ≥ 16, Skill Bonus +4, Skill Bonus +4, Skill Bonus +4, Skill Bonus +4, Skill Bonus +4 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +2 (Skills System),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp3_07,Skills System,Implant 3,Lvl 25+ (rare 20+),Attr. ≥ 16,,"Attribute Restriction ≥ 16, Skill Bonus +4, Skill Bonus +4, Skill Bonus +4, Skill Bonus +4, Skill Bonus +4 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +2 (Skills System),"Notable properties:
 • INT +2 (Skills System)"
-e_imp3_08,Sensory Dampening System,Implant 3,Lvl 28+ (rare 23+),Attr. ≥ 16,CON +2,"Attribute Bonus (Constitution) +2, Attribute Restriction ≥ 16, Damage Resistance (Bludgeoning) +5/-, Damage Resistance (Piercing) +5/-, Damage Resistance (Slashing) +5/-",tier 8 lvl 28+ (rare from 23),—,Capped: DR +5/- → DR +2/- (Physical),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp3_08,Sensory Dampening System,Implant 3,Lvl 28+ (rare 23+),Attr. ≥ 16,CON +2,"Attribute Bonus (Constitution) +2, Attribute Restriction ≥ 16, Damage Resistance (Bludgeoning) +5/-, Damage Resistance (Piercing) +5/-, Damage Resistance (Slashing) +5/-",tier 8 lvl 28+ (rare from 23),—,Capped: DR +5/- → DR +2/- (Physical),"Notable properties:
 • DR +2/- (Physical)"
-e_imp3_09,Physical Boost System,Implant 3,Lvl 30+ (rare 26+),Attr. ≥ 16,"STR +2, DEX +3, CON +2","Attribute Bonus (Constitution) +2, Attribute Bonus (Dexterity) +3, Attribute Bonus (Strength) +2, Attribute Restriction ≥ 16",tier 9 lvl 30+ (rare from 26),—,"Capped: STR +2, DEX +3, CON +2 → STR +2, DEX +2, CON +1","[Mod D20-Overhaul]
-
-Notable properties:
+e_imp3_09,Physical Boost System,Implant 3,Lvl 30+ (rare 26+),Attr. ≥ 16,"STR +2, DEX +3, CON +2","Attribute Bonus (Constitution) +2, Attribute Bonus (Dexterity) +3, Attribute Bonus (Strength) +2, Attribute Restriction ≥ 16",tier 9 lvl 30+ (rare from 26),—,"Capped: STR +2, DEX +3, CON +2 → STR +2, DEX +2, CON +1","Notable properties:
 • STR +2, DEX +2, CON +1"
-e_imp3_10,Mental Boost System,Implant 3,Lvl 30+ (rare 29+),Attr. ≥ 16,"INT +2, WIS +3, CHA +2","Attribute Bonus (Charisma) +2, Attribute Bonus (Intelligence) +2, Attribute Bonus (Wisdom) +3, Attribute Restriction ≥ 16",tier 10 lvl 30+ (rare from 29),—,"Capped: INT +2, WIS +3, CHA +2 → INT +2, WIS +2, CHA +1","[Mod D20-Overhaul]
-
-Notable properties:
+e_imp3_10,Mental Boost System,Implant 3,Lvl 30+ (rare 29+),Attr. ≥ 16,"INT +2, WIS +3, CHA +2","Attribute Bonus (Charisma) +2, Attribute Bonus (Intelligence) +2, Attribute Bonus (Wisdom) +3, Attribute Restriction ≥ 16",tier 10 lvl 30+ (rare from 29),—,"Capped: INT +2, WIS +3, CHA +2 → INT +2, WIS +2, CHA +1","Notable properties:
 • INT +2, WIS +2, CHA +1"
 e_imp4_01,Strength D-Package,Implant 3,Lvl 7+ (rare 2+),Attr. ≥ 18,"STR +1, CON +1","Attribute Bonus (Constitution) +1, Attribute Bonus (Strength) +1, Attribute Restriction ≥ 18",tier 1 lvl 7+ (rare from 2),"Nar Shaddaa - Landing Pad, Nar Shaddaa - Landing Pad, Dantooine - Khoonda Plains",,
 e_imp4_02,Immunity D-Package,Implant 3,Lvl 10+ (rare 5+),Attr. ≥ 18,,"Attribute Restriction ≥ 18, Immunity: Critical Hits, Immunity: Poison, Immunity: Mind-Affecting",tier 2 lvl 10+ (rare from 5),—,,
 e_imp4_03,Perception D-Package,Implant 3,Lvl 13+ (rare 8+),Attr. ≥ 18,"WIS +2, CHA +1","Attribute Bonus (Charisma) +1, Attribute Bonus (Wisdom) +2, Attribute Restriction ≥ 18",tier 3 lvl 13+ (rare from 8),—,,
 e_imp4_04,Enhancement D-Package,Implant 3,Lvl 16+ (rare 11+),Attr. ≥ 18,,"Attribute Restriction ≥ 18, Bonus Feat, Bonus Feat, Bonus Feat, Bonus Feat, Bonus Feat *(+1 more, upgrade slots)*",tier 4 lvl 16+ (rare from 11),"Nar Shaddaa - Jekk'Jekk Tunnels, Malachor V - Depths, Nar Shaddaa - Jekk'Jekk Tunnels, Malachor V - Depths",,
 e_imp4_05,Immortality D-Package,Implant 3,Lvl 19+ (rare 14+),Attr. ≥ 18,CON +3,"Attribute Bonus (Constitution) +3, Attribute Restriction ≥ 18, Bonus Feat, Bonus Feat, Bonus Feat",tier 5 lvl 19+ (rare from 14),—,,
-e_imp4_06,Quickness D-Package,Implant 3,Lvl 22+ (rare 17+),Attr. ≥ 18,DEX +4,"Attribute Bonus (Dexterity) +4, Attribute Restriction ≥ 18, Defense Bonus +1",tier 6 lvl 22+ (rare from 17),—,Capped: DEX +4 → DEX +3,"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp4_06,Quickness D-Package,Implant 3,Lvl 22+ (rare 17+),Attr. ≥ 18,DEX +4,"Attribute Bonus (Dexterity) +4, Attribute Restriction ≥ 18, Defense Bonus +1",tier 6 lvl 22+ (rare from 17),—,Capped: DEX +4 → DEX +3,"Notable properties:
 • DEX +3"
-e_imp4_07,Skills D-Package,Implant 3,Lvl 25+ (rare 20+),Attr. ≥ 18,,"Attribute Restriction ≥ 18, Skill Bonus +6, Skill Bonus +6, Skill Bonus +6, Skill Bonus +6, Skill Bonus +6 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +3 (Skills D-Package),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp4_07,Skills D-Package,Implant 3,Lvl 25+ (rare 20+),Attr. ≥ 18,,"Attribute Restriction ≥ 18, Skill Bonus +6, Skill Bonus +6, Skill Bonus +6, Skill Bonus +6, Skill Bonus +6 *(+3 more, upgrade slots)*",tier 7 lvl 25+ (rare from 20),—,Added: INT +3 (Skills D-Package),"Notable properties:
 • INT +3 (Skills D-Package)"
-e_imp4_08,Universal D-Package,Implant 3,Lvl 28+ (rare 23+),Attr. ≥ 18,"STR +2, DEX +2, CON +2, INT +2, WIS +2, CHA +2","Attribute Bonus (Charisma) +2, Attribute Bonus (Constitution) +2, Attribute Bonus (Dexterity) +2, Attribute Bonus (Intelligence) +2, Attribute Bonus (Strength) +2, Attribute Bonus (Wisdom) +2 *(+1 more, upgrade slots)*",tier 8 lvl 28+ (rare from 23),—,Capped: +2 all stats (+12) → +1 to all 6 attributes (+6),"[Mod D20-Overhaul]
-
-Notable properties:
+e_imp4_08,Universal D-Package,Implant 3,Lvl 28+ (rare 23+),Attr. ≥ 18,"STR +2, DEX +2, CON +2, INT +2, WIS +2, CHA +2","Attribute Bonus (Charisma) +2, Attribute Bonus (Constitution) +2, Attribute Bonus (Dexterity) +2, Attribute Bonus (Intelligence) +2, Attribute Bonus (Strength) +2, Attribute Bonus (Wisdom) +2 *(+1 more, upgrade slots)*",tier 8 lvl 28+ (rare from 23),—,Capped: +2 all stats (+12) → +1 to all 6 attributes (+6),"Notable properties:
 • +1 to all 6 attributes (+6)"
-e_imp4_09,Physical Boost D-Package,Implant 3,Lvl 30+ (rare 26+),Attr. ≥ 18,"STR +3, DEX +3, CON +3","Attribute Bonus (Constitution) +3, Attribute Bonus (Dexterity) +3, Attribute Bonus (Strength) +3, Attribute Restriction ≥ 18",tier 9 lvl 30+ (rare from 26),—,"Capped: STR +3, DEX +3, CON +3 (+9) → STR +2, DEX +2, CON +2 (+6)","[Mod D20-Overhaul]
-
-Notable properties:
+e_imp4_09,Physical Boost D-Package,Implant 3,Lvl 30+ (rare 26+),Attr. ≥ 18,"STR +3, DEX +3, CON +3","Attribute Bonus (Constitution) +3, Attribute Bonus (Dexterity) +3, Attribute Bonus (Strength) +3, Attribute Restriction ≥ 18",tier 9 lvl 30+ (rare from 26),—,"Capped: STR +3, DEX +3, CON +3 (+9) → STR +2, DEX +2, CON +2 (+6)","Notable properties:
 • STR +2, DEX +2, CON +2 (+6)"
-e_imp4_10,Mental Boost D-Package,Implant 3,Lvl 30+ (rare 29+),Attr. ≥ 18,"INT +3, WIS +3, CHA +3","Attribute Bonus (Charisma) +3, Attribute Bonus (Intelligence) +3, Attribute Bonus (Wisdom) +3, Attribute Restriction ≥ 18",tier 10 lvl 30+ (rare from 29),—,"Capped: INT +3, WIS +3, CHA +3 (+9) → INT +2, WIS +2, CHA +2 (+6)","[Mod D20-Overhaul]
-
-Notable properties:
+e_imp4_10,Mental Boost D-Package,Implant 3,Lvl 30+ (rare 29+),Attr. ≥ 18,"INT +3, WIS +3, CHA +3","Attribute Bonus (Charisma) +3, Attribute Bonus (Intelligence) +3, Attribute Bonus (Wisdom) +3, Attribute Restriction ≥ 18",tier 10 lvl 30+ (rare from 29),—,"Capped: INT +3, WIS +3, CHA +3 (+9) → INT +2, WIS +2, CHA +2 (+6)","Notable properties:
 • INT +2, WIS +2, CHA +2 (+6)"

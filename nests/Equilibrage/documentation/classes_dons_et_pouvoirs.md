@@ -8,9 +8,9 @@ Symétrie inverse Combattants ↔ Mages (calibrée sur les budgets Niv. 30, avec
 
 | Famille de classes | Pouvoirs (Niv. 2–30) | Dons (Niv. 1–30) | Ports d'armure Niv. 1 |
 | :--- | :---: | :---: | :--- |
-| **Gardien / Maître d'Armes / Maraudeur Sith** | **12** *(répartis sur Niv. 2–30)* | **22** (`~2/3` + bonus) | Légère, Intermédiaire, Lourde |
-| **Sentinelle / Jedi protecteur / Assassin Sith** | **16** *(répartis sur Niv. 2–30)* | **18** (`~3/5`) | Légère, Intermédiaire |
-| **Consulaire / Maître Jedi / Seigneur Sith** | **24** *(répartis sur Niv. 2–30)* | **15** (`1/2`) | Légère |
+| **Gardien / Maître d'Armes / Maraudeur Sith** | **12** *(répartis sur Niv. 2–30)* | **22** (`~2/3` + bonus) | Lourde *(Soldat : Lég., Interm., Lourde)* |
+| **Sentinelle / Jedi protecteur / Assassin Sith** | **16** *(répartis sur Niv. 2–30)* | **18** (`~3/5`) | Intermédiaire *(idem Technicien)* |
+| **Consulaire / Maître Jedi / Seigneur Sith** | **24** *(répartis sur Niv. 2–30)* | **15** (`1/2`) | Légère *(idem Voyou & Éclaireur)* |
 
 - **Invariant BUG-004 / BUG-005** : aucune des 3 classes Jedi de base (`jgd`, `jsn`, `jcn`) n'a de pouvoir au niveau 1 (`ligne 1 = 0` dans `classpowergain.2da`, car la ligne 1 n'est jamais accordée à l'Exilé) ; le quota intégral **`12 / 16 / 24`** est réparti entre les niveaux **`2` et `30`** avec **0 niveau vide** (`don + pouvoir >= 1` sur `2..30`, empêchant tout blocage sur les niveaux à forme automatique).
 
@@ -21,7 +21,7 @@ Symétrie inverse Combattants ↔ Mages (calibrée sur les budgets Niv. 30, avec
   - *Éveil de Force* : R1 tous Jedi/Sith · R2 Consulaire/Maître Jedi/Seigneur Sith · R3 Maître Jedi/Seigneur Sith.
   - *Spé d'arme (8 familles)* : R1 tous · R2 Gardien/Sentinelle + prestiges · R3 Maître d'Armes/Maraudeur.
   - *Postures* : R1–R2 tous · R3 *Duel* tous, *Ambidextrie / Arme Lourde / Haute cadence* tous sauf Mages.
-  - *Armures* : R1 tous (si port) · *Juggernaut* R2 Gardien/prestiges martiaux, R3 Maître d'Armes/Maraudeur · *Armure Tactique* R2 Sentinelle/prestiges hybrides, R3 Jedi protecteur/Assassin · *Esquive Balistique* R2 Gardien/Sentinelle + prestiges, R3 leurs prestiges.
+  - *Armures* : **zéro cascade** entre `Port Armure Légère / Intermédiaire / Lourde` (1 seul don pour débloquer n'importe quelle catégorie) ; les **3 arbres d'armures (*Esquive Balistique*, *Armure Tactique*, *Juggernaut* I–III)** sont **ouverts à toutes les classes organiques** aux paliers `1 / 8 / 15` (prérequis : port d'armure correspondant ; droïdes exclus).
   - *Spé Carac (6 arbres)* : **ouvertes à toutes les classes** (paliers `1/8/15`).
 - **Compagnons** : classes non-Jedi (`SOL`, `SCT`, `SCD`, `TEC`, `DRC`, `DRX`) accèdent aux R3 pertinents au Niv. 15+ (`minattackbonus = 15`). Exceptions level-up Niv. 15+ : **Kreia** = Maître Jedi (tout *Éveil de Force*) ; **Visas** = Assassin Sith (*Armure Tactique III*, *Esquive Balistique III*, *Esquive Totale*). Récompense **Servante** (*Prémonition du combat*) remplacée par `+10 %` d'esquive en mêlée.
 

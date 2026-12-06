@@ -2737,6 +2737,79 @@ void Ov_CicatriceTick(object oCaster, int nPct, int nTicksLeft)
     if (nTicksLeft > 1) DelayCommand(6.0, Ov_CicatriceTick(oCaster, nPct, nTicksLeft - 1));
 }}
 
+// Restriction d'armure graduelle (9 lignees) : retrogradation vers le rang max autorise + remboursement PF
+int Ov_ResolveArmorPowerFallback(object oCaster, int nSpell)
+{{
+    int nTier = Ov_GetArmorTier(oCaster); // 0=Bure, 1=Legere, 2=Intermediaire, 3=Lourde
+    if (nTier <= 0) return nSpell;
+    // 1. Vitesse (L1-L2 Legere, L3 Bure)
+    if (nSpell == FORCE_POWER_SPEED_MASTERY && nTier >= 1) return FORCE_POWER_KNIGHT_SPEED;
+    // 2. Poussee / Tourbillon / Vague (L1 Lourde, L2-L3 Intermediaire)
+    if ((nSpell == FORCE_POWER_FORCE_WHIRLWIND || nSpell == FORCE_POWER_FORCE_WAVE) && nTier >= 3) return FORCE_POWER_FORCE_PUSH;
+    // 3. Terreur / Horreur / Insanite (L1 Lourde, L2 Intermediaire, L3 Legere)
+    if (nSpell == FORCE_POWER_INSANITY)
+    {{
+        if (nTier >= 3) return FORCE_POWER_FEAR;
+        if (nTier >= 2) return FORCE_POWER_HORROR;
+    }}
+    if (nSpell == FORCE_POWER_HORROR && nTier >= 3) return FORCE_POWER_FEAR;
+    // 4. Blessure / Etouffement / Mise a mort (L1-L2 Lourde, L3 Bure)
+    if (nSpell == FORCE_POWER_KILL && nTier >= 1) return FORCE_POWER_CHOKE;
+    // 5. Etourdissement / Stase / Champ de stase (L1 Lourde, L2 Intermediaire, L3 Bure)
+    if (nSpell == 44) // FORCE_POWER_MASS_STASIS
+    {{
+        if (nTier >= 3) return 46; // FORCE_POWER_STUN
+        if (nTier >= 1) return 29; // FORCE_POWER_STASIS
+    }}
+    if (nSpell == 29 && nTier >= 3) return 46;
+    // 6. Choc / Foudre / Tempete de Force (L1 Intermediaire, L2 Legere, L3 Bure)
+    if (nSpell == FORCE_POWER_FORCE_STORM)
+    {{
+        if (nTier >= 2) return FORCE_POWER_SHOCK;
+        if (nTier >= 1) return FORCE_POWER_LIGHTNING;
+    }}
+    if (nSpell == FORCE_POWER_LIGHTNING && nTier >= 2) return FORCE_POWER_SHOCK;
+    // 7. Etourdissement / Desact. / Destr. droide (L1 Lourde, L2-L3 Intermediaire)
+    if ((nSpell == 12 || nSpell == 13) && nTier >= 3) return 47;
+    // 8. Lenteur / Affliction / Peste (L1 Lourde, L2-L3 Intermediaire)
+    if ((nSpell == FORCE_POWER_AFFLICTION || nSpell == FORCE_POWER_PLAGUE) && nTier >= 3) return FORCE_POWER_SLOW;
+    // 9. Cri de Force I-III (L1 Intermediaire, L2-L3 Legere)
+    if ((nSpell == 160 || nSpell == 161) && nTier >= 2) return 159;
+    return nSpell;
+}}
+
+int Ov_GetBaseSpellFPCost(int nSpell)
+{{
+    if (nSpell == 47) return 10;
+    if (nSpell == FORCE_POWER_SPEED_BURST || nSpell == FORCE_POWER_FORCE_PUSH || nSpell == FORCE_POWER_FEAR
+        || nSpell == FORCE_POWER_WOUND || nSpell == 46 || nSpell == FORCE_POWER_SHOCK
+        || nSpell == FORCE_POWER_SLOW || nSpell == 159) return 15;
+    if (nSpell == 12) return 20;
+    if (nSpell == FORCE_POWER_FORCE_WHIRLWIND || nSpell == FORCE_POWER_HORROR
+        || nSpell == FORCE_POWER_AFFLICTION || nSpell == 160) return 25;
+    if (nSpell == FORCE_POWER_KNIGHT_SPEED || nSpell == FORCE_POWER_CHOKE
+        || nSpell == 29 || nSpell == FORCE_POWER_LIGHTNING) return 30;
+    if (nSpell == 13 || nSpell == FORCE_POWER_PLAGUE) return 35;
+    if (nSpell == FORCE_POWER_FORCE_WAVE || nSpell == 161) return 40;
+    if (nSpell == FORCE_POWER_SPEED_MASTERY || nSpell == FORCE_POWER_INSANITY
+        || nSpell == FORCE_POWER_KILL) return 45;
+    if (nSpell == 44 || nSpell == FORCE_POWER_FORCE_STORM) return 50;
+    return 0;
+}}
+
+void Ov_RefundArmorFallbackFP(object oCaster, int nOrigSpell, int nEffSpell)
+{{
+    if (nEffSpell == nOrigSpell || !GetIsObjectValid(oCaster)) return;
+    int nDiff = Ov_GetBaseSpellFPCost(nOrigSpell) - Ov_GetBaseSpellFPCost(nEffSpell);
+    if (nDiff <= 0) return;
+    int nMiss = GetMaxForcePoints(oCaster) - GetCurrentForcePoints(oCaster);
+    if (nDiff > nMiss) nDiff = nMiss;
+    if (nDiff > 0)
+    {{
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectHealForcePoints(nDiff), oCaster);
+    }}
+}}
+
 int Ov_HandleCustomPower(int nSpell)
 {{
     object oCaster = OBJECT_SELF;
@@ -3556,6 +3629,15 @@ def build_force_powers(fids: dict[str, int], sids: dict[str, int]) -> None:
         1,
     )
 
+    # 7. Support fallback armure dans Sp_RunForcePowers() (switch sur OV_EFFECTIVE_SPELL si >= 0)
+    sw_pat = "switch (GetSpellId())"
+    assert sw_pat in inc, "switch (GetSpellId()) anchor not found in k_inc_force.nss"
+    inc = "int OV_EFFECTIVE_SPELL = -1;\n" + inc.replace(
+        sw_pat,
+        "switch ((OV_EFFECTIVE_SPELL >= 0) ? OV_EFFECTIVE_SPELL : GetSpellId())",
+        1,
+    )
+
     (SRC_DIR / "k_inc_force.nss").write_text(inc, encoding="latin1")
     build_ov_inc_powers(fids, sids)
 
@@ -3566,8 +3648,11 @@ def build_force_powers(fids: dict[str, int], sids: dict[str, int]) -> None:
     assert m_main, "main() not found in k_sp1_generic.nss"
     dispatch_call = '''
     {
-        int nOvSp = GetSpellId();
+        int nOvOrigSp = GetSpellId();
+        int nOvSp = Ov_ResolveArmorPowerFallback(OBJECT_SELF, nOvOrigSp);
+        Ov_RefundArmorFallbackFP(OBJECT_SELF, nOvOrigSp, nOvSp);
         Ov_ApplyCastFPCostMods(OBJECT_SELF, nOvSp);
+        OV_EFFECTIVE_SPELL = nOvSp;
         if (Ov_HandleCustomPower(nOvSp))
         {
             return;

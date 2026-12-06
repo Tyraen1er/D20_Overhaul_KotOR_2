@@ -142,14 +142,35 @@ def check_cp1252_in_en_descriptions() -> None:
 def check_release_freshness_and_zip() -> None:
     pdf_fr = DOCS_DIR / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf"
     pdf_en = DOCS_DIR / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf"
+    pdf_mem_fr = DOCS_DIR / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf"
+    pdf_mem_en = DOCS_DIR / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf"
     check(pdf_fr.exists() and pdf_en.exists(), "Les 2 guides PDF FR et EN existent dans docs/")
+    check(pdf_mem_fr.exists() and pdf_mem_en.exists(), "Les 2 PDF Mémento Builds FR et EN existent dans docs/")
 
     if pdf_fr.exists():
-        newest_md_fr = max(p.stat().st_mtime for p in DOCS_DIR.glob("*.md") if p.name != "HOW_TO_TRANSLATE.md")
+        newest_md_fr = max(
+            p.stat().st_mtime
+            for p in DOCS_DIR.glob("*.md")
+            if p.name not in ("HOW_TO_TRANSLATE.md", "MEMENTO_BUILDS.md")
+        )
         check(pdf_fr.stat().st_mtime + 2.0 >= newest_md_fr, "Guide PDF FR à jour par rapport aux Markdown FR")
     if pdf_en.exists():
-        newest_md_en = max(p.stat().st_mtime for p in (DOCS_DIR / "en").glob("*.md"))
+        newest_md_en = max(
+            p.stat().st_mtime
+            for p in (DOCS_DIR / "en").glob("*.md")
+            if p.name != "BUILD_CHEATSHEET.md"
+        )
         check(pdf_en.stat().st_mtime + 2.0 >= newest_md_en, "Guide PDF EN à jour par rapport aux Markdown EN")
+    if pdf_mem_fr.exists() and (DOCS_DIR / "MEMENTO_BUILDS.md").exists():
+        check(
+            pdf_mem_fr.stat().st_mtime + 2.0 >= (DOCS_DIR / "MEMENTO_BUILDS.md").stat().st_mtime,
+            "Mémento Builds PDF FR à jour par rapport à docs/MEMENTO_BUILDS.md",
+        )
+    if pdf_mem_en.exists() and (DOCS_DIR / "en" / "BUILD_CHEATSHEET.md").exists():
+        check(
+            pdf_mem_en.stat().st_mtime + 2.0 >= (DOCS_DIR / "en" / "BUILD_CHEATSHEET.md").stat().st_mtime,
+            "Build Cheatsheet PDF EN à jour par rapport à docs/en/BUILD_CHEATSHEET.md",
+        )
 
     zips = sorted(DIST_DIR.glob("*.zip"), key=lambda p: p.stat().st_mtime, reverse=True)
     check(bool(zips), "Au moins une archive .zip existe dans dist/")
@@ -169,13 +190,15 @@ def check_release_freshness_and_zip() -> None:
         for label, local_p in [
             ("PDF FR", pdf_fr),
             ("PDF EN", pdf_en),
+            ("Mémento Builds PDF FR", pdf_mem_fr),
+            ("Build Cheatsheet PDF EN", pdf_mem_en),
             ("HOW_TO_TRANSLATE.md", DOCS_DIR / "HOW_TO_TRANSLATE.md"),
         ]:
             member = find_member(local_p.name)
-            same = member is not None and member.file_size == local_p.stat().st_size
+            same = member is not None and local_p.exists() and member.file_size == local_p.stat().st_size
             check(same, f"Archive {zip_path.name} synchronisée pour {label}")
 
-        # Vérifier que toutes les icônes .tga générées dans Override sont dans installer/ et dist/
+        # Vérifier que toutes les icônes .tga + kotor2logo.tga générées dans Override sont dans installer/ et dist/
         tsl_dir = INSTALLER_DIR / "tslpatchdata"
         ovr_tgas = sorted(OVR_DIR.glob("if_*.tga")) if OVR_DIR.exists() else []
         check(len(ovr_tgas) >= 18, f"Au moins 18 icônes custom .tga dans mods/overhaul/Override ({len(ovr_tgas)})")
@@ -183,6 +206,14 @@ def check_release_freshness_and_zip() -> None:
         missing_zip = [p.name for p in ovr_tgas if find_member(f"tslpatchdata/{p.name}") is None]
         check(not missing_tsl, f"Toutes les icônes .tga présentes dans installer/tslpatchdata/ (manquantes={missing_tsl})")
         check(not missing_zip, f"Toutes les icônes .tga présentes dans {zip_path.name} (manquantes={missing_zip})")
+
+        logo_ovr = OVR_DIR / "kotor2logo.tga"
+        logo_tsl = tsl_dir / "kotor2logo.tga"
+        logo_zip = find_member("tslpatchdata/kotor2logo.tga")
+        check(
+            logo_ovr.exists() and logo_tsl.exists() and logo_zip is not None and logo_zip.file_size == logo_ovr.stat().st_size,
+            f"Logo menu principal kotor2logo.tga synchronisé (Override / tslpatchdata / {zip_path.name})",
+        )
 
 
 def check_markdown_links() -> None:
