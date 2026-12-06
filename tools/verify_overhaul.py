@@ -52,9 +52,9 @@ expected_spells = [
     ("FORCE_POWER_MASTER_ENERGY_RESISTANCE", "0x0030", "35"),
     ("FORCE_POWER_RESIST_FORCE", "0x0000", "20"),
     ("FORCE_POWER_SUPRESS_FORCE", "0x003c", "20"),
-    ("FORCE_POWER_BATTLE_MEDITATION_PC", "0x0030", "25"),
-    ("FORCE_POWER_IMPROVED_BATTLE_MEDITATION_PC", "0x0030", "35"),
-    ("FORCE_POWER_MASTER_BATTLE_MEDITATION_PC", "0x0030", "50"),
+    ("FORCE_POWER_BATTLE_MEDITATION_PC", "0x0000", "20"),
+    ("FORCE_POWER_IMPROVED_BATTLE_MEDITATION_PC", "0x0000", "35"),
+    ("FORCE_POWER_MASTER_BATTLE_MEDITATION_PC", "0x0000", "50"),
     ("FORCE_POWER_FORCE_CAMOUFLAGE", "0x0030", "0"),
     ("FORCE_POWER_IMPROVED_FORCE_CAMOUFLAGE", "0x0030", "0"),
     ("FORCE_POWER_MASTER_FORCE_CAMOUFLAGE", "0x0030", "0"),
@@ -1192,7 +1192,7 @@ check(smoke_src != "" and (OVR / "ov_smoke_use.ncs").exists()
       and "CancelCombat(" not in smoke_src,
       "ov_smoke_use.ncs: 30s cooldown, Invis NORMAL 6s, Option B Stealth_Unit/Spectre ambush & zero CancelCombat")
 
-# RESTRICTION D'ARMURE GRADUELLE SUR 9 LIGNÉES (forbiditemmask ouvert au max L1 + fallback scripté + remboursement PF)
+# RESTRICTION D'ARMURE GRADUELLE SUR 10 LIGNÉES (forbiditemmask ouvert au max L1 + fallback scripté + remboursement PF)
 gradual_armor_lineages = [
     (("FORCE_POWER_SPEED_BURST", "FORCE_POWER_KNIGHT_SPEED", "FORCE_POWER_SPEED_MASTERY"), "0x003c", ("15", "30", "45")),
     (("FORCE_POWER_FORCE_PUSH", "FORCE_POWER_FORCE_WHIRLWIND", "FORCE_POWER_FORCE_WAVE"), "0x0000", ("15", "25", "40")),
@@ -1203,6 +1203,7 @@ gradual_armor_lineages = [
     (("FORCE_POWER_DROID_STUN", "FORCE_POWER_DROID_DISABLE", "FORCE_POWER_DROID_DESTROY"), "0x0000", ("10", "20", "35")),
     (("FORCE_POWER_SLOW", "FORCE_POWER_AFFLICTION", "FORCE_POWER_PLAGUE"), "0x0000", ("15", "25", "35")),
     (("FORCE_POWER_FORCE_SCREAM", "FORCE_POWER_IMPROVED_FORCE_SCREAM", "FORCE_POWER_MASTER_FORCE_SCREAM"), "0x0030", ("15", "25", "40")),
+    (("FORCE_POWER_BATTLE_MEDITATION_PC", "FORCE_POWER_IMPROVED_BATTLE_MEDITATION_PC", "FORCE_POWER_MASTER_BATTLE_MEDITATION_PC"), "0x0000", ("20", "35", "50")),
 ]
 gradual_2da_ok = all(
     sp.get_row(sp_by_lbl[lbl]).get_string("forbiditemmask") == mask
@@ -1213,13 +1214,22 @@ gradual_2da_ok = all(
 sp1_src = (SRC / "k_sp1_generic.nss").read_text(encoding="latin1")
 pow_src = (SRC / "ov_inc_powers.nss").read_text(encoding="latin1")
 kinc_src = (SRC / "k_inc_force.nss").read_text(encoding="latin1")
-check(gradual_2da_ok, "spells.2da: all 9 gradual armor power lineages (27 spells) match exact L1 max mask & FP costs")
+check(gradual_2da_ok, "spells.2da: all 10 gradual armor power lineages (30 spells) match exact L1 max mask & FP costs")
 check("Ov_ResolveArmorPowerFallback(" in sp1_src
       and "Ov_RefundArmorFallbackFP(" in sp1_src
       and "OV_EFFECTIVE_SPELL = nOvSp;" in sp1_src
       and "EffectHealForcePoints(nDiff)" in pow_src
       and "switch ((OV_EFFECTIVE_SPELL >= 0) ? OV_EFFECTIVE_SPELL : GetSpellId())" in kinc_src,
       "k_sp1_generic/ov_inc_powers/k_inc_force: gradual armor fallback & instant FP refund wired for custom + vanilla powers")
+bm_block = pow_src[pow_src.find("if (nSpell == 138 || nSpell == 139 || nSpell == 140)"):pow_src.find("// 12. LANCER DE SABRE LASER")]
+check("EffectSavingThrowIncrease(SAVING_THROW_ALL, nHalfCha)" in bm_block
+      and "EffectSavingThrowDecrease(SAVING_THROW_ALL, nHalfCha)" in bm_block
+      and "EffectAttackIncrease(nFullCha)" in bm_block
+      and "Sp_CalcDuration((nSpell == 140) ? 30.0 : 20.0)" in bm_block
+      and "EffectAttackDecrease(" not in bm_block
+      and "EffectDamageDecrease(" not in bm_block
+      and "if (nSpell == 140)" in pow_src[:pow_src.find("int Ov_GetBaseSpellFPCost")],
+      "Battle Meditation I-III overhaul: +1/2 CHA 3 saves & regen (R1, 10m), +CHA Atk (R2, 15m), +1/2 CHA Dmg <=5 (R3, 30s), enemy -1/2 CHA 3 saves only, fallback 140->139/138")
 
 # =========================================================================
 # ABSENCE TOTALE DU TAG [Mod D20-Overhaul...] DANS dialog.tlk ET LES .uti

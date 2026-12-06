@@ -166,22 +166,24 @@ Armure max : Toutes armures
 
 Domination est une version renforcée d'Influence qui ouvre de nouvelles options de dialogue. Rares sont ceux qui peuvent résister à une telle pression mentale. Ce pouvoir n'affecte pas les droïdes."
 "Battle Meditation / Improved / Master (neutre)
-Méditation de combat / améliorée / de maître",Armure intermédiaire,25 / 35 / 50,"L1 : groupe +2 Attaque, Dégâts et Volonté + régén. PV accélérée, 20 s (Niv. 6)
+Méditation de combat / améliorée / de maître",Armure lourde (L1) / Armure intermédiaire (L2) / Armure légère (L3) — fallback + remboursement PF,20 / 35 / 50,"L1 : groupe +2 Attaque, Dégâts et Volonté + régén. PV accélérée, 20 s (Niv. 6)
 L2 : + ennemis à 10 m : malus (Volonté annule) (Niv. 12)
-L3 : groupe +4 ; ennemis à 15 m (Niv. 18)","L1 : groupe +mod. CHA (Atq, Dég, Vol + régén. PV, non plafonné) ; L2 : ajoute malus ennemis -mod. CHA à 10 m (Volonté annule) ; L3 : +2 au bonus et au malus, portée 15 m (Volonté annule)",Power selection,,"Pouvoir universel | Coût : 25 PF
-Armure max : Armure intermédiaire
+L3 : groupe +4 ; ennemis à 15 m (Niv. 18)","L1 (20 PF, Lourde, 20 s, 10 m) : groupe +½ mod. CHA (min +2) aux 3 sauvegardes + régén. PV, ennemis -½ mod. CHA aux 3 sauvegardes (Volonté annule) ; L2 (35 PF, Interm., 20 s, 15 m) : idem + groupe +mod. CHA Attaque, portée ennemis 15 m ; L3 (50 PF, Légère, 30 s, 15 m) : idem + groupe +½ mod. CHA Dégâts, durée 30 s",Power selection,,"Pouvoir universel | Coût : 20 PF
+Armure max : Toutes armures
 
-Ce pouvoir confère à tous les membres du groupe (droïdes exceptés) un bonus égal au modificateur de Charisme du lanceur aux jets d'attaque, de dégâts et de Volonté, tout en accélérant leur régénération de points de vitalité. L'effet dure 20 secondes.
+Ce pouvoir coordonne l'esprit de tous les membres du groupe (droïdes exceptés) et leur confère un bonus de +1/2 mod. CHA (minimum +2) aux trois jets de sauvegarde ainsi qu'une régénération de points de vitalité accélérée. De plus, tous les ennemis dans un rayon de 10 mètres qui ratent un jet de Volonté subissent un malus de -1/2 mod. CHA (minimum -2) à leurs trois jets de sauvegarde. L'effet dure 20 secondes.
 ---
 Pouvoir universel | Coût : 35 PF
 Armure max : Armure intermédiaire
+Repli d'armure : en Armure lourde, lance Méditation de combat à la place et rend 15 PF.
 
-Ce pouvoir confère à tout le groupe (droïdes exceptés) un bonus égal au modificateur de Charisme du lanceur aux jets d'attaque, de dégâts et de Volonté ainsi qu'une régénération de vitalité accélérée. De plus, tous les ennemis dans un rayon de 10 mètres qui ratent un jet de Volonté subissent un malus égal au modificateur de Charisme du lanceur à ces mêmes jets. L'effet dure 20 secondes.
+Ce pouvoir confère à tous les membres du groupe (droïdes exceptés) un bonus de +1/2 mod. CHA (minimum +2) aux trois jets de sauvegarde, un bonus de +mod. CHA (minimum +2) aux jets d'attaque et une régénération de vitalité accélérée. De plus, tous les ennemis dans un rayon de 15 mètres qui ratent un jet de Volonté subissent un malus de -1/2 mod. CHA (minimum -2) à leurs trois jets de sauvegarde. L'effet dure 20 secondes.
 ---
 Pouvoir universel | Coût : 50 PF
-Armure max : Armure intermédiaire
+Armure max : Armure légère
+Repli d'armure : en Armure intermédiaire, lance Méditation de combat améliorée (rend 15 PF) ; en Armure lourde, lance Méditation de combat (rend 30 PF).
 
-Ce pouvoir confère à tout le groupe (droïdes exceptés) un bonus égal au modificateur de Charisme + 2 aux jets d'attaque, de dégâts et de Volonté, ainsi qu'une régénération de vitalité accélérée. De plus, tous les ennemis dans un rayon de 15 mètres qui ratent un jet de Volonté subissent un malus équivalent (-modificateur de Charisme - 2) à ces mêmes jets. L'effet dure 20 secondes."
+Ce pouvoir confère à tous les membres du groupe (droïdes exceptés) un bonus de +1/2 mod. CHA (minimum +2) aux trois jets de sauvegarde, un bonus de +mod. CHA (minimum +2) aux jets d'attaque, un bonus de +1/2 mod. CHA (minimum +2) aux jets de dégâts et une régénération de vitalité accélérée. De plus, tous les ennemis dans un rayon de 15 mètres qui ratent un jet de Volonté subissent un malus de -1/2 mod. CHA (minimum -2) à leurs trois jets de sauvegarde. L'effet dure 30 secondes."
 "Burst of Speed / Knight Speed / Master Speed (neutre)
 Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Armure légère (L1–L2) / Armure interdite (L3) — fallback L3→L2 + remboursement PF,15 / 30 / 45,"L1 : vitesse de déplacement ×2, +2 Défense, 36 s
 L2 : +4 Défense et +1 attaque/round (Niv. 9)

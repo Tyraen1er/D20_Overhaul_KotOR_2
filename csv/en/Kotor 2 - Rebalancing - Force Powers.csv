@@ -166,22 +166,24 @@ Max armor: All armor
 
 Dominate Mind is a stronger version of Affect Mind that opens new dialogue options. Few can resist such mental pressure. This power does not affect droids."
 "Battle Meditation / Improved / Master (neutre)
-Méditation de combat / améliorée / de maître",Medium Armor,25 / 35 / 50,"R1: party +2 Attack, Damage and Will + accelerated VP regen, 20 s (Lvl 6)
+Méditation de combat / améliorée / de maître",Heavy Armor (R1) / Medium Armor (R2) / Light Armor (R3) — fallback + FP refund,20 / 35 / 50,"R1: party +2 Attack, Damage and Will + accelerated VP regen, 20 s (Lvl 6)
 R2: + enemies within 10 m: penalty (Will negates) (Lvl 12)
-R3: party +4; enemies within 15 m (Lvl 18)","R1: party +CHA mod (Atk, Dmg, Will + VP regen, uncapped) ; R2: adds a -CHA mod penalty to enemies within 10 m (Will negates) ; R3: +2 to both the bonus and the penalty, 15 m range (Will negates)",Power selection,,"Universal Power | Cost: 25 FP
-Max armor: Medium Armor
+R3: party +4; enemies within 15 m (Lvl 18)","R1 (20 FP, Heavy, 20 s, 10 m): party +½ CHA mod (min +2) to all 3 saves + VP regen, enemies -½ CHA mod to all 3 saves (Will negates) ; R2 (35 FP, Med., 20 s, 15 m): same + party +CHA mod Attack, 15 m enemy range ; R3 (50 FP, Light, 30 s, 15 m): same + party +½ CHA mod Damage, 30 s duration",Power selection,,"Universal Power | Cost: 20 FP
+Max armor: All armor
 
-This power grants all party members (excluding droids) a bonus equal to the caster's Charisma modifier to attack rolls, damage rolls, and Will saves, while accelerating their vitality regeneration. The effect lasts 20 seconds.
+This power coordinates the minds of all party members (excluding droids), granting them a +1/2 CHA mod bonus (minimum +2) to all three saving throws along with accelerated vitality regeneration. In addition, all enemies within a 10-meter radius who fail a Will save suffer a -1/2 CHA mod penalty (minimum -2) to all three saving throws. The effect lasts 20 seconds.
 ---
 Universal Power | Cost: 35 FP
 Max armor: Medium Armor
+Armor fallback: in Heavy Armor, casts Battle Meditation instead and refunds 15 FP.
 
-This power grants the entire party (excluding droids) a bonus equal to the caster's Charisma modifier to attack rolls, damage rolls, and Will saves, along with accelerated vitality regeneration. In addition, all enemies within 10 meters who fail a Will save suffer a penalty equal to the caster's Charisma modifier to those same rolls. The effect lasts 20 seconds.
+This power grants all party members (excluding droids) a +1/2 CHA mod bonus (minimum +2) to all three saving throws, a +CHA mod bonus (minimum +2) to attack rolls, and accelerated vitality regeneration. In addition, all enemies within a 15-meter radius who fail a Will save suffer a -1/2 CHA mod penalty (minimum -2) to all three saving throws. The effect lasts 20 seconds.
 ---
 Universal Power | Cost: 50 FP
-Max armor: Medium Armor
+Max armor: Light Armor
+Armor fallback: in Medium Armor, casts Improved Battle Meditation (refunds 15 FP); in Heavy Armor, casts Battle Meditation (refunds 30 FP).
 
-This power grants the entire party (excluding droids) a bonus equal to the caster's Charisma modifier + 2 to attack rolls, damage rolls, and Will saves, along with accelerated vitality regeneration. In addition, all enemies within 15 meters who fail a Will save suffer an equal penalty (-Charisma modifier - 2) to those same rolls. The effect lasts 20 seconds."
+This power grants all party members (excluding droids) a +1/2 CHA mod bonus (minimum +2) to all three saving throws, a +CHA mod bonus (minimum +2) to attack rolls, a +1/2 CHA mod bonus (minimum +2) to damage rolls, and accelerated vitality regeneration. In addition, all enemies within a 15-meter radius who fail a Will save suffer a -1/2 CHA mod penalty (minimum -2) to all three saving throws. The effect lasts 30 seconds."
 "Burst of Speed / Knight Speed / Master Speed (neutre)
 Pointe de vitesse / Vitesse de chevalier / Vitesse de maître",Light Armor (R1–R2) / Robes only (R3) — fallback R3→R2 + FP refund,15 / 30 / 45,"R1: movement speed ×2, +2 Defense, 36 s
 R2: +4 Defense and +1 attack/round (Lvl 9)

@@ -16,5 +16,6 @@ Rédacteur et gardien du lore Star Wars / KotOR : écrire les descriptions en je
 - Respecter systématiquement la notation en dés (`1d6`, `2d8`...), l'ordre canonique `FOR, DEX, CON, INT, SAG, CHA` et le jeu de caractères Windows-1252 (ex. `<=` au lieu de `≤`) dans les textes destinés au jeu.
 - Une fois des descriptions ou guides Markdown FR modifiés, notifier `Traducteur-EN` (pour la parité EN), `Distribution` (pour les PDF et l'installateur) et `Mod-Moteur` si des `.uti`/`.tlk` locaux doivent être reconstruits, via leur `inbox.md`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination des commits et pushs relève d'`Organisateur`, sur demande explicite de l'utilisateur).
+- Rester dans une rédaction lisible par les humains.
 
 ## One-off tasks

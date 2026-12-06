@@ -2775,6 +2775,13 @@ int Ov_ResolveArmorPowerFallback(object oCaster, int nSpell)
     if ((nSpell == FORCE_POWER_AFFLICTION || nSpell == FORCE_POWER_PLAGUE) && nTier >= 3) return FORCE_POWER_SLOW;
     // 9. Cri de Force I-III (L1 Intermediaire, L2-L3 Legere)
     if ((nSpell == 160 || nSpell == 161) && nTier >= 2) return 159;
+    // 10. Meditation de combat I-III (L1 Lourde, L2 Intermediaire, L3 Legere)
+    if (nSpell == 140)
+    {{
+        if (nTier >= 3) return 138;
+        if (nTier >= 2) return 139;
+    }}
+    if (nSpell == 139 && nTier >= 3) return 138;
     return nSpell;
 }}
 
@@ -2784,16 +2791,16 @@ int Ov_GetBaseSpellFPCost(int nSpell)
     if (nSpell == FORCE_POWER_SPEED_BURST || nSpell == FORCE_POWER_FORCE_PUSH || nSpell == FORCE_POWER_FEAR
         || nSpell == FORCE_POWER_WOUND || nSpell == 46 || nSpell == FORCE_POWER_SHOCK
         || nSpell == FORCE_POWER_SLOW || nSpell == 159) return 15;
-    if (nSpell == 12) return 20;
+    if (nSpell == 12 || nSpell == 138) return 20;
     if (nSpell == FORCE_POWER_FORCE_WHIRLWIND || nSpell == FORCE_POWER_HORROR
         || nSpell == FORCE_POWER_AFFLICTION || nSpell == 160) return 25;
     if (nSpell == FORCE_POWER_KNIGHT_SPEED || nSpell == FORCE_POWER_CHOKE
         || nSpell == 29 || nSpell == FORCE_POWER_LIGHTNING) return 30;
-    if (nSpell == 13 || nSpell == FORCE_POWER_PLAGUE) return 35;
+    if (nSpell == 13 || nSpell == FORCE_POWER_PLAGUE || nSpell == 139) return 35;
     if (nSpell == FORCE_POWER_FORCE_WAVE || nSpell == 161) return 40;
     if (nSpell == FORCE_POWER_SPEED_MASTERY || nSpell == FORCE_POWER_INSANITY
         || nSpell == FORCE_POWER_KILL) return 45;
-    if (nSpell == 44 || nSpell == FORCE_POWER_FORCE_STORM) return 50;
+    if (nSpell == 44 || nSpell == FORCE_POWER_FORCE_STORM || nSpell == 140) return 50;
     return 0;
 }}
 
@@ -3127,23 +3134,34 @@ int Ov_HandleCustomPower(int nSpell)
         return TRUE;
     }}
 
-    // 11. MEDITATION DE COMBAT I-III (+mod. CHA groupe, -mod. CHA ennemis 10m L2, +/- (mod. CHA + 2) 15m L3 + icones & VFX vanilla)
+    // 11. MEDITATION DE COMBAT I-III (R1: +1/2 CHA 3 saves + regen, -1/2 CHA 3 saves ennemis 10m Vol; R2: +CHA Atq, 15m; R3: +1/2 CHA Degats <=5, 30s)
     if (nSpell == 138 || nSpell == 139 || nSpell == 140)
     {{
         int nCha = GetAbilityModifier(ABILITY_CHARISMA, oCaster);
-        if (nCha < 1) nCha = 1;
-        int nBon = (nSpell == 140) ? (nCha + 2) : nCha;
+        int nHalfCha = nCha / 2;
+        if (nHalfCha < 2) nHalfCha = 2;
+        int nFullCha = nCha;
+        if (nFullCha < 2) nFullCha = 2;
         int nBMIc = (nSpell == 138) ? 67 : ((nSpell == 139) ? 68 : 69);
         int nBMVfx = (nSpell == 138) ? 9000 : ((nSpell == 139) ? 9001 : 9002);
-        float fDur = Sp_CalcDuration(20.0);
-        effect eB = EffectLinkEffects(EffectAttackIncrease(nBon), EffectSavingThrowIncrease(SAVING_THROW_WILL, nBon));
-        eB = EffectLinkEffects(eB, EffectRegenerate(2, 6.0));
-        int nRemBM = nBon;
-        while (nRemBM > 0)
+        float fDur = Sp_CalcDuration((nSpell == 140) ? 30.0 : 20.0);
+        // Allies (groupe) : R1 = +1/2 CHA (min +2) 3 sauvegardes + regen PV
+        effect eB = EffectLinkEffects(EffectSavingThrowIncrease(SAVING_THROW_ALL, nHalfCha), EffectRegenerate(2, 6.0));
+        // R2+ : +mod. CHA (min +2) Attaque
+        if (nSpell == 139 || nSpell == 140)
         {{
-            int nChBM = (nRemBM > 5) ? 5 : nRemBM;
-            eB = EffectLinkEffects(eB, EffectDamageIncrease(nChBM, DAMAGE_TYPE_UNIVERSAL));
-            nRemBM -= nChBM;
+            eB = EffectLinkEffects(eB, EffectAttackIncrease(nFullCha));
+        }}
+        // R3 : +1/2 CHA (min +2) Degats (tranches <= 5 anti-BUG-002)
+        if (nSpell == 140)
+        {{
+            int nRemBM = nHalfCha;
+            while (nRemBM > 0)
+            {{
+                int nChBM = (nRemBM > 5) ? 5 : nRemBM;
+                eB = EffectLinkEffects(eB, EffectDamageIncrease(nChBM, DAMAGE_TYPE_UNIVERSAL));
+                nRemBM -= nChBM;
+            }}
         }}
         eB = SetEffectIcon(eB, nBMIc);
         int i = 0;
@@ -3157,34 +3175,24 @@ int Ov_HandleCustomPower(int nSpell)
             }}
             i += 1;
         }}
-        if (nSpell == 139 || nSpell == 140)
+        // Ennemis (R1: 10m, R2/R3: 15m, Volonte annule) : uniquement -1/2 CHA (min -2) aux 3 sauvegardes
+        float fRad = (nSpell == 138) ? 10.0 : 15.0;
+        int nBMHostVfx = (nSpell == 140) ? 9004 : 9003;
+        effect eD = SetEffectIcon(EffectSavingThrowDecrease(SAVING_THROW_ALL, nHalfCha), nBMIc);
+        object oCur = GetFirstObjectInShape(SHAPE_SPHERE, fRad, GetLocation(oCaster), FALSE, OBJECT_TYPE_CREATURE);
+        while (GetIsObjectValid(oCur))
         {{
-            float fRad = (nSpell == 140) ? 15.0 : 10.0;
-            int nBMHostVfx = (nSpell == 139) ? 9003 : 9004;
-            effect eD = EffectLinkEffects(EffectAttackDecrease(nBon), EffectSavingThrowDecrease(SAVING_THROW_WILL, nBon));
-            int nRemBMD = nBon;
-            while (nRemBMD > 0)
+            if (GetIsEnemy(oCur, oCaster) && !GetIsDead(oCur))
             {{
-                int nChBMD = (nRemBMD > 5) ? 5 : nRemBMD;
-                eD = EffectLinkEffects(eD, EffectDamageDecrease(nChBMD, DAMAGE_TYPE_UNIVERSAL));
-                nRemBMD -= nChBMD;
-            }}
-            eD = SetEffectIcon(eD, nBMIc);
-            object oCur = GetFirstObjectInShape(SHAPE_SPHERE, fRad, GetLocation(oCaster), FALSE, OBJECT_TYPE_CREATURE);
-            while (GetIsObjectValid(oCur))
-            {{
-                if (GetIsEnemy(oCur, oCaster) && !GetIsDead(oCur))
+                SignalEvent(oCur, EventSpellCastAt(oCaster, nSpell, TRUE));
+                if (!WillSave(oCur, nDC, SAVING_THROW_TYPE_MIND_AFFECTING, oCaster))
                 {{
-                    SignalEvent(oCur, EventSpellCastAt(oCaster, nSpell, TRUE));
-                    if (!WillSave(oCur, nDC, SAVING_THROW_TYPE_MIND_AFFECTING, oCaster))
-                    {{
-                        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(nBMHostVfx), oCur);
-                        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eD, oCur, fDur);
-                    }}
-                    else Ov_CheckMatukaiPunish(oCur, oCaster);
+                    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(nBMHostVfx), oCur);
+                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eD, oCur, fDur);
                 }}
-                oCur = GetNextObjectInShape(SHAPE_SPHERE, fRad, GetLocation(oCaster), FALSE, OBJECT_TYPE_CREATURE);
+                else Ov_CheckMatukaiPunish(oCur, oCaster);
             }}
+            oCur = GetNextObjectInShape(SHAPE_SPHERE, fRad, GetLocation(oCaster), FALSE, OBJECT_TYPE_CREATURE);
         }}
         return TRUE;
     }}

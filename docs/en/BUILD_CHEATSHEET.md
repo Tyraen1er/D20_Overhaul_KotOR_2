@@ -116,16 +116,16 @@
 
 ## Force Powers — Armor Restrictions & FP Costs (`T1 / T2 / T3`)
 
-> **9 gradual lines (bold below):** if your armor is too heavy for the cast tier, **the highest allowed tier triggers automatically and extra FP are refunded instantaneously**. All **T3** tiers scale without dice caps up to Lvl 30.
+> **10 gradual lines (bold below):** if your armor is too heavy for the cast tier, **the highest allowed tier triggers automatically and extra FP are refunded instantaneously**. All **T3** tiers scale without dice caps up to Lvl 30.
 
 | Max Armor | Powers (FP Cost `T1/T2/T3`) & Key Changes |
 | :--- | :--- |
 | **Robes only** *(fixed)* | • *Force Aura / Shield / Armor* (`15/25/35`): `+2/+4/+6` AC & saves, 20 s.<br>• *Drain Life / Death Field / **Death Feast*** (`20/40/55`): `1d3/Lvl` 100% heal (Fort ½); T3 excess → temp VP 24 s. |
 | **Light** *(fixed)* | • *Force Valor* (`15/30/45`): `+2/+3/+4` all 6 attrs (party) + Poison imm. T2–T3.<br>• *Force Suppression / Breach* (`20/35`) · *Force Crush* (`60`, DS): `1d8/Lvl` pure + immo 6 s (Fort ½). |
-| **Medium** *(fixed)* | • *Force Barrier* & *Energy Resistance* (`15/25/35`): **DR `2/4/6`** self only, 60 s.<br>• *Cure / Heal* (`20/35/50`) · *Revitalize* (`35/50/65`: `10/20/30%` VP) · *Mind Trick/Confusion* (`15/35`).<br>• *Battle Meditation* (`25/35/50`): party **`+CHA mod`** (T2 enemies `-CHA mod`, T3 `+2` bonus/penalty).<br>• *Force Enlightenment* (`50`, LS): instant, 3 max buffs *(Speed capped at `+1 atk` in armor)*. |
+| **Medium** *(fixed)* | • *Force Barrier* & *Energy Resistance* (`15/25/35`): **DR `2/4/6`** self only, 60 s.<br>• *Cure / Heal* (`20/35/50`) · *Revitalize* (`35/50/65`: `10/20/30%` VP) · *Mind Trick/Confusion* (`15/35`).<br>• *Force Enlightenment* (`50`, LS): instant, 3 max buffs *(Speed capped at `+1 atk` in armor)*. |
 | **Heavy** *(fixed)* | • *Force Body* (`0`): pay `50/40/30%` VP + **`+2/+4/+6` DC** in armor · *Deflection/Redirection* (`0`, `+2/+4` ranged AC).<br>• *Throw Lightsaber* (`15/30`): `1d4/Lvl` auto-hit (T1 Knockdown Fort, T2 3 targets ignores DR).<br>• *Drain Force* (`5/10/15`: drains `15/30/45 + Lvl` FP, ½ as dmg vs Jedi/Sith) · *Force Resistance/Immunity* (`20/35`). |
 | **Gradual: Robes (T3)** | • ***Speed*** (`15/30/45`): **Light (T1–T2)** `+1 atk` / **Robes (T3)** `+2 atk`.<br>• ***Wound / Choke / Kill*** (`15/30/45`): **Heavy (T1–T2)** / **Robes (T3)** — `1d4/1d6/1d8/Lvl` + stun 6 s T2–T3 (Fort ½).<br>• ***Stun / Stasis / Stasis Field*** (`15/30/50`): **Heavy (T1)** / **Med. (T2)** / **Robes (T3)** — T3 36 s, Fort `-3` DC/rd.<br>• ***Shock / Lightning / Storm*** (`15/30/50`): **Med. (T1)** / **Light (T2)** / **Robes (T3)** — `1d6/Lvl`, Reflex ½, 0 FP drain. |
-| **Gradual: Light (T3)** | • ***Fear / Horror / Insanity*** (`15/25/45`): **Heavy (T1)** / **Med. (T2)** / **Light (T3)** — `-4/-6/-8` Atk + `Lvl`/rd, 24 s (Will: 6 s).<br>• ***Force Scream*** (`15/25/40`): **Med. (T1)** / **Light (T2–T3)** — `1d3/1d4/1d4/Lvl` + `-2/-4/-6` attrs (Will ½). |
+| **Gradual: Light (T3)** | • ***Battle Meditation*** (`20/35/50`): **Heavy (T1)** / **Med. (T2)** / **Light (T3)** — T1 saves `±½ CHA` (`10 m`, 20 s), T2 `+CHA` Atk (`15 m`), T3 `+½ CHA` Dmg (`30 s`).<br>• ***Fear / Horror / Insanity*** (`15/25/45`): **Heavy (T1)** / **Med. (T2)** / **Light (T3)** — `-4/-6/-8` Atk + `Lvl`/rd, 24 s (Will: 6 s).<br>• ***Force Scream*** (`15/25/40`): **Med. (T1)** / **Light (T2–T3)** — `1d3/1d4/1d4/Lvl` + `-2/-4/-6` attrs (Will ½). |
 | **Gradual: Med. (T3)** | • ***Push / Whirlwind / Wave*** (`15/25/40`): **Heavy (T1)** / **Med. (T2–T3)** — T3 AoE Whirlwind 6 m 12 s (`2×Lvl`, Ref ½).<br>• ***Slow / Affliction / Plague*** (`15/25/35`): **Heavy (T1)** / **Med. (T2–T3)** — Contagious disease 42 s, `-3/-6/-9` attrs, Fort/6 s.<br>• ***Stun / Disable / Destroy Droid*** (`10/20/35`): **Heavy (T1)** / **Med. (T2–T3)**. |
 
 ## The 6 Prestige Powers (auto Prestige Lvl 1 / 5 / 9) & Exile's Crystal

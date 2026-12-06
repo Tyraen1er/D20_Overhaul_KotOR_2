@@ -10,11 +10,11 @@
 2. **Fin des plafonds de dégâts au Rang III** : les pouvoirs de rang III progressent désormais sans limite de dés jusqu'au niveau 30.
 3. **Coûts en Points de Force (PF) évolutifs** : dans le jeu de base, les rangs supérieurs coûtaient souvent le même prix (voire moins) que le rang I. Désormais, chaque rang coûte davantage (`R1 : 10–20 PF`, `R2 : 20–35 PF`, `R3 : 35–65 PF`). Utiliser un pouvoir de rang III de l'alignement opposé devient réellement très coûteux !
 4. **Restauration par l'Éveil de Force** : les anciens pouvoirs surpuissants (*Tempête de Force*, *Mise à mort*, *Insanité*…) ont été assainis à la base ; un Consulaire ou Maître Jedi / Seigneur Sith peut retrouver une puissance dévastatrice en investissant dans les dons de **Éveil de Force** (*Pouvoir Amplifié*, *Pénétrant*, *Prolongé*).
-5. **Restrictions d'armure par rang & filet de sécurité (9 lignées)** : chaque pouvoir indique l'armure maximale autorisée (*Bure uniquement*, *Légère*, *Intermédiaire* ou *Lourde*). Sur **9 lignées offensives et de contrôle**, les rangs inférieurs restent accessibles avec une armure plus lourde que les rangs supérieurs : **si votre armure est trop lourde pour le rang lancé, le pouvoir déclenche automatiquement le rang autorisé et vous rembourse instantanément les PF en trop** *(aucun risque de vous bloquer au passage de niveau)*.
+5. **Restrictions d'armure par rang & filet de sécurité (10 lignées)** : chaque pouvoir indique l'armure maximale autorisée (*Bure uniquement*, *Légère*, *Intermédiaire* ou *Lourde*). Sur **10 lignées offensives, tactiques et de contrôle**, les rangs inférieurs restent accessibles avec une armure plus lourde que les rangs supérieurs : **si votre armure est trop lourde pour le rang lancé, le pouvoir déclenche automatiquement le rang autorisé et vous rembourse instantanément les PF en trop** *(aucun risque de vous bloquer au passage de niveau)*.
 
 ---
 
-> **Rappel (9 lignées graduelles) :** sur les lignes marquées par plusieurs armures ci-dessous (`Lourde / Interm. / Bure`, etc.), si vous portez une armure trop lourde pour le rang lancé, le plus haut rang compatible s'active automatiquement et les PF en trop sont rendus.
+> **Rappel (10 lignées graduelles) :** sur les lignes marquées par plusieurs armures ci-dessous (`Lourde / Interm. / Bure`, etc.), si vous portez une armure trop lourde pour le rang lancé, le plus haut rang compatible s'active automatiquement et les PF en trop sont rendus.
 
 ## Pouvoirs du Côté Lumineux
 
@@ -35,7 +35,7 @@
 | Pouvoir | Armure max | Coût PF (R1/R2/R3) | Ce qui change par rapport au jeu de base |
 | :--- | :---: | :---: | :--- |
 | **Influence / Domination** | Armure lourde | `0` | Inchangé (options de dialogue). |
-| **Méditation de combat** *(I / II / III)* | Armure intermédiaire | `25 / 35 / 50` | **Indexée sur le Charisme :**<br>• **R1 :** groupe **`+ mod. CHA`** (Atq, Dég, Vol + régén. PV, non plafonné).<br>• **R2 :** ajoute un malus **`- mod. CHA`** aux ennemis à 10 m *(Volonté annule)*.<br>• **R3 :** **`+2`** supplémentaires au bonus et au malus, portée étendue à **15 m** *(Volonté annule)*. |
+| **Méditation de combat** *(I / II / III)* | Lourde (R1) / Interm. (R2) / Légère (R3) | `20 / 35 / 50` | **Indexée sur le Charisme :**<br>• **R1 (20 s, 10 m) :** groupe **`+½ mod. CHA`** *(min `+2`)* aux 3 sauvegardes + régén. PV ; ennemis **`-½ mod. CHA`** *(min `-2`)* aux 3 sauvegardes *(Volonté annule)* *(plus aucun malus d'Atq/Dég/CA)*.<br>• **R2 (Niv. 12, 20 s, 15 m) :** cumule R1 + groupe **`+mod. CHA`** *(min `+2`)* à l'Attaque ; portée ennemis **15 m**.<br>• **R3 (Niv. 18, 30 s, 15 m) :** cumule R1–R2 + groupe **`+½ mod. CHA`** *(min `+2`)* aux Dégâts ; durée **30 s**. |
 | **Pointe de vitesse / Vitesse de chevalier / de maître** | Légère (R1–R2) / Bure (R3) | `15 / 30 / 45` | Effets inchangés (`+2/+4/+4` CA et `0/+1/+2` attaques/round). **R1–R2 autorisés jusqu'en armure légère** (`+1 atq/rd`) ; **R3 réservé à la bure** (`+2 atq/rd`). Coût PF ajusté. |
 | **Résistance à l'énergie** *(I / II / III)* | **Armure intermédiaire** | `15 / 25 / 35` | Aligné sur *Barrière* : **RD `2 / 4 / 6`** (énergie, sonique, feu, froid, électricité), **personnel uniquement**, durée **60 s**. Plus d'effet de groupe ni d'immunité Poison. |
 | **Corps de Force** *(I / II / III)* | Armure lourde | `0` | **Buffé :** en plus de payer 50/40/30 % du coût des pouvoirs en PV, ajoute **`+2 / +4 / +6` au DD** des pouvoirs utilisables sous armure ! |

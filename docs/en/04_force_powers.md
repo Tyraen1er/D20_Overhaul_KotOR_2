@@ -10,11 +10,11 @@
 2. **No dice caps at Tier III**: Tier III powers scale cleanly all the way to Level 30.
 3. **Scaling Force Point (FP) costs**: in vanilla, higher tiers often cost the same (or less) than Tier I. Now each tier scales up (`T1: 10–20 FP`, `T2: 20–35 FP`, `T3: 35–65 FP`), making cross-alignment Tier III spam genuinely expensive.
 4. **Power restored through Force Awakening**: overpowered vanilla outliers (*Force Storm*, *Kill*, *Insanity*…) have been toned down at baseline; Consulars, Jedi Masters, and Sith Lords can reclaim devastating output through **Force Awakening** (*Empower*, *Penetrate*, *Extend*).
-5. **Armor restrictions by tier & safety net (9 lines)**: every power lists its maximum allowed armor (*Robes only*, *Light*, *Medium*, or *Heavy*). Across **9 offensive and control lines**, lower tiers remain usable in heavier armor than higher tiers: **if your armor is too heavy for the cast tier, the power automatically casts the allowed tier and instantaneously refunds excess FP** *(no risk of locking yourself out on level-up)*.
+5. **Armor restrictions by tier & safety net (10 lines)**: every power lists its maximum allowed armor (*Robes only*, *Light*, *Medium*, or *Heavy*). Across **10 offensive, tactical, and control lines**, lower tiers remain usable in heavier armor than higher tiers: **if your armor is too heavy for the cast tier, the power automatically casts the allowed tier and instantaneously refunds excess FP** *(no risk of locking yourself out on level-up)*.
 
 ---
 
-> **Reminder (9 gradual lines):** on rows listing multiple armor tiers below (`Heavy / Med. / Robes`, etc.), if you wear armor too heavy for the cast tier, the highest compatible tier activates automatically and excess FP are refunded.
+> **Reminder (10 gradual lines):** on rows listing multiple armor tiers below (`Heavy / Med. / Robes`, etc.), if you wear armor too heavy for the cast tier, the highest compatible tier activates automatically and excess FP are refunded.
 
 ## Light Side Powers
 
@@ -35,7 +35,7 @@
 | Power | Max Armor | FP Cost (T1/T2/T3) | Changes from Vanilla |
 | :--- | :---: | :---: | :--- |
 | **Affect Mind / Dominate Mind** | Heavy Armor | `0` | Unchanged (dialogue options). |
-| **Battle Meditation** *(I / II / III)* | Medium Armor | `25 / 35 / 50` | **Scales with Charisma:**<br>• **T1:** party **`+ CHA mod`** (Atk, Dmg, Will + VP regen, uncapped).<br>• **T2:** adds **`- CHA mod`** penalty to enemies within 10 m *(Will negates)*.<br>• **T3:** **`+2`** extra to both bonus and penalty, radius **15 m** *(Will negates)*. |
+| **Battle Meditation** *(I / II / III)* | Heavy (T1) / Med. (T2) / Light (T3) | `20 / 35 / 50` | **Scales with Charisma:**<br>• **T1 (20 s, 10 m):** party **`+½ CHA mod`** *(min `+2`)* to all 3 saves + VP regen; enemies **`-½ CHA mod`** *(min `-2`)* to all 3 saves *(Will negates)* *(no longer penalizes enemy Atk/Dmg/AC)*.<br>• **T2 (Lvl 12, 20 s, 15 m):** stacks T1 + party **`+CHA mod`** *(min `+2`)* to Attack; enemy range **15 m**.<br>• **T3 (Lvl 18, 30 s, 15 m):** stacks T1–T2 + party **`+½ CHA mod`** *(min `+2`)* to Damage; duration **30 s**. |
 | **Burst / Knight / Master Speed** | Light (T1–T2) / Robes (T3) | `15 / 30 / 45` | Effects unchanged (`+2/+4/+4` AC and `0/+1/+2` attacks/round). **T1–T2 allowed up to Light armor** (`+1 atk/rd`); **T3 Robes only** (`+2 atk/rd`). FP cost updated. |
 | **Energy Resistance** *(I / II / III)* | **Medium Armor** | `15 / 25 / 35` | Aligned with *Force Barrier*: **DR `2 / 4 / 6`** (energy, sonic, fire, cold, electrical), **self only**, **60 s**. No longer party-wide or Poison-immune. |
 | **Force Body** *(I / II / III)* | Heavy Armor | `0` | **Buffed:** in addition to paying 50/40/30% of power costs with VP, adds **`+2 / +4 / +6` to the DC** of armor-compatible powers! |
