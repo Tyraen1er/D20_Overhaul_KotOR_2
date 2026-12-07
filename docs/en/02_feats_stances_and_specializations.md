@@ -11,8 +11,10 @@ To make room for the new system and remove redundant or outdated feats, the foll
 - **Two-Weapon Fighting I, II, and III** and **Superior Two-Weapon Fighting I, II, and III** *(replaced by **Ambidexterity** and **High-Rate Weapon Handling**)*
 - **Finesse: Melee Weapons** and **Finesse: Lightsabers** *(replaced by the **Echani Techniques** DEX tree)*
 - **Weapon Focus**, **Superior Weapon Focus**, and **Weapon Specialization** *(blaster pistols, rifles, melee, lightsabers — replaced by the **8 Weapon Specialization families**)*
+- **Conditioning I–III**, **Caution I–III**, **Empathy I–III**, **Gear Head I–III**, and the **7 *Class Skill* feats** *(replaced by the **3 new utility trees**: **Infiltrator**, **Sapper**, and **Emissary**)*
+- **Precise Shot IV–V** *(line recalibrated into 3 tiers: **Lvl 1 / 8 / 15**)*
 
-> Classic active attack feats (*Flurry*, *Power Attack*, *Critical Strike*, *Rapid Shot*, *Power Blast*, *Sniper Shot*, *Dual Strike*, *Precise Shot*, *Close Combat*), *Toughness I–III*, *Conditioning I–III*, skill feats, and unique companion feats are **kept**.
+> Classic active attack feats (*Flurry*, *Power Attack*, *Critical Strike*, *Rapid Shot*, *Power Blast*, *Sniper Shot*, *Dual Strike*, *Close Combat*), *Precise Shot I–III* (`Lvl 1 / 8 / 15`: `+1 / +2 / +4` ranged damage, `-2 / -4 / -6` Jedi deflection), *Toughness I–III*, and unique companion feats are **kept**.
 
 ---
 
@@ -98,6 +100,22 @@ Designed to give Consulars, Jedi Masters, and Sith Lords meaningful feat investm
   - Free for **Mira** at Scout Level 6.
   - Selectable at Level 15+ by **Jedi Watchman**, **Sith Assassin**, and **Visas Marr**.
   - Watch out: **enemy Jedi and Sith at Level 20+** also have this feat!
+
+---
+
+## Utility Feats & Quality of Life
+
+### The 3 Utility Trees (T1–T2, Lvl 1 / 10)
+The 19 old flat skill and saving-throw feats (*Conditioning*, *Caution*, *Empathy*, *Gear Head*, *Class Skill*) are replaced by **3 two-tier tactical trees**:
+
+| Tree | Access | Tier I *(Lvl 1+)* | Tier II *(Lvl 10+)* |
+| :--- | :--- | :--- | :--- |
+| **Infiltrator I–II** | All classes *(organic & droids)* | **Computer Use, Security, Stealth** as class skills + **`+2`** · **`+2` Reflex** | **`+4`** *(to all 3 skills)* · **`+4` Reflex** · Grants the **Portable Deflector Cell** *(infinite item, `60 s` cd, `24 s` dur.: absorbs `10 + (3 × Lvl)/2` Energy damage)* |
+| **Sapper I–II** | All classes *(organic & droids)* | **Repair, Awareness, Demolitions** as class skills + **`+2`** · **`+2` Fortitude** | **`+4`** *(to all 3 skills)* · **`+4` Fortitude** · Grants the **Rechargeable Tactical Grenade** *(infinite item, `45 s` cd, `4 m` radius: `(Lvl/2)d4` Piercing, Ref `10 + Lvl + INT` ½, `-2` Reflex `6 s` on fail)* |
+| **Emissary I–II** | **Organic only** | **Persuade, Treat Injury** as class skills + **`+3`** · **`+2` Will** | **`+5`** *(to both skills)* · **`+4` Will** · Grants the **Field Injector** *(infinite item, `60 s` cd, `24 s` dur., self, `0` heal: `+(1 + Lvl/10)` to all 6 attributes)* |
+
+### Out-of-Combat Quality-of-Life Feat (`Lvl 4+`, organic)
+- **Regenerate Vitality Points** *(merges the old Regenerate Force Points)*: available to **all organic classes** from Level 4. Grants **strictly out of combat** continuous VP and FP regeneration along with **doubled movement speed** *(does not stack with Force Speed; all effects end immediately upon entering combat)*.
 
 ---
 

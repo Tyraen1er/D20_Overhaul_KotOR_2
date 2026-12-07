@@ -1261,6 +1261,11 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
             crit_dmg += 2
             if weapon.family == "penetrant" and sr >= 3:
                 crit_dmg += data.feats["familles"]["penetrant"]["rank3"]["damage"]
+        # Tir de précision I–III (+1 / +2 / +4 dégâts sur armes à distance)
+        ps_r = feats.rank("armures", "tir_de_precision")
+        if weapon.ranged and ps_r >= 1:
+            ps_cfg = data.feats.get("armures", {}).get("tir_de_precision", {})
+            crit_dmg += ps_cfg.get("ranged_dmg_by_rank", {}).get(str(ps_r), 0)
         crit_dmg += power_dmg
         # Bonus d'upgrades & gants (iprp Damage_Bonus : non multipliés sur critique en KotOR 2)
         bonus_dmg = up.per_hit + (char.gear_melee_dmg if (not weapon.ranged and char.use_gear and char.gear_melee_dmg > 0) else 0.0)

@@ -18,6 +18,7 @@
 
 - **Spécialisations d'arme** : `DD = 10 + Niv + Mod Carac directrice` si le proc dépend de la plage de critique (`plage/20`), **`5 + Niv + Mod Carac directrice`** s'il s'applique à chaque coup.
 - **Grenades** : `DD = 10 + Niv + Mod INT` (cible ≥ `40 %` sur Vigueur élite `Set_3` à INT 14).
+- **Mines posées par le groupe** (`nDemoSkill > 0` dans `k_trp_generic.nss`) : **`DD = (15 + Tier) + Niv + Mod INT`** (`16 / 17 / 18 / 19 / 20 + Niv + Mod INT` pour *Faible → Dévastatrice*, soit `+6` à `+10` vs grenades ; bug vanilla `DD 15` fixe corrigé sur *Mine aveuglante*, jet initial de Vigueur ajouté sur *Mine à gaz* ; les mines pré-placées des niveaux `nDemoSkill == 0` gardent `15 / 20 / 25 / 30 / 35`).
 - **Fléchettes & Roquettes spécialisées** : `DD = 12 + Niv + Mod INT`.
 - **Effets *On-Hit* d'armes** : table graduée `3 / 5 / 7 / 9 + Niv + Mod Carac directrice de l'arme` (`FOR/DEX` mêlée, `DEX/INT` distance).
 - **Embuscade furtive** : la première attaque portée depuis la furtivité (fenêtre `6,0 s` après sortie) touche quasi automatiquement (`+50 Atq`) et double la totalité des dégâts (Attaque sournoise incluse) pour simuler un critique confirmé. Accessible aussi en combat via la **Capsule fumigène tactique** (`ov_smoke_gren`, Laboratoire, Démolition `8`, `300` cr, cooldown `30 s`, consommable sur soi : Invisibilité `6 s` + drop d'aggro + sournoise native pour tous ; Embuscade `6 s` réservée si générateur de furtivité équipé ou *Spectre de la Force*, exclue de *Gand III*).
@@ -30,4 +31,5 @@
 - **Pas de cumul de deux postures via *Gamorréen II*** (*Amb + HC* ou *Amb + Arme Lourde* fait chuter le TTK sous 4 rounds) ; l'arme `HC 1M` en main droite garde `+1 atq/rd` (`0` CA) mais rien en main gauche.
 - **Pas d'exception d'armures « Force-friendly »** : *Ubese* et *Zeison Sha / Jal Shey* suivent les restrictions des armures légères standard ; seules les bures autorisent tous les pouvoirs.
 - **Pas de cap global d'immunité aux dégâts** à ce stade (révisable uniquement sur retours joueurs concrets).
+- **Stims & bug XP de récupération de mines conservés vanilla** : les stims gardent leurs gros bonus vanilla pour justifier leur usage ; ne jamais corriger le comportement vanilla « poser une mine + changer de zone + revenir + récupérer sa mine = gain d'XP ».
 - **Principes transverses** : ordre canonique `FOR, DEX, CON, INT, SAG, CHA` ; notation en dés d20 (`1d6`, `2d8`) ; *« les synergies doivent être trouvées, pas décrites »*.

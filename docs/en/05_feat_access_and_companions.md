@@ -19,6 +19,9 @@ Now that every feat tree has been introduced, here is the full reference table s
 | **Armor: Ballistic Evasion** *(Light)* | All organic classes *(with Light Armor Prof.)* | All organic classes | All organic classes |
 | **Force Awakening** *(Empower, Penetrate)* | All Jedi / Sith | **Consular**, **Jedi Master**, **Sith Lord** | **Jedi Master**, **Sith Lord** *(+ Kreia Lvl 15+)* |
 | **Total Evasion** | — | — | **Jedi Watchman**, **Sith Assassin** *(+ Visas Lvl 15+; Mira auto at Lvl 6)* |
+| **Utilities: Infiltrator & Sapper** *(Lvl 1 / 10)* | All classes *(including droids)* | All classes *(Lvl 10+)* | — |
+| **Utility: Emissary** *(Lvl 1 / 10)* | All organic classes | All organic classes *(Lvl 10+)* | — |
+| **Out-of-Combat QoL & Precise Shot** | Precise Shot I *(Lvl 1)* · QoL *(Lvl 4+, organic)* | Precise Shot II *(Lvl 8+, all)* | Precise Shot III *(Lvl 15+, all)* |
 
 ---
 
@@ -53,7 +56,7 @@ In vanilla KotOR 2, droids were often reduced to simple blaster carriers by late
 | **G0-T0** | *ExpertDroid* *(shared)* | **12** *(4× T3 / 9)* | **5/5**: *Computer Use, Repair, Security, Demolitions, Awareness* | **5** *(INT 18)* | **11** | `8 / 14 / 16 / 18 / 12 / 12` |
 | **HK-47** | *CombatDroid* | **9** *(3× T3 / 9)* | **3/5**: *Demolitions, Awareness, Repair* | **3** *(INT 14)* | **16** | `12 / 16 / 14 / 14 / 10 / 14` |
 
-- **Droid feat list cleanup:** the **6 Attribute Specializations** (organic classes only), organic armor feats, and redundant *Class Skill: Demolitions* have been removed from their selection. *Persuade*, *Treat Injury*, and *Stealth* remain unavailable to droids.
+- **Droid feat list cleanup:** the **6 Attribute Specializations** (organic classes only), organic armor feats, and *Emissary I–II* / *Out-of-Combat QoL Feat* have been removed from their selection. *Persuade*, *Treat Injury*, and *Stealth* remain unavailable to droids as native class skills *(Infiltrator I–II and Sapper I–II remain available to droids)*.
 - **Droid plating:** aligned with the same defensive tiers as organic armor (see [Armor, Shields & Defenses](03_armor_and_defenses.md): **Light** `AC 5 / DEX +10`, **Medium** `AC 7 / DEX +5 / DR 2/-`, **Heavy** `AC 10 / DEX +1 / DR 4/-`).
 
 ### 2. The 3 Scaling Unique Feats (Automatic)

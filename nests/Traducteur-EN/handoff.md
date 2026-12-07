@@ -1,6 +1,7 @@
-# Handoff — Traducteur-EN (2026-12-07 — Refonte *Battle Meditation* / 10e lignée graduelle)
+# Handoff — Traducteur-EN (2026-12-07 — Refonte dons secondaires & utilitaires)
 
-- **Refonte *Battle Meditation / Improved / Master* (10e lignée graduelle — parité EN terminée)** :
-  - `csv/en/Kotor 2 - Rebalancing - Force Powers.csv` (ligne 13) : colonnes mécaniques/armure (`Heavy Armor (R1) / Medium Armor (R2) / Light Armor (R3) — fallback + FP refund`, `20 / 35 / 50`) + **3 fiches individuelles `\n---\n`** avec `Armor fallback:` sur R2 (`refunds 15 FP`) et R3 (`refunds 15 FP` / `refunds 30 FP`). Vérifié : **38/38 familles**, **95/95 fiches**, **18/18 `Armor fallback:`**, **100 % ASCII / CP1252**, **0 `[Mod D20-Overhaul]`**.
-  - **4 guides EN** synchronisés (`9` → **`10` gradual lines**, `0` occurrence résiduelle de `9`) : `docs/en/04_force_powers.md`, `docs/en/03_armor_and_defenses.md`, `docs/en/BUILD_CHEATSHEET.md`, `docs/en/README.md`.
+- **Refonte des dons secondaires / utilitaires (parité EN terminée)** :
+  - `csv/en/Kotor 2 - Rebalancing - Feats.csv` : parité `1:1` exacte (`330` lignes) avec `csv/fr/Kotor 2 - rééquilibrage - WIP Feats.csv` — 19 anciens dons retirés/masqués (*Conditioning*, *Caution*, *Empathy*, *Gear Head*, 7 *Class Skill*, *Regenerate Force Points*, *Precise Shot IV–V*), *Precise Shot I–III* (`Lvl 1 / 8 / 15`), *Regenerate Vitality Points (Out-of-Combat QoL Feat)* (`ID 196`), et 6 nouveaux dons (`MOD_INFILTRATOR_1..2`, `MOD_SAPPER_1..2`, `MOD_EMISSARY_1..2`) en **100 % ASCII / CP1252 strict**, sans `[Mod D20-Overhaul]`.
+  - **4 guides EN** synchronisés en miroir exact : `docs/en/02_feats_stances_and_specializations.md`, `docs/en/05_feat_access_and_companions.md`, `docs/en/BUILD_CHEATSHEET.md` (Page 3 plus compacte que FR), `docs/en/README.md`.
+  - **3 gadgets infinis R2** (*Portable Deflector Cell*, *Rechargeable Tactical Grenade*, *Field Injector*) traduits en **100 % ASCII / CP1252 strict** et retournés à `Organisateur` / `Distribution`.
 - `inbox.md` nettoyé et `Distribution` notifié via `nests/Distribution/inbox.md`.

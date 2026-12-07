@@ -1,10 +1,12 @@
 # Handoff — Équilibrage
 
-## Session du 2026-12-06 / 07 — 4 chantiers bouclés et transmis à `Organisateur`
+## Session du 2026-12-07 — Scaling Mines + Refonte Dons secondaires/utilitaires validés et transmis à `Organisateur`
 
-1. **BUG-004 / BUG-005** : `documentation/classes_dons_et_pouvoirs.md` (§1) mis à jour (`ligne 1 = 0`, `12/16/24` sur `2..30`, `0` niveau vide), `inbox.md` vidé.
-2. **Ports d'armure & 3 arbres d'armures** : zéro cascade `ARMOUR_PROF_*`, ports Niv. 1 (`Soldat` 3 ports, `Gardien` Lourde, `Sentinelle/Technicien` Interm., `Consulaire/Voyou/Éclaireur` Légère), 3 arbres `MOD_ARMOR_*` I–III ouverts à toutes classes organiques (`1/8/15`). Appliqué dans `WIP Feats.csv` + `documentation/classes_dons_et_pouvoirs.md`, transmis à `Organisateur`.
-3. **Pouvoirs à armure graduelle (`L1 / L2 / L3`) + fallback scripté + remboursement instantané de PF** : 9 lignées appliquées dans `Spé Pouvoirs.csv` + `documentation/equipement_etabli_et_armures.md` et transmises à `Organisateur`.
-4. **Refonte *Méditation de combat* (10e lignée graduelle)** : validée après tests extensifs solo/groupe/Force (`dpr_check.py` + `force_audit.py`) — **R1** (`20 PF`, Lourde, `20 s`, `10 m` : `±½ CHA` Saves + régén. PV), **R2** (`35 PF`, Interm., `20 s`, `15 m` : `+CHA` Atq groupe), **R3** (`50 PF`, Légère, `30 s`, `15 m` : `+½ CHA` Dégâts groupe) avec fallback + remboursement PF (`+15/+30 PF`). Appliqué dans `Spé Pouvoirs.csv` + `documentation/equipement_etabli_et_armures.md`, transmis à `Organisateur`.
-- `tools/force_audit.py` étendu (`--armor-tiers`) et resynchronisé sur `Spé Pouvoirs.csv`.
-- Aucun chantier ouvert côté `Equilibrage`.
+1. **Scaling du DD des Mines** (`k_trp_generic.nss`) : `DD = (15 + Tier) + Niv + mod. INT` (`16..20 + Niv + INT`), bug `DD 15` Aveuglante corrigé, Vigueur initiale sur Gaz, garde-fou explicite de ne pas toucher au bug XP récupération mines. Appliqué (`Craft.csv`, `contrat_mathematique.md`), transmis à `Organisateur`.
+2. **Implants à verrou CON** : état des lieux complet réalisé → statu quo conservé dans `choices.md` (`## Projects on hold`).
+3. **Refonte des dons secondaires / utilitaires** validée et transmise à `Organisateur` :
+   - ***Tir de précision I–III*** (`Niv. 1/8/15`, `+1/+2/+4` dégâts distance, `-2/-4/-6` parade ; R4–R5 supprimés) intégré dans [`tools/dpr_data.json`](../../tools/dpr_data.json) et [`tools/dpr_check.py`](../../tools/dpr_check.py) (`--selftest OK`, Sentinelle 2×Pist `137,8 DPR / 4,72 rds`).
+   - **Don QoL hors combat** (ID `196`, fusion *Régén PV + PF* + vitesse `×2` non cumulable, strictement hors combat, `Niv. 4+`, organiques).
+   - **3 arbres utilitaires R1–R2 (`Niv. 1 / 10`)** remplaçant 19 vieux dons (*Conditionnement*, *7× Class Skills*, *Prudence / Empathie / Bricoleur*) : *Infiltrateur I–II* (Info/Sécu/Discr + Réf + Cellule déflectrice `10+(3×Niv)/2` cd `60 s`), *Sapeur I–II* (Rép/Vig/Démo + Vig + Grenade tactique `(Niv/2)d4` + `-2` Réf cd `45 s`), *Émissaire I–II* (Pers/Prem.sec + Vol + Injecteur de terrain `+(1+Niv/10)` aux 6 caracs, 0 soin, cd `60 s`).
+   - Appliqué dans [`csv/fr/Kotor 2 - rééquilibrage - WIP Feats.csv`](../../csv/fr/Kotor%202%20-%20r%C3%A9%C3%A9quilibrage%20-%20WIP%20Feats.csv), [`documentation/classes_dons_et_pouvoirs.md`](documentation/classes_dons_et_pouvoirs.md), [`documentation/equipement_etabli_et_armures.md`](documentation/equipement_etabli_et_armures.md).
+- Projets en réserve dans `choices.md` : Refonte compagnons non-Jedi (Bao-Dur / Mandalore / Hanharr) et Implants à verrou CON.

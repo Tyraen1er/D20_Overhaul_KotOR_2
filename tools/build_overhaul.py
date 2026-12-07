@@ -369,6 +369,12 @@ def _allowed_classes_for_new_feat(label: str, cat: str, prereq_txt: str) -> tupl
     if "armure" in c_n or "ARMOR_" in lbl:
         return ALL_NON_DROID, 0
 
+    # Nouveaux dons utilitaires : Émissaire I–II réservé aux organiques, Infiltrateur/Sapeur à toutes les classes
+    if "EMISSARY" in lbl:
+        return ALL_NON_DROID, 0
+    if "INFILTRATOR" in lbl or "SAPPER" in lbl:
+        return ALL_LIST_COLS, 0
+
     if "tous sauf mages" in p_n:
         return ALL_NON_MAGE, 0
     return ALL_LIST_COLS, 0
@@ -539,6 +545,12 @@ def _pick_real_icon(label: str, cat: str) -> str:
         return "if_battlemed"
     if "UNBOUND_FORCE" in lbl:
         return "if_focaware"
+    if "INFILTRATOR" in lbl:
+        return f"if_cautious{rank}"
+    if "SAPPER" in lbl:
+        return f"if_gearhead{rank}"
+    if "EMISSARY" in lbl:
+        return f"if_empathy{rank}"
     return f"if_duel{rank}"
 
 
@@ -694,14 +706,57 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
                 if f"{pref}_pc_granted" in feat_headers:
                     frow.set_string(f"{pref}_pc_granted", "1")
 
-    # 2. Recenser les 73 nouveaux dons + 5 marqueurs internes afin de connaître tous les IDs avant chaînage
+    # 1e. Refonte dons secondaires / utilitaires (07/12) :
+    #     - PRECISE_SHOT_I..III (240..242) : mincharlevel = 1 / 8 / 15, successor retiré sur 242
+    #     - PRECISE_SHOT_IV..V (243..244), REGENERATE_FORCE_POINTS (143) & 19 vieux dons masqués (*_list=4, *_granted="")
+    #     - REGENERATE_VITALITY_POINTS (196, Don QoL hors combat) : organiques seuls dès Niv. 4 (drx/drc=4)
+    for fid, mlvl in ((240, "1"), (241, "8"), (242, "15")):
+        if fid < len(feat):
+            feat.get_row(fid).set_string("mincharlevel", mlvl)
+    if len(feat) > 242:
+        feat.get_row(242).set_string("successor", "")
+
+    explicit_hide_ids = (
+        7, 10, 12, 13, 21, 22, 117, 118, 119, 120, 121, 122,
+        143, 183, 184, 185, 186, 187, 188, 189, 243, 244,
+    )
+    for fid in explicit_hide_ids:
+        if fid < len(feat):
+            frow = feat.get_row(fid)
+            for col in ALL_LIST_COLS:
+                if col in feat_headers:
+                    frow.set_string(col, "4")
+            for gcol in ALL_GRANT_COLS:
+                if gcol in feat_headers:
+                    frow.set_string(gcol, "")
+            frow.set_string("allclassescanuse", "0")
+
+    if len(feat) > 196:
+        r_qol = feat.get_row(196)
+        r_qol.set_string("mincharlevel", "4")
+        r_qol.set_string("allclassescanuse", "0")
+        for col in ALL_LIST_COLS:
+            if col in feat_headers:
+                r_qol.set_string(col, "4" if col in ("drx_list", "drc_list") else "1")
+
+    # 2. Recenser les 73 dons CSV historiques + 5 marqueurs internes + 9 dons droïdes + 6 dons utilitaires
+    #    (les 6 dons utilitaires sont placés APRÈS les 9 dons droïdes -> index 332..337, 0 décalage sur 0..331 !)
+    UTILITY_NEW_FEATS = {
+        "MOD_INFILTRATOR_1", "MOD_INFILTRATOR_2",
+        "MOD_SAPPER_1", "MOD_SAPPER_2",
+        "MOD_EMISSARY_1", "MOD_EMISSARY_2",
+    }
     feat_ids: dict[str, int] = {}
     new_rows_data: list[tuple[int, list[str]]] = []
+    utility_raw_rows: list[list[str]] = []
     next_id = len(feat)
     for r in rows[1:]:
         if not r or not r[0].startswith("nouveau"):
             continue
         label = r[1].strip()
+        if label in UTILITY_NEW_FEATS:
+            utility_raw_rows.append(r)
+            continue
         feat_ids[label] = next_id
         new_rows_data.append((next_id, r))
         next_id += 1
@@ -711,6 +766,14 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
         feat_ids[mspec[0]] = next_id
         marker_rows_data.append((next_id, mspec))
         next_id += 1
+
+    # Réserver les 9 index des dons uniques droïdes (323..331) puis assigner les 6 dons utilitaires (332..337)
+    utility_start_id = next_id + 9
+    utility_rows_data: list[tuple[int, list[str]]] = []
+    for idx_u, r in enumerate(utility_raw_rows):
+        ufid = utility_start_id + idx_u
+        feat_ids[r[1].strip()] = ufid
+        utility_rows_data.append((ufid, r))
 
     id_prest_mage = feat_ids["MOD_PRESTIGE_MAGE"]
     id_prest_hyb = feat_ids["MOD_PRESTIGE_HYBRID"]
@@ -867,12 +930,47 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
         entry["pips"] = dpips
         feat.add_row(str(fid), entry)
 
+    # 5. Ajouter les 6 nouveaux dons utilitaires (Infiltrateur I–II, Sapeur I–II, Émissaire I–II -> index 332..337)
+    for fid, r in utility_rows_data:
+        label = r[1].strip()
+        nom = r[2].strip()
+        cat = r[3].strip()
+        prereq = r[4].strip()
+        desc_mod = (
+            r[desc_col_idx].strip()
+            if desc_col_idx >= 0 and len(r) > desc_col_idx and r[desc_col_idx].strip()
+            else (r[6].strip() or r[5].strip())
+        )
+        name_ref = len(tlk)
+        tlk.add(sanitize_tlk(nom))
+        desc_ref = len(tlk)
+        tlk.add(sanitize_tlk(desc_mod))
+        entry = dict(tmpl)
+        entry["label"] = label
+        entry["name"] = str(name_ref)
+        entry["description"] = str(desc_ref)
+        entry["icon"] = _pick_real_icon(label, cat)
+        min_lvl = _parse_min_level(prereq)
+        if min_lvl > 1:
+            entry["mincharlevel"] = str(min_lvl)
+        if label.endswith("_1") and (label[:-2] + "_2") in feat_ids:
+            entry["successor"] = str(feat_ids[label[:-2] + "_2"])
+            entry["pips"] = "1"
+        elif label.endswith("_2") and (label[:-2] + "_1") in feat_ids:
+            entry["prereqfeat1"] = str(feat_ids[label[:-2] + "_1"])
+            entry["pips"] = "2"
+        allowed_cols, _ = _allowed_classes_for_new_feat(label, cat, prereq)
+        for c in allowed_cols:
+            if c in entry:
+                entry[c] = "1"
+        feat.add_row(str(fid), entry)
+
     assert_no_literal_stars(feat, "feat.2da")
     write_2da(feat, OVR_DIR / "feat.2da")
     write_tlk(tlk, OUT_DIR / "dialog.tlk")
     (OUT_DIR / "feat_ids.json").write_text(json.dumps(feat_ids, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
-        f"[OK] feat.2da ({len(feat)} rows: {hidden_count} masqués, {len(new_rows_data)} dons + "
+        f"[OK] feat.2da ({len(feat)} rows: {hidden_count} masqués, {len(new_rows_data) + len(utility_rows_data)} dons + "
         f"{len(marker_rows_data)} marqueurs ajoutés) + dialog.tlk ({len(tlk)} entrées)"
     )
     return feat, feat_ids
@@ -1517,6 +1615,66 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     sm_idx = len(sp)
     sp.add_row(str(sm_idx), sm)
     spell_ids["OV_SP_SMOKE_GREN"] = sm_idx
+
+    # 2e-quater. 3 sorts d'objets infinis R2 (Infiltrateur II, Sapeur II, Émissaire II)
+    util_spell_specs = [
+        (
+            "OV_SP_INFIL_SHIELD", "TLK_U_SHIELD_NAME", "TLK_U_SHIELD_DESC",
+            "Cellule déflectrice portable",
+            "Objet utilisable à l'infini (recharge : 60 s).\n"
+            "Effets : confère pendant 24 s un écran d'énergie personnel absorbant 10 + (3 x Niveau)/2 dégâts d'Énergie.\n\n"
+            "Conçu pour les agents d'infiltration pris sous un feu nourri, ce condensateur portatif déploie brièvement "
+            "un champ déflecteur capable d'encaisser les tirs de blaster le temps de rompre le contact.",
+            110, "0", "T", "0", "0", "ii_armband_005", "ov_u_shield",
+        ),
+        (
+            "OV_SP_SAPPER_GREN", "TLK_U_GREN_NAME", "TLK_U_GREN_DESC",
+            "Grenade tactique rechargeable",
+            "Objet utilisable à l'infini (recharge : 45 s).\n"
+            "Effets : explose dans un rayon de 4 m et inflige (Niveau/2)d4 dégâts perforants. Un jet de Réflexes réussi "
+            "(DD 10 + Niveau + mod. INT) réduit les dégâts de moitié ; en cas d'échec, la cible subit -2 aux Réflexes pendant 6 s.\n\n"
+            "Cette charge à fragmentation à amorçage rapide projette une nuée d'éclats d'acier perce-blindage avant de se "
+            "reconditionner automatiquement dans son étui tactique.",
+            88, "1", "M", None, None, "iw_fraggren_001", "ov_u_gren",
+        ),
+        (
+            "OV_SP_EMISS_STIM", "TLK_U_STIM_NAME", "TLK_U_STIM_DESC",
+            "Injecteur de terrain",
+            "Objet utilisable à l'infini (recharge : 60 s).\n"
+            "Effets : personnel, durée 24 s, aucun soin. Augmente les 6 caractéristiques de +(1 + Niveau/10).\n\n"
+            "Un auto-injecteur militaire dosé pour stimuler simultanément les réflexes, la vigueur et la lucidité de "
+            "l'utilisateur lors des interventions prolongées en territoire hostile.",
+            110, "0", "T", "0", "0", "ii_adrnaline_001", "ov_u_stim",
+        ),
+    ]
+    for s_lbl, k_nm, k_ds, s_nm, s_ds, base_row, host, rng, cjt, cst, icn, imp in util_spell_specs:
+        nref = len(tlk)
+        tlk.add(sanitize_tlk(s_nm))
+        spell_ids[k_nm] = nref
+        dref = len(tlk)
+        tlk.add(sanitize_tlk(s_ds))
+        spell_ids[k_ds] = dref
+        sd = {h: sp.get_row(base_row).get_string(h) for h in headers}
+        sd["label"] = s_lbl
+        sd["name"] = str(nref)
+        sd["spelldesc"] = str(dref)
+        sd["forcepoints"] = "0"
+        sd["goodevil"] = "-"
+        sd["usertype"] = "4"
+        sd["hostilesetting"] = host
+        sd["range"] = rng
+        if cjt is not None:
+            sd["conjtime"] = cjt
+        if cst is not None:
+            sd["casttime"] = cst
+        sd["iconresref"] = icn
+        sd["impactscript"] = imp
+        for col in ALL_SPELL_CLASS_COLS + ("inate",):
+            if col in sd:
+                sd[col] = "-1"
+        sidx = len(sp)
+        sp.add_row(str(sidx), sd)
+        spell_ids[s_lbl] = sidx
 
     # 2f. effecticon.2da : 6 icônes dédiées (flèche verte portrait + Effets positifs / négatifs dans le journal)
     eic = read_2da(REF_2DA / "effecticon_tslrcm.2da")

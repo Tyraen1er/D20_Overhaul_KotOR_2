@@ -1263,7 +1263,76 @@ for lbls, _, _ in gradual_armor_lineages:
     if len(set(refs)) != len(lbls) or any("\n---\n" in t for t in txts) or not all(len(t) > 40 for t in txts):
         per_tier_ok = False
         break
-check(per_tier_ok, "spells.2da/dialog.tlk: all 9 gradual lineages have distinct per-tier spelldesc StrRefs (no '---' leak)")
+check(per_tier_ok, "spells.2da/dialog.tlk: all 10 gradual lineages have distinct per-tier spelldesc StrRefs (no '---' leak)")
+
+# Scaling DD des Mines posées par le groupe + correctifs FLASH_STUN & POISON_GAS (k_trp_generic.nss)
+trp_src = (SRC / "k_trp_generic.nss").read_text(encoding="latin1")
+check("int Ov_CalcMineDC(int nVanillaDC, int nDemoSkill)" in trp_src
+      and "return (15 + nTier) + nLvl + nIntMod;" in trp_src
+      and trp_src.count("nDC = Ov_CalcMineDC(nDC, nDemoSkill);") == 5
+      and "WillSave(oTarget, 15)" not in trp_src
+      and "WillSave(oTarget, nDC, SAVING_THROW_TYPE_MIND_AFFECTING)" in trp_src
+      and "FortitudeSave(oTarget, nDC, SAVING_THROW_TYPE_POISON)" in trp_src,
+      "k_trp_generic.nss: player mines DC = (15+Tier)+Niv+INT on all 5 types, FLASH_STUN uses nDC, POISON_GAS rolls FortitudeSave(nDC)")
+
+# =========================================================================
+# REFONTE DONS SECONDAIRES / UTILITAIRES (PRECISE_SHOT, QoL 196, 19 masqués + 6 nouveaux + 3 objets R2)
+# =========================================================================
+ps_ok = (
+    ft.get_row(240).get_string("mincharlevel") == "1"
+    and ft.get_row(241).get_string("mincharlevel") == "8"
+    and ft.get_row(242).get_string("mincharlevel") == "15"
+    and ft.get_row(242).get_string("successor") == ""
+    and all(ft.get_row(fid).get_string(c) == "4" for fid in (243, 244) for c in ("sol_list", "sct_list", "scd_list", "jgd_list", "jsn_list", "jcn_list", "drx_list", "drc_list"))
+    and all(ft.get_row(fid).get_string("sct_granted") == "" for fid in (243, 244))
+)
+check(ps_ok, "feat.2da: PRECISE_SHOT I-III at Lv 1/8/15, IV-V (243/244) hidden & Scout/Mira auto-grants removed")
+
+qol_ok = (
+    all(ft.get_row(143).get_string(c) == "4" for c in ("sol_list", "jgd_list", "jsn_list", "jcn_list", "drx_list", "drc_list"))
+    and ft.get_row(196).get_string("mincharlevel") == "4"
+    and ft.get_row(196).get_string("drx_list") == "4" and ft.get_row(196).get_string("drc_list") == "4"
+    and all(ft.get_row(196).get_string(c) == "1" for c in ("sol_list", "sct_list", "scd_list", "tec_list", "jgd_list", "jsn_list", "jcn_list"))
+    and "GrantFeat(143, oTarget);" in core_txt
+    and "EffectMovementSpeedIncrease(99)" in core_txt
+)
+check(qol_ok, "Don QoL hors combat: 143 hidden, 196 organic Lv 4+, GrantFeat(143) + EffectMovementSpeedIncrease(99) out-of-combat only")
+
+old19_hidden = all(
+    ft.get_row(fid).get_string(c) == "4"
+    for fid in (7, 10, 12, 13, 21, 22, 117, 118, 119, 120, 121, 122, 183, 184, 185, 186, 187, 188, 189)
+    for c in ("sol_list", "jgd_list", "jsn_list", "jcn_list", "drx_list", "drc_list")
+)
+util6_ok = (
+    all(k in fids and fids[k] >= 332 for k in ("MOD_INFILTRATOR_1", "MOD_INFILTRATOR_2", "MOD_SAPPER_1", "MOD_SAPPER_2", "MOD_EMISSARY_1", "MOD_EMISSARY_2"))
+    and ft.get_row(fids["MOD_INFILTRATOR_2"]).get_string("mincharlevel") == "10"
+    and ft.get_row(fids["MOD_INFILTRATOR_2"]).get_string("prereqfeat1") == str(fids["MOD_INFILTRATOR_1"])
+    and ft.get_row(fids["MOD_INFILTRATOR_1"]).get_string("drx_list") == "1"
+    and ft.get_row(fids["MOD_SAPPER_1"]).get_string("drc_list") == "1"
+    and ft.get_row(fids["MOD_EMISSARY_1"]).get_string("drx_list") == "4"
+    and ft.get_row(fids["MOD_EMISSARY_2"]).get_string("drc_list") == "4"
+)
+check(old19_hidden and util6_ok, "feat.2da: 19 legacy utility feats hidden & 6 new feats (Infiltrator/Sapper/Emissary I-II) added at 332..337")
+
+util_assets_ok = True
+for rr, bi_exp, sp_k, ncs_n, guard_feat in (
+    ("ov_u_shield", 54, "OV_SP_INFIL_SHIELD", "ov_u_shield", "OV_INFIL_2"),
+    ("ov_u_gren",   25, "OV_SP_SAPPER_GREN",  "ov_u_gren",   "OV_SAPPER_2"),
+    ("ov_u_stim",   53, "OV_SP_EMISS_STIM",   "ov_u_stim",   "OV_EMISS_2"),
+):
+    up = OVR / f"{rr}.uti"
+    np = OVR / f"{ncs_n}.ncs"
+    sp_src = (SRC / f"{ncs_n}.nss").read_text(encoding="latin1") if (SRC / f"{ncs_n}.nss").exists() else ""
+    if not (up.exists() and np.exists() and np.stat().st_size > 500 and sp_k in sids):
+        util_assets_ok = False
+        break
+    uu = read_uti(up)
+    if not (uu.base_item == bi_exp and uu.cost == 0 and uu.add_cost == 0
+            and any(p.property_name == 10 and p.subtype == sids[sp_k] and p.cost_value == 13 for p in uu.properties)
+            and f"GetHasFeat({guard_feat}, oU)" in sp_src):
+        util_assets_ok = False
+        break
+check(util_assets_ok, "Utility R2 infinite items: ov_u_shield/gren/stim (.uti + spells.2da + .ncs) compiled with 0 cr, Unlimited_Use & GetHasFeat guard")
 
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:

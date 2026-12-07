@@ -24,7 +24,7 @@ Le projet est structuré en **9 nids** (1 méta-nid d'architecture + 8 nids opé
 
 ## 2. Architecture assainie du dépôt
 
-- **Racine (2 fichiers)** : `README.md` (vitrine GitHub et carte du dépôt) et `.gitignore` (ignore `logs/*.log`, `.trieste-nests/`, `mods/overhaul/`, `installer/backup/`, `.venv/`, `tools/KSE_353/`).
+- **Racine (2 fichiers)** : `README.md` (vitrine GitHub et carte du dépôt) et `.gitignore` (ignore `logs/*.log`, `mods/overhaul/`, `installer/backup/`, `.venv/`, `tools/KSE_353/`). `.trieste-nests/` (mise en page visuelle du canevas Trieste : positions, liens, couleurs, emojis — sans aucune conversation) est suivi dans Git.
 - **`csv/fr/` & `csv/en/`** : 12 CSV français (couche utilisateur) et 12 CSV anglais (`Kotor 2 - Rebalancing - *.csv`).
 - **`assets/`** : assets personnels du mod (sources graphiques custom, dont `assets/icones_dons/` : 18 icônes de dons custom — `echani01..03`, `gamorrean01..03`, `gand01..03`, `ithorian01..03`, `twilek01..03`, `zabrak01..03`), distincts des ressources vanilla de `_reference/assets_kotor/`.
 - **`tools/`** : `paths.py` (source unique des chemins du dépôt) + 22 scripts actifs (dont `weapon_taxonomy.py`, `verify_coherence.py` et les 3 scripts d'audit d'`Equilibrage`) + futur paquet `tools/utilitaire/` (acté le 28/11/2026, partageant le `.venv` commun pour embarquer les 5 patchs `pykotor` sans duplication) + `KSE_353/` (ignoré).

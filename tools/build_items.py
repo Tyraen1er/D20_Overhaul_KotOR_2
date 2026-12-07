@@ -2505,6 +2505,39 @@ def build_smoke_grenade_uti(inst: Installation) -> int:
     return 1
 
 
+def build_utility_r2_items(inst: Installation) -> int:
+    """Génère les 3 objets infinis de Rang II (Infiltrateur II, Sapeur II, Émissaire II) :
+      - `ov_u_shield.uti` : Cellule déflectrice portable (bi=54, HUD Stimulants, 0 cr)
+      - `ov_u_gren.uti`   : Grenade tactique rechargeable (bi=83, HUD Grenades, 0 cr)
+      - `ov_u_stim.uti`   : Injecteur de terrain (bi=54, HUD Stimulants, 0 cr)
+    Note moteur : `plot=False` est indispensable pour apparaître en barre rapide HUD ; `cost=0`
+    + `add_cost=0` empêchent la vente lucrative et le script vérifie `GetHasFeat(MOD_*_2)`."""
+    sids: dict[str, int] = json.loads((OVR_DIR.parent / "spell_ids.json").read_text(encoding="utf-8"))
+    specs = [
+        ("ov_u_shield", "g_i_cmbtshot001", "OV_SP_INFIL_SHIELD", "TLK_U_SHIELD_NAME", "TLK_U_SHIELD_DESC"),
+        ("ov_u_gren",   "g_w_fraggren01",  "OV_SP_SAPPER_GREN",  "TLK_U_GREN_NAME",   "TLK_U_GREN_DESC"),
+        ("ov_u_stim",   "g_i_adrnaline001","OV_SP_EMISS_STIM",   "TLK_U_STIM_NAME",   "TLK_U_STIM_DESC"),
+    ]
+    cnt = 0
+    for rr, tmpl_rr, sp_key, nm_key, ds_key in specs:
+        res = inst.resource(tmpl_rr, ResourceType.UTI, order=[SearchLocation.CHITIN])
+        assert res is not None, f"{tmpl_rr}.uti introuvable"
+        u = read_uti(res.data)
+        u.resref.set_data(rr)
+        u.tag = rr
+        u.name = LocalizedString(sids[nm_key])
+        u.description = LocalizedString(sids[ds_key])
+        u.charges = 1
+        u.stack_size = 1
+        u.cost = 0
+        u.add_cost = 0
+        u.plot = False  # Indispensable pour la barre rapide HUD ; coût 0 cr + garde GetHasFeat en script
+        u.properties = [make_prop(10, sids[sp_key], 3, 13)]  # Cast Spell, Unlimited_Use
+        write_uti(u, OVR_DIR / f"{rr}.uti")
+        cnt += 1
+    return cnt
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     inst = Installation(GAME_PATH)
@@ -2552,7 +2585,9 @@ def main() -> None:
     print(f"[OK] Refonte Droïdes : {n_dutc} .utc (p_t3m4, p_g0t0, p_hk47) + {n_duti} .uti (boucliers/console) + {n_dutp} .utp + {n_ddlg} .dlg")
     n_smk = build_smoke_grenade_uti(inst)
     print(f"[OK] Capsule fumigène tactique : {n_smk} fichier .uti (ov_smoke_gren.uti, 300 cr)")
-    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new + n_duti + n_smk
+    n_util = build_utility_r2_items(inst)
+    print(f"[OK] Objets infinis R2 (Infiltrateur/Sapeur/Émissaire II) : {n_util} fichiers .uti (ov_u_shield, ov_u_gren, ov_u_stim)")
+    total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new + n_duti + n_smk + n_util
     print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg + n_ddlg} .dlg générés) ===")
 
 

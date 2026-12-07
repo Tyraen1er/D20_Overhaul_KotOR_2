@@ -16,7 +16,7 @@ Symétrie inverse Combattants ↔ Mages (calibrée sur les budgets Niv. 30, avec
 
 ## 2. Paliers de niveau, gating & compagnons
 
-- **Paliers `mincharlevel`** : dons martiaux de base (Actifs vanilla, Robustesse, **4 Postures**) = **`1 / 4 / 8`** ; grands arbres (**Spé Carac**, **Spé d'arme**, **Armures**, **Éveil de Force** Amplifié/Pénétrant) = **`1 / 8 / 15`** (*Pouvoir Prolongé* = `1+`).
+- **Paliers `mincharlevel`** : dons martiaux de base (Actifs vanilla, Robustesse, **4 Postures**) = **`1 / 4 / 8`** ; grands arbres (**Spé Carac**, **Spé d'arme**, **Armures**, **Éveil de Force** Amplifié/Pénétrant, **Tir de précision I–III**) = **`1 / 8 / 15`** (*Pouvoir Prolongé* = `1+`) ; **3 arbres utilitaires (*Infiltrateur / Sapeur / Émissaire I–II*)** = **`1 / 10`**.
 - **Gating Classe / Prestige** :
   - *Éveil de Force* : R1 tous Jedi/Sith · R2 Consulaire/Maître Jedi/Seigneur Sith · R3 Maître Jedi/Seigneur Sith.
   - *Spé d'arme (8 familles)* : R1 tous · R2 Gardien/Sentinelle + prestiges · R3 Maître d'Armes/Maraudeur.
@@ -66,6 +66,12 @@ Ordre canonique : `FOR, DEX, CON, INT, SAG, CHA`. Le **premier Rang I acquis** f
 
 - **Éveil de Force (7 dons)** : *Pouvoir Amplifié I–III* (`+15/+30/+50 %` dégâts offensifs, coût `+2/+4/+6 PF`) · *Pouvoir Pénétrant I–III* (`+2/+4/+6 DD` offensifs/contrôle) · *Pouvoir Prolongé* (durée buffs `×2`).
 - **Esquive Totale** (`FEAT_EVASION`) : réussite save AoE → `0` dégât ; échec → `÷ 2` (Jedi protecteur / Assassin / Visas Niv. 15+, Mira Niv. 6, Jedi/Sith ennemis Niv. 20+).
+- **Tir de précision I–III** (`PRECISE_SHOT_I..III`, `Niv. 1 / 8 / 15`) : plafonné à 3 rangs (`+1 / +2 / +4` dégâts distance, `-2 / -4 / -6` parade Jedi ; Rangs IV–V supprimés, intégré dans `dpr_check.py`).
+- **Don QoL hors combat** (ID `196`, fusion *Régénération Force + Vitalité*, `Niv. 4+`, organiques) : régénération accélérée **PV + PF** + **vitesse de déplacement `×2`** (non cumulable avec *Vitesse de Force*), **strictement hors combat**.
+- **3 arbres utilitaires R1–R2 (`Niv. 1 / 10`)** — remplacent les 19 dons vanilla supprimés (*Conditionnement I–III*, *7× Class Skills* [accordés via `GrantFeat`], *Prudence / Empathie / Bricoleur I–III*) ; objets R2 non vendables, utilisables barre rapide, vérifiant `GetHasFeat` :
+  - **Infiltrateur I–II** (*Informatique, Sécurité, Discrétion* en classe) : `+2 / +4` skills, `+2 / +4` Réflexes ; R2 = **Cellule déflectrice** (cd `60 s`, `24 s` : absorbe `10 + (3×Niv)/2` Énergie).
+  - **Sapeur I–II** (*Réparation, Vigilance, Démolition* en classe) : `+2 / +4` skills, `+2 / +4` Vigueur ; R2 = **Grenade tactique** (cd `45 s`, `4 m` : `(Niv/2)d4` Perforant Réf `10+Niv+INT` ½ + `-2` Réf `6 s`, profite de *Gand I–III*).
+  - **Émissaire I–II** (*Persuasion, Premiers secours* en classe, organiques seuls) : `+3 / +5` skills, `+2 / +4` Volonté ; R2 = **Injecteur de terrain** (cd `60 s`, `24 s`, personnel, 0 soin : `+(1 + Niv/10)` aux 6 caracs).
 - **Pouvoirs standards (`Spé Pouvoirs.csv`)** : aucun pouvoir classique ajouté ; **aucun cap de dés en L3** ; **coûts PF évolutifs** `L1 10–20 / L2 20–35 / L3 35–65 PF` (calibrés sur réserves Niv. 25 `200/300/500 PF`). Nerf du haut du panier (*Tempête* `1d6/Niv` Réf sans drain PF, *Mise à mort* `1d8/Niv` sans `50 %` PV max, *Insanité* DoT mental `Niv/rd` + `-4/-6/-8 Atq` sans perte d'action, *Champ de stase* `36 s` DD Vig `-3/rd`, *Vague* = Tourbillon AoE `6 m / 12 s` Réf ½, *Festin de mort* L3 excédent de soin → PV temporaires `24 s`, *Barrière* & *Résist. Énergie* alignés en Armure intermédiaire `RD 2/4/6` personnel `60 s` `15/25/35 PF`, *Vitesse* L1–L2 autorisés en Armure légère [`+1 atq/rd`] et L3 en Bure uniquement [`+2 atq/rd`]).
 - **6 Pouvoirs de Prestige (uniformisés `L1/L2/L3` aux niv. 1/5/9) & Ultimes d'alignement** :
   - *Stigmate de Force* (Maraudeur, Lourde, `30 s`) : `+2/+4/+6` FOR/DEX, imm. Stase/Paralysie, `+1 atq/rd` dès L1 (non cum. Vitesse), `-5 % PV max/rd` (arrêt ≤ `25 %`).

@@ -22,7 +22,7 @@
   - **High-Rate (`HR` — double-bladed & repeating blasters):** `150% / 50%` STR or DEX, **native `-5 AC` penalty** (no two-weapon attack penalty).
 - **No Armor Proficiency Cascade:** unlocking any other category costs **1 single feat** (all organic classes). All **3 armor feat trees** are open to **all organic classes**.
 - **Stealth & Ambush:** 1st attack within **6 s** of leaving stealth = **`+50` Atk** + **guaranteed confirmed critical** (total damage doubled, including Sneak Attack). Mid-combat: ***Tactical Smoke Canister*** (Lab, *Demolitions 8*, `300 cr`, `30 s` cd) → `6 s` invisibility + aggro drop, and re-triggers Ambush with a stealth field generator or *Force Wraith*.
-- **Scaling DCs:** Grenades `10 + Lvl + INT` · Darts/Rockets `12 + Lvl + INT` · Weapon on-hit effects `3/5/7/9 + Lvl + Attr`.
+- **Scaling DCs:** Grenades `10 + Lvl + INT` · Darts/Rockets `12 + Lvl + INT` · **Placed Mines** `16–20 + Lvl + INT` *(Minor→Devastating; pre-placed vanilla)* · Weapon on-hit effects `3/5/7/9 + Lvl + Attr`.
 - **Level Gates:**
   - **Core martial feats & 4 Stances:** `Lvl 1 / 4 / 8`.
   - **Major trees** *(Attr Specs, Weapon Specs, Armor, Force Awakening)*: `Lvl 1 / 8 / 15` *(Extend Power: Lvl 1)*.
@@ -109,6 +109,15 @@
 | **Stances: Ambidexterity / Heavy / HR** | All classes | **All except Consular, Jedi Master & Sith Lord** |
 | **Weapon Specializations (8)** | Guardian, Sentinel, prestiges + non-Jedi | **Weapon Master, Marauder** + non-Jedi (Lvl 15+) *(T3/G0-T0: T2 max)* |
 | **Force Awakening** *(Emp. / Pen.)* | **Consular, Jedi Master, Sith Lord** | **Jedi Master, Sith Lord, Kreia** (Lvl 15+) |
+| **Utilities** *(Infiltrator, Sapper, Emissary)* | **T2 (Lvl 10+):** all classes *(Emissary: organic only)* | — |
+
+## Utility Feats (`Lvl 1 / 10`) & Out-of-Combat QoL (`Lvl 4+`)
+
+| Feat | Tier I *(Lvl 1+)* | Tier II *(Lvl 10+)* |
+| :--- | :--- | :--- |
+| **Infiltrator** *(all)* | Comp., Sec., Stealth class + `+2` · `+2` Ref | `+4` skills · `+4` Ref · **Deflector Cell** *(inf., `60 s` cd, `24 s`: abs. `10+(3×Lvl)/2` En.)* |
+| **Sapper** *(all)* | Rep., Awar., Demo class + `+2` · `+2` Fort | `+4` skills · `+4` Fort · **Tactical Grenade** *(inf., `45 s` cd, `4 m`: `(Lvl/2)d4` Pierc., Ref ½, `-2` Ref `6 s`)* |
+| **Emissary** *(organic)* | Pers., Treat class + `+3` · `+2` Will | `+5` skills · `+4` Will · **Field Injector** *(inf., `60 s` cd, `24 s`, 0 heal: `+(1+Lvl/10)` 6 attrs)* |
 
 <!-- PAGEBREAK -->
 

@@ -22,9 +22,9 @@
   - **Haute Cadence (`HC` — armes doubles & blasters à répétition) :** `150 % / 50 %` FOR ou DEX, **malus natif `-5 CA`** (aucun malus d'attaque à 2 armes).
 - **Ports d'armure sans cascade :** débloquer n'importe quelle autre catégorie coûte **1 seul don** (toutes classes organiques). Les **3 arbres d'armures** sont ouverts à **toutes les classes organiques**.
 - **Furtivité & Embuscade :** 1re attaque dans les **6 s** après sortie de furtivité = **`+50` Atq** + **critique confirmé garanti** (dégâts totaux doublés, Attaque sournoise comprise). En combat : ***Capsule fumigène tactique*** (Labo, *Démolition 8*, `300 cr`, recharge `30 s`) → `6 s` invisibilité + drop d'aggro, et redéclenche l'Embuscade si générateur de furtivité ou *Spectre de la Force*.
-- **DD évolutifs :** Grenades `10 + Niv + INT` · Fléchettes/Roquettes `12 + Niv + INT` · Effets sur coup armes `3/5/7/9 + Niv + Carac`.
+- **DD évolutifs :** Grenades `10 + Niv + INT` · Fléchettes/Roquettes `12 + Niv + INT` · **Mines posées** `16–20 + Niv + INT` *(Faible→Dévastatrice ; pré-placées vanilla)* · Effets sur coup armes `3/5/7/9 + Niv + Carac`.
 - **Paliers de niveau :**
-  - **Dons martiaux & 4 Postures :** `Niv. 1 / 4 / 8`.
+  - **Dons martiaux, 4 Postures & Tir de précision :** Postures/actifs `Niv. 1 / 4 / 8` · *Tir de précision I–III* `Niv. 1 / 8 / 15` (`+1/+2/+4` dég. dist., `-2/-4/-6` parade) · **Utilitaires** `Niv. 1 / 10` · **Don QoL hors combat** `Niv. 4+` (organiques : régén PV/PF + vitesse ×2 hors combat uniquement).
   - **Grands arbres** *(Spé Carac, Spé Armes, Armures, Éveil de Force)* : `Niv. 1 / 8 / 15` *(Pouvoir Prolongé : Niv. 1)*.
   - **Établi (améliorations / boucliers / roquettes) :** `Mk I : Niv. 1` · `Mk II : Niv. 10` · `Mk III : Niv. 15` *(ou `18` sur 3 paliers)* · `Mk IV / V : Niv. 20`. Toutes les armes de base + 4 armures de base fabricables dès le Niv. 1 ; 5 armes T3 de maître au Niv. 20.
 - **Établi (1 seul slot dégâts bruts par arme) :** Mêlée = **Cellule d'énergie** · Distance = **Chambrage** · Sabre = **Cellule d'énergie**.
@@ -109,6 +109,15 @@
 | **Postures : Ambidextrie / Lourde / HC** | Toutes classes | **Toutes sauf Consulaire, Maître Jedi & Seigneur Sith** |
 | **Spécialisations d'armes (8)** | Gardien, Sentinelle, prestiges + non-Jedi | **Maître d'Armes, Maraudeur** + non-Jedi (Niv. 15+) *(T3/G0-T0 : R2 max)* |
 | **Éveil de Force** *(Ampl. / Pénétr.)* | **Consulaire, Maître Jedi, Seigneur Sith** | **Maître Jedi, Seigneur Sith, Kreia** (Niv. 15+) |
+| **Utilitaires** *(Infiltrateur, Sapeur, Émissaire)* | **R2 (Niv. 10+) :** toutes classes *(Émissaire : organiques seuls)* | — |
+
+## Dons Utilitaires (`Niv. 1 / 10`) & QoL hors combat (`Niv. 4+`)
+
+| Don | Rang I *(Niv. 1+)* | Rang II *(Niv. 10+)* |
+| :--- | :--- | :--- |
+| **Infiltrateur** *(toutes)* | Info., Sécu., Discr. en classe + `+2` · `+2` Réf | `+4` comp. · `+4` Réf · **Cellule déflectrice** *(infini, cd `60 s`, `24 s` : abs. `10+(3×Niv)/2` Én.)* |
+| **Sapeur** *(toutes)* | Rép., Vig., Démo. en classe + `+2` · `+2` Vig | `+4` comp. · `+4` Vig · **Grenade tactique** *(infini, cd `45 s`, `4 m` : `(Niv/2)d4` Perf., Réf ½, `-2` Réf `6 s`)* |
+| **Émissaire** *(organiques)* | Pers., Prem. soins en classe + `+3` · `+2` Vol | `+5` comp. · `+4` Vol · **Injecteur terrain** *(infini, cd `60 s`, `24 s`, 0 soin : `+(1+Niv/10)` 6 caracs)* |
 
 <!-- PAGEBREAK -->
 

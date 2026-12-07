@@ -19,6 +19,9 @@ Maintenant que tous les arbres de dons ont été présentés, voici le tableau r
 | **Armure : Esquive Balistique** *(légère)* | Toutes classes organiques *(avec Port d'armure légère)* | Toutes classes organiques | Toutes classes organiques |
 | **Éveil de Force** *(Amplifié, Pénétrant)* | Tous Jedi / Sith | **Consulaire**, **Maître Jedi**, **Seigneur Sith** | **Maître Jedi**, **Seigneur Sith** *(+ Kreia Niv. 15+)* |
 | **Esquive Totale** | — | — | **Jedi Protecteur**, **Assassin Sith** *(+ Visas Niv. 15+ ; Mira auto au Niv. 6)* |
+| **Utilitaires : Infiltrateur & Sapeur** *(Niv. 1 / 10)* | Toutes classes *(y compris droïdes)* | Toutes classes *(Niv. 10+)* | — |
+| **Utilitaire : Émissaire** *(Niv. 1 / 10)* | Toutes classes organiques | Toutes classes organiques *(Niv. 10+)* | — |
+| **Don QoL hors combat & Tir de précision** | Tir de préc. I *(Niv. 1)* · QoL *(Niv. 4+, organiques)* | Tir de préc. II *(Niv. 8+, toutes)* | Tir de préc. III *(Niv. 15+, toutes)* |
 
 ---
 
@@ -53,7 +56,7 @@ Dans le jeu de base, les droïdes étaient souvent relégués au rôle de simple
 | **G0-T0** | *ExpertDroid* *(partagé)* | **12** *(4× T3 / 9)* | **5/5** : *Informatique, Réparation, Sécurité, Démolition, Vigilance* | **5** *(INT 18)* | **11** | `8 / 14 / 16 / 18 / 12 / 12` |
 | **HK-47** | *CombatDroid* | **9** *(3× T3 / 9)* | **3/5** : *Démolition, Vigilance, Réparation* | **3** *(INT 14)* | **16** | `12 / 16 / 14 / 14 / 10 / 14` |
 
-- **Nettoyage de la liste des dons droïdes :** les **6 Spécialisations de Caractéristique** (réservées aux organiques) ainsi que les dons d'armure organiques et *Compétence de classe : Démolition* redondants ont été retirés de leur sélection. *Persuasion*, *Premiers soins* et *Discrétion* restent inaccessibles aux droïdes.
+- **Nettoyage de la liste des dons droïdes :** les **6 Spécialisations de Caractéristique** (réservées aux organiques) ainsi que les dons d'armure organiques et *Émissaire I–II* / *Don QoL hors combat* ont été retirés de leur sélection. *Persuasion*, *Premiers soins* et *Discrétion* restent inaccessibles aux droïdes en tant que compétences de classe natives *(Infiltrateur I–II et Sapeur I–II restent accessibles aux droïdes)*.
 - **Blindages droïdes :** alignés sur les mêmes paliers défensifs que les armures organiques (cf. [Armures, Boucliers & Défenses](03_armures_et_defenses.md) : **Léger** `CA 5 / DEX +10`, **Moyen** `CA 7 / DEX +5 / RD 2/-`, **Lourd** `CA 10 / DEX +1 / RD 4/-`).
 
 ### 2. Les 3 Dons uniques évolutifs (automatiques)

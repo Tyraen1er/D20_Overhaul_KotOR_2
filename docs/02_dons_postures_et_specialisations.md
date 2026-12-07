@@ -11,8 +11,10 @@ Pour faire place au nouveau système et supprimer les doublons ou dons devenus o
 - **Combat à deux armes I, II et III** ainsi que **Combat à deux armes supérieur I, II et III** *(remplacés par **Ambidextrie** et **Maniement d'Arme haute cadence**)*
 - **Finesse : armes de mêlée** et **Finesse : sabres laser** *(remplacés par l'arbre de Dextérité **Techniques Echanis**)*
 - **Arme de prédilection**, **Arme de prédilection supérieure** et **Spécialisation martiale** *(pistolets, fusils, mêlée, sabres — remplacés par les **8 familles de Spécialisations d'armes**)*
+- **Condition physique I–III**, **Prudence I–III**, **Empathie I–III**, **Bricoleur I–III** et les **7 dons *Compétence de classe*** *(remplacés par les **3 nouveaux arbres utilitaires** : **Infiltrateur**, **Sapeur** et **Émissaire**)*
+- **Tir de précision IV–V** *(lignée recalibrée en 3 rangs : **Niv. 1 / 8 / 15**)*
 
-> Les dons d'attaques actives classiques (*Déluge de coups*, *Attaque en puissance*, *Coup critique*, *Tir rapide*, *Décharge d'énergie*, *Tir de sniper*, *Frappe simultanée*, *Tir de précision*, *Combat rapproché*), *Robustesse I–III*, *Condition physique I–III*, les dons de compétences et les dons de compagnons sont **conservés**.
+> Les dons d'attaques actives classiques (*Déluge de coups*, *Attaque en puissance*, *Coup critique*, *Tir rapide*, *Décharge d'énergie*, *Tir de sniper*, *Frappe simultanée*, *Combat rapproché*), *Tir de précision I–III* (`Niv. 1 / 8 / 15` : `+1 / +2 / +4` dégâts distance, `-2 / -4 / -6` parade Jedi), *Robustesse I–III* et les dons de compagnons sont **conservés**.
 
 ---
 
@@ -98,6 +100,22 @@ Calibré pour donner au Consulaire, au Maître Jedi et au Seigneur Sith de vrais
   - Gratuit pour **Mira** au niveau 6 d'Éclaireur.
   - Sélectionnable au niveau 15+ par le **Jedi Protecteur**, l'**Assassin Sith** et **Visas Marr**.
   - Attention : les **Jedi et Sith ennemis de niveau 20+** possèdent également ce don !
+
+---
+
+## Dons Utilitaires & Qualité de Vie
+
+### Les 3 Arbres Utilitaires (R1–R2, Niv. 1 / 10)
+Les 19 anciens dons de compétences et de sauvegardes plats (*Condition physique*, *Prudence*, *Empathie*, *Bricoleur*, *Compétence de classe*) sont remplacés par **3 arbres tactiques de 2 rangs** :
+
+| Arbre | Accès | Rang I *(Niv. 1+)* | Rang II *(Niv. 10+)* |
+| :--- | :--- | :--- | :--- |
+| **Infiltrateur I–II** | Toutes classes *(organiques & droïdes)* | **Informatique, Sécurité, Discrétion** en compétences de classe + **`+2`** · **`+2` Réflexes** | **`+4`** *(aux 3 compétences)* · **`+4` Réflexes** · Octroie la **Cellule déflectrice portable** *(objet infini, cd `60 s`, durée `24 s` : absorbe `10 + (3 × Niv)/2` dégâts d'Énergie)* |
+| **Sapeur I–II** | Toutes classes *(organiques & droïdes)* | **Réparation, Vigilance, Démolition** en compétences de classe + **`+2`** · **`+2` Vigueur** | **`+4`** *(aux 3 compétences)* · **`+4` Vigueur** · Octroie la **Grenade tactique rechargeable** *(objet infini, cd `45 s`, rayon `4 m` : `(Niv/2)d4` Perforant, Réf `10 + Niv + INT` ½, `-2` Réflexes `6 s` si échec)* |
+| **Émissaire I–II** | **Organiques uniquement** | **Persuasion, Premiers secours** en compétences de classe + **`+3`** · **`+2` Volonté** | **`+5`** *(aux 2 compétences)* · **`+4` Volonté** · Octroie l'**Injecteur de terrain** *(objet infini, cd `60 s`, durée `24 s`, personnel, `0` soin : `+(1 + Niv/10)` aux 6 caractéristiques)* |
+
+### Don Qualité de Vie hors combat (`Niv. 4+`, organiques)
+- **Régénération de vitalité** *(fusion de l'ancienne Régénération de Force)* : accessible à **toutes les classes organiques** dès le niveau 4. Confère **strictement hors combat** la régénération continue des PV et des PF ainsi qu'une **vitesse de déplacement doublée** *(non cumulable avec Vitesse de Force ; tous les effets s'interrompent dès l'entrée en combat)*.
 
 ---
 

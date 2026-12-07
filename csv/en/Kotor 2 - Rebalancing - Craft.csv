@@ -279,31 +279,31 @@ g_i_adrnaline006,Hyper-Adrenal Stamina,Lab Station,Stims,Treat Injury,21,—,—
 g_i_cmbtshot002,Hyper-Battle Stimulant,Lab Station,Stims,Treat Injury,23,—,—,200,
 g_i_cmbtshot003,Echani Battle Stimulant,Lab Station,Stims,Treat Injury,30,—,—,200,
 LAB STATION — MINES,,,,,,,,,
-g_i_trapkit001,Minor Flash Mine,Lab Station,Mines,Demolitions,2,—,—,100,
-g_i_trapkit004,Minor Frag Mine,Lab Station,Mines,Demolitions,3,—,—,100,
-g_i_trapkit013,Minor Sonic Mine,Lab Station,Mines,Demolitions,4,—,—,100,
-g_i_trapkit007,Minor Plasma Mine,Lab Station,Mines,Demolitions,5,—,—,100,
-g_i_trapkit010,Minor Gas Mine,Lab Station,Mines,Demolitions,6,—,—,100,
-g_i_trapkit002,Average Flash Mine,Lab Station,Mines,Demolitions,8,—,—,250,
-g_i_trapkit005,Average Frag Mine,Lab Station,Mines,Demolitions,9,—,—,250,
-g_i_trapkit014,Average Sonic Mine,Lab Station,Mines,Demolitions,10,—,—,200,
-g_i_trapkit008,Average Plasma Mine,Lab Station,Mines,Demolitions,11,—,—,250,
-g_i_trapkit011,Average Gas Mine,Lab Station,Mines,Demolitions,12,—,—,250,
-g_i_trapkit016,Strong Flash Mine,Lab Station,Mines,Demolitions,14,—,—,350,
-g_i_trapkit018,Strong Frag Mine,Lab Station,Mines,Demolitions,15,—,—,350,
-g_i_trapkit024,Strong Sonic Mine,Lab Station,Mines,Demolitions,16,—,—,300,
-g_i_trapkit020,Strong Plasma Mine,Lab Station,Mines,Demolitions,17,—,—,350,
-g_i_trapkit022,Strong Gas Mine,Lab Station,Mines,Demolitions,18,—,—,350,
-g_i_trapkit003,Deadly Flash Mine,Lab Station,Mines,Demolitions,20,—,—,400,
-g_i_trapkit006,Deadly Frag Mine,Lab Station,Mines,Demolitions,21,—,—,400,
-g_i_trapkit015,Deadly Sonic Mine,Lab Station,Mines,Demolitions,22,—,—,400,
-g_i_trapkit009,Deadly Plasma Mine,Lab Station,Mines,Demolitions,23,—,—,400,
-g_i_trapkit012,Deadly Gas Mine,Lab Station,Mines,Demolitions,24,—,—,400,
-g_i_trapkit017,Devastating Flash Mine,Lab Station,Mines,Demolitions,26,—,—,600,
-g_i_trapkit019,Devastating Frag Mine,Lab Station,Mines,Demolitions,27,—,—,600,
-g_i_trapkit025,Devastating Sonic Mine,Lab Station,Mines,Demolitions,28,—,—,600,
-g_i_trapkit021,Devastating Plasma Mine,Lab Station,Mines,Demolitions,29,—,—,600,
-g_i_trapkit023,Devastating Gas Mine,Lab Station,Mines,Demolitions,30,—,—,600,
+g_i_trapkit001,Minor Flash Mine,Lab Station,Mines,Demolitions,2,—,—,100,"Placed mine: DC = 16 + Lvl + INT mod (Will, vanilla fixed DC 15 bug fixed)"
+g_i_trapkit004,Minor Frag Mine,Lab Station,Mines,Demolitions,3,—,—,100,"Placed mine: DC = 16 + Lvl + INT mod (Reflex)"
+g_i_trapkit013,Minor Sonic Mine,Lab Station,Mines,Demolitions,4,—,—,100,"Placed mine: DC = 16 + Lvl + INT mod (Reflex)"
+g_i_trapkit007,Minor Plasma Mine,Lab Station,Mines,Demolitions,5,—,—,100,"Placed mine: DC = 16 + Lvl + INT mod (Reflex)"
+g_i_trapkit010,Minor Gas Mine,Lab Station,Mines,Demolitions,6,—,—,100,"Placed mine: DC = 16 + Lvl + INT mod (initial Fortitude)"
+g_i_trapkit002,Average Flash Mine,Lab Station,Mines,Demolitions,8,—,—,250,"Placed mine: DC = 17 + Lvl + INT mod (Will, vanilla fixed DC 15 bug fixed)"
+g_i_trapkit005,Average Frag Mine,Lab Station,Mines,Demolitions,9,—,—,250,"Placed mine: DC = 17 + Lvl + INT mod (Reflex)"
+g_i_trapkit014,Average Sonic Mine,Lab Station,Mines,Demolitions,10,—,—,200,"Placed mine: DC = 17 + Lvl + INT mod (Reflex)"
+g_i_trapkit008,Average Plasma Mine,Lab Station,Mines,Demolitions,11,—,—,250,"Placed mine: DC = 17 + Lvl + INT mod (Reflex)"
+g_i_trapkit011,Average Gas Mine,Lab Station,Mines,Demolitions,12,—,—,250,"Placed mine: DC = 17 + Lvl + INT mod (initial Fortitude)"
+g_i_trapkit016,Strong Flash Mine,Lab Station,Mines,Demolitions,14,—,—,350,"Placed mine: DC = 18 + Lvl + INT mod (Will, vanilla fixed DC 15 bug fixed)"
+g_i_trapkit018,Strong Frag Mine,Lab Station,Mines,Demolitions,15,—,—,350,"Placed mine: DC = 18 + Lvl + INT mod (Reflex)"
+g_i_trapkit024,Strong Sonic Mine,Lab Station,Mines,Demolitions,16,—,—,300,"Placed mine: DC = 18 + Lvl + INT mod (Reflex)"
+g_i_trapkit020,Strong Plasma Mine,Lab Station,Mines,Demolitions,17,—,—,350,"Placed mine: DC = 18 + Lvl + INT mod (Reflex)"
+g_i_trapkit022,Strong Gas Mine,Lab Station,Mines,Demolitions,18,—,—,350,"Placed mine: DC = 18 + Lvl + INT mod (initial Fortitude)"
+g_i_trapkit003,Deadly Flash Mine,Lab Station,Mines,Demolitions,20,—,—,400,"Placed mine: DC = 19 + Lvl + INT mod (Will, vanilla fixed DC 15 bug fixed)"
+g_i_trapkit006,Deadly Frag Mine,Lab Station,Mines,Demolitions,21,—,—,400,"Placed mine: DC = 19 + Lvl + INT mod (Reflex)"
+g_i_trapkit015,Deadly Sonic Mine,Lab Station,Mines,Demolitions,22,—,—,400,"Placed mine: DC = 19 + Lvl + INT mod (Reflex)"
+g_i_trapkit009,Deadly Plasma Mine,Lab Station,Mines,Demolitions,23,—,—,400,"Placed mine: DC = 19 + Lvl + INT mod (Reflex)"
+g_i_trapkit012,Deadly Gas Mine,Lab Station,Mines,Demolitions,24,—,—,400,"Placed mine: DC = 19 + Lvl + INT mod (initial Fortitude)"
+g_i_trapkit017,Devastating Flash Mine,Lab Station,Mines,Demolitions,26,—,—,600,"Placed mine: DC = 20 + Lvl + INT mod (Will, vanilla fixed DC 15 bug fixed)"
+g_i_trapkit019,Devastating Frag Mine,Lab Station,Mines,Demolitions,27,—,—,600,"Placed mine: DC = 20 + Lvl + INT mod (Reflex)"
+g_i_trapkit025,Devastating Sonic Mine,Lab Station,Mines,Demolitions,28,—,—,600,"Placed mine: DC = 20 + Lvl + INT mod (Reflex)"
+g_i_trapkit021,Devastating Plasma Mine,Lab Station,Mines,Demolitions,29,—,—,600,"Placed mine: DC = 20 + Lvl + INT mod (Reflex)"
+g_i_trapkit023,Devastating Gas Mine,Lab Station,Mines,Demolitions,30,—,—,600,"Placed mine: DC = 20 + Lvl + INT mod (initial Fortitude)"
 LAB STATION — GRENADES,,,,,,,,,
 g_w_sonicdet02,Sonic Detonator,Lab Station,Grenades,Demolitions,2,—,—,70,
 g_w_fraggren01,Frag Grenade,Lab Station,Grenades,Demolitions,3,—,—,100,

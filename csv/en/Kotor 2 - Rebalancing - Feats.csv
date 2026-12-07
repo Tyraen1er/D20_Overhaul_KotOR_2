@@ -5,13 +5,13 @@
 4,ARMOUR_PROF_HEAVY,Armor Proficiency: Heavy,Defense & survival,ARMOUR_PROF_LIGHT ; ARMOUR_PROF_MEDIUM,Wear heavy armor without penalty,No cascade prerequisite ; free at Lvl 1 for Jedi Guardian and Soldier,feat.2da row 4: prereqfeat1/2=**** ; jgd/sol_list=3 granted=1 ; jsn/jcn/sct/scd/tec=1 (selectable) ; droids=4,
 5,ARMOUR_PROF_LIGHT,Armor Proficiency: Light,Defense & survival,,Wear light armor without penalty,"No prerequisite ; free at Lvl 1 for Jedi Consular, Scoundrel, Scout, and Soldier",feat.2da row 5: jcn/scd/sct/sol_list=3 granted=1 ; jgd/jsn/tec=1 (selectable) ; droids=4,
 6,ARMOUR_PROF_MEDIUM,Armor Proficiency: Medium,Defense & survival,ARMOUR_PROF_LIGHT,Wear medium armor without penalty,"No cascade prerequisite ; free at Lvl 1 for Jedi Sentinel, Tech Specialist, and Soldier",feat.2da row 6: prereqfeat1=**** ; jsn/tec/sol_list=3 granted=1 ; jgd/jcn/sct/scd=1 (selectable) ; droids=4,
-7,CAUTIOUS,Caution,Skill & utility,,+1 Demolitions and Treat Injury,,,
+7,CAUTIOUS,Caution,Skill & utility,,+1 Demolitions and Treat Injury,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
 8,CRITICAL_STRIKE,Critical Strike,Active — melee,,"Threat range ×2, -5 AC ; stuns for 1 round on a failed Fortitude save (DC = Level + STR mod)",,,
 9,TWO_WEAPON_ADVANCED,Improved Two-Weapon Fighting,Style & stance,Lvl 4 ; TWO_WEAPON_FIGHTING,-2/-4 (0/-2 if balanced),removed,,
-10,EMPATHY,Empathy,Skill & utility,,"+1 Persuasion, Awareness and Treat Injury",,,
+10,EMPATHY,Empathy,Skill & utility,,"+1 Persuasion, Awareness and Treat Injury",removed (replaced by Infiltrator / Sapper / Emissary I-II),,
 11,FLURRY,Flurry,Active — melee,,"+1 attack/round ; -4 Attack, -4 AC (for the round)",,,
-12,GEAR_HEAD,Gear Head,Skill & utility,,"+1 Security, Computer Use and Repair",,,
-13,CONDITIONING,Conditioning,Defense & survival,,+1 to all saving throws,,,
+12,GEAR_HEAD,Gear Head,Skill & utility,,"+1 Security, Computer Use and Repair",removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+13,CONDITIONING,Conditioning,Defense & survival,,+1 to all saving throws,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
 14,XXXX_IMPLANT_LEVEL_1,Implant Level 1 (cut),Hidden / internal,,Allows equipping level 1 implants,,,
 15,XXXX_IMPLANT_LEVEL_2,Implant Level 2 (cut),Hidden / internal,Lvl 4 ; XXXX_IMPLANT_LEVEL_1,Allows equipping level 2 implants,,,
 16,XXXX_IMPLANT_LEVEL_3,Implant Level 3 (cut),Hidden / internal,Lvl 8 ; XXXX_IMPLANT_LEVEL_1 ; XXXX_IMPLANT_LEVEL_2,Allows equipping level 3 implants,,,
@@ -19,8 +19,8 @@
 18,IMPROVED_POWER_BLAST,Improved Power Blast,Active — ranged,Lvl 4 ; POWER_BLAST,"-3 Attack, +8 damage ; chance to knock down",,,
 19,IMPROVED_CRITICAL_STRIKE,Improved Critical Strike,Active — melee,Lvl 4 ; CRITICAL_STRIKE,"Threat range ×3 (keeps -5 AC, stun)",,,
 20,IMPROVED_SNIPER_SHOT,Improved Sniper Shot,Active — ranged,Lvl 4 ; SNIPER_SHOT,"Threat range ×3 (keeps -5 AC, stun)",,,
-21,IMPROVED_CONDITIONING,Improved Conditioning,Defense & survival,Lvl 4 ; CONDITIONING,+2 to all saving throws,,,
-22,MASTER_CONDITIONING,Master Conditioning,Defense & survival,Lvl 8 ; CONDITIONING ; IMPROVED_CONDITIONING,+3 to all saving throws,,,
+21,IMPROVED_CONDITIONING,Improved Conditioning,Defense & survival,Lvl 4 ; CONDITIONING,+2 to all saving throws,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+22,MASTER_CONDITIONING,Master Conditioning,Defense & survival,Lvl 8 ; CONDITIONING ; IMPROVED_CONDITIONING,+3 to all saving throws,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
 24,MASTER_JEDI_DEFENSE,Master Jedi Defense,Defense & survival,Lvl 8 ; JEDI_DEFENSE ; ADVANCED_JEDI_DEFENSE,Redirect bonus +6 (auto Jedi),,,
 25,XXXX_MASTER_GUARD_STANCE,Master Guard Stance (cut),Hidden / internal,,Hidden (XXXX) — unused,,,
 26,MULTI_SHOT,Master Rapid Shot,Active — ranged,Lvl 8 ; RAPID_SHOT ; IMPROVED_RAPID_SHOT,"+1 shot ; -1 Attack, -1 AC",,,
@@ -115,12 +115,12 @@ By its very nature as an open wound in the Force, the Exile is a blind spot in t
 114,ADVANCED_DUELING,Improved Dueling,Style & stance,Lvl 4 ; DUELING,"+2 Attack, +2 AC (single one-handed weapon)",removed,,
 115,MASTER_DUELING,Master Dueling,Style & stance,Lvl 8 ; DUELING ; ADVANCED_DUELING,"+3 Attack, +3 AC (single one-handed weapon)",removed,,
 116,FORCE_SENSITIVE,Force Sensitive,Hidden / internal,,Internal — Force sensitivity mark,,,
-117,IMPROVED_CAUTION,Improved Caution,Skill & utility,Lvl 4 ; CAUTIOUS,+2 Demolitions and Treat Injury,,,
-118,MASTER_CAUTION,Master Caution,Skill & utility,Lvl 8 ; CAUTIOUS ; IMPROVED_CAUTION,+3 Demolitions and Treat Injury,,,
-119,GEAR_HEAD_ADEPT,Improved Gear Head,Skill & utility,Lvl 4 ; GEAR_HEAD,+2 to all three skills,,,
-120,GEAR_HEAD_MASTER,Master Gear Head,Skill & utility,Lvl 8 ; GEAR_HEAD ; GEAR_HEAD_ADEPT,+3 to all three skills,,,
-121,IMPROVED_EMPATHY,Improved Empathy,Skill & utility,Lvl 4 ; EMPATHY,+2 to all three skills,,,
-122,MASTER__EMPATHY,Master Empathy,Skill & utility,Lvl 8 ; EMPATHY ; IMPROVED_EMPATHY,+3 to all three skills,,,
+117,IMPROVED_CAUTION,Improved Caution,Skill & utility,Lvl 4 ; CAUTIOUS,+2 Demolitions and Treat Injury,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+118,MASTER_CAUTION,Master Caution,Skill & utility,Lvl 8 ; CAUTIOUS ; IMPROVED_CAUTION,+3 Demolitions and Treat Injury,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+119,GEAR_HEAD_ADEPT,Improved Gear Head,Skill & utility,Lvl 4 ; GEAR_HEAD,+2 to all three skills,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+120,GEAR_HEAD_MASTER,Master Gear Head,Skill & utility,Lvl 8 ; GEAR_HEAD ; GEAR_HEAD_ADEPT,+3 to all three skills,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+121,IMPROVED_EMPATHY,Improved Empathy,Skill & utility,Lvl 4 ; EMPATHY,+2 to all three skills,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
+122,MASTER__EMPATHY,Master Empathy,Skill & utility,Lvl 8 ; EMPATHY ; IMPROVED_EMPATHY,+3 to all three skills,removed (replaced by Infiltrator / Sapper / Emissary I-II),,
 123,IMPROVED_TOUGHNESS,Improved Toughness,Defense & survival,Lvl 4 ; TOUGHNESS,+1 extra VP/level and DR 2/- on each attack received,,,
 124,MASTER_TOUGHNESS,Master Toughness,Defense & survival,Lvl 8 ; TOUGHNESS ; IMPROVED_TOUGHNESS,+1 extra VP/level (total +3 VP/level),,,
 125,EVASION,Evasion,Defense & survival,,Auto Scout lvl 6 ; successful Reflex save vs AoE → 0 damage (failure → 100% damage),"Total Evasion: successful Reflex save vs AoE → 0 damage, failure → half damage ; selectable for the Jedi Watchman and Sith Assassin prestige classes (and Visas Lvl 15+) ; auto for enemy Jedi/Sith 20+ ; remains auto for Scout lvl 6 (Mira)",,"Effects: Total Evasion: successful Reflex save vs AoE → 0 damage, failure → half damage ; selectable for the Jedi Watchman and Sith Assassin prestige classes (and Visas Lvl 15+) ; auto for enemy Jedi/Sith 20+ ; remains auto for Scout lvl 6 (Mira)
@@ -147,7 +147,7 @@ By its very nature as an open wound in the Force, the Exile is a blind spot in t
 142,XXXMASTER_FORCE_CAMOUFLAGE,Force Camouflage III (cut),Hidden — prestige power,XXXFORCE_CAMOFLAGE ; XXXIMPROVED_FORCE_CAMOUFLAGE,"Hidden — Sith Assassin / Watchman (stealth without a generator, see Force Powers CSV)","Reworked into ""Force Wraith III"" (Sith Assassin exclusive): +12 Stealth + each kill grants a confirmed critical on the next attack (2 rounds) and +25% dodge for 2 rounds",,"Effects: +12 Stealth, each kill makes your next attack a confirmed critical (within 2 rounds / 12 s) and grants +25% dodge for 2 rounds.
 
 By its very nature as an open wound in the Force, the Exile is a blind spot in the weave that binds every living thing. Letting that void slip between himself and the world, he becomes a wraith in the eyes of Jedi and common mortals alike: no instinct heralds him, no generator is needed to erase his passing. Striking from that absence brutally stuns his prey; and each life he snuffs out deepens the echo of his void a little further, clouding his enemies' perception while his blade unerringly finds the next opening."
-143,REGENERATE_FORCE_POINTS,Regenerate Force Points,Class (auto),Lvl 4,Regenerates FP over time (internal),,,
+143,REGENERATE_FORCE_POINTS,Regenerate Force Points,Class (auto),Lvl 4,Regenerates FP over time (internal),merged into the Out-of-Combat QoL Feat (ID 196) - hidden from selection,,
 144,XXXX_CRUSH_OPPOSITION_I,Crush Opposition I (cut),Hidden — prestige power,,"Hidden — Sith Lord (AoE Attack/Will debuff, see Force Powers CSV)","Reworked into ""Force Rend I"" (Sith Lord, lvl 1): -2 Attack, Saves and Defense in a 15 m radius for 45 s (Will negates)",,"Effects (45 s, 15 m radius): inflicts -2 Attack, Saves and Defense (AC) on all enemies in range (Will negates).
 
 Even those who are blind to the Force lean on it with every heartbeat, like an invisible ground whose existence they never suspect. By ceasing to contain the echo of his own severance, the Exile projects the muffled reality of his void around him and briefly tears the weave that upholds the battlefield. Plunged into an absence they have never learned to endure, his enemies feel their instinct give way: their strikes lose their accuracy, their guard collapses, and their mind wavers. Only a will able to stand on its own can resist that silence."
@@ -199,20 +199,24 @@ The void the Exile carries acts on the Force like a silent gravity: all who walk
 180,MASTERCRAFT_ARMOR_II,Mastercraft: Armor II,Skill & utility,MASTERCRAFT_ARMOR_I,Unused in K2 (workbench freely accessible),,,
 181,MASTERCRAFT_ARMOR_III,Mastercraft: Armor III,Skill & utility,MASTERCRAFT_ARMOR_I ; MASTERCRAFT_ARMOR_II,Unused in K2 (workbench freely accessible),,,
 182,DROID_INTERFACE,Droid Interface,Companion / NPC,,Internal droid,,,
-183,CLASS_SKILL_AWARENESS,Class Skill: Awareness,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
-184,CLASS_SKILL_COMPUTER_USE,Class Skill: Computer Use,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
-185,CLASS_SKILL_DEMOLITIONS,Class Skill: Demolitions,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
-186,CLASS_SKILL_REPAIR,Class Skill: Repair,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
-187,CLASS_SKILL_SECURITY,Class Skill: Security,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
-188,CLASS_SKILL_STEALTH,Class Skill: Stealth,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
-189,CLASS_SKILL_TREAT_INJURY,Class Skill: Treat Injury,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),,,
+183,CLASS_SKILL_AWARENESS,Class Skill: Awareness,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Sapper I),,
+184,CLASS_SKILL_COMPUTER_USE,Class Skill: Computer Use,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Infiltrator I),,
+185,CLASS_SKILL_DEMOLITIONS,Class Skill: Demolitions,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Sapper I),,
+186,CLASS_SKILL_REPAIR,Class Skill: Repair,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Sapper I),,
+187,CLASS_SKILL_SECURITY,Class Skill: Security,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Infiltrator I),,
+188,CLASS_SKILL_STEALTH,Class Skill: Stealth,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Infiltrator I),,
+189,CLASS_SKILL_TREAT_INJURY,Class Skill: Treat Injury,Skill & utility,,Turns the skill into a class skill (1 point cost at level up),hidden (auto-granted via GrantFeat by Emissary I),,
 190,DUAL_STRIKE,Dual Strike,Style & stance,,Two-weapon active mode: both weapons strike in a single action ; AC penalty (exact details to be verified in game),,,
 191,IMPROVED_DUAL_STRIKE,Improved Dual Strike,Style & stance,Lvl 4 ; DUAL_STRIKE,Reduced AC penalty,,,
 192,MASTER_DUAL_STRIKE,Master Dual Strike,Style & stance,Lvl 8 ; DUAL_STRIKE ; IMPROVED_DUAL_STRIKE,Reduced AC penalty,,,
 193,FINESSE_LIGHTSABERS,Weapon Finesse: Lightsabers,Weapon Handling,,Uses DEX mod instead of STR for lightsaber attack rolls if DEX > STR,removed,,
 194,FINESSE_MELEE_WEAPONS,Weapon Finesse: Melee Weapons,Weapon Handling,,Uses DEX mod instead of STR for melee attack rolls if DEX > STR,removed,,
 195,XXXX_MOBILITY,Mobility (cut),Hidden / internal,Lvl 4,Hidden (XXXX) — unused,,,
-196,REGENERATE_VITALITY_POINTS,Regenerate Vitality Points,Class (auto),Lvl 4,Regenerates VP over time (internal),,,
+196,REGENERATE_VITALITY_POINTS,Regenerate Vitality Points (Out-of-Combat QoL Feat),Class (auto),Lvl 4,Regenerates VP over time (internal),"Merged VP Regen + FP Regen + x2 movement speed (equiv. Burst of Speed, non-stacking) - strictly out of combat (all organic classes)",GrantFeat(143) + EffectMovementSpeedIncrease(99) out of combat only,"Prerequisites: Level 4 (organic classes)
+
+Effects (out of combat only): continuous regeneration of vitality points and Force points, and doubled movement speed (does not stack with Force Speed).
+
+Recovery and breath-control training lets you rapidly restore your energy between engagements and cross areas faster. All effects of this feat automatically end the moment combat begins."
 197,STEALTH_RUN,Stealth Run,Skill & utility,Lvl 4,Move faster while in stealth mode,,,
 198,KINETIC_COMBAT,Kinetic Combat,Companion / NPC,,Kreia — telekinetic lightsaber combat (NPC),,,
 199,SURVIVAL,Survival,Hidden / internal,,Internal (unused — to be documented),,,
@@ -262,11 +266,17 @@ Final tier of unarmed combat mastery: the character deals +3d4 extra points of d
 237,HEROIC_RESOLVE,Heroic Resolve,Companion / NPC,Lvl 15 ; SPIRIT ; FIGHTING_SPIRIT,Internal (to be documented),,,
 238,MINE_IMMUNITY,Mine Immunity,Defense & survival,,"Does not trigger mines (auto, granted by script/class)",,,
 239,POINT_GUARD,Point Guard,Hidden / internal,,Internal AI (Point Guard),,,
-240,PRECISE_SHOT_I,Precise Shot I,Active — ranged,Lvl 4,+1 ranged Attack & Damage ; +2 AC vs blasters ; reduced point-blank firing penalty,,,
-241,PRECISE_SHOT_II,Precise Shot II,Active — ranged,Lvl 8 ; PRECISE_SHOT_I,+2 Attack & Damage ; +4 AC vs blasters ; reduced melee penalty,,,
-242,PRECISE_SHOT_III,Precise Shot III,Active — ranged,Lvl 12 ; PRECISE_SHOT_I ; PRECISE_SHOT_II,+3 Attack & Damage ; +6 AC vs blasters ; reduced melee penalty,,,
-243,PRECISE_SHOT_IV,Precise Shot IV,Active — ranged,Lvl 16 ; PRECISE_SHOT_III,+4 Attack & Damage ; +8 AC vs blasters ; reduced melee penalty,,,
-244,PRECISE_SHOT_V,Precise Shot V,Active — ranged,Lvl 20 ; PRECISE_SHOT_IV,+5 Attack & Damage ; +10 AC vs blasters ; reduced melee penalty,,,
+240,PRECISE_SHOT_I,Precise Shot I,Active — ranged,Lvl 4,+1 ranged Attack & Damage ; +2 AC vs blasters ; reduced point-blank firing penalty,Level gate lowered to Lvl 1 ; capped at 3 tiers (1/8/15) ; removed Weapon Focus mention in TLK,feat.2da: mincharlevel=1 ; integrated in dpr_check.py,"Prerequisites: Level 1
+
+This feat increases damage dealt with ranged weapons by +1, while imposing a -2 penalty to Jedi blaster bolt deflection rolls. These effects apply automatically whenever a ranged weapon is equipped. Does not affect grenades or lightsaber throws."
+241,PRECISE_SHOT_II,Precise Shot II,Active — ranged,Lvl 8 ; PRECISE_SHOT_I,+2 Attack & Damage ; +4 AC vs blasters ; reduced melee penalty,Level gate Lvl 8 (aligned 1/8/15),feat.2da: mincharlevel=8 ; integrated in dpr_check.py,"Prerequisites: Level 8 ; Precise Shot I
+
+This feat increases damage dealt with ranged weapons by +2, while imposing a -4 penalty to Jedi blaster bolt deflection rolls. These effects apply automatically whenever a ranged weapon is equipped. Does not affect grenades or lightsaber throws."
+242,PRECISE_SHOT_III,Precise Shot III,Active — ranged,Lvl 12 ; PRECISE_SHOT_I ; PRECISE_SHOT_II,+3 Attack & Damage ; +6 AC vs blasters ; reduced melee penalty,Level gate raised to Lvl 15 (max tier of the line),feat.2da: mincharlevel=15 ; integrated in dpr_check.py,"Prerequisites: Level 15 ; Precise Shot II
+
+This feat increases damage dealt with ranged weapons by +4, while imposing a -6 penalty to Jedi blaster bolt deflection rolls. These effects apply automatically whenever a ranged weapon is equipped. Does not affect grenades or lightsaber throws."
+243,PRECISE_SHOT_IV,Precise Shot IV,Active — ranged,Lvl 16 ; PRECISE_SHOT_III,+4 Attack & Damage ; +8 AC vs blasters ; reduced melee penalty,removed (line capped at Tier III),,
+244,PRECISE_SHOT_V,Precise Shot V,Active — ranged,Lvl 20 ; PRECISE_SHOT_IV,+5 Attack & Damage ; +10 AC vs blasters ; reduced melee penalty,removed (line capped at Tier III),,
 ,,══ COMBAT STYLES ══,,,,,,
 new (245+),MOD_AMBIDEXTRY_1,Ambidexterity I,COMBAT STYLES,Lvl 1+ ; one weapon in each hand equipped,CUSTOM — not present in the vanilla game,"Two-weapon combat: Atk -6/-6, +2 AC (baseline penalty without the feat: -6/-10 ; +2/0 with a balanced off-hand weapon)",,"Effects: two-weapon combat: Atk -6/-6, +2 AC (baseline penalty without the feat: -6/-10 ; +2/0 with a balanced off-hand weapon)
 
@@ -498,3 +508,35 @@ Having survived the tearing away of the Force, the Exile is living proof that it
 new (245+),MOD_UNBOUND_FORCE_3,Unbound by the Force III,Hidden — prestige power,Jedi Watchman (auto at prestige level 9),CUSTOM — not present in the vanilla game,Cap +7/axis ; passive Force Resistance (15 + Level),,"Effects (Passive): cap raised to +7/axis ; passive Force Resistance (15 + Level).
 
 Having survived the tearing away of the Force, the Exile is living proof that it is not life itself, but a crutch that withers those who abandon themselves to it. Rather than repair his severance, he raises it into sovereignty: by willfully withdrawing from the whisper that dictates the steps of Jedi and Sith alike, he restores full rigor to the lucid mind. Technique, observation, cunning, and the use of material tools become the direct extension of his fight; and as he renounces the invisible grip that binds the galaxy, the silence he keeps within ends up leaving the Force almost powerless to reach him."
+
+,,"══ UTILITIES — 3 T1/T2 trees (Lvl 1 / 10, replace Conditioning / Class Skills / Caution / Empathy / Gear Head) ══",,,,,,
+new (245+),MOD_INFILTRATOR_1,Infiltrator I,UTILITIES,Lvl 1+,CUSTOM — not present in the vanilla game,"Makes Computer Use, Security, and Stealth class skills ; +2 to those 3 skills ; +2 Reflex",GrantFeat(184/187/188) + Ov_RefreshPassives (+2 skills/Ref),"Prerequisites: Level 1+
+
+Effects: Computer Use, Security, and Stealth become class skills; +2 to these three skills; +2 to Reflex saves.
+
+Trained in covert operations and system slicing, this specialist bypasses locks, evades sensors, and reacts in a split second to traps."
+new (245+),MOD_INFILTRATOR_2,Infiltrator II,UTILITIES,Lvl 10+ ; Infiltrator I,CUSTOM — not present in the vanilla game,"+4 Computer Use, Security, and Stealth ; +4 Reflex ; grants the Portable Deflector Cell (infinite item cd 60 s, duration 24 s: absorbs 10 + (3 x Lvl)/2 Energy damage, feat-bound)",Ov_RefreshPassives + infinite item bound to GetHasFeat,"Prerequisites: Level 10+ ; Infiltrator I
+
+Effects: +4 to Computer Use, Security, and Stealth; +4 to Reflex saves; grants the Portable Deflector Cell (infinite item, 60 s cooldown, 24 s duration: absorbs 10 + (3 x Lvl)/2 Energy damage).
+
+The operative now masters intrusion under fire and carries a personal capacitor capable of soaking a blaster volley to break contact or force an entry."
+new (245+),MOD_SAPPER_1,Sapper I,UTILITIES,Lvl 1+,CUSTOM — not present in the vanilla game,"Makes Repair, Awareness, and Demolitions class skills ; +2 to those 3 skills ; +2 Fortitude",GrantFeat(183/185/186) + Ov_RefreshPassives (+2 skills/Fort),"Prerequisites: Level 1+
+
+Effects: Repair, Awareness, and Demolitions become class skills; +2 to these three skills; +2 to Fortitude saves.
+
+Seasoned in mined terrain and emergency field repairs, the sapper spots threats before they trigger and shrugs off shockwaves without flinching."
+new (245+),MOD_SAPPER_2,Sapper II,UTILITIES,Lvl 10+ ; Sapper I,CUSTOM — not present in the vanilla game,"+4 Repair, Awareness, and Demolitions ; +4 Fortitude ; grants the Rechargeable Tactical Grenade (infinite item cd 45 s, 4 m radius: (Lvl/2)d4 Piercing Ref 10+Lvl+INT half + -2 Ref 6 s, benefits from Gand I-III, feat-bound)",Ov_RefreshPassives + infinite item bound to GetHasFeat,"Prerequisites: Level 10+ ; Sapper I
+
+Effects: +4 to Repair, Awareness, and Demolitions; +4 to Fortitude saves; grants the Rechargeable Tactical Grenade (infinite item, 45 s cooldown, 4 m radius: (Lvl/2)d4 Piercing damage, Reflex DC 10 + Lvl + INT mod for 1/2 damage, -2 Reflex for 6 s on failure).
+
+An accomplished frontline engineer, this specialist assembles a reusable fragmentation charge whose shrapnel pierces armor and throws enemies off balance."
+new (245+),MOD_EMISSARY_1,Emissary I,UTILITIES,Lvl 1+ (organic),CUSTOM — not present in the vanilla game,Makes Persuade and Treat Injury class skills ; +3 to those 2 skills ; +2 Will,GrantFeat(189) + Ov_RefreshPassives (+3 skills/Will) ; droids=4,"Prerequisites: Level 1+ (organic classes)
+
+Effects: Persuade and Treat Injury become class skills; +3 to these two skills; +2 to Will saves.
+
+A seasoned diplomat and field medic, the emissary keeps a cool head under pressure and knows equally well how to defuse tensions or stabilize a wounded companion."
+new (245+),MOD_EMISSARY_2,Emissary II,UTILITIES,Lvl 10+ ; Emissary I (organic),CUSTOM — not present in the vanilla game,"+5 Persuade and Treat Injury ; +4 Will ; grants the Field Injector (infinite item cd 60 s, duration 24 s, self, 0 heal: +(1 + Lvl/10) to all 6 attributes, feat-bound)",Ov_RefreshPassives + infinite item bound to GetHasFeat ; droids=4,"Prerequisites: Level 10+ ; Emissary I (organic classes)
+
+Effects: +5 to Persuade and Treat Injury; +4 to Will saves; grants the Field Injector (infinite item, 60 s cooldown, 24 s duration, self, 0 heal: +(1 + Lvl/10) to all 6 attributes).
+
+Hardened by prolonged missions in hostile territory, the emissary carries a metabolic stimulator calibrated to briefly amplify both physical and mental capabilities."

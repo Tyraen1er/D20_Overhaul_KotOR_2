@@ -242,6 +242,14 @@ int OV_HK47_U1 = {fids["MOD_HK47_UNIQUE_1"]};
 int OV_HK47_U2 = {fids["MOD_HK47_UNIQUE_2"]};
 int OV_HK47_U3 = {fids["MOD_HK47_UNIQUE_3"]};
 
+// Dons utilitaires refondus (Infiltrateur I-II, Sapeur I-II, Emissaire I-II)
+int OV_INFIL_1  = {fids["MOD_INFILTRATOR_1"]};
+int OV_INFIL_2  = {fids["MOD_INFILTRATOR_2"]};
+int OV_SAPPER_1 = {fids["MOD_SAPPER_1"]};
+int OV_SAPPER_2 = {fids["MOD_SAPPER_2"]};
+int OV_EMISS_1  = {fids["MOD_EMISSARY_1"]};
+int OV_EMISS_2  = {fids["MOD_EMISSARY_2"]};
+
 #include "ov_inc_droids"
 
 // 0=sans/robe, 1=legere, 2=moyenne, 3=lourde
@@ -415,10 +423,41 @@ void Ov_ApplyStealthAmbush(object oTarget)
 const int OV_BOOL_SMOKE_CD = 25;
 // Refonte Droides : octroi unique de 3x ov_drd_console dans l'inventaire du PJ (LocalBoolean 29)
 const int OV_BOOL_DRD_CONSOLES_GIVEN = 29;
+// Cooldowns des 3 objets infinis R2 (Infiltrateur II / Sapeur II / Emissaire II)
+const int OV_BOOL_INFIL_CD  = 30;
+const int OV_BOOL_SAPPER_CD = 31;
+const int OV_BOOL_EMISS_CD  = 32;
 
 void Ov_ClearSmokeCD(object oTarget)
 {{
     if (GetIsObjectValid(oTarget)) SetLocalBoolean(oTarget, OV_BOOL_SMOKE_CD, FALSE);
+}}
+
+void Ov_ClearUtilCD(object oTarget, int nBoolSlot)
+{{
+    if (GetIsObjectValid(oTarget)) SetLocalBoolean(oTarget, nBoolSlot, FALSE);
+}}
+
+int Ov_HasQoLSpeedEffect(object oTarget)
+{{
+    effect e = GetFirstEffect(oTarget);
+    while (GetIsEffectValid(e))
+    {{
+        if (GetEffectSubType(e) == SUBTYPE_EXTRAORDINARY && GetEffectType(e) == EFFECT_TYPE_MOVEMENT_SPEED_INCREASE)
+            return TRUE;
+        e = GetNextEffect(oTarget);
+    }}
+    return FALSE;
+}}
+
+void Ov_EnsureUtilItem(object oOwner, string sResRef)
+{{
+    object oPC = GetFirstPC();
+    if (!GetIsObjectValid(oPC)) return;
+    if (!GetIsObjectValid(GetItemPossessedBy(oPC, sResRef)))
+    {{
+        CreateItemOnObject(sResRef, oPC, 1, TRUE);
+    }}
 }}
 
 void Ov_PollStealth()
@@ -427,9 +466,35 @@ void Ov_PollStealth()
     while (i < 3)
     {{
         object oPM = GetPartyMemberByIndex(i);
-        if (GetIsObjectValid(oPM) && IsStealthed(oPM))
+        if (GetIsObjectValid(oPM) && !GetIsDead(oPM))
         {{
-            Ov_ApplyStealthAmbush(oPM);
+            if (IsStealthed(oPM))
+            {{
+                Ov_ApplyStealthAmbush(oPM);
+            }}
+            // Don QoL (196) : coupe instantanement le boost vitesse en combat ou sous Vitesse de Force
+            if (GetHasFeat(196, oPM))
+            {{
+                int bWantSpd = !GetIsInCombat(oPM)
+                    && !GetHasSpellEffect(8, oPM)
+                    && !GetHasSpellEffect(34, oPM)
+                    && !GetHasSpellEffect(37, oPM);
+                int bHasSpd = Ov_HasQoLSpeedEffect(oPM);
+                if (bWantSpd != bHasSpd)
+                {{
+                    effect e = GetFirstEffect(oPM);
+                    while (GetIsEffectValid(e))
+                    {{
+                        if (GetEffectSubType(e) == SUBTYPE_EXTRAORDINARY && GetEffectType(e) == EFFECT_TYPE_MOVEMENT_SPEED_INCREASE)
+                            RemoveEffect(oPM, e);
+                        e = GetNextEffect(oPM);
+                    }}
+                    if (bWantSpd)
+                    {{
+                        ApplyEffectToObject(DURATION_TYPE_PERMANENT, ExtraordinaryEffect(EffectMovementSpeedIncrease(99)), oPM);
+                    }}
+                }}
+            }}
         }}
         i += 1;
     }}
@@ -568,6 +633,35 @@ void Ov_EnsureAutoGrants(object oTarget)
         CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
         CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
     }}
+
+    // 8. Don QoL hors combat (196) -> accorde 143 (REGENERATE_FORCE_POINTS) en coulisses
+    if (GetHasFeat(196, oTarget) && !GetHasFeat(143, oTarget))
+    {{
+        GrantFeat(143, oTarget);
+    }}
+
+    // 9. Nouveaux dons utilitaires R1/R2 : competences de classe (183..189) + objets infinis R2 (anti-doublon)
+    if (GetHasFeat(OV_INFIL_1, oTarget))
+    {{
+        if (!GetHasFeat(184, oTarget)) GrantFeat(184, oTarget); // CLASS_SKILL_COMPUTER_USE
+        if (!GetHasFeat(187, oTarget)) GrantFeat(187, oTarget); // CLASS_SKILL_SECURITY
+        if (!GetHasFeat(188, oTarget)) GrantFeat(188, oTarget); // CLASS_SKILL_STEALTH
+    }}
+    if (GetHasFeat(OV_INFIL_2, oTarget)) Ov_EnsureUtilItem(oTarget, "ov_u_shield");
+
+    if (GetHasFeat(OV_SAPPER_1, oTarget))
+    {{
+        if (!GetHasFeat(183, oTarget)) GrantFeat(183, oTarget); // CLASS_SKILL_AWARENESS
+        if (!GetHasFeat(185, oTarget)) GrantFeat(185, oTarget); // CLASS_SKILL_DEMOLITIONS
+        if (!GetHasFeat(186, oTarget)) GrantFeat(186, oTarget); // CLASS_SKILL_REPAIR
+    }}
+    if (GetHasFeat(OV_SAPPER_2, oTarget)) Ov_EnsureUtilItem(oTarget, "ov_u_gren");
+
+    if (GetHasFeat(OV_EMISS_1, oTarget))
+    {{
+        if (!GetHasFeat(189, oTarget)) GrantFeat(189, oTarget); // CLASS_SKILL_TREAT_INJURY
+    }}
+    if (GetHasFeat(OV_EMISS_2, oTarget)) Ov_EnsureUtilItem(oTarget, "ov_u_stim");
 }}
 
 // ============================================================================
@@ -679,6 +773,7 @@ void Ov_RefreshPassives(object oTarget)
     int nEnerFireImm = 0;
     int nTotalDodge = 0;
     int nTotalSaves = 0;
+    int nFortBonus = 0;
     int nWillBonus = 0;
     int nRefBonus = 0;
     int nTotalAtk = 0;
@@ -1138,6 +1233,39 @@ void Ov_RefreshPassives(object oTarget)
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eSv); else eBundle = eSv;
         bHasAny = TRUE;
     }}
+    // Nouveaux dons utilitaires : Infiltrateur (+2/+4 Info/Secu/Discr + Ref), Sapeur (+2/+4 Rep/Vig/Demo + Vig), Emissaire (+3/+5 Soin/Pers + +2/+4 Vol)
+    int nInfilSk = GetHasFeat(OV_INFIL_2, oTarget) ? 4 : (GetHasFeat(OV_INFIL_1, oTarget) ? 2 : 0);
+    if (nInfilSk > 0)
+    {{
+        nRefBonus += nInfilSk;
+        effect eInf = EffectLinkEffects(EffectSkillIncrease(SKILL_COMPUTER_USE, nInfilSk),
+            EffectLinkEffects(EffectSkillIncrease(SKILL_SECURITY, nInfilSk), EffectSkillIncrease(SKILL_STEALTH, nInfilSk)));
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eInf); else eBundle = eInf;
+        bHasAny = TRUE;
+    }}
+    int nSapSk = GetHasFeat(OV_SAPPER_2, oTarget) ? 4 : (GetHasFeat(OV_SAPPER_1, oTarget) ? 2 : 0);
+    if (nSapSk > 0)
+    {{
+        nFortBonus += nSapSk;
+        effect eSap = EffectLinkEffects(EffectSkillIncrease(SKILL_REPAIR, nSapSk),
+            EffectLinkEffects(EffectSkillIncrease(SKILL_AWARENESS, nSapSk), EffectSkillIncrease(SKILL_DEMOLITIONS, nSapSk)));
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eSap); else eBundle = eSap;
+        bHasAny = TRUE;
+    }}
+    int nEmiSk = GetHasFeat(OV_EMISS_2, oTarget) ? 5 : (GetHasFeat(OV_EMISS_1, oTarget) ? 3 : 0);
+    if (nEmiSk > 0)
+    {{
+        nWillBonus += GetHasFeat(OV_EMISS_2, oTarget) ? 4 : 2;
+        effect eEmi = EffectLinkEffects(EffectSkillIncrease(SKILL_TREAT_INJURY, nEmiSk), EffectSkillIncrease(SKILL_PERSUADE, nEmiSk));
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eEmi); else eBundle = eEmi;
+        bHasAny = TRUE;
+    }}
+    if (nFortBonus > 0)
+    {{
+        effect eFt = EffectSavingThrowIncrease(SAVING_THROW_FORT, nFortBonus);
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eFt); else eBundle = eFt;
+        bHasAny = TRUE;
+    }}
     if (nWillBonus > 0)
     {{
         effect eWl = EffectSavingThrowIncrease(SAVING_THROW_WILL, nWillBonus);
@@ -1257,6 +1385,14 @@ void Ov_RefreshPassives(object oTarget)
     {{
         effect eAb = EffectAbilityIncrease(nTreeAbil, nTreeBonus);
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eAb); else eBundle = eAb;
+        bHasAny = TRUE;
+    }}
+    // Don QoL hors combat (196) : vitesse de deplacement (+99%, non cumulable Vitesse de Force, coupe en combat)
+    if (GetHasFeat(196, oTarget) && !GetIsInCombat(oTarget)
+        && !GetHasSpellEffect(8, oTarget) && !GetHasSpellEffect(34, oTarget) && !GetHasSpellEffect(37, oTarget))
+    {{
+        effect eSpd = EffectMovementSpeedIncrease(99);
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eSpd); else eBundle = eSpd;
         bHasAny = TRUE;
     }}
 
@@ -1778,6 +1914,10 @@ void Ov_OnDeathHook(object oDead)
 void Ov_OnAttackedHook(object oDefender)
 {{
     if (!GetIsObjectValid(oDefender) || GetIsDead(oDefender)) return;
+    // Don QoL (196) : couper instantanement le boost vitesse hors combat des la 1re attaque
+    if (GetHasFeat(196, oDefender) && Ov_HasQoLSpeedEffect(oDefender)) Ov_RefreshPassives(oDefender);
+    object oAtkQoL = GetLastAttacker(oDefender);
+    if (GetIsObjectValid(oAtkQoL) && GetHasFeat(196, oAtkQoL) && Ov_HasQoLSpeedEffect(oAtkQoL)) Ov_RefreshPassives(oAtkQoL);
     // Matukai III : riposte mod. SAG en degats directs si l'attaquant rate son coup
     if (Ov_GetActiveCaracTree(oDefender) == 5 && GetHasFeat(OV_MAT_3, oDefender))
     {{
@@ -1894,9 +2034,49 @@ def build_support_scripts() -> None:
     compile_script("k_sup_healing", heal)
 
     # 3. k_trp_generic.nss : Gand I (+5%/rang Demolition) + Affranchi II (+25%) + Esquive Totale 1/2 sur echec
+    #    + Scaling DD mines posees par le groupe : (15 + Tier) + Niv + mod. INT (pre-placees = 15/20/25/30/35)
+    #    + Correctifs vanilla : FLASH_STUN WillSave(nDC) + POISON_GAS FortitudeSave(nDC) sur mines groupe
     trp = (REF_SCRIPTS / "k_trp_generic.nss").read_text(encoding="latin1")
     trp_helpers = '''#include "k_inc_debug"
 #include "ov_inc_core"
+
+int Ov_CalcMineDC(int nVanillaDC, int nDemoSkill)
+{
+    if (nDemoSkill <= 0) return nVanillaDC;
+    int nTier = (nVanillaDC - 10) / 5;
+    if (nTier < 1) nTier = 1;
+    if (nTier > 5) nTier = 5;
+    object oBest = OBJECT_INVALID;
+    int nBestDiff = 9999;
+    int nBestScore = -999;
+    int i = 0;
+    while (i < 3)
+    {
+        object oPM = GetPartyMemberByIndex(i);
+        if (GetIsObjectValid(oPM))
+        {
+            int nSk = GetSkillRank(SKILL_DEMOLITIONS, oPM);
+            if (nSk > 0)
+            {
+                int nDiff = nSk - nDemoSkill;
+                if (nDiff < 0) nDiff = -nDiff;
+                int nScore = GetHitDice(oPM) + GetAbilityModifier(ABILITY_INTELLIGENCE, oPM);
+                if (nDiff < nBestDiff || (nDiff == nBestDiff && nScore > nBestScore))
+                {
+                    nBestDiff = nDiff;
+                    nBestScore = nScore;
+                    oBest = oPM;
+                }
+            }
+        }
+        i += 1;
+    }
+    if (!GetIsObjectValid(oBest)) oBest = GetFirstPC();
+    int nLvl = GetHitDice(oBest);
+    if (nLvl < 1) nLvl = 1;
+    int nIntMod = GetAbilityModifier(ABILITY_INTELLIGENCE, oBest);
+    return (15 + nTier) + nLvl + nIntMod;
+}
 
 int Ov_ScaleMineDamage(int nBaseDmg, int nDemoSkill)
 {
@@ -1934,6 +2114,39 @@ int Ov_MineReflexDmg(int nDamage, object oTarget, int nDC)
 '''
     trp = trp.replace("\r\n", "\n")
     trp = trp.replace('#include "k_inc_debug"', trp_helpers, 1)
+    # Assigner nDC vanilla (15/20/25/30/35) aux mines a gaz avant Ov_CalcMineDC
+    for gas_old, gas_dc in (
+        ("if(nTrapID == TRAP_BASE_TYPE_POISON_GAS_MINOR) {ePoison = EffectPoison(POISON_DAMAGE_MILD);}", 15),
+        ("if(nTrapID == TRAP_BASE_TYPE_POISON_GAS_AVERAGE) {ePoison = EffectPoison(POISON_DAMAGE_AVERAGE);}", 20),
+        ("if(nTrapID == TRAP_BASE_TYPE_POISON_GAS_STRONG) {ePoison = EffectPoison(POISON_ABILITY_AND_DAMAGE_AVERAGE);}", 25),
+        ("if(nTrapID == TRAP_BASE_TYPE_POISON_GAS_DEADLY) {ePoison = EffectPoison(POISON_DAMAGE_VIRULENT);}", 30),
+        ("if(nTrapID == TRAP_BASE_TYPE_POISON_GAS_DEVASTATING) {ePoison = EffectPoison(POISON_ABILITY_AND_DAMAGE_VIRULENT);}", 35),
+    ):
+        assert gas_old in trp, f"POISON_GAS line missing: {gas_old}"
+        trp = trp.replace(gas_old, gas_old[:-1] + f" nDC = {gas_dc};}}", 1)
+    # Appliquer Ov_CalcMineDC sur les 5 familles (pre-placees nDemoSkill==0 -> nDC vanilla intact)
+    assert trp.count("int nDemoSkill = GetOwnerDemolitionsSkill( OBJECT_SELF );") == 5
+    trp = trp.replace(
+        "int nDemoSkill = GetOwnerDemolitionsSkill( OBJECT_SELF );",
+        "int nDemoSkill = GetOwnerDemolitionsSkill( OBJECT_SELF );\n        nDC = Ov_CalcMineDC(nDC, nDemoSkill);",
+    )
+    # Retirer l'ancien +nDemoSkill/5 de FLASH_STUN (remplace par Ov_CalcMineDC) et corriger WillSave(15 -> nDC)
+    assert "nDC += (nDemoSkill / 5);" in trp
+    trp = trp.replace("nDC += (nDemoSkill / 5);", "// Overhaul: DD calcule par Ov_CalcMineDC", 1)
+    assert "if(!WillSave(oTarget, 15) &&" in trp
+    trp = trp.replace(
+        "if(!WillSave(oTarget, 15) &&",
+        "if(!WillSave(oTarget, nDC, SAVING_THROW_TYPE_MIND_AFFECTING) &&",
+        1,
+    )
+    # Mines a gaz posees par le groupe : jet initial FortitudeSave(nDC) avant d'appliquer ePoison
+    gas_cond = "if(GetRacialType(oTarget) != RACIAL_TYPE_DROID  && !GetIsNeutral(oTarget, OBJECT_SELF))"
+    assert gas_cond in trp
+    trp = trp.replace(
+        gas_cond,
+        "if(GetRacialType(oTarget) != RACIAL_TYPE_DROID && !GetIsNeutral(oTarget, OBJECT_SELF) && (nDemoSkill <= 0 || !FortitudeSave(oTarget, nDC, SAVING_THROW_TYPE_POISON)))",
+        1,
+    )
     trp = trp.replace(
         "nDamage += nDemoSkill;//RWT-OEI 05/24/04 - Took out the /5 per Fergus",
         "nDamage += nDemoSkill; nDamage = Ov_ScaleMineDamage(nDamage, nDemoSkill);",
@@ -4268,6 +4481,186 @@ void main()
     compile_script("ov_smoke_use", code)
 
 
+def build_utility_r2_scripts() -> None:
+    """Compile les 3 scripts d'objets infinis R2 (Infiltrateur II, Sapeur II, Émissaire II) :
+      - `ov_u_shield.ncs` : Cellule déflectrice portable (cd 60 s, dur 24 s, 10 + 3*Niv/2 Énergie)
+      - `ov_u_gren.ncs`   : Grenade tactique rechargeable (cd 45 s, 4m/6m, (Niv/2)d4 Perf, Réf 10+Niv+INT, -2 Réf 6s)
+      - `ov_u_stim.ncs`   : Injecteur de terrain (cd 60 s, dur 24 s, +(1+Niv/10) aux 6 caracs, 0 soin)"""
+    shield_code = '''//:: ov_u_shield - Cellule deflectrice portable (Infiltrateur II, cd 60s, dur 24s)
+#include "ov_inc_core"
+
+void main()
+{
+    object oU = OBJECT_SELF;
+    if (!GetIsObjectValid(oU) || GetIsDead(oU)) return;
+    AssignCommand(oU, DelayCommand(0.2, Ov_EnsureUtilItem(oU, "ov_u_shield")));
+
+    if (!GetHasFeat(OV_INFIL_2, oU))
+    {
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Infiltrateur II requis pour utiliser la Cellule deflectrice portable.");
+        return;
+    }
+    if (GetLocalBoolean(oU, OV_BOOL_INFIL_CD))
+    {
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Cellule deflectrice portable en recharge (60 s).");
+        return;
+    }
+
+    SetLocalBoolean(oU, OV_BOOL_INFIL_CD, TRUE);
+    AssignCommand(oU, DelayCommand(60.0, Ov_ClearUtilCD(oU, OV_BOOL_INFIL_CD)));
+
+    int nLvl = GetHitDice(oU);
+    if (nLvl < 1) nLvl = 1;
+    int nAbs = 10 + (3 * nLvl) / 2;
+
+    effect eSh = EffectLinkEffects(
+        EffectDamageResistance(DAMAGE_TYPE_BLASTER, nAbs, nAbs),
+        EffectLinkEffects(
+            EffectDamageResistance(DAMAGE_TYPE_ELECTRICAL, nAbs, nAbs),
+            EffectLinkEffects(
+                EffectDamageResistance(DAMAGE_TYPE_FIRE, nAbs, nAbs),
+                EffectDamageResistance(DAMAGE_TYPE_ION, nAbs, nAbs)
+            )
+        )
+    );
+    eSh = EffectLinkEffects(eSh, EffectVisualEffect(1019));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSh, oU, 24.0);
+    AssignCommand(oU, PlaySound("as_el_shield_01"));
+}
+'''
+    compile_script("ov_u_shield", shield_code)
+
+    gren_code = '''//:: ov_u_gren - Grenade tactique rechargeable (Sapeur II, cd 45s, 4m/6m, (Niv/2)d4 Perf, -2 Ref 6s)
+#include "ov_inc_core"
+
+void main()
+{
+    object oU = OBJECT_SELF;
+    if (!GetIsObjectValid(oU) || GetIsDead(oU)) return;
+    AssignCommand(oU, DelayCommand(0.2, Ov_EnsureUtilItem(oU, "ov_u_gren")));
+
+    if (!GetHasFeat(OV_SAPPER_2, oU))
+    {
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Sapeur II requis pour utiliser la Grenade tactique rechargeable.");
+        return;
+    }
+    if (GetLocalBoolean(oU, OV_BOOL_SAPPER_CD))
+    {
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Grenade tactique rechargeable en recharge (45 s).");
+        return;
+    }
+
+    SetLocalBoolean(oU, OV_BOOL_SAPPER_CD, TRUE);
+    AssignCommand(oU, DelayCommand(45.0, Ov_ClearUtilCD(oU, OV_BOOL_SAPPER_CD)));
+
+    int nLvl = GetHitDice(oU);
+    if (nLvl < 1) nLvl = 1;
+    int nTree = Ov_GetActiveCaracTree(oU);
+    int bGand1 = (nTree == 4 && GetHasFeat(OV_GAN_1, oU));
+    int bGand3 = (nTree == 4 && GetHasFeat(OV_GAN_3, oU));
+    int bUnb2  = GetHasFeat(OV_UNB_2, oU);
+    int nDemo  = GetSkillRank(SKILL_DEMOLITIONS, oU);
+    if (nDemo < 0) nDemo = 0;
+
+    float fRad = bGand3 ? 6.0 : 4.0;
+    int nDC = 10 + nLvl + GetAbilityModifier(ABILITY_INTELLIGENCE, oU);
+    int nDice = nLvl / 2;
+    if (nDice < 1) nDice = 1;
+
+    location lLoc = GetSpellTargetLocation();
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_FNF_GRENADE_FRAGMENTATION), lLoc);
+    AssignCommand(oU, PlaySound("cb_gr_frag"));
+
+    object oT = GetFirstObjectInShape(SHAPE_SPHERE, fRad, lLoc, TRUE, OBJECT_TYPE_CREATURE);
+    while (GetIsObjectValid(oT))
+    {
+        if (GetIsEnemy(oT, oU) && !GetIsDead(oT))
+        {
+            SignalEvent(oT, EventSpellCastAt(oU, GetSpellId(), TRUE));
+            int nDmg = d4(nDice);
+            if (bGand1 && nDemo > 0) nDmg = nDmg + (nDmg * nDemo * 5) / 100;
+            if (bUnb2) nDmg = (nDmg * 125) / 100;
+
+            int bSaved = ReflexSave(oT, nDC, SAVING_THROW_TYPE_NONE, oU);
+            int bEva = (!bGand3 && GetHasFeat(FEAT_EVASION, oT));
+            if (bSaved)
+            {
+                nDmg = bEva ? 0 : (nDmg / 2);
+                Ov_CheckMatukaiPunish(oT, oU);
+            }
+            else
+            {
+                if (bEva) nDmg = nDmg / 2;
+                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectSavingThrowDecrease(SAVING_THROW_REFLEX, 2), oT, 6.0);
+            }
+            if (nDmg > 0)
+            {
+                ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDmg, DAMAGE_TYPE_PIERCING), oT);
+            }
+        }
+        oT = GetNextObjectInShape(SHAPE_SPHERE, fRad, lLoc, TRUE, OBJECT_TYPE_CREATURE);
+    }
+}
+'''
+    compile_script("ov_u_gren", gren_code)
+
+    stim_code = '''//:: ov_u_stim - Injecteur de terrain (Emissaire II, cd 60s, dur 24s, +(1+Niv/10) 6 caracs, 0 soin)
+#include "ov_inc_core"
+
+void main()
+{
+    object oU = OBJECT_SELF;
+    if (!GetIsObjectValid(oU) || GetIsDead(oU)) return;
+    AssignCommand(oU, DelayCommand(0.2, Ov_EnsureUtilItem(oU, "ov_u_stim")));
+
+    if (!GetHasFeat(OV_EMISS_2, oU))
+    {
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Emissaire II requis pour utiliser l'Injecteur de terrain.");
+        return;
+    }
+    if (GetLocalBoolean(oU, OV_BOOL_EMISS_CD))
+    {
+        AssignCommand(oU, PlaySound("gui_error"));
+        SendMessageToPC(GetFirstPC(), "Injecteur de terrain en recharge (60 s).");
+        return;
+    }
+
+    SetLocalBoolean(oU, OV_BOOL_EMISS_CD, TRUE);
+    AssignCommand(oU, DelayCommand(60.0, Ov_ClearUtilCD(oU, OV_BOOL_EMISS_CD)));
+
+    int nLvl = GetHitDice(oU);
+    if (nLvl < 1) nLvl = 1;
+    int nBon = 1 + (nLvl / 10);
+
+    effect eSt = EffectLinkEffects(
+        EffectAbilityIncrease(ABILITY_STRENGTH, nBon),
+        EffectLinkEffects(
+            EffectAbilityIncrease(ABILITY_DEXTERITY, nBon),
+            EffectLinkEffects(
+                EffectAbilityIncrease(ABILITY_CONSTITUTION, nBon),
+                EffectLinkEffects(
+                    EffectAbilityIncrease(ABILITY_INTELLIGENCE, nBon),
+                    EffectLinkEffects(
+                        EffectAbilityIncrease(ABILITY_WISDOM, nBon),
+                        EffectAbilityIncrease(ABILITY_CHARISMA, nBon)
+                    )
+                )
+            )
+        )
+    );
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(1014), oU);
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSt, oU, 24.0);
+    AssignCommand(oU, PlaySound("gui_actuse"));
+}
+'''
+    compile_script("ov_u_stim", stim_code)
+
+
 def main() -> None:
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     OVR_DIR.mkdir(parents=True, exist_ok=True)
@@ -4283,6 +4676,7 @@ def main() -> None:
     build_gamorrean_swap_scripts(fids)
     build_scan_script()
     build_smoke_grenade_script()
+    build_utility_r2_scripts()
     print("=== Jalon 3 BUILD OK (tous les scripts compiles sans erreur) ===")
 
 

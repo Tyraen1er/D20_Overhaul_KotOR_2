@@ -1182,6 +1182,27 @@
           "improved toughness",
           "master toughness"
         ]
+      },
+      "tir_de_precision": {
+        "label": "Tir de précision",
+        "max": 3,
+        "armor_req": null,
+        "ranged_dmg_by_rank": {
+          "1": 1,
+          "2": 2,
+          "3": 4
+        },
+        "deflect_penalty_by_rank": {
+          "1": -2,
+          "2": -4,
+          "3": -6
+        },
+        "aliases": [
+          "tir de precision",
+          "tir precis",
+          "precise shot",
+          "precise_shot"
+        ]
       }
     },
     "actives": {

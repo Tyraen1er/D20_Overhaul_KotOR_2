@@ -5,13 +5,13 @@ ID 2DA,Label 2DA,Nom (FR),Catégorie,Prérequis (vanilla),Effet (vanilla / descr
 4,ARMOUR_PROF_HEAVY,Port d'armure lourde,Défense & survie,ARMOUR_PROF_LIGHT ; ARMOUR_PROF_MEDIUM,Porter les armures lourdes sans pénalité,Sans prérequis de cascade ; gratuit au Niv. 1 pour Gardien Jedi et Soldat,feat.2da ligne 4 : prereqfeat1/2=**** ; jgd/sol_list=3 granted=1 ; jsn/jcn/sct/scd/tec=1 (sélectionnable) ; droïdes=4,
 5,ARMOUR_PROF_LIGHT,Port d'armure légère,Défense & survie,,Porter les armures légères sans pénalité,"Sans prérequis ; gratuit au Niv. 1 pour Consulaire Jedi, Voyou, Éclaireur et Soldat",feat.2da ligne 5 : jcn/scd/sct/sol_list=3 granted=1 ; jgd/jsn/tec=1 (sélectionnable) ; droïdes=4,
 6,ARMOUR_PROF_MEDIUM,Port d'armure intermédiaire,Défense & survie,ARMOUR_PROF_LIGHT,Porter les armures intermédiaires sans pénalité,"Sans prérequis de cascade ; gratuit au Niv. 1 pour Sentinelle Jedi, Technicien et Soldat",feat.2da ligne 6 : prereqfeat1=**** ; jsn/tec/sol_list=3 granted=1 ; jgd/jcn/sct/scd=1 (sélectionnable) ; droïdes=4,
-7,CAUTIOUS,Prudence I,Compétence & utilitaire,,+1 Démolition et Premiers soins,,,
+7,CAUTIOUS,Prudence I,Compétence & utilitaire,,+1 Démolition et Discrétion,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
 8,CRITICAL_STRIKE,Coup critique I,Actif — mêlée,,"Plage de menace ×2, -5 CA ; étourdit 1 round si Vigueur échouée (DD = Niv. + Mod. FOR)",,,
 9,TWO_WEAPON_ADVANCED,Combat à deux armes II,Style & posture,Niv. 4 ; TWO_WEAPON_FIGHTING,-2/-4 (0/-2 équilibrée),supprimé,,
-10,EMPATHY,Empathie I,Compétence & utilitaire,,"+1 Persuasion, Vigilance et Premiers soins",,,
+10,EMPATHY,Empathie I,Compétence & utilitaire,,"+1 Persuasion, Vigilance et Premiers soins",supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
 11,FLURRY,Déluge de coups I,Actif — mêlée,,"+1 attaque/round ; -4 Atq, -4 CA (le round)",,,
-12,GEAR_HEAD,Bricoleur I,Compétence & utilitaire,,"+1 Sécurité, Informatique et Réparation",,,
-13,CONDITIONING,Condition physique I,Défense & survie,,+1 à toutes les sauvegardes,,,
+12,GEAR_HEAD,Bricoleur I,Compétence & utilitaire,,"+1 Sécurité, Informatique et Réparation",supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+13,CONDITIONING,Condition physique I,Défense & survie,,+1 à toutes les sauvegardes,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
 14,XXXX_IMPLANT_LEVEL_1,Niveau d'implant 1 (caché),Caché / interne,,Permet d'équiper les implants de niveau 1,,,
 15,XXXX_IMPLANT_LEVEL_2,Niveau d'implant 2 (caché),Caché / interne,Niv. 4 ; XXXX_IMPLANT_LEVEL_1,Permet d'équiper les implants de niveau 2,,,
 16,XXXX_IMPLANT_LEVEL_3,Niveau d'implant 3 (caché),Caché / interne,Niv. 8 ; XXXX_IMPLANT_LEVEL_1 ; XXXX_IMPLANT_LEVEL_2,Permet d'équiper les implants de niveau 3,,,
@@ -19,8 +19,8 @@ ID 2DA,Label 2DA,Nom (FR),Catégorie,Prérequis (vanilla),Effet (vanilla / descr
 18,IMPROVED_POWER_BLAST,Décharge d'énergie II,Actif — distance,Niv. 4 ; POWER_BLAST,"-3 Atq, +8 dégâts ; chance de renverser",,,
 19,IMPROVED_CRITICAL_STRIKE,Coup critique II,Actif — mêlée,Niv. 4 ; CRITICAL_STRIKE,"Plage ×3 (reste -5 CA, stun)",,,
 20,IMPROVED_SNIPER_SHOT,Tir de sniper II,Actif — distance,Niv. 4 ; SNIPER_SHOT,"Plage ×3 (reste -5 CA, stun)",,,
-21,IMPROVED_CONDITIONING,Condition physique II,Défense & survie,Niv. 4 ; CONDITIONING,+2 à toutes les sauvegardes,,,
-22,MASTER_CONDITIONING,Condition physique III,Défense & survie,Niv. 8 ; CONDITIONING ; IMPROVED_CONDITIONING,+3 à toutes les sauvegardes,,,
+21,IMPROVED_CONDITIONING,Condition physique II,Défense & survie,Niv. 4 ; CONDITIONING,+2 à toutes les sauvegardes,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+22,MASTER_CONDITIONING,Condition physique III,Défense & survie,Niv. 8 ; CONDITIONING ; IMPROVED_CONDITIONING,+3 à toutes les sauvegardes,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
 24,MASTER_JEDI_DEFENSE,Défense de Jedi III,Défense & survie,Niv. 8 ; JEDI_DEFENSE ; ADVANCED_JEDI_DEFENSE,Bonus de renvoi +6 (auto Jedi),,,
 25,XXXX_MASTER_GUARD_STANCE,Posture de garde maître,Caché / interne,,Caché (XXXX) — non utilisé,,,
 26,MULTI_SHOT,Tir rapide III,Actif — distance,Niv. 8 ; RAPID_SHOT ; IMPROVED_RAPID_SHOT,"+1 tir ; -1 Atq, -1 CA",,,
@@ -115,12 +115,12 @@ Par sa nature de plaie béante dans la Force, l'Exilé constitue un angle mort d
 114,ADVANCED_DUELING,Duel II,Style & posture,Niv. 4 ; DUELING,"+2 Atq, +2 CA (1 arme 1M)",supprimé,,
 115,MASTER_DUELING,Duel III (Maître),Style & posture,Niv. 8 ; DUELING ; ADVANCED_DUELING,"+3 Atq, +3 CA (1 arme 1M)",supprimé,,
 116,FORCE_SENSITIVE,Sensible à la Force,Caché / interne,,Interne — marque de sensibilité à la Force,,,
-117,IMPROVED_CAUTION,Prudence II,Compétence & utilitaire,Niv. 4 ; CAUTIOUS,+2 Démolition et Premiers soins,,,
-118,MASTER_CAUTION,Prudence III,Compétence & utilitaire,Niv. 8 ; CAUTIOUS ; IMPROVED_CAUTION,+3 Démolition et Premiers soins,,,
-119,GEAR_HEAD_ADEPT,Bricoleur II,Compétence & utilitaire,Niv. 4 ; GEAR_HEAD,+2 aux trois compétences,,,
-120,GEAR_HEAD_MASTER,Bricoleur III,Compétence & utilitaire,Niv. 8 ; GEAR_HEAD ; GEAR_HEAD_ADEPT,+3 aux trois compétences,,,
-121,IMPROVED_EMPATHY,Empathie II,Compétence & utilitaire,Niv. 4 ; EMPATHY,+2 aux trois compétences,,,
-122,MASTER__EMPATHY,Empathie III,Compétence & utilitaire,Niv. 8 ; EMPATHY ; IMPROVED_EMPATHY,+3 aux trois compétences,,,
+117,IMPROVED_CAUTION,Prudence II,Compétence & utilitaire,Niv. 4 ; CAUTIOUS,+2 Démolition et Discrétion,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+118,MASTER_CAUTION,Prudence III,Compétence & utilitaire,Niv. 8 ; CAUTIOUS ; IMPROVED_CAUTION,+3 Démolition et Discrétion,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+119,GEAR_HEAD_ADEPT,Bricoleur II,Compétence & utilitaire,Niv. 4 ; GEAR_HEAD,+2 aux trois compétences,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+120,GEAR_HEAD_MASTER,Bricoleur III,Compétence & utilitaire,Niv. 8 ; GEAR_HEAD ; GEAR_HEAD_ADEPT,+3 aux trois compétences,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+121,IMPROVED_EMPATHY,Empathie II,Compétence & utilitaire,Niv. 4 ; EMPATHY,+2 aux trois compétences,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
+122,MASTER__EMPATHY,Empathie III,Compétence & utilitaire,Niv. 8 ; EMPATHY ; IMPROVED_EMPATHY,+3 aux trois compétences,supprimé (remplacé par Infiltrateur / Sapeur / Émissaire I–II),,
 123,IMPROVED_TOUGHNESS,Robustesse II,Défense & survie,Niv. 4 ; TOUGHNESS,+1 PV/niv suppl. ET RD 2/- sur chaque attaque reçue,,,
 124,MASTER_TOUGHNESS,Robustesse III,Défense & survie,Niv. 8 ; TOUGHNESS ; IMPROVED_TOUGHNESS,+1 PV/niv suppl. (total +3 PV/niv),,,
 125,EVASION,Esquive (Evasion),Défense & survie,,Auto Éclaireur niv. 6 ; sauvegarde de Réflexes réussie contre une AoE → 0 dégât (échec → 100 % dégâts),"Esquive Totale : Réflexes réussie vs AoE → 0 dégât, échec → demi-dégâts ; sélectionnable pour les classes de prestige Jedi protecteur et Assassin (et Visas Niv. 15+) ; auto Jedi/Sith ennemis 20+ ; reste auto Éclaireur niv. 6 (Mira)",,"Effets : Esquive Totale : Réflexes réussie vs zone -> 0 dégât, échec -> demi-dégâts ; sélectionnable pour les classes de prestige Jedi protecteur et Assassin (et Visas Niv. 15+) ; auto Jedi/Sith ennemis 20+ ; reste auto Éclaireur niv. 6 (Mira)
@@ -147,7 +147,7 @@ Par sa nature de plaie béante dans la Force, l'Exilé constitue un angle mort d
 142,XXXMASTER_FORCE_CAMOUFLAGE,Camouflage de Force III,Caché — pouvoir de prestige,XXXFORCE_CAMOFLAGE ; XXXIMPROVED_FORCE_CAMOUFLAGE,"Caché — Assassin Sith / Protecteur (discrétion sans générateur, cf. Spé Pouvoirs.csv)",Refondu en « Spectre de la Force III » (exclusif Assassin Sith) : +12 Discrétion + chaque kill donne prochain coup critique confirmé (2 rounds) et +25 % esquive 2 rounds,,"Effets : +12 Discrétion, chaque élimination rend la prochaine attaque critique confirmé (dans les 2 rounds / 12 s) et octroie +25 % d'esquive pendant 2 rounds.
 
 Par sa nature de plaie béante dans la Force, l'Exilé constitue un angle mort dans la trame qui relie toute chose vivante. En laissant ce vide s'interposer entre lui et le monde, il devient tel un spectre aux yeux des Jedi comme du commun des mortels : nul instinct ne l'annonce, nul générateur n'est nécessaire pour effacer sa course. Frapper depuis cette absence sidère brutalement sa proie ; et chaque vie qu'il éteint creuse un peu plus l'écho de son vide, troublant la perception de ses adversaires tandis que sa lame trouve infailliblement la faille suivante."
-143,REGENERATE_FORCE_POINTS,Régénération de Force,Classe (auto),Niv. 4,Régénère des PF avec le temps (interne),,,
+143,REGENERATE_FORCE_POINTS,Régénération de Force,Classe (auto),Niv. 4,Régénère des PF avec le temps (interne),fusionné dans le Don QoL hors combat (ID 196) — masqué de la sélection,,
 144,XXXX_CRUSH_OPPOSITION_I,Écraser l'opposition I,Caché — pouvoir de prestige,,"Caché — Seigneur Sith (débuff zone Atq/Volonté, cf. Spé Pouvoirs.csv)","Refondu en « Déchirure de la Force I » (Seigneur Sith, niv. 1) : -2 Atq, Sauvegardes et Défense en zone 15 m pendant 45 s (Vol annule)",,"Effets (45 s, zone 15 m) : inflige -2 en Attaque, Sauvegardes et Défense (CA) à tous les ennemis à portée (Volonté annule).
 
 Même ceux qui ignorent la Force s'appuient sur elle à chaque battement de cœur, comme sur un sol invisible dont ils ne soupçonnent pas l'existence. En cessant de contenir l'écho de sa propre coupure, l'Exilé projette autour de lui la sourde réalité de son vide et déchire brièvement la trame qui soutient le champ de bataille. Plongés dans une absence qu'ils n'ont jamais appris à endurer, ses ennemis sentent leur instinct se dérober : leurs frappes perdent leur justesse, leur garde s'effondre et leur esprit vacille. Seule une volonté capable de se tenir debout par elle-même peut résister à ce silence."
@@ -199,20 +199,24 @@ Le vide que porte l'Exilé agit sur la Force comme une gravité silencieuse : to
 180,MASTERCRAFT_ARMOR_II,Artisanat supérieur : armures II,Compétence & utilitaire,MASTERCRAFT_ARMOR_I,Inutilisé dans K2 (établi libre),,,
 181,MASTERCRAFT_ARMOR_III,Artisanat supérieur : armures III,Compétence & utilitaire,MASTERCRAFT_ARMOR_I ; MASTERCRAFT_ARMOR_II,Inutilisé dans K2 (établi libre),,,
 182,DROID_INTERFACE,Interface de droïde,Compagnon / PNJ,,Interne droïde,,,
-183,CLASS_SKILL_AWARENESS,Compétence de classe : Vigilance,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
-184,CLASS_SKILL_COMPUTER_USE,Compétence de classe : Informatique,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
-185,CLASS_SKILL_DEMOLITIONS,Compétence de classe : Démolition,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
-186,CLASS_SKILL_REPAIR,Compétence de classe : Réparation,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
-187,CLASS_SKILL_SECURITY,Compétence de classe : Sécurité,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
-188,CLASS_SKILL_STEALTH,Compétence de classe : Discrétion,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
-189,CLASS_SKILL_TREAT_INJURY,Compétence de classe : Premiers soins,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),,,
+183,CLASS_SKILL_AWARENESS,Compétence de classe : Vigilance,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Sapeur I),,
+184,CLASS_SKILL_COMPUTER_USE,Compétence de classe : Informatique,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Infiltrateur I),,
+185,CLASS_SKILL_DEMOLITIONS,Compétence de classe : Démolition,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Sapeur I),,
+186,CLASS_SKILL_REPAIR,Compétence de classe : Réparation,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Sapeur I),,
+187,CLASS_SKILL_SECURITY,Compétence de classe : Sécurité,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Infiltrateur I),,
+188,CLASS_SKILL_STEALTH,Compétence de classe : Discrétion,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Infiltrateur I),,
+189,CLASS_SKILL_TREAT_INJURY,Compétence de classe : Premiers soins,Compétence & utilitaire,,Transforme la compétence en compétence de classe (coût 1 pt au level up),masqué (accordé auto via GrantFeat par Émissaire I),,
 190,DUAL_STRIKE,Frappe simultanée I (Dual Strike),Style & posture,,Mode actif 2 armes : les deux armes frappent en une seule action ; malus de CA (détail exact à vérifier en jeu),,,
 191,IMPROVED_DUAL_STRIKE,Frappe simultanée II,Style & posture,Niv. 4 ; DUAL_STRIKE,Malus de CA réduit,,,
 192,MASTER_DUAL_STRIKE,Frappe simultanée III,Style & posture,Niv. 8 ; DUAL_STRIKE ; IMPROVED_DUAL_STRIKE,Malus de CA réduit,,,
 193,FINESSE_LIGHTSABERS,Arme de prédilection — Finesse : sabres,Maniement d'arme,,Utilise le mod. de DEX au lieu de FOR aux jets d'attaque avec sabres si DEX > FOR,supprimé,,
 194,FINESSE_MELEE_WEAPONS,Arme de prédilection — Finesse : mêlée,Maniement d'arme,,Utilise le mod. de DEX au lieu de FOR aux jets d'attaque en mêlée si DEX > FOR,supprimé,,
 195,XXXX_MOBILITY,Mobilité,Caché / interne,Niv. 4,Caché (XXXX) — non utilisé,,,
-196,REGENERATE_VITALITY_POINTS,Régénération de vitalité,Classe (auto),Niv. 4,Régénère des PV avec le temps (interne),,,
+196,REGENERATE_VITALITY_POINTS,Régénération de vitalité (Don QoL hors combat),Compétence & utilitaire,Niv. 4,Régénère des PV avec le temps (interne),"Fusion Régén PV + Régén PF + Vitesse de déplacement ×2 (équiv. Pointe de vitesse, non cumulable) — strictement hors combat (toutes classes organiques)",GrantFeat(143) + EffectMovementSpeedIncrease(99) hors combat uniquement,"Conditions : Niveau 4 (classes organiques)
+
+Effets (hors combat uniquement) : régénération continue des points de vitalité et des points de Force, et vitesse de déplacement doublée (non cumulable avec Vitesse de Force).
+
+Un entraînement de récupération et de souffle permet de retrouver rapidement son énergie entre deux affrontements et de traverser les zones plus vite. Tous les effets de ce don s'interrompent automatiquement dès l'entrée en combat."
 197,STEALTH_RUN,Course furtive,Compétence & utilitaire,Niv. 4,Se déplacer plus vite en mode furtif,,,
 198,KINETIC_COMBAT,Combat cinétique,Compagnon / PNJ,,Kreia — combat au sabre télékinésique (PNJ),,,
 199,SURVIVAL,Survie,Caché / interne,,Interne (inutilisé — à documenter),,,
@@ -262,11 +266,17 @@ Palier final de maîtrise du combat à mains nues : le personnage inflige +3d4 p
 237,HEROIC_RESOLVE,Résolution héroïque,Compagnon / PNJ,Niv. 15 ; SPIRIT ; FIGHTING_SPIRIT,Interne (à documenter),,,
 238,MINE_IMMUNITY,Immunité aux mines,Défense & survie,,"Ne déclenche pas les mines (auto, accordé par script/classe)",,,
 239,POINT_GUARD,Garde rapprochée,Caché / interne,,Interne IA (Point Guard),,,
-240,PRECISE_SHOT_I,Tir de précision I,Actif — distance,Niv. 4,+1 Atq & Dégâts (distance) ; +2 CA vs blasters ; réduit le malus de tir sur cible en mêlée,,,
-241,PRECISE_SHOT_II,Tir de précision II,Actif — distance,Niv. 8 ; PRECISE_SHOT_I,+2 Atq & Dégâts ; +4 CA vs blasters ; réduit le malus en mêlée,,,
-242,PRECISE_SHOT_III,Tir de précision III,Actif — distance,Niv. 12 ; PRECISE_SHOT_I ; PRECISE_SHOT_II,+3 Atq & Dégâts ; +6 CA vs blasters ; réduit le malus en mêlée,,,
-243,PRECISE_SHOT_IV,Tir de précision IV,Actif — distance,Niv. 16 ; PRECISE_SHOT_III,+4 Atq & Dégâts ; +8 CA vs blasters ; réduit le malus en mêlée,,,
-244,PRECISE_SHOT_V,Tir de précision V,Actif — distance,Niv. 20 ; PRECISE_SHOT_IV,+5 Atq & Dégâts ; +10 CA vs blasters ; réduit le malus en mêlée,,,
+240,PRECISE_SHOT_I,Tir de précision I,Passif — distance,Niv. 1,+1 dégâts (distance) ; -2 au jet de parade blaster des Jedi,Palier abaissé Niv. 1 ; plafonné à 3 rangs (1/8/15) ; retrait mention Arme de prédilection dans TLK,feat.2da : mincharlevel=1 ; intégré dpr_check.py,"Conditions : Niveau 1
+
+Ce don augmente de +1 les dégâts infligés à l'aide d'armes à distance, tout en infligeant un malus de -2 au jet de parade des tirs de blaster des Jedi. Ces effets sont automatiques dès que vous équipez une arme à distance. N'affecte pas les grenades ni les lancers de sabre laser."
+241,PRECISE_SHOT_II,Tir de précision II,Passif — distance,Niv. 8 ; PRECISE_SHOT_I,+2 dégâts (distance) ; -4 au jet de parade blaster des Jedi,Palier Niv. 8 (aligné 1/8/15),feat.2da : mincharlevel=8 ; intégré dpr_check.py,"Conditions : Niveau 8 ; Tir de précision I
+
+Ce don augmente de +2 les dégâts infligés à l'aide d'armes à distance, tout en infligeant un malus de -4 au jet de parade des tirs de blaster des Jedi. Ces effets sont automatiques dès que vous équipez une arme à distance. N'affecte pas les grenades ni les lancers de sabre laser."
+242,PRECISE_SHOT_III,Tir de précision III,Passif — distance,Niv. 15 ; PRECISE_SHOT_II,+4 dégâts (distance) ; -6 au jet de parade blaster des Jedi,Palier porté Niv. 15 (rang max de la lignée),feat.2da : mincharlevel=15 ; intégré dpr_check.py,"Conditions : Niveau 15 ; Tir de précision II
+
+Ce don augmente de +4 les dégâts infligés à l'aide d'armes à distance, tout en infligeant un malus de -6 au jet de parade des tirs de blaster des Jedi. Ces effets sont automatiques dès que vous équipez une arme à distance. N'affecte pas les grenades ni les lancers de sabre laser."
+243,PRECISE_SHOT_IV,Tir de précision IV,Passif — distance,Niv. 16 ; PRECISE_SHOT_III,+6 dégâts (distance) ; -8 parade,supprimé (lignée plafonnée au Rang III),,
+244,PRECISE_SHOT_V,Tir de précision V,Passif — distance,Niv. 20 ; PRECISE_SHOT_IV,+8 dégâts (distance) ; -10 parade,supprimé (lignée plafonnée au Rang III),,
 ,,══ STYLES DE COMBAT ══,,,,,,
 nouveau (245+),MOD_AMBIDEXTRY_1,Ambidextrie I,STYLES DE COMBAT,Niv. 1+ ; Une arme en main droite et une autre en main gauche équipées,CUSTOM — absent du jeu vanilla,"Combat à deux armes : Atq -6/-6, +2 CA (malus de base sans le don : -6/-10 ; +2/0 si arme équilibrée en main gauche)",,"Effets : Combat à deux armes : Atq -6/-6, +2 CA (malus de base sans le don : -6/-10 ; +2/0 si arme équilibrée en main gauche)
 
@@ -498,3 +508,35 @@ Ayant survécu à l'arrachement de la Force, l'Exilé est la preuve vivante que 
 nouveau (245+),MOD_UNBOUND_FORCE_3,Affranchi de la Force III,Caché — pouvoir de prestige,Jedi Protecteur (auto niv. 9 de prestige),CUSTOM — absent du jeu vanilla,Plafond +7/axe ; Résistance à la Force passive (15 + Niveau),,"Effets (Passif) : plafond porté à +7/axe ; Résistance à la Force passive (15 + Niveau).
 
 Ayant survécu à l'arrachement de la Force, l'Exilé est la preuve vivante que celle-ci n'est pas la vie, mais une béquille qui atrophie ceux qui s'y abandonnent. Plutôt que de réparer sa coupure, il l'érige en souveraineté : en se retirant volontairement du murmure qui dicte les pas des Jedi comme des Sith, il rend toute sa rigueur à l'esprit lucide. La technique, l'observation, la ruse et l'usage des outils matériels deviennent le prolongement direct de son combat ; et à mesure qu'il renonce à l'emprise invisible qui lie la galaxie, le silence qu'il entretient en lui finit par rendre la Force presque impuissante à l'atteindre."
+
+,,"══ UTILITAIRES — 3 arbres R1/R2 (Niv. 1 / 10, remplacent Conditionnement / Class Skills / Prudence / Empathie / Bricoleur) ══",,,,,,
+nouveau (245+),MOD_INFILTRATOR_1,Infiltrateur I,UTILITAIRES,Niv. 1+,CUSTOM — absent du jeu vanilla,"Passe Informatique, Sécurité et Discrétion en compétences de classe ; +2 à ces 3 compétences ; +2 Réflexes",GrantFeat(184/187/188) + Ov_RefreshPassives (+2 skills/Réf),"Conditions : Niveau 1+
+
+Effets : Informatique, Sécurité et Discrétion deviennent des compétences de classe ; +2 à ces trois compétences ; +2 aux jets de Réflexes.
+
+Formé aux opérations clandestines et au piratage de systèmes, ce spécialiste contourne les serrures, déjoue les capteurs et réagit au quart de tour face aux pièges."
+nouveau (245+),MOD_INFILTRATOR_2,Infiltrateur II,UTILITAIRES,Niv. 10+ ; Infiltrateur I,CUSTOM — absent du jeu vanilla,"+4 Informatique, Sécurité et Discrétion ; +4 Réflexes ; octroie la Cellule déflectrice portable (objet infini cd 60 s, durée 24 s : absorbe 10 + (3×Niv)/2 dégâts d'Énergie, lié au don)",Ov_RefreshPassives + objet infini lié GetHasFeat,"Conditions : Niveau 10+ ; Infiltrateur I
+
+Effets : +4 en Informatique, Sécurité et Discrétion ; +4 aux jets de Réflexes ; octroie la Cellule déflectrice portable (objet infini, recharge 60 s, durée 24 s : absorbe 10 + (3 x Niv)/2 dégâts d'Énergie).
+
+L'agent maîtrise désormais l'intrusion sous pression et transporte un condenseur personnel capable d'encaisser une rafale de blaster pour se replier ou forcer un accès."
+nouveau (245+),MOD_SAPPER_1,Sapeur I,UTILITAIRES,Niv. 1+,CUSTOM — absent du jeu vanilla,"Passe Réparation, Vigilance et Démolition en compétences de classe ; +2 à ces 3 compétences ; +2 Vigueur",GrantFeat(183/185/186) + Ov_RefreshPassives (+2 skills/Vig),"Conditions : Niveau 1+
+
+Effets : Réparation, Vigilance et Démolition deviennent des compétences de classe ; +2 à ces trois compétences ; +2 aux jets de Vigueur.
+
+Habitué aux terrains minés et aux bricolages d'urgence, le sapeur repère les menaces avant qu'elles ne déclenchent et encaisse sans broncher les ondes de choc."
+nouveau (245+),MOD_SAPPER_2,Sapeur II,UTILITAIRES,Niv. 10+ ; Sapeur I,CUSTOM — absent du jeu vanilla,"+4 Réparation, Vigilance et Démolition ; +4 Vigueur ; octroie la Grenade tactique rechargeable (objet infini cd 45 s, rayon 4 m : (Niv/2)d4 Perforant Réf 10+Niv+INT ½ + -2 Réf 6 s, profite de Gand I–III, lié au don)",Ov_RefreshPassives + objet infini lié GetHasFeat,"Conditions : Niveau 10+ ; Sapeur I
+
+Effets : +4 en Réparation, Vigilance et Démolition ; +4 aux jets de Vigueur ; octroie la Grenade tactique rechargeable (objet infini, recharge 45 s, rayon 4 m : (Niv/2)d4 dégâts perforants, Réflexes DD 10 + Niv + mod. INT pour 1/2 dégâts, -2 aux Réflexes pendant 6 s en cas d'échec).
+
+Ingénieur de front accompli, ce spécialiste assemble une charge à fragmentation réutilisable dont les éclats perforent l'armure et déséquilibrent l'ennemi."
+nouveau (245+),MOD_EMISSARY_1,Émissaire I,UTILITAIRES,Niv. 1+ (organiques),CUSTOM — absent du jeu vanilla,Passe Persuasion et Premiers secours en compétences de classe ; +3 à ces 2 compétences ; +2 Volonté,GrantFeat(189) + Ov_RefreshPassives (+3 skills/Vol) ; droïdes=4,"Conditions : Niveau 1+ (classes organiques)
+
+Effets : Persuasion et Premiers secours deviennent des compétences de classe ; +3 à ces deux compétences ; +2 aux jets de Volonté.
+
+Diplomate aguerri et secouriste de terrain, l'émissaire garde la tête froide sous la pression et sait aussi bien apaiser les tensions que stabiliser un compagnon blessé."
+nouveau (245+),MOD_EMISSARY_2,Émissaire II,UTILITAIRES,Niv. 10+ ; Émissaire I (organiques),CUSTOM — absent du jeu vanilla,"+5 Persuasion et Premiers secours ; +4 Volonté ; octroie l'Injecteur de terrain (objet infini cd 60 s, durée 24 s, personnel, 0 soin : +(1 + Niv/10) aux 6 caractéristiques, lié au don)",Ov_RefreshPassives + objet infini lié GetHasFeat ; droïdes=4,"Conditions : Niveau 10+ ; Émissaire I (classes organiques)
+
+Effets : +5 en Persuasion et Premiers secours ; +4 aux jets de Volonté ; octroie l'Injecteur de terrain (objet infini, recharge 60 s, durée 24 s, personnel, 0 soin : +(1 + Niv/10) aux 6 caractéristiques).
+
+Rompu aux missions prolongées en territoire hostile, l'émissaire dispose d'un stimulateur métabolique dosé pour décupler brièvement ses capacités physiques et mentales."

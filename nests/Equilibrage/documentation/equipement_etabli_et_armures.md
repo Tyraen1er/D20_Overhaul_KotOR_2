@@ -43,4 +43,4 @@
   - **Légère** = *Vitesse L1–L2* (`+1 atq/rd`, fallback L3→L2), *Talent*, *Suppression/Destruction*, *Insanité L3*, *Cri L2–L3*, *Foudre L2*, *Méditation L3*, *Écrasement* + interm./lourde (**aucune exception Force-friendly** sur Ubese / Zeison Sha).
   - **Intermédiaire** = *Guérison/Soins*, *Revitalisation*, *Barrière* (`RD 2/4/6`), *Résist. Énergie* (`RD 2/4/6`), *Méditation L2*, *Tourbillon/Vague L2–L3*, *Horreur L2*, *Stase L2*, *Choc L1*, *Cri L1*, *Désact./Destr. droïde L2–L3*, *Affliction/Peste L2–L3*, *Subterfuge/Confusion*, *Spectre*, *Grâce LS* + lourde.
   - **Lourde** = *Corps de Force*, *Lancer de sabre*, *Résist./Imm. Force*, *Absorption*, *Parade/Renvoi*, *Contrôle respiration*, 5 ultimes de prestige + rangs d'ouverture : *Méditation L1*, *Poussée L1*, *Terreur L1*, *Blessure L1*, *Étouffement L2*, *Étourdissement L1*, *Étourdissement droïde L1*, *Lenteur L1*.
-- ***Condition physique I–III*** : conservé vanilla (`+1/+2/+3` sauvegardes).
+- ***Condition physique I–III*** : supprimé et fusionné dans les 3 arbres utilitaires *Infiltrateur / Sapeur / Émissaire I–II* (cf. [`classes_dons_et_pouvoirs.md`](classes_dons_et_pouvoirs.md) §5).

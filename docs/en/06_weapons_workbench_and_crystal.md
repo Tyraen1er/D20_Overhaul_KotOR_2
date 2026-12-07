@@ -64,10 +64,11 @@
 
 ---
 
-## Grenades, Rockets & Weapon On-Hit Effects: Scaling DCs!
+## Grenades, Mines, Rockets & Weapon On-Hit Effects: Scaling DCs!
 
-In vanilla, grenades and weapon status effects had fixed DCs (such as DC 15) that became useless after the first two planets. Every DC now **scales with your level**:
+In vanilla, grenades, mines, and weapon status effects had fixed DCs (such as DC 15) that became useless after the first two planets. Every DC now **scales with your level**:
 - **All Grenades** *(Frag, Concussion, Thermal Detonator, Poison, Flash, Plasma, CryoBan, Sonic, Ion)*: **`DC = 10 + Level + INT Mod`** *(Adhesive grenades remain no-save)*.
+- **Party-Placed Mines** *(Frag, Plasma, Flash, Gas)*: **`DC = 16 / 17 / 18 / 19 / 20 + Level + INT Mod`** by tier (*Minor / Average / Strong / Deadly / Devastating*, i.e., `+6` to `+10` above a grenade). Flash mines now follow this scaling DC and party-placed Gas mines apply an initial Fortitude save at this DC *(pre-placed level mines keep their vanilla DCs: `15 / 20 / 25 / 30 / 35`)*.
 - **Specialized Darts & Rockets** *(Mira/Mandalore wrist launcher)*: **`DC = 12 + Level + INT Mod`**.
 - **Weapon & Upgrade On-Hit Effects** *(Stun, Slow, Horror, Paralysis, Sonic…)*: instead of fixed vanilla DCs `10 / 14 / 18 / 22`, they now scale as **`3 / 5 / 7 / 9 + Level + Weapon Attribute Mod`** *(STR/DEX in melee, DEX/INT at range)*.
 

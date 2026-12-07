@@ -64,10 +64,11 @@
 
 ---
 
-## Grenades, Roquettes & Effets sur coup : des DD qui évoluent !
+## Grenades, Mines, Roquettes & Effets sur coup : des DD qui évoluent !
 
-Dans le jeu de base, les grenades et effets spéciaux d'armes avaient un DD fixe (ex. DD 15) qui devenait inutile passé la deuxième planète. Le mod rend **tous ces DD évolutifs** avec votre niveau :
+Dans le jeu de base, les grenades, mines et effets spéciaux d'armes avaient un DD fixe (ex. DD 15) qui devenait inutile passé la deuxième planète. Le mod rend **tous ces DD évolutifs** avec votre niveau :
 - **Toutes les Grenades** *(fragmentation, étourdissante, thermique, toxique, aveuglante, sonique, cryoban, plasma, ions)* : **`DD = 10 + Niveau + Mod. INT`** *(la grenade adhésive reste sans jet de sauvegarde)*.
+- **Mines posées par le groupe** *(fragmentation, plasma, aveuglantes, gaz)* : **`DD = 16 / 17 / 18 / 19 / 20 + Niveau + Mod. INT`** selon le palier (*Faible / Intermédiaire / Puissante / Mortelle / Dévastatrice*, soit `+6` à `+10` au-dessus d'une grenade). Les mines aveuglantes suivent désormais ce DD évolutif et les mines à gaz posées par le groupe appliquent un jet de Vigueur initial à ce DD *(les mines pré-placées dans les niveaux conservent leurs DD d'origine : `15 / 20 / 25 / 30 / 35`)*.
 - **Fléchettes & Roquettes spécialisées** *(lanceur de poignet de Mira/Mandalore)* : **`DD = 12 + Niveau + Mod. INT`**.
 - **Effets sur coup des armes & améliorations** *(Étourdissement, Lenteur, Horreur, Paralysie, Sonique…)* : au lieu des anciens DD fixes `10 / 14 / 18 / 22`, le DD suit désormais **`3 / 5 / 7 / 9 + Niveau + Mod. Caractéristique de l'arme`** *(FOR/DEX en mêlée, DEX/INT à distance)*.
 

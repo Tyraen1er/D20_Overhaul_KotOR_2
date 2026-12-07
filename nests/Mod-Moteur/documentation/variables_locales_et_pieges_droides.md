@@ -51,10 +51,13 @@ Légende : **C** = cœur (`ov_inc_core`), **D** = refonte droïdes (`ov_inc_droi
 | 27 | `OV_DRD_BOOL_OPTIC_FF` | ennemi | Pris au dépourvu de Surcharge Optique (D, protégé par `!Ov_IsPartyMember`) |
 | 28 | — | PJ | garde anti-réentrance pop-up scan (C) |
 | 29 | `OV_BOOL_DRD_CONSOLES_GIVEN` | PJ | octroi unique de 3× `ov_drd_console` (`Plot=1`, non vendables) dans l'inventaire du PJ (C) |
+| 30 | `OV_BOOL_INFIL_CD` | toute créature | cooldown 60 s par personnage de `ov_u_shield` (Cellule déflectrice portable, Infiltrateur II, C) |
+| 31 | `OV_BOOL_SAPPER_CD` | toute créature | cooldown 45 s par personnage de `ov_u_gren` (Grenade tactique rechargeable, Sapeur II, C) |
+| 32 | `OV_BOOL_EMISS_CD` | toute créature | cooldown 60 s par personnage de `ov_u_stim` (Injecteur de terrain, Émissaire II, C) |
 
 ## 4. Slots libres connus
 
-- **Droïde** : `LocalNumber` tous occupés (`12–16, 21, 23, 24, 26` droïdes ; `17, 18, 22` cœur ; `19, 20, 25, 27, 28` victime). Utiliser `LocalBoolean 25, 29–63`.
-- **PJ** : `LocalNumber 19, 20, 25, 26, 27, 28` ; `LocalBoolean 20, 22–27, 29–63`.
-- **Ennemi** : `LocalNumber 12, 13, 14, 16, 21, 23, 24` ; `LocalBoolean 25, 28–63`.
+- **Droïde** : `LocalNumber` tous occupés (`12–16, 21, 23, 24, 26` droïdes ; `17, 18, 22` cœur ; `19, 20, 25, 27, 28` victime). Utiliser `LocalBoolean 25, 33–63`.
+- **PJ** : `LocalNumber 19, 20, 25, 26, 27, 28` ; `LocalBoolean 20, 22–27, 33–63`.
+- **Ennemi** : `LocalNumber 12, 13, 14, 16, 21, 23, 24` ; `LocalBoolean 25, 28–29, 33–63`.
 - Toute nouvelle variable **doit être ajoutée à ce registre** dans la même session.

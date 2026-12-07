@@ -160,6 +160,28 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     "Conditions :\nAucune\n\nCe don permet de porter une armure lourde, ce qui est impossible quand on ne l'a pas. Wookies et droïdes n'ont pas droit à l'armure.": (
         "Prerequisites:\nNone\n\nThis feat allows a character to wear heavy armor, which is otherwise impossible. Wookiees and droids cannot wear armor."
     ),
+    "Cellule déflectrice portable": "Portable Deflector Cell",
+    "Objet utilisable à l'infini (recharge : 60 s).\nEffets : confère pendant 24 s un écran d'énergie personnel absorbant 10 + (3 x Niveau)/2 dégâts d'Énergie.\n\nConçu pour les agents d'infiltration pris sous un feu nourri, ce condensateur portatif déploie brièvement un champ déflecteur capable d'encaisser les tirs de blaster le temps de rompre le contact.": (
+        "Infinite-use item (cooldown: 60 s).\n"
+        "Effects: grants a personal energy screen for 24 s absorbing 10 + (3 x Level)/2 Energy damage.\n\n"
+        "Designed for infiltration operatives caught under heavy fire, this portable capacitor briefly deploys "
+        "a deflector field able to soak blaster fire long enough to break contact."
+    ),
+    "Grenade tactique rechargeable": "Rechargeable Tactical Grenade",
+    "Objet utilisable à l'infini (recharge : 45 s).\nEffets : explose dans un rayon de 4 m et inflige (Niveau/2)d4 dégâts perforants. Un jet de Réflexes réussi (DD 10 + Niveau + mod. INT) réduit les dégâts de moitié ; en cas d'échec, la cible subit -2 aux Réflexes pendant 6 s.\n\nCette charge à fragmentation à amorçage rapide projette une nuée d'éclats d'acier perce-blindage avant de se reconditionner automatiquement dans son étui tactique.": (
+        "Infinite-use item (cooldown: 45 s).\n"
+        "Effects: explodes in a 4 m radius dealing (Level/2)d4 Piercing damage. A successful Reflex save "
+        "(DC 10 + Level + INT mod) halves the damage; on failure, the target suffers -2 Reflex for 6 s.\n\n"
+        "This quick-priming fragmentation charge scatters a cloud of armor-piercing steel shards before "
+        "automatically reconditioning itself inside its tactical holster."
+    ),
+    "Injecteur de terrain": "Field Injector",
+    "Objet utilisable à l'infini (recharge : 60 s).\nEffets : personnel, durée 24 s, aucun soin. Augmente les 6 caractéristiques de +(1 + Niveau/10).\n\nUn auto-injecteur militaire dosé pour stimuler simultanément les réflexes, la vigueur et la lucidité de l'utilisateur lors des interventions prolongées en territoire hostile.": (
+        "Infinite-use item (cooldown: 60 s).\n"
+        "Effects: self, duration 24 s, no healing. Increases all 6 attributes by +(1 + Level/10).\n\n"
+        "A military auto-injector calibrated to simultaneously sharpen the user's reflexes, stamina, "
+        "and focus during prolonged operations in hostile territory."
+    ),
     # === v1.2/v1.3 : Refonte Droïdes & Capsule fumigène tactique (42 chaînes, source : Traducteur-EN/content/droides_extra_tlk_en.md) ===
     # 1. Dons uniques des droïdes
     "Surcharge Astromécano I": "Astromech Overclock I",

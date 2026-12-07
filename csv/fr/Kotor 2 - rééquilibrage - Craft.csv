@@ -279,31 +279,31 @@ g_i_adrnaline006,Hyper-injection d'adrén. : endurance,Laboratoire,Stims,Premier
 g_i_cmbtshot002,Hyper-stimulant de combat,Laboratoire,Stims,Premiers secours,23,—,—,200,
 g_i_cmbtshot003,Stimulant de combat Echani,Laboratoire,Stims,Premiers secours,30,—,—,200,
 LABORATOIRE — MINES,,,,,,,,,
-g_i_trapkit001,"Mine aveuglante, faible",Laboratoire,Mines,Démolition,2,—,—,100,
-g_i_trapkit004,"Mine à fragmentation, faible",Laboratoire,Mines,Démolition,3,—,—,100,
-g_i_trapkit013,"Mine sonique, faible",Laboratoire,Mines,Démolition,4,—,—,100,
-g_i_trapkit007,"Mine à plasma, faible",Laboratoire,Mines,Démolition,5,—,—,100,
-g_i_trapkit010,"Mine à gaz, faible",Laboratoire,Mines,Démolition,6,—,—,100,
-g_i_trapkit002,"Mine aveuglante, intermédiaire",Laboratoire,Mines,Démolition,8,—,—,250,
-g_i_trapkit005,"Mine à fragmentation, intermédiaire",Laboratoire,Mines,Démolition,9,—,—,250,
-g_i_trapkit014,"Mine sonique, intermédiaire",Laboratoire,Mines,Démolition,10,—,—,200,
-g_i_trapkit008,"Mine à plasma, intermédiaire",Laboratoire,Mines,Démolition,11,—,—,250,
-g_i_trapkit011,"Mine à gaz, intermédiaire",Laboratoire,Mines,Démolition,12,—,—,250,
-g_i_trapkit016,"Mine aveuglante, puissante",Laboratoire,Mines,Démolition,14,—,—,350,
-g_i_trapkit018,"Mine à fragmentation, puissante",Laboratoire,Mines,Démolition,15,—,—,350,
-g_i_trapkit024,"Mine sonique, puissante",Laboratoire,Mines,Démolition,16,—,—,300,
-g_i_trapkit020,"Mine à plasma, puissante",Laboratoire,Mines,Démolition,17,—,—,350,
-g_i_trapkit022,"Mine à gaz, puissante",Laboratoire,Mines,Démolition,18,—,—,350,
-g_i_trapkit003,"Mine aveuglante, mortelle",Laboratoire,Mines,Démolition,20,—,—,400,
-g_i_trapkit006,"Mine à fragmentation, mortelle",Laboratoire,Mines,Démolition,21,—,—,400,
-g_i_trapkit015,"Mine sonique, mortelle",Laboratoire,Mines,Démolition,22,—,—,400,
-g_i_trapkit009,"Mine à plasma, mortelle",Laboratoire,Mines,Démolition,23,—,—,400,
-g_i_trapkit012,"Mine à gaz, mortelle",Laboratoire,Mines,Démolition,24,—,—,400,
-g_i_trapkit017,"Mine aveuglante, dévastatrice",Laboratoire,Mines,Démolition,26,—,—,600,
-g_i_trapkit019,"Mine à fragmentation, dévastatrice",Laboratoire,Mines,Démolition,27,—,—,600,
-g_i_trapkit025,"Mine sonique, dévastatrice",Laboratoire,Mines,Démolition,28,—,—,600,
-g_i_trapkit021,"Mine à plasma, dévastatrice",Laboratoire,Mines,Démolition,29,—,—,600,
-g_i_trapkit023,"Mine à gaz, dévastatrice",Laboratoire,Mines,Démolition,30,—,—,600,
+g_i_trapkit001,"Mine aveuglante, faible",Laboratoire,Mines,Démolition,2,—,—,100,"Mine posée : DD = 16 + Niv + mod. INT (Volonté, bug vanilla DD 15 fixe corrigé)"
+g_i_trapkit004,"Mine à fragmentation, faible",Laboratoire,Mines,Démolition,3,—,—,100,"Mine posée : DD = 16 + Niv + mod. INT (Réflexes)"
+g_i_trapkit013,"Mine sonique, faible",Laboratoire,Mines,Démolition,4,—,—,100,"Mine posée : DD = 16 + Niv + mod. INT (Réflexes)"
+g_i_trapkit007,"Mine à plasma, faible",Laboratoire,Mines,Démolition,5,—,—,100,"Mine posée : DD = 16 + Niv + mod. INT (Réflexes)"
+g_i_trapkit010,"Mine à gaz, faible",Laboratoire,Mines,Démolition,6,—,—,100,"Mine posée : DD = 16 + Niv + mod. INT (Vigueur initial)"
+g_i_trapkit002,"Mine aveuglante, intermédiaire",Laboratoire,Mines,Démolition,8,—,—,250,"Mine posée : DD = 17 + Niv + mod. INT (Volonté, bug vanilla DD 15 fixe corrigé)"
+g_i_trapkit005,"Mine à fragmentation, intermédiaire",Laboratoire,Mines,Démolition,9,—,—,250,"Mine posée : DD = 17 + Niv + mod. INT (Réflexes)"
+g_i_trapkit014,"Mine sonique, intermédiaire",Laboratoire,Mines,Démolition,10,—,—,200,"Mine posée : DD = 17 + Niv + mod. INT (Réflexes)"
+g_i_trapkit008,"Mine à plasma, intermédiaire",Laboratoire,Mines,Démolition,11,—,—,250,"Mine posée : DD = 17 + Niv + mod. INT (Réflexes)"
+g_i_trapkit011,"Mine à gaz, intermédiaire",Laboratoire,Mines,Démolition,12,—,—,250,"Mine posée : DD = 17 + Niv + mod. INT (Vigueur initial)"
+g_i_trapkit016,"Mine aveuglante, puissante",Laboratoire,Mines,Démolition,14,—,—,350,"Mine posée : DD = 18 + Niv + mod. INT (Volonté, bug vanilla DD 15 fixe corrigé)"
+g_i_trapkit018,"Mine à fragmentation, puissante",Laboratoire,Mines,Démolition,15,—,—,350,"Mine posée : DD = 18 + Niv + mod. INT (Réflexes)"
+g_i_trapkit024,"Mine sonique, puissante",Laboratoire,Mines,Démolition,16,—,—,300,"Mine posée : DD = 18 + Niv + mod. INT (Réflexes)"
+g_i_trapkit020,"Mine à plasma, puissante",Laboratoire,Mines,Démolition,17,—,—,350,"Mine posée : DD = 18 + Niv + mod. INT (Réflexes)"
+g_i_trapkit022,"Mine à gaz, puissante",Laboratoire,Mines,Démolition,18,—,—,350,"Mine posée : DD = 18 + Niv + mod. INT (Vigueur initial)"
+g_i_trapkit003,"Mine aveuglante, mortelle",Laboratoire,Mines,Démolition,20,—,—,400,"Mine posée : DD = 19 + Niv + mod. INT (Volonté, bug vanilla DD 15 fixe corrigé)"
+g_i_trapkit006,"Mine à fragmentation, mortelle",Laboratoire,Mines,Démolition,21,—,—,400,"Mine posée : DD = 19 + Niv + mod. INT (Réflexes)"
+g_i_trapkit015,"Mine sonique, mortelle",Laboratoire,Mines,Démolition,22,—,—,400,"Mine posée : DD = 19 + Niv + mod. INT (Réflexes)"
+g_i_trapkit009,"Mine à plasma, mortelle",Laboratoire,Mines,Démolition,23,—,—,400,"Mine posée : DD = 19 + Niv + mod. INT (Réflexes)"
+g_i_trapkit012,"Mine à gaz, mortelle",Laboratoire,Mines,Démolition,24,—,—,400,"Mine posée : DD = 19 + Niv + mod. INT (Vigueur initial)"
+g_i_trapkit017,"Mine aveuglante, dévastatrice",Laboratoire,Mines,Démolition,26,—,—,600,"Mine posée : DD = 20 + Niv + mod. INT (Volonté, bug vanilla DD 15 fixe corrigé)"
+g_i_trapkit019,"Mine à fragmentation, dévastatrice",Laboratoire,Mines,Démolition,27,—,—,600,"Mine posée : DD = 20 + Niv + mod. INT (Réflexes)"
+g_i_trapkit025,"Mine sonique, dévastatrice",Laboratoire,Mines,Démolition,28,—,—,600,"Mine posée : DD = 20 + Niv + mod. INT (Réflexes)"
+g_i_trapkit021,"Mine à plasma, dévastatrice",Laboratoire,Mines,Démolition,29,—,—,600,"Mine posée : DD = 20 + Niv + mod. INT (Réflexes)"
+g_i_trapkit023,"Mine à gaz, dévastatrice",Laboratoire,Mines,Démolition,30,—,—,600,"Mine posée : DD = 20 + Niv + mod. INT (Vigueur initial)"
 LABORATOIRE — GRENADES,,,,,,,,,
 g_w_sonicdet02,Détonateur sonique,Laboratoire,Grenades,Démolition,2,—,—,70,
 g_w_fraggren01,Grenade à fragmentation,Laboratoire,Grenades,Démolition,3,—,—,100,
