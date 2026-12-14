@@ -413,12 +413,49 @@ void Ov_ApplyStealthAmbush(object oTarget)
 
 // Capsule fumigene tactique (ov_smoke_gren) : cooldown 30 s par personnage (LocalBoolean 25)
 const int OV_BOOL_SMOKE_CD = 25;
-// Refonte Droides : octroi unique de 3x ov_drd_console dans l'inventaire du PJ (LocalBoolean 29)
+// Refonte Droides : remise initiale des 3 interfaces terminee (LocalBoolean 29)
 const int OV_BOOL_DRD_CONSOLES_GIVEN = 29;
 
 void Ov_ClearSmokeCD(object oTarget)
 {{
     if (GetIsObjectValid(oTarget)) SetLocalBoolean(oTarget, OV_BOOL_SMOKE_CD, FALSE);
+}}
+
+void Ov_EnsureDroidConsoles(object oPC)
+{{
+    string sConsole = "ov_drd_console";
+    int bGranted = GetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN);
+    int nDroids = 0;
+    int nEquipped = 0;
+    int i;
+    for (i = 0; i < 3; i++)
+    {{
+        object oMember = GetPartyMemberByIndex(i);
+        if (Ov_GetDroidKind(oMember) != 0)
+        {{
+            nDroids++;
+            object oBelt = GetItemInSlot(INVENTORY_SLOT_BELT, oMember);
+            if (GetIsObjectValid(oBelt) && GetTag(oBelt) == sConsole) nEquipped++;
+        }}
+    }}
+
+    // Apres la remise initiale, couvrir seulement les droides du groupe actif
+    // pour conserver les exemplaires portes par des compagnons restes a bord.
+    int nMissing = (bGranted ? nDroids : 3) - nEquipped;
+    if (bGranted && nMissing <= 0) return;
+
+    object oItem = GetFirstItemInInventory(oPC);
+    while (nMissing > 0 && GetIsObjectValid(oItem))
+    {{
+        if (GetTag(oItem) == sConsole) nMissing -= GetItemStackSize(oItem);
+        oItem = GetNextItemInInventory(oPC);
+    }}
+    while (nMissing > 0)
+    {{
+        if (!GetIsObjectValid(CreateItemOnObject(sConsole, oPC, 1, TRUE))) return;
+        nMissing--;
+    }}
+    if (!bGranted) SetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN, TRUE);
 }}
 
 void Ov_PollStealth()
@@ -559,15 +596,6 @@ void Ov_EnsureAutoGrants(object oTarget)
         if (nDHD >= 17 && !GetHasFeat(FEAT_SNEAK_ATTACK_3D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_3D6, oTarget);
     }}
 
-    // 7b. Refonte Droides : 3 exemplaires de ov_drd_console (Plot=1, non vendables) remis une fois au PJ
-    // (1 pour T3-M4, G0-T0 et HK-47 - fonctionne sur nouvelle partie comme sur sauvegarde existante)
-    if (oTarget == oPC && !GetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN))
-    {{
-        SetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN, TRUE);
-        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
-        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
-        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
-    }}
 }}
 
 // ============================================================================
@@ -1274,6 +1302,8 @@ void Ov_PartyTick6s()
     int nSlot = ((GetTimeMinute() % 20) * 10) + (GetTimeSecond() / 6) + 1;
     if (GetLocalNumber(oPC, 16) == nSlot) return;
     SetLocalNumber(oPC, 16, nSlot);
+
+    if (!GetIsDead(oPC)) Ov_EnsureDroidConsoles(oPC);
 
     // Sondage furtivite groupe (une seule chaine par round, jamais xN!)
     Ov_PollStealth();
