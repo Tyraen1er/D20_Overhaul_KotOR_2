@@ -4,6 +4,8 @@ Les quatre appels qui appliquent les bonus de critique dans `Ov_OnDamageHook` ut
 
 Le choix CRIT-1 a été tranché en faveur de la résolution scriptée sans modification du binaire. L’exception des mains nues, Ataru, Critiques massifs et les messages EN/FR sont consignés dans le [plan](plan.md#critiques-portables). La revue a établi les statistiques d’Ataru dans le TLK et la présence de la propriété 49 dans 98 UTI du build. Les vérifications prioritaires concernent la CA ciblée d’Ataru, la condition exacte du double critique à mains nues et la migration des propriétés d’objet. L’inbox est vide. Les six séries d’essais en jeu restent en réserve.
 
+La synthèse de la refonte a été déposée pour Organisateur. [Inbox d’Organisateur](../Organisateur/inbox.md)
+
 La vérification de Sérénité Ithorienne III a été conservée en réserve. Le générateur utilise `GetTotalDamageDealt()` dans `Ov_OnAttackedHook`. La documentation a été alignée sur cette implémentation.
 
 Le rappel du Rédacteur-en-chef a été traité. La ligne 125 `EVASION` du build local pointe vers le StrRef 136330, qui mentionne bien l’obtention automatique au niveau 6 pour Mira et Hanharr.

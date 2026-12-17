@@ -1,4 +1,4 @@
 # Handoff — Retours-Utilisateurs
 
-- Deux entrées obsolètes retirées des Choices. La v1.2 a introduit la capsule fumigène du laboratoire et quatre tenues de base fabricables à l’établi dès le niveau 1. [Notes v1.2](../Distribution/content/CHANGELOG_v1.2.md) · [Guide joueur](../../docs/06_armes_ameliorations_et_cristal.md#nouveautés-de-létabli--du-laboratoire-artisanat)
-- Les cinq entrées restantes sont en [réserve](choices.md#projects-on-hold). Les suivis de BUG-007 et BUG-008 renvoient aux essais en jeu documentés. Les options concernant les droïdes face à Foudre et Tempête, Étouffement et les duels échani restent disponibles pour une reprise. La section des décisions ouvertes, le plan et l’inbox sont vides.
+- Retour joueur (fin Dantooine, Difficile, Sentinelle duelliste 1M) consigné dans [content/retour_joueur_dantooine_2026-12-17.md](content/retour_joueur_dantooine_2026-12-17.md) et transmis à `nests/Equilibrage/inbox.md` (actifs 1M / `-5 CA` de Coup critique, domination early/mid de Techniques Echanis, repère droïdes assassins Dantooine ~50 % sur 47 CA pour ~50 dégâts/tir, ressenti Force sous armure & Kreia/Foudre).
+- En attente éventuelle : rédaction d'une réponse au joueur en anglais si l'utilisateur le souhaite.

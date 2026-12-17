@@ -17,7 +17,7 @@ Analyser et éditer le binaire swkotor2.exe (reverse engineering, patchs ciblés
 - Frontière avec `Mod-Moteur` : `Patch-Binaire` intervient exclusivement sur le binaire `swkotor2.exe` et ses outils de patch ; `Mod-Moteur` reste seul responsable des `.2da`, `.uti`, `.utc`, `.dlg`, scripts `.nss`/`.ncs` et `verify_overhaul.py`. Notifier `Mod-Moteur` via `inbox.md` dès qu'un patch lève une limitation afin qu'il puisse simplifier ses contournements.
 - Frontière avec `Distribution` : si un outil/script de patch binaire doit être inclus dans la distribution publique, le livrer à `Distribution` via `inbox.md` sans toucher directement à `dist/`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination des commits et pushs relève d'`Organisateur`, sur demande explicite de l'utilisateur).
-- La refonte des critiques et des attaques est annulée. La prochaine release du mod est réservée à BUG-007. Le patch du journal de combat reste indépendant.
+- La refonte des critiques est menée en version 100 % portable côté `Mod-Moteur` (aucun patch binaire pour les critiques). Le patch du journal de combat reste indépendant.
 
 ### File permissions
 

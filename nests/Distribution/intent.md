@@ -18,7 +18,7 @@ Responsable du produit fini : gérer la chaîne de fabrication et de livraison s
 - Avant toute publication dans `dist/`, exécuter systématiquement `tools/verify_overhaul.py` (`0 FAILED`, en contrôle seul sans modifier ce script) **et** `tools/verify_coherence.py` (code de sortie `0` obligatoire) ; en cas d'échec, bloquer la release et notifier le nid responsable via `inbox.md` (`Mod-Moteur`, `Rédacteur-en-chef`, `Traducteur-EN` ou `Equilibrage`).
 - Pour toute retouche rédactionnelle FR (`info_fr.rtf`, `Readme.rtf`), solliciter `Rédacteur-en-chef`, et pour les textes ou traductions EN (`info_en.rtf`, `EN_TLK_FALLBACK_MAP`, `EN_DLG_MAP`, `README.txt` EN), solliciter `Traducteur-EN` via leur `inbox.md`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` sans demande explicite de l'utilisateur ; peut préparer les commits et tags de release (`release(v1.x)`) à la demande, la coordination Git courante relevant d'`Organisateur`.
-- La refonte des critiques et des attaques est abandonnée. La prochaine sortie FR/EN se limite à BUG-007 sur le ZIP publié de la v1.3, tag `84f07a4`, avec ses PDF d’origine. Conserver séparément le ZIP versionné du projet de travail `e88d9ba`. BUG-006, les lots compagnons et armes, Ataru, Feedback, la provenance, la correction Mira/Hanharr et les autres changements de contenu restent hors du paquet. Identifier le candidat séparément de l’archive de référence, sans publication, modification de Steam, commit ou push.
+- La refonte portable des critiques (100 % tables/objets/NWScript, sans patch binaire) est relancée sur `main` pour la future release de contenu ; l'ancien candidat BUG-007 `v1.3.1.zip` a été retiré de `dist/`.
 
 ### File permissions
 

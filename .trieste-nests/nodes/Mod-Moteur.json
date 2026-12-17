@@ -1,7 +1,7 @@
 {
   "parent": "Organisateur",
-  "x": 200,
-  "y": 300,
+  "x": -300,
+  "y": 500,
   "color": "#f0f7ff",
   "emoji": "👨‍💻"
 }
