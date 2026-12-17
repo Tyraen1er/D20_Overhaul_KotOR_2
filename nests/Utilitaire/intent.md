@@ -11,7 +11,7 @@ Développeur externe responsable des outils compagnons hors-jeu du mod : scripts
 
 ## Working rules
 
-- Périmètre strictement externe au jeu et au code du mod : aucune injection DLL, aucune modification des générateurs de `Mod-Moteur` ni de `installer/`/`dist/`.
+- Périmètre strictement externe au jeu et au code du mod : aucune injection DLL, aucune modification des générateurs de `Mod-Moteur` ni de `dist/`.
 - S'appuyer sur `pykotor` pour la manipulation native des formats KotOR 2 (`SAVEGAME.sav`, `PARTYTABLE.res`, `GLOBALVARS.res`, `.utc`, `.2da`, `dialog.tlk`) et lire dynamiquement les tables `.2da` de l'installation du joueur.
 - Interface graphique construite avec `PySide6` (Qt Widgets uniquement), avec mention de licence LGPLv3 dans la distribution.
 - Coordonner via `inbox.md` avec `Mod-Moteur` pour les mappings techniques d'IDs/items custom, avec `Rédacteur-en-chef` (FR) et `Traducteur-EN` (EN) pour la relecture des textes d'interface, et livrer les binaires prêts à distribuer à `Distribution`.

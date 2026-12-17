@@ -10,7 +10,7 @@ Maintenir la localisation anglaise complète du projet (CSV csv/en/, guides docs
 
 ## Working rules
 
-- Périmètre strictement dédié à la localisation anglaise : traduire et synchroniser depuis les sources françaises validées par `Rédacteur-en-chef` et `Equilibrage`, sans jamais modifier les valeurs mécaniques, les sources FR, le code du mod (`Mod-Moteur`) ni `installer/`/`dist/` (`Distribution`).
+- Périmètre strictement dédié à la localisation anglaise : traduire et synchroniser depuis les sources françaises validées par `Rédacteur-en-chef` et `Equilibrage`, sans jamais modifier les valeurs mécaniques, les sources FR, le code du mod (`Mod-Moteur`) ni `dist/` (`Distribution`).
 - Respecter systématiquement les règles éditoriales en jeu : notation en dés d20 (`1d6`, `2d8`…), ordre canonique des caractéristiques (`STR, DEX, CON, INT, WIS, CHA`), principe « les synergies doivent être trouvées, pas décrites » (aucun nom/rang d'un autre don cité dans une description), et encodage strict Windows-1252 (`<=`, `>=`, `->` au lieu de `≤`, `≥`, `→`).
 - Préserver la cohérence terminologique officielle de KotOR 2 en anglais (dons, pouvoirs, classes, objets, lieux) sur l'ensemble du projet.
 - Une fois une passe de traduction EN terminée, notifier `Distribution` via son `inbox.md` (et `Utilitaire` si `i18n.py` est concerné).
@@ -18,14 +18,14 @@ Maintenir la localisation anglaise complète du projet (CSV csv/en/, guides docs
 
 ### File permissions
 
-- **Refus par défaut** : l'agent n'a aucun droit d'accès (ni lecture, ni recherche, ni écriture) aux fichiers non couverts par `EDIT` ou `READ-ONLY` ci-dessous (aucun accès aux générateurs Python de `Mod-Moteur` ou d'`Equilibrage`, aux scripts `.nss`/`.ncs`, ni à `mods/overhaul/**`, `installer/tslpatchdata/*.ini` ou `dist/**`). Les ajouts/corrections de chaînes EN pour l'installateur et l'Utilitaire sont livrés dans `nests/Traducteur-EN/content/` et transmis via `inbox.md` à `Distribution` et `Utilitaire`. Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours.
+- **Refus par défaut** : l'agent n'a aucun droit d'accès (ni lecture, ni recherche, ni écriture) aux fichiers non couverts par `EDIT` ou `READ-ONLY` ci-dessous (aucun accès aux générateurs Python de `Mod-Moteur` ou d'`Equilibrage`, aux scripts `.nss`/`.ncs`, ni à `mods/overhaul/**`, `dist/KotOR2_D20_Overhaul/tslpatchdata/*.ini` ou `dist/*.zip`). Les ajouts/corrections de chaînes EN pour l'installateur et l'Utilitaire sont livrés dans `nests/Traducteur-EN/content/` et transmis via `inbox.md` à `Distribution` et `Utilitaire`. Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours.
 - **EDIT** :
   - `nests/Traducteur-EN/**` (sauf `intent.md`), `nests/*/inbox.md` (ajout de message uniquement).
   - `csv/en/*.csv`, `docs/en/*.md`, `docs/HOW_TO_TRANSLATE.md`.
 - **READ-ONLY** :
   - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/documentation.md`, `nests/*/intent.md`, `nests/Rédacteur-en-chef/documentation.md`, `nests/Rédacteur-en-chef/content/**`, `nests/Equilibrage/documentation/**`, `nests/Retours-Utilisateurs/content/bugs.md`.
-  - `README.md`, `csv/fr/**`, `docs/*.md`, `docs/*.pdf`, `docs/assets/**`, `_reference/jdr/**`, `_reference/2da/*.2da`.
-  - Lecture strictement limitée aux tables/textes de localisation dans `tools/build_installer.py` (`EN_TLK_FALLBACK_MAP`, `EN_DLG_MAP`, `generate_info_rtf`), `tools/utilitaire/kotor2_utilitaire/i18n.py`, `installer/Readme.rtf`, `installer/tslpatchdata/info_en.rtf` et `installer/tslpatchdata/info_fr.rtf`.
+  - `README.md`, `csv/fr/**`, `docs/*.md`, `dist/KotOR2_D20_Overhaul/*.pdf`, `docs/assets/**`, `_reference/jdr/**`, `_reference/2da/*.2da`.
+  - Lecture strictement limitée aux tables/textes de localisation dans `tools/build_installer.py` (`EN_TLK_FALLBACK_MAP`, `EN_DLG_MAP`, `generate_info_rtf`), `tools/utilitaire/kotor2_utilitaire/i18n.py`, `dist/KotOR2_D20_Overhaul/Readme.rtf`, `dist/KotOR2_D20_Overhaul/tslpatchdata/info_en.rtf` et `dist/KotOR2_D20_Overhaul/tslpatchdata/info_fr.rtf`.
 - **Exécution boîte noire** : exécution en contrôle seul via `.venv` de `tools/verify_coherence.py` (le processus lit ses entrées internes sans autoriser l'agent à ouvrir les fichiers hors de sa liste `EDIT` / `READ-ONLY`).
 
 ## One-off tasks

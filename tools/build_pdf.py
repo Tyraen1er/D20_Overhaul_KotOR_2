@@ -6,8 +6,7 @@ Pipeline (historique validé, à l'identique depuis le 25/11/2026) :
                                         ├─> HTML (convertisseur MD maison)
   docs/en/README.md + docs/en/01..08 ──┘      + couverture / sommaire / CSS A4
                                         ──> Chrome headless --print-to-pdf
-                                        ──> docs/KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf
-                                            docs/KotOR2_D20_Overhaul_Player_Guide_EN.pdf
+                                        ──> dist/KotOR2_D20_Overhaul/ (4 PDF FR et EN)
 
 Ce script est la version dépôt (chemins relatifs) de `build_pdfs.py` utilisé
 par les sessions de doc : la sortie est identique au pipeline d'origine
@@ -28,7 +27,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from paths import DIST_UNPACKED_DIR, ROOT
+
 CHROME_CANDIDATES = [
     Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
     Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
@@ -445,6 +445,7 @@ def find_chrome() -> Path:
 
 
 def build_pdf(lang: str, pdf_out: Path, cover_meta: dict, md_files: list[Path]) -> None:
+    pdf_out.parent.mkdir(parents=True, exist_ok=True)
     toc_items = "".join(f"<li>{html.escape(t)}</li>" for t in cover_meta["toc"])
     cover_html = f"""
     <div class="cover">
@@ -500,6 +501,7 @@ def build_pdf(lang: str, pdf_out: Path, cover_meta: dict, md_files: list[Path]) 
 
 
 def build_cheatsheet_pdf(lang: str, pdf_out: Path, meta: dict, md_path: Path) -> None:
+    pdf_out.parent.mkdir(parents=True, exist_ok=True)
     raw = md_path.read_text(encoding="utf-8")
     parts = [p.strip() for p in re.split(r"<!--\s*PAGEBREAK\s*-->", raw) if p.strip()]
     banner_html = f"""
@@ -558,7 +560,7 @@ def build_memento_fr() -> None:
         return
     build_cheatsheet_pdf(
         "fr",
-        ROOT / "docs" / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf",
+        DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf",
         {
             "doc_title": "KotOR 2 : D20 Overhaul \u2014 M\u00e9mento Builds (FR)",
             "title": "KotOR 2 : D20 Overhaul \u2014 M\u00e9mento Builds",
@@ -575,7 +577,7 @@ def build_memento_en() -> None:
         return
     build_cheatsheet_pdf(
         "en",
-        ROOT / "docs" / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf",
+        DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf",
         {
             "doc_title": "KotOR 2: D20 Overhaul \u2014 Build Cheatsheet (EN)",
             "title": "KotOR 2: D20 Overhaul \u2014 Build Cheatsheet",
@@ -599,7 +601,7 @@ def main() -> None:
         return
     build_pdf(
         "fr",
-        ROOT / "docs" / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
+        DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
         {
             "doc_title": "KotOR 2 : D20 Overhaul \u2014 Guide du Joueur",
             "badge": "STAR WARS : KNIGHTS OF THE OLD REPUBLIC II",
@@ -633,7 +635,7 @@ def main() -> None:
 
     build_pdf(
         "en",
-        ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
+        DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
         {
             "doc_title": "KotOR 2: D20 Overhaul \u2014 Player Guide",
             "badge": "STAR WARS: KNIGHTS OF THE OLD REPUBLIC II",

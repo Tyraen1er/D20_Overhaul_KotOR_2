@@ -26,11 +26,11 @@ Juger de la pertinence des retours joueurs (bugs, équilibrage, suggestions), di
 
 ### File permissions
 
-- **Refus par défaut** : l'agent n'a aucun droit d'accès (ni lecture, ni recherche, ni écriture) aux fichiers non couverts par `EDIT` ou `READ-ONLY` ci-dessous. **Interdiction stricte d'accéder à `tools/**`, `mods/**`, `_reference/**`, `installer/tslpatchdata/*.ini`, `dist/**`, `logs/**` ou à l'installation du jeu** : toute investigation technique dans le code, les tables `.2da` ou les scripts est déléguée au nid responsable via `inbox.md` après validation du retour avec l'utilisateur. Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours.
+- **Refus par défaut** : l'agent n'a aucun droit d'accès (ni lecture, ni recherche, ni écriture) aux fichiers non couverts par `EDIT` ou `READ-ONLY` ci-dessous. **Interdiction stricte d'accéder à `tools/**`, `mods/**`, `_reference/**`, `dist/KotOR2_D20_Overhaul/tslpatchdata/*.ini`, `dist/*.zip`, `logs/**` ou à l'installation du jeu** : toute investigation technique dans le code, les tables `.2da` ou les scripts est déléguée au nid responsable via `inbox.md` après validation du retour avec l'utilisateur. Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours.
 - **EDIT** :
   - `nests/Retours-Utilisateurs/**` (sauf `intent.md`), `nests/*/inbox.md` (ajout de message uniquement).
 - **READ-ONLY** :
   - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/documentation.md`, `nests/*/{intent,choices,documentation,handoff}.md`, `nests/*/documentation/**`, `nests/*/content/*.md`.
-  - `README.md`, `docs/*.md`, `docs/en/*.md`, `csv/fr/**`, `csv/en/**`, `installer/Readme.rtf`, `installer/tslpatchdata/info_fr.rtf`, `installer/tslpatchdata/info_en.rtf`.
+  - `README.md`, `docs/*.md`, `docs/en/*.md`, `csv/fr/**`, `csv/en/**`, `dist/KotOR2_D20_Overhaul/Readme.rtf`, `dist/KotOR2_D20_Overhaul/tslpatchdata/info_fr.rtf`, `dist/KotOR2_D20_Overhaul/tslpatchdata/info_en.rtf`.
 
 ## One-off tasks

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """KotOR 2 Overhaul — Générateur de l'installateur TSLPatcher multilingue (EN par défaut / FR).
 
-Crée une distribution complète de l'installateur dans `installer/` :
+Assemble la distribution dans `dist/KotOR2_D20_Overhaul/` avec les PDF de `build_pdf.py` :
   - `INSTALL.exe` (exécutable TSLPatcher de stoffe / K2CP)
-  - `Readme.rtf` & `HOW_TO_TRANSLATE.md` (documentation utilisateur & tuto moddeurs)
+  - `Readme.rtf`, `README.txt` & `HOW_TO_TRANSLATE.md` (documentation utilisateur & tuto moddeurs)
+  - `Kotor2_D20_Overhaul_Utilitaire.exe` si disponible
   - `tslpatchdata/namespaces.ini` (menu de choix de langue : English par défaut, Français)
   - `tslpatchdata/changes_en.ini` & `changes_fr.ini`
   - `tslpatchdata/info_en.rtf` & `info_fr.rtf`
@@ -29,6 +30,8 @@ import csv
 import json
 import re
 import shutil
+import tempfile
+import zipfile
 from pathlib import Path
 
 from pykotor.common.language import Gender, Language
@@ -59,14 +62,9 @@ OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
 RELEASE_ZIP_NAME = f"KotOR2_D20_Overhaul_v{MOD_VERSION}.zip"
+BUG007_CANDIDATE_NAME = "KotOR2_D20_Overhaul_v1.3.1.zip"
 DROID_TEXTS_FR_MD = ROOT / "csv" / "fr" / "textes_refonte_droides.md"
 DROID_TEXTS_EN_MD = ROOT / "nests" / "Traducteur-EN" / "content" / "textes_refonte_droides_en.md"
-PDF_GUIDES = [
-    ROOT / "docs" / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
-    ROOT / "docs" / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
-    ROOT / "docs" / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf",
-    ROOT / "docs" / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf",
-]
 HOW_TO_TRANSLATE_MD = ROOT / "docs" / "HOW_TO_TRANSLATE.md"
 UTILITAIRE_EXE = ROOT / "tools" / "utilitaire" / "dist" / "Kotor2_D20_Overhaul_Utilitaire.exe"
 
@@ -875,7 +873,16 @@ def build_installer() -> None:
     (TSL_DATA_DIR / "info_en.rtf").write_text(generate_info_rtf("en"), encoding="ascii")
     (TSL_DATA_DIR / "info_fr.rtf").write_text(generate_info_rtf("fr"), encoding="ascii")
     (INSTALLER_DIR / "Readme.rtf").write_text(generate_info_rtf("en"), encoding="ascii")
-    print("[OK] info_en.rtf, info_fr.rtf & Readme.rtf générés")
+    (INSTALLER_DIR / "README.txt").write_text(generate_usage_readme_txt(), encoding="utf-8", newline="")
+    print("[OK] info_en.rtf, info_fr.rtf, Readme.rtf & README.txt générés")
+
+    dst_utilitaire = INSTALLER_DIR / UTILITAIRE_EXE.name
+    if UTILITAIRE_EXE.is_file():
+        shutil.copy2(UTILITAIRE_EXE, dst_utilitaire)
+        print(f"[OK] Utilitaire compagnon copié : {dst_utilitaire.name}")
+    else:
+        dst_utilitaire.unlink(missing_ok=True)
+        print(f"[WARN] Utilitaire absent : {UTILITAIRE_EXE}")
 
     # 3. Générer namespaces.ini (English par défaut en Namespace1, Français en Namespace2)
     # Encodage ASCII pur pour compatibilité universelle TSLPatcher (CP1252) & HoloPatcher (UTF-8)
@@ -1327,57 +1334,49 @@ def generate_usage_readme_txt() -> str:
 
 
 def build_release_zip(zip_path: Path | None = None) -> Path:
-    """Construit une archive .zip propre prête au partage (installateur multilingue + README + tuto + PDFs)."""
-    import zipfile
-
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    """Archive la distribution décompressée, hors artefacts de test TSLPatcher."""
     out_zip = zip_path or (DIST_DIR / RELEASE_ZIP_NAME)
-    top_dir = "KotOR2_D20_Overhaul"
+    if out_zip.name.lower() == BUG007_CANDIDATE_NAME.lower() and out_zip.exists():
+        raise FileExistsError(f"Candidat BUG-007 réservé : {out_zip}")
 
-    assert (INSTALLER_DIR / "INSTALL.exe").exists(), "INSTALL.exe manquant dans installer/"
-    assert (TSL_DATA_DIR / "namespaces.ini").exists(), "namespaces.ini manquant dans installer/tslpatchdata/"
+    required_files = (
+        "INSTALL.exe",
+        "Readme.rtf",
+        "README.txt",
+        HOW_TO_TRANSLATE_MD.name,
+        "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf",
+        "KotOR2_D20_Overhaul_Player_Guide_EN.pdf",
+        "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf",
+        "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf",
+        "tslpatchdata/namespaces.ini",
+    )
+    missing = [name for name in required_files if not (INSTALLER_DIR / name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"Fichiers manquants dans {INSTALLER_DIR} : {', '.join(missing)}")
 
-    readme_txt = generate_usage_readme_txt()
-
-    file_count = 0
-    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        zf.write(INSTALLER_DIR / "INSTALL.exe", f"{top_dir}/INSTALL.exe")
-        file_count += 1
-        if (INSTALLER_DIR / "Readme.rtf").exists():
-            zf.write(INSTALLER_DIR / "Readme.rtf", f"{top_dir}/Readme.rtf")
-            file_count += 1
-        zf.writestr(f"{top_dir}/README.txt", readme_txt.encode("utf-8"))
-        file_count += 1
-        if HOW_TO_TRANSLATE_MD.exists():
-            zf.write(HOW_TO_TRANSLATE_MD, f"{top_dir}/HOW_TO_TRANSLATE.md")
-            file_count += 1
-
-        for pdf in PDF_GUIDES:
-            if pdf.exists():
-                zf.write(pdf, f"{top_dir}/{pdf.name}")
-                file_count += 1
-            else:
-                print(f"[WARN] PDF absent : {pdf}")
-
-        if UTILITAIRE_EXE.exists():
-            zf.write(
-                UTILITAIRE_EXE,
-                f"{top_dir}/{UTILITAIRE_EXE.name}",
-                compress_type=zipfile.ZIP_STORED,
-            )
-            file_count += 1
-            print(f"[OK] Utilitaire compagnon inclus : {UTILITAIRE_EXE.name} ({UTILITAIRE_EXE.stat().st_size / (1024 * 1024):.2f} Mo)")
-        else:
-            print(f"[WARN] Utilitaire absent : {UTILITAIRE_EXE}")
-
-        for p in sorted(TSL_DATA_DIR.rglob("*")):
-            if p.is_file():
-                rel = p.relative_to(TSL_DATA_DIR).as_posix()
-                zf.write(p, f"{top_dir}/tslpatchdata/{rel}")
-                file_count += 1
+    excluded = {"backup", "uninstall", "installlog.txt"}
+    files = [
+        path.relative_to(INSTALLER_DIR)
+        for path in sorted(INSTALLER_DIR.rglob("*"))
+        if path.is_file() and path.relative_to(INSTALLER_DIR).parts[0].lower() not in excluded
+    ]
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=out_zip.parent, suffix=".tmp", delete=False) as tmp:
+        tmp_zip = Path(tmp.name)
+    try:
+        with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            for path in files:
+                arcname = f"KotOR2_D20_Overhaul/{path.as_posix()}"
+                if path == Path(UTILITAIRE_EXE.name):
+                    zf.write(INSTALLER_DIR / path, arcname, compress_type=zipfile.ZIP_STORED)
+                else:
+                    zf.write(INSTALLER_DIR / path, arcname)
+        tmp_zip.replace(out_zip)
+    finally:
+        tmp_zip.unlink(missing_ok=True)
 
     size_mb = out_zip.stat().st_size / (1024 * 1024)
-    print(f"[OK] Archive de partage créée : {out_zip} ({size_mb:.2f} Mo, {file_count} fichiers)")
+    print(f"[OK] Archive de partage créée : {out_zip} ({size_mb:.2f} Mo, {len(files)} fichiers)")
     return out_zip
 
 

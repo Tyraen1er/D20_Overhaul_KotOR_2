@@ -28,7 +28,7 @@ Gérer les scripts de test de builds, la viabilité des changements d'équilibra
 - **READ-ONLY** :
   - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/documentation.md`, `nests/*/intent.md`, `nests/Mod-Moteur/{plan.md,documentation.md,documentation/**,content/*.md}`, `nests/Retours-Utilisateurs/content/bugs.md`.
   - `README.md`, `.gitignore`, `tools/paths.py`, `tools/weapon_taxonomy.py`, `tools/build_{overhaul,items,scripts,droid_scripts,enemies}.py`, `tools/verify_overhaul.py`.
-  - `csv/fr/textes_refonte_droides.md`, `csv/en/*.csv`, `docs/*.md`, `_reference/**`, `mods/overhaul/**`, `installer/tslpatchdata/changes_*.ini`, `dist/*.zip` et ressources de lecture KotOR 2 Steam (`chitin.key`, `data/*.bif`, `modules/**`, `Override/**`, `dialog.tlk`, `combat_log.txt`).
+  - `csv/fr/textes_refonte_droides.md`, `csv/en/*.csv`, `docs/*.md`, `_reference/**`, `mods/overhaul/**`, `dist/KotOR2_D20_Overhaul/tslpatchdata/changes_*.ini`, `dist/*.zip` et ressources de lecture KotOR 2 Steam (`chitin.key`, `data/*.bif`, `modules/**`, `Override/**`, `dialog.tlk`, `combat_log.txt`).
 - **Exécution boîte noire** : exécution via `.venv` de ses outils de simulation et d'audit listés en `EDIT` (sans inspecter d'autres fichiers hors liste).
 
 ## One-off tasks

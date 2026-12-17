@@ -47,12 +47,13 @@ ASSETS_DIR = ROOT / "assets"
 ASSETS_FEAT_ICONS_DIR = ASSETS_DIR / "icones_dons"
 ASSETS_LOGO_BASE = ASSETS_DIR / "logo" / "kotor2logo_tslrcm_base.tga"
 
-# Sorties de build, documentation et distribution
+# Sorties de build, documentation et distribution (tous les fichiers générés vivent dans dist/ ou mods/overhaul/)
 OUT_MOD = ROOT / "mods" / "overhaul"
 OVR_DIR = OUT_MOD / "Override"
 DOCS_DIR = ROOT / "docs"
-INSTALLER_DIR = ROOT / "installer"
 DIST_DIR = ROOT / "dist"
+DIST_UNPACKED_DIR = DIST_DIR / "KotOR2_D20_Overhaul"
+INSTALLER_DIR = DIST_UNPACKED_DIR
 
 # Nids Trieste et documents de conception
 NESTS_DIR = ROOT / "nests"

@@ -12,7 +12,6 @@ tools/utilitaire/dist/
 # Sorties de build regenerables (tools/build_*.py)
 mods/overhaul/
 
-# Artefacts d'execution de test de TSLPatcher dans installer/
-installer/backup/
-installer/uninstall/
-installer/installlog.txt
+# Livrables generes (PDF, installateur decompresse et archive .zip)
+dist/
+docs/*.pdf

@@ -4,8 +4,8 @@ Vérifie :
 1. Parité structurelle des 12 paires CSV FR <-> CSV EN (`csv/fr/` <-> `csv/en/`).
 2. Cohérence des noms des spécialisations de caractéristique entre CSV et guides Markdown FR/EN.
 3. Absence de caractères hors Windows-1252 non couverts dans `csv/en/` (textes `.uti` / descriptions).
-4. Fraîcheur de la chaîne : PDF FR/EN >= sources Markdown ; archive `dist/` synchronisée
-   avec `docs/*.pdf`, `docs/HOW_TO_TRANSLATE.md` et toutes les icônes `.tga` de `mods/overhaul/Override/`.
+4. Fraîcheur des PDF dans la distribution décompressée, présence des icônes et
+   synchronisation de tous les fichiers livrables avec le ZIP de la version courante.
 5. Validité des liens Markdown relatifs dans `docs/` et `nests/*/{intent,documentation}.md`.
 
 Code de sortie : 0 si 100 % réussi, 1 si au moins un contrôle échoue.
@@ -13,9 +13,11 @@ Code de sortie : 0 si 100 % réussi, 1 si au moins un contrôle échoue.
 from __future__ import annotations
 
 import csv
+import filecmp
 import re
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 from paths import (
@@ -23,8 +25,9 @@ from paths import (
     CSV_FEATS,
     CSV_FR_DIR,
     DIST_DIR,
+    DIST_UNPACKED_DIR,
     DOCS_DIR,
-    INSTALLER_DIR,
+    MOD_VERSION,
     NESTS_DIR,
     OVR_DIR,
     ROOT,
@@ -141,80 +144,103 @@ def check_cp1252_in_en_descriptions() -> None:
 
 
 def check_release_freshness_and_zip() -> None:
-    pdf_fr = DOCS_DIR / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf"
-    pdf_en = DOCS_DIR / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf"
-    pdf_mem_fr = DOCS_DIR / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf"
-    pdf_mem_en = DOCS_DIR / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf"
-    check(pdf_fr.exists() and pdf_en.exists(), "Les 2 guides PDF FR et EN existent dans docs/")
-    check(pdf_mem_fr.exists() and pdf_mem_en.exists(), "Les 2 PDF Mémento Builds FR et EN existent dans docs/")
+    pdf_fr = DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Guide_Joueur_FR.pdf"
+    pdf_en = DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Player_Guide_EN.pdf"
+    pdf_mem_fr = DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Memento_Builds_FR.pdf"
+    pdf_mem_en = DIST_UNPACKED_DIR / "KotOR2_D20_Overhaul_Build_Cheatsheet_EN.pdf"
+    check(pdf_fr.is_file() and pdf_en.is_file(), "Les 2 guides PDF FR et EN sont dans la distribution décompressée")
+    check(pdf_mem_fr.is_file() and pdf_mem_en.is_file(), "Les 2 mémentos PDF FR et EN sont dans la distribution décompressée")
 
-    if pdf_fr.exists():
+    if pdf_fr.is_file():
         newest_md_fr = max(
             p.stat().st_mtime
             for p in DOCS_DIR.glob("*.md")
             if p.name not in ("HOW_TO_TRANSLATE.md", "MEMENTO_BUILDS.md")
         )
         check(pdf_fr.stat().st_mtime + 2.0 >= newest_md_fr, "Guide PDF FR à jour par rapport aux Markdown FR")
-    if pdf_en.exists():
+    if pdf_en.is_file():
         newest_md_en = max(
             p.stat().st_mtime
             for p in (DOCS_DIR / "en").glob("*.md")
             if p.name != "BUILD_CHEATSHEET.md"
         )
         check(pdf_en.stat().st_mtime + 2.0 >= newest_md_en, "Guide PDF EN à jour par rapport aux Markdown EN")
-    if pdf_mem_fr.exists() and (DOCS_DIR / "MEMENTO_BUILDS.md").exists():
+    if pdf_mem_fr.is_file() and (DOCS_DIR / "MEMENTO_BUILDS.md").is_file():
         check(
             pdf_mem_fr.stat().st_mtime + 2.0 >= (DOCS_DIR / "MEMENTO_BUILDS.md").stat().st_mtime,
             "Mémento Builds PDF FR à jour par rapport à docs/MEMENTO_BUILDS.md",
         )
-    if pdf_mem_en.exists() and (DOCS_DIR / "en" / "BUILD_CHEATSHEET.md").exists():
+    if pdf_mem_en.is_file() and (DOCS_DIR / "en" / "BUILD_CHEATSHEET.md").is_file():
         check(
             pdf_mem_en.stat().st_mtime + 2.0 >= (DOCS_DIR / "en" / "BUILD_CHEATSHEET.md").stat().st_mtime,
             "Build Cheatsheet PDF EN à jour par rapport à docs/en/BUILD_CHEATSHEET.md",
         )
 
-    zips = sorted(DIST_DIR.glob("*.zip"), key=lambda p: p.stat().st_mtime, reverse=True)
-    check(bool(zips), "Au moins une archive .zip existe dans dist/")
-    if not zips:
-        return
+    required_files = ("INSTALL.exe", "Readme.rtf", "README.txt", "HOW_TO_TRANSLATE.md", "tslpatchdata/namespaces.ini")
+    missing = [name for name in required_files if not (DIST_UNPACKED_DIR / name).is_file()]
+    check(not missing, f"Fichiers requis dans la distribution décompressée (manquants={missing})")
+    how_to_translate = DIST_UNPACKED_DIR / "HOW_TO_TRANSLATE.md"
+    source_how_to_translate = DOCS_DIR / how_to_translate.name
+    check(
+        how_to_translate.is_file() and source_how_to_translate.is_file()
+        and filecmp.cmp(source_how_to_translate, how_to_translate, shallow=False),
+        "HOW_TO_TRANSLATE.md synchronisé avec sa source Markdown",
+    )
 
-    zip_path = zips[0]
-    with zipfile.ZipFile(zip_path, "r") as zf:
-        by_name = {info.filename.replace("\\", "/"): info for info in zf.infolist()}
+    tsl_dir = DIST_UNPACKED_DIR / "tslpatchdata"
+    ovr_tgas = sorted(OVR_DIR.glob("if_*.tga"))
+    check(len(ovr_tgas) >= 18, f"Au moins 18 icônes custom .tga dans mods/overhaul/Override ({len(ovr_tgas)})")
+    missing_tgas = [path.name for path in ovr_tgas if not (tsl_dir / path.name).is_file()]
+    check(not missing_tgas, f"Icônes .tga présentes dans tslpatchdata/ (manquantes={missing_tgas})")
 
-        def find_member(suffix: str) -> zipfile.ZipInfo | None:
-            for k, v in by_name.items():
-                if k.endswith(suffix):
-                    return v
-            return None
+    logo_ovr = OVR_DIR / "kotor2logo.tga"
+    logo_tsl = tsl_dir / logo_ovr.name
+    check(
+        logo_ovr.is_file() and logo_tsl.is_file() and filecmp.cmp(logo_ovr, logo_tsl, shallow=False),
+        "Logo menu principal kotor2logo.tga synchronisé entre Override et tslpatchdata/",
+    )
 
-        for label, local_p in [
-            ("PDF FR", pdf_fr),
-            ("PDF EN", pdf_en),
-            ("Mémento Builds PDF FR", pdf_mem_fr),
-            ("Build Cheatsheet PDF EN", pdf_mem_en),
-            ("HOW_TO_TRANSLATE.md", DOCS_DIR / "HOW_TO_TRANSLATE.md"),
-        ]:
-            member = find_member(local_p.name)
-            same = member is not None and local_p.exists() and member.file_size == local_p.stat().st_size
-            check(same, f"Archive {zip_path.name} synchronisée pour {label}")
+    zip_path = DIST_DIR / f"KotOR2_D20_Overhaul_v{MOD_VERSION}.zip"
+    check(zip_path.is_file(), f"Archive de la version courante présente dans dist/ ({zip_path.name})")
+    if zip_path.is_file():
+        check_release_zip(zip_path)
 
-        # Vérifier que toutes les icônes .tga + kotor2logo.tga générées dans Override sont dans installer/ et dist/
-        tsl_dir = INSTALLER_DIR / "tslpatchdata"
-        ovr_tgas = sorted(OVR_DIR.glob("if_*.tga")) if OVR_DIR.exists() else []
-        check(len(ovr_tgas) >= 18, f"Au moins 18 icônes custom .tga dans mods/overhaul/Override ({len(ovr_tgas)})")
-        missing_tsl = [p.name for p in ovr_tgas if not (tsl_dir / p.name).exists()]
-        missing_zip = [p.name for p in ovr_tgas if find_member(f"tslpatchdata/{p.name}") is None]
-        check(not missing_tsl, f"Toutes les icônes .tga présentes dans installer/tslpatchdata/ (manquantes={missing_tsl})")
-        check(not missing_zip, f"Toutes les icônes .tga présentes dans {zip_path.name} (manquantes={missing_zip})")
 
-        logo_ovr = OVR_DIR / "kotor2logo.tga"
-        logo_tsl = tsl_dir / "kotor2logo.tga"
-        logo_zip = find_member("tslpatchdata/kotor2logo.tga")
-        check(
-            logo_ovr.exists() and logo_tsl.exists() and logo_zip is not None and logo_zip.file_size == logo_ovr.stat().st_size,
-            f"Logo menu principal kotor2logo.tga synchronisé (Override / tslpatchdata / {zip_path.name})",
-        )
+def zip_member_matches(archive: zipfile.ZipFile, member: zipfile.ZipInfo, path: Path) -> bool:
+    if member.file_size != path.stat().st_size:
+        return False
+    with archive.open(member) as zipped, path.open("rb") as local:
+        while chunk := local.read(1024 * 1024):
+            if chunk != zipped.read(len(chunk)):
+                return False
+        return not zipped.read(1)
+
+
+def check_release_zip(zip_path: Path) -> None:
+    excluded = {"backup", "uninstall", "installlog.txt"}
+    expected: dict[str, Path] = {}
+    for path in DIST_UNPACKED_DIR.rglob("*"):
+        relative = path.relative_to(DIST_UNPACKED_DIR)
+        if path.is_file() and relative.parts[0].lower() not in excluded:
+            expected[f"{DIST_UNPACKED_DIR.name}/{relative.as_posix()}"] = path
+
+    try:
+        with zipfile.ZipFile(zip_path) as archive:
+            members = archive.infolist()
+            by_name = {member.filename: member for member in members}
+            check(len(by_name) == len(members), f"Entrées ZIP uniques dans {zip_path.name}")
+
+            missing = sorted(expected.keys() - by_name.keys())
+            extra = sorted(by_name.keys() - expected.keys())
+            check(not missing and not extra, f"Inventaire de {zip_path.name} (manquants={missing[:5]}, en trop={extra[:5]})")
+
+            different = [
+                name for name in sorted(expected.keys() & by_name.keys())
+                if not zip_member_matches(archive, by_name[name], expected[name])
+            ]
+            check(not different, f"Contenu de {zip_path.name} identique au dossier décompressé (différences={different[:5]})")
+    except (OSError, EOFError, RuntimeError, zipfile.BadZipFile, zlib.error) as error:
+        check(False, f"Lecture de {zip_path.name} impossible ({error})")
 
 
 def check_markdown_links() -> None:
