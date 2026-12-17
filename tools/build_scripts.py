@@ -421,7 +421,7 @@ void Ov_ApplyStealthAmbush(object oTarget)
 
 // Capsule fumigene tactique (ov_smoke_gren) : cooldown 30 s par personnage (LocalBoolean 25)
 const int OV_BOOL_SMOKE_CD = 25;
-// Refonte Droides : octroi unique de 3x ov_drd_console dans l'inventaire du PJ (LocalBoolean 29)
+// Refonte Droides : remise initiale des 3 interfaces terminee (LocalBoolean 29)
 const int OV_BOOL_DRD_CONSOLES_GIVEN = 29;
 // Cooldowns des 3 objets infinis R2 (Infiltrateur II / Sapeur II / Emissaire II)
 const int OV_BOOL_INFIL_CD  = 30;
@@ -458,6 +458,43 @@ void Ov_EnsureUtilItem(object oOwner, string sResRef)
     {{
         CreateItemOnObject(sResRef, oPC, 1, TRUE);
     }}
+}}
+
+void Ov_EnsureDroidConsoles(object oPC)
+{{
+    string sConsole = "ov_drd_console";
+    int bGranted = GetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN);
+    int nDroids = 0;
+    int nEquipped = 0;
+    int i;
+    for (i = 0; i < 3; i++)
+    {{
+        object oMember = GetPartyMemberByIndex(i);
+        if (Ov_GetDroidKind(oMember) != 0)
+        {{
+            nDroids++;
+            object oBelt = GetItemInSlot(INVENTORY_SLOT_BELT, oMember);
+            if (GetIsObjectValid(oBelt) && GetTag(oBelt) == sConsole) nEquipped++;
+        }}
+    }}
+
+    // Apres la remise initiale, couvrir seulement les droides du groupe actif
+    // pour conserver les exemplaires portes par des compagnons restes a bord.
+    int nMissing = (bGranted ? nDroids : 3) - nEquipped;
+    if (bGranted && nMissing <= 0) return;
+
+    object oItem = GetFirstItemInInventory(oPC);
+    while (nMissing > 0 && GetIsObjectValid(oItem))
+    {{
+        if (GetTag(oItem) == sConsole) nMissing -= GetItemStackSize(oItem);
+        oItem = GetNextItemInInventory(oPC);
+    }}
+    while (nMissing > 0)
+    {{
+        if (!GetIsObjectValid(CreateItemOnObject(sConsole, oPC, 1, TRUE))) return;
+        nMissing--;
+    }}
+    if (!bGranted) SetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN, TRUE);
 }}
 
 void Ov_PollStealth()
@@ -622,16 +659,6 @@ void Ov_EnsureAutoGrants(object oTarget)
         if (nDHD >= 1  && !GetHasFeat(FEAT_SNEAK_ATTACK_1D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_1D6, oTarget);
         if (nDHD >= 11 && !GetHasFeat(FEAT_SNEAK_ATTACK_2D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_2D6, oTarget);
         if (nDHD >= 17 && !GetHasFeat(FEAT_SNEAK_ATTACK_3D6, oTarget)) GrantFeat(FEAT_SNEAK_ATTACK_3D6, oTarget);
-    }}
-
-    // 7b. Refonte Droides : 3 exemplaires de ov_drd_console (Plot=1, non vendables) remis une fois au PJ
-    // (1 pour T3-M4, G0-T0 et HK-47 - fonctionne sur nouvelle partie comme sur sauvegarde existante)
-    if (oTarget == oPC && !GetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN))
-    {{
-        SetLocalBoolean(oPC, OV_BOOL_DRD_CONSOLES_GIVEN, TRUE);
-        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
-        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
-        CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);
     }}
 
     // 8. Don QoL hors combat (196) -> accorde 143 (REGENERATE_FORCE_POINTS) en coulisses
@@ -1411,6 +1438,8 @@ void Ov_PartyTick6s()
     if (GetLocalNumber(oPC, 16) == nSlot) return;
     SetLocalNumber(oPC, 16, nSlot);
 
+    if (!GetIsDead(oPC)) Ov_EnsureDroidConsoles(oPC);
+
     // Sondage furtivite groupe (une seule chaine par round, jamais xN!)
     Ov_PollStealth();
     DelayCommand(1.0, Ov_PollStealth());
@@ -1592,11 +1621,12 @@ void Ov_OnDamageHook(object oVictim)
     int bSpectreKillCrit = (GetLocalNumber(oAtk, 18) >= 2);
     int bGuaranteedCrit = (bAmbush || bSpectreKillCrit);
 
+    // DAMAGE_TYPE_ACID correspond aux degats imparables des disrupteurs.
     if (bGuaranteedCrit && nDealt > 0 && !GetIsDead(oVictim))
     {{
         if (bSpectreKillCrit) SetLocalNumber(oAtk, 18, 1); // Critique consomme, esquive +25% conservee
         ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_FORCE_PUSH), oVictim);
-        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_PIERCING), oVictim));
+        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_ACID), oVictim));
         // Spectre de la Force II : embuscade +2d6 degats + Etourdissement 1t (Vig annule)
         if (bAmbush && GetHasSpell(157, oAtk))
         {{
@@ -1715,7 +1745,7 @@ void Ov_OnDamageHook(object oVictim)
     if (!bGuaranteedCrit && nDealt > 0 && nExtraThreat > 0 && d20() <= nExtraThreat)
     {{
         bSimulatedCrit = TRUE;
-        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_PIERCING), oVictim));
+        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_ACID), oVictim));
     }}
     // HK-47 Protocole d'Assassinat : +1 charge sur critique (plage totale, attaque d'arme uniquement,
     // max 1x N1 / 2x N12 / 3x N22 par combat, teste uniquement si charges < max)
@@ -1735,13 +1765,13 @@ void Ov_OnDamageHook(object oVictim)
     }}
     if (bSithAssnCrystal && (bGuaranteedCrit || bSimulatedCrit || d20() <= nBaseThreat))
     {{
-        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(2), DAMAGE_TYPE_PIERCING), oVictim));
+        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(2), DAMAGE_TYPE_ACID), oVictim));
     }}
     if (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_3, oAtk) && nDealt > 0)
     {{
         if (bGuaranteedCrit || bSimulatedCrit || d20() <= nTotalThreat)
         {{
-            AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_PIERCING), oVictim));
+            AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_ACID), oVictim));
         }}
     }}
 
@@ -3053,22 +3083,31 @@ int Ov_HandleCustomPower(int nSpell)
             if (GetIsEnemy(oCur, oCaster) && !GetIsDead(oCur))
             {{
                 SignalEvent(oCur, EventSpellCastAt(oCaster, nSpell, TRUE));
-                int nDmg = Sp_CalcDamage(oCur, nLevel, 6);
-                int bEvasion = GetHasFeat(FEAT_EVASION, oCur);
-                int bSaved = ReflexSave(oCur, nDC, SAVING_THROW_TYPE_ELECTRICAL, oCaster);
-                if (bSaved)
+                if (ResistForce(oCaster, oCur))
                 {{
-                    Ov_CheckMatukaiPunish(oCur, oCaster);
-                    if (bEvasion) nDmg = 0;
-                    else nDmg = nDmg / 2;
+                    // Retour vanilla de resistance a la Force pour cette cible.
+                    DisplayFeedBackText(oCur, 0);
+                    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectForceResisted(oCaster), oCur);
                 }}
-                else if (bEvasion && fSize > 0.0)
+                else
                 {{
-                    nDmg = nDmg / 2;
+                    int nDmg = Sp_CalcDamage(oCur, nLevel, 6);
+                    int bEvasion = GetHasFeat(FEAT_EVASION, oCur);
+                    int bSaved = ReflexSave(oCur, nDC, SAVING_THROW_TYPE_ELECTRICAL, oCaster);
+                    if (bSaved)
+                    {{
+                        Ov_CheckMatukaiPunish(oCur, oCaster);
+                        if (bEvasion) nDmg = 0;
+                        else nDmg = nDmg / 2;
+                    }}
+                    else if (bEvasion && fSize > 0.0)
+                    {{
+                        nDmg = nDmg / 2;
+                    }}
+                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBeam(VFX_BEAM_LIGHTNING_DARK_L, oCaster, BODY_NODE_HAND), oCur, 1.0);
+                    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_PRO_LIGHTNING_L), oCur);
+                    if (nDmg > 0) ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDmg, DAMAGE_TYPE_ELECTRICAL), oCur);
                 }}
-                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBeam(VFX_BEAM_LIGHTNING_DARK_L, oCaster, BODY_NODE_HAND), oCur, 1.0);
-                ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_PRO_LIGHTNING_L), oCur);
-                if (nDmg > 0) ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDmg, DAMAGE_TYPE_ELECTRICAL), oCur);
             }}
             if (fSize <= 0.0) break;
             oCur = GetNextObjectInShape(nShape, fSize, lLoc, FALSE, OBJECT_TYPE_CREATURE);

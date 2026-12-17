@@ -37,28 +37,28 @@
 | **Gamorrean Battleaxe** | Traditional | **2H** | Slashing `2d8` | `20, ×3` | Grip, Edge |
 | **Wookiee Warblade** | Traditional | **HR** *(bal.)* | Slashing `1d10` | `20, ×3` | Grip, Edge |
 | **Vibroblade** | Resonance | 1H *(bal.)* | Piercing `1d6` | `19-20, ×2` | Grip, Edge, Power Cell |
-| **Vibrosword** | Resonance | **2H** | Slashing `1d10` | `19-20, ×2` | Grip, Edge, Power Cell |
+| **Vibrosword** | Resonance | **2H** | Slashing `2d6` | `20, ×2` | Grip, Edge, Power Cell |
 | **Double-Bladed Vibrosword** | Resonance | **HR** *(bal.)* | Slashing `1d8` | `20, ×2` | Grip, Edge, Power Cell |
 | **Short Lightsaber** | Laser | 1H *(bal.)* | Energy `2d6` | `19-20, ×2` | Color, 2 Crystals, Emitter, Lens, Cell |
 | **Lightsaber** | Laser | 1H | Energy `2d8` | `19-20, ×2` | Color, 2 Crystals, Emitter, Lens, Cell |
-| **Double-Bladed Lightsaber** | Laser | **HR** *(bal.)* | Energy `2d8` | `20, ×2` | Color, 2 Crystals, Emitter, Lens, Cell |
+| **Double-Bladed Lightsaber** | Laser | **HR** *(bal.)* | Energy `2d6` | `20, ×2` | Color, 2 Crystals, Emitter, Lens, Cell |
 
 ### Ranged Weapons
 
 | Weapon | Family | Wielding | Range | Damage | Critical | Special | Upgrade Slots |
 | :--- | :--- | :---: | :---: | :--- | :---: | :--- | :--- |
 | **Blaster Pistol** | Assault Fire | 1H *(bal.)* | 23 m | Energy `1d10` | `19-20, ×2` | — | Scope, Power Pack |
-| **Blaster Carbine** | Assault Fire | **2H** | 25 m | Energy `1d12` | `19-20, ×2` | — | Scope, Power Pack |
-| **Repeating Blaster** | Assault Fire | **HR** *(bal.)* | 28 m | Energy `2d6` | `20, ×2` | — | Scope, Power Pack |
+| **Blaster Carbine** | Assault Fire | **2H** | 25 m | Energy `2d8` | `20, ×2` | — | Scope, Power Pack |
+| **Repeating Blaster** | Assault Fire | **HR** *(bal.)* | 28 m | Energy `2d8` | `20, ×2` | — | Scope, Power Pack |
 | **Heavy Blaster** | Penetrating Fire | 1H | 23 m | Energy `1d12` | `19-20, ×2` | — | Scope, Power Pack, Firing Chamber |
-| **Blaster Rifle** | Penetrating Fire | **2H** | 28 m | Energy `1d12` | `19-20, ×2` | — | Scope, Power Pack, Firing Chamber |
+| **Blaster Rifle** | Penetrating Fire | **2H** | 28 m | Energy `1d12` | `20, ×2` | — | Scope, Power Pack, Firing Chamber |
 | **Bowcaster** | Penetrating Fire | **2H** | 28 m | Energy `1d10` | `20, ×3` | — | Scope, Power Pack, Firing Chamber |
 | **Heavy Repeating Blaster** | Penetrating Fire | **HR** *(bal.)* | 28 m | Energy `2d6` | `20, ×2` | — | Scope, Power Pack, Firing Chamber |
 | **Hold-Out Blaster** | Assassin Fire | 1H *(bal.)* | 23 m | Energy `1d6` | `19-20, ×2` | Massive Crit `+1d8` | Scope, Power Pack |
 | **Disruptor Pistol** | Assassin Fire | 1H | 23 m | Unstoppable `1d10` | `18-20, ×2` | Ignores DR | Scope, Power Pack |
-| **Disruptor Rifle** | Assassin Fire | **2H** | 28 m | Unstoppable `1d12` | `18-20, ×3` | Ignores DR | Scope, Power Pack |
+| **Disruptor Rifle** | Assassin Fire | **2H** | 28 m | Unstoppable `1d12` | `20, ×3` | Ignores DR | Scope, Power Pack |
 | **Ion Blaster** | Tactical Fire | 1H *(bal.)* | 17 m | Ion `1d10` | `19-20, ×3` | `+1d10` vs Droids | Scope |
-| **Ion Rifle** | Tactical Fire | **2H** | 28 m | Ion `2d6` | `19-20, ×3` | `+1d10` vs Droids | Scope |
+| **Ion Rifle** | Tactical Fire | **2H** | 28 m | Ion `2d6` | `19-20, ×2` | `+1d10` vs Droids | Scope |
 | **Sonic Pistol** | Tactical Fire | 1H *(bal.)* | 17 m | Sonic `1d10` | `18-20, ×2` | On-Hit `-DEX` *(scaling DC)* | Scope |
 | **Sonic Rifle** | Tactical Fire | **2H** | 28 m | Sonic `2d6` | `18-20, ×2` | On-Hit `-DEX` *(scaling DC)* | Scope |
 

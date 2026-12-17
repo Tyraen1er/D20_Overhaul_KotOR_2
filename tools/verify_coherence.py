@@ -20,6 +20,7 @@ from pathlib import Path
 
 from paths import (
     CSV_EN_DIR,
+    CSV_FEATS,
     CSV_FR_DIR,
     DIST_DIR,
     DOCS_DIR,
@@ -40,7 +41,7 @@ CSV_PAIRS = [
     ("Kotor 2 - rééquilibrage - Gants.csv", "Kotor 2 - Rebalancing - Gloves.csv"),
     ("Kotor 2 - rééquilibrage - Implants.csv", "Kotor 2 - Rebalancing - Implants.csv"),
     ("Kotor 2 - rééquilibrage - Spé Pouvoirs.csv", "Kotor 2 - Rebalancing - Force Powers.csv"),
-    ("Kotor 2 - rééquilibrage - WIP Feats.csv", "Kotor 2 - Rebalancing - Feats.csv"),
+    (CSV_FEATS.name, "Kotor 2 - Rebalancing - Feats.csv"),
     ("Kotor 2 - rééquilibrage - armes.csv", "Kotor 2 - Rebalancing - Weapons.csv"),
 ]
 
@@ -87,7 +88,7 @@ def check_spec_names_in_guides() -> None:
     en_guide = (DOCS_DIR / "en" / "02_feats_stances_and_specializations.md").read_text(encoding="utf-8").lower()
 
     fr_names: dict[str, str] = {}
-    with open(CSV_FR_DIR / "Kotor 2 - rééquilibrage - WIP Feats.csv", encoding="utf-8-sig", newline="") as fh:
+    with CSV_FEATS.open(encoding="utf-8-sig", newline="") as fh:
         for row in csv.reader(fh):
             if len(row) >= 3 and row[1].strip() in spec_labels:
                 fr_names[row[1].strip()] = re.sub(r"\s+I$", "", row[2].strip())
@@ -217,7 +218,7 @@ def check_release_freshness_and_zip() -> None:
 
 
 def check_markdown_links() -> None:
-    link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
+    link_re = re.compile(r"\[[^\]]+\]\([ \t]*(?:<([^<>\r\n]*)>|([^)#]+)(?:#[^)]*)?)[ \t]*\)")
     md_files = (
         list(DOCS_DIR.glob("*.md"))
         + list((DOCS_DIR / "en").glob("*.md"))
@@ -228,7 +229,8 @@ def check_markdown_links() -> None:
     for md in md_files:
         txt = md.read_text(encoding="utf-8")
         for m in link_re.finditer(txt):
-            target = m.group(1).strip()
+            destination = m.group(1) or m.group(2) or ""
+            target = destination.partition("#")[0].strip()
             if not target or target.startswith(("http://", "https://", "mailto:", "file://")):
                 continue
             resolved = (md.parent / target).resolve()

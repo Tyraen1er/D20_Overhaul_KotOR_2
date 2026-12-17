@@ -15,4 +15,16 @@ Nid de secours transverse : finir le travail manquant des autres nids quand le f
 - Ne jamais trancher à la place de l'utilisateur une décision ouverte dans le `choices.md` d'un autre nid, ni franchir une de ses frontières : la lui soumettre.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (uniquement sur demande explicite de l'utilisateur).
 
+### File permissions
+
+- **Refus par défaut** : hors reprise active d'un nid désactivé, l'agent est strictement limité à son socle permanent ci-dessous. Le verrou `READ-ONLY` sur `nests/*/intent.md` et `nests/*/choices.md` prime en toute circonstance.
+- **Socle permanent — EDIT** :
+  - `nests/Backup-LLM/**` (sauf `intent.md`), `nests/*/inbox.md` (ajout de message uniquement), `logs/**`.
+- **Socle permanent — READ-ONLY** :
+  - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/**`, `nests/*/{intent,choices,plan,inbox,handoff,documentation}.md`, `nests/*/documentation/**`, `nests/*/content/*.md`.
+  - `README.md`, `.gitignore`, `tools/paths.py` et état Git en lecture seule (`git --no-optional-locks status`, `git log`).
+- **Délégation dynamique lors de la reprise d'un nid `X` désactivé** :
+  - Hérite temporairement des permissions `EDIT`, `READ-ONLY` et `Exécution boîte noire` exactes déclarées dans `nests/X/intent.md`, **à l'exclusion absolue de `nests/*/intent.md` et `nests/*/choices.md` qui restent `READ-ONLY`**. La délégation prend fin dès la fin de l'intervention sur le nid `X`.
+- **Exécution boîte noire (socle)** : exécution en contrôle seul via `.venv` de `tools/verify_overhaul.py`, `tools/verify_coherence.py` et `tools/dpr_check.py --selftest` pour recouper l'état réel avant reprise, sans inspecter les fichiers hors du socle tant que le nid concerné n'est pas repris.
+
 ## One-off tasks

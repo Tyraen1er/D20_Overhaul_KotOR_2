@@ -18,7 +18,7 @@ Maintenant que tous les arbres de dons ont été présentés, voici le tableau r
 | **Armure : Armure Tactique** *(intermédiaire)* | Toutes classes organiques *(avec Port d'armure interm.)* | Toutes classes organiques | Toutes classes organiques |
 | **Armure : Esquive Balistique** *(légère)* | Toutes classes organiques *(avec Port d'armure légère)* | Toutes classes organiques | Toutes classes organiques |
 | **Éveil de Force** *(Amplifié, Pénétrant)* | Tous Jedi / Sith | **Consulaire**, **Maître Jedi**, **Seigneur Sith** | **Maître Jedi**, **Seigneur Sith** *(+ Kreia Niv. 15+)* |
-| **Esquive Totale** | — | — | **Jedi Protecteur**, **Assassin Sith** *(+ Visas Niv. 15+ ; Mira auto au Niv. 6)* |
+| **Esquive Totale** | — | — | **Jedi Protecteur**, **Assassin Sith** *(+ Visas Niv. 15+ ; gratuit Éclaireur Niv. 6 : **Mira & Hanharr**)* |
 | **Utilitaires : Infiltrateur & Sapeur** *(Niv. 1 / 10)* | Toutes classes *(y compris droïdes)* | Toutes classes *(Niv. 10+)* | — |
 | **Utilitaire : Émissaire** *(Niv. 1 / 10)* | Toutes classes organiques | Toutes classes organiques *(Niv. 10+)* | — |
 | **Don QoL hors combat & Tir de précision** | Tir de préc. I *(Niv. 1)* · QoL *(Niv. 4+, organiques)* | Tir de préc. II *(Niv. 8+, toutes)* | Tir de préc. III *(Niv. 15+, toutes)* |

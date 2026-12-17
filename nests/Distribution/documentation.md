@@ -24,20 +24,23 @@
      - dialogues localisés (`kreia.dlg`, `ov_gam_conv.dlg` en `*_fr.dlg` / `*_en.dlg` + `!SaveAs`) et dialogues 100 % TLK (`ov_drd_conv.dlg`, `ov_drd_lvl.dlg` patchés dynamiquement dans `[GFFList]` via `EntryList\*\Text(strref)` / `ReplyList\*\Text(strref)`),
      - patchs `[GFFList]` dynamiques (146 patchs) : `2DAMEMORY` sur `baseitems.2da`, `MOD_GAMORREAN_2`, `spells.2da` et `placeables.2da`, ainsi que `LocalizedName(strref)` / `DescIdentified(strref)` / `LocName(strref)` sur les `.uti` et `.utp` à StrRef custom,
      - `.uti` bilingues EN+FR (378 `.uti`), 6 boutiques `.utm`, icônes `.tga` + logo menu principal **`kotor2logo.tga`**, `[CompileList]` `ov_scan_msg.nss` (`#StrRefN#` résolu depuis `mods/overhaul/spell_ids.json` + `nwnnsscomp.exe` + `nwscript.nss`), validations structurelles automatiques.
-   - Copie `INSTALL.exe` et `HOW_TO_TRANSLATE.md`, génère `Readme.rtf` et l'archive `dist/KotOR2_D20_Overhaul_v1.3.zip` (**1 240 entrées sous `KotOR2_D20_Overhaul/`, 52,33 Mo** ; politique : ne conserver que la dernière archive dans `dist/`).
+   - Copie le patcher TSLPatcher en `INSTALL.exe` ainsi que `HOW_TO_TRANSLATE.md`. Génère `Readme.rtf` et l’archive `dist/KotOR2_D20_Overhaul_v1.3.zip` sous `KotOR2_D20_Overhaul/`.
    - **Utilitaire compagnon (`Utilitaire` v1.0.1)** : `tools/utilitaire/dist/Kotor2_D20_Overhaul_Utilitaire.exe` (47,00 Mo) embarqué à la racine de l'archive (`ZIP_STORED`), documenté dans `README.txt` (EN/FR + recommandation Respec + LGPLv3).
    - `ov_scan_msg.ncs` statique est exclu de `[install_folder0]` pour laisser `[CompileList]` compiler le bon `#StrRef...#` dynamique sur tout `dialog.tlk` FR/EN/moddé.
+   - Quand les sources mécaniques fournissent le lot des neuf compagnons, leurs UTC passent par `FileN` dans `[GFFList]`. TSLPatcher sauvegarde l’UTC présent dans `Override` et modifie seulement ses six caractéristiques. Si le fichier est absent, il utilise le modèle fourni. Ce lot reste hors du paquet BUG-007.
+   - Pour un test hors publication, rediriger `build_installer.INSTALLER_DIR` et `build_installer.TSL_DATA_DIR` vers un dossier temporaire avant d’appeler `build_installer()`. Exécuter chaque langue sur sa propre copie de TSLRCM et lire les UTC, 2DA et UTI installés.
    - `build_release_zip()` exclut volontairement les artefacts locaux de test présents dans `installer/` (`backup/`, `installlog.txt`).
    - Textes générés à l'assemblage dans `tools/build_installer.py` (jamais éditer `installer/` à la main) : `generate_info_rtf()`, `generate_usage_readme_txt()`, `EN_TLK_FALLBACK_MAP` et `EN_DLG_MAP`.
    - **Garde CP1252** : les chaînes anglaises de `append_en.tlk` passent par `sanitize_tlk` (importé de `build_overhaul.py`) afin qu'aucun caractère hors Windows-1252 (`≤`, `≥`, `→`) n'apparaisse en `?` en jeu.
    - Miniature de présentation : `docs/assets/D20 Overhaul Thumbnail.jpg`.
 4. **Double contrôle final obligatoire avant publication** :
-   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` (`VERIFICATION SUMMARY: ... 0 FAILED`, code de sortie `0` ; état actuel : **`281 PASSED, 0 FAILED`**).
-   - Exécuter `.\.venv\Scripts\python.exe tools\verify_coherence.py` (porte de sortie transverse détenue par `Distribution`, code de sortie `1` en cas d'échec ; état actuel : **`54 PASSED, 0 FAILED`**) : vérifie la parité des 12 paires CSV FR/EN, l'encodage CP1252 des descriptions `.uti` EN, la présence des noms de Spé Carac dans les guides, la fraîcheur des **4 PDF** et de l'archive `dist/` (y compris les icônes `.tga` et `kotor2logo.tga`), et l'intégrité des liens Markdown relatifs.
+   - Exécuter `.\.venv\Scripts\python.exe tools\verify_overhaul.py` et exiger zéro échec.
+   - Exécuter `.\.venv\Scripts\python.exe tools\verify_coherence.py` et exiger un code de sortie `0`. Ce contrôle couvre la parité des CSV FR/EN, l’encodage CP1252 des descriptions `.uti` EN, les noms de Spé Carac dans les guides, les PDF, l’archive, les icônes et les liens Markdown relatifs.
+   - Pour les liens Markdown, le vérificateur retire les chevrons éventuels et le fragment d’ancre avant de vérifier l’existence du fichier cible.
 
 ## Dépendances de packaging
 
 - **Rendu PDF** : Google Chrome (`C:\Program Files\Google\Chrome\Application\chrome.exe`, présent) ou fallback Microsoft Edge (`msedge.exe`, présent) ; aucune dépendance Python externe.
 - **`TSLPatcher.exe`** : source prioritaire `C:\Users\emman\Desktop\kotor 2 updates\K2CP_v1.6.3\INSTALL.exe` (présente), repli dans `_reference/autres_mods/Content Pack-57-1-67-1616632489/TSLPatcher.exe` (présent).
-- **Compilateur TSLPatcher `[CompileList]`** : `nwnnsscomp.exe` (tk102/stoffe v0.03b) et `nwscript.nss` sourcés depuis `_reference/autres_mods/Content Pack-57-1-67-1616632489/tslpatchdata/`.
+- **Compilateur TSLPatcher `[CompileList]`**. `nwnnsscomp.exe` (tk102/stoffe v0.03b) et `nwscript.nss` viennent de `_reference/autres_mods/Content Pack-57-1-67-1616632489/tslpatchdata/`.
 - **Environnement `.venv` partagé** : utilisé par `build_installer.py` (`pykotor`) et `verify_overhaul.py` (attention : contient 5 patchs locaux sur `pykotor`, gérés par `Mod-Moteur` — ne jamais réinstaller `pykotor` ni recréer `.venv`).

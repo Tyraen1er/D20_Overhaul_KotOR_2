@@ -10,7 +10,7 @@ phases (early, mid, late), ainsi que leur sensibilité à la CA et la RD ennemie
 
 Détecte automatiquement :
   - les actifs dominants (> +25 % DPR devant le 2e actif) ;
-  - les pics hors contrat mathématique (TTK < 4,0 rounds — règle d'or).
+  - les écarts aux minima du contrat pour la durée du boss et la survie sans soin.
 
 Usage :
   .venv\\Scripts\\python.exe -X utf8 tools\\actives_audit.py
@@ -28,7 +28,6 @@ import dpr_check as dc  # noqa: E402
 import dpr_review as dr  # noqa: E402
 
 DOMINANCE_THRESHOLD_PCT = 25.0
-TTK_MIN_CONTRACT = 4.0
 
 # (label, mode, main_weapon, off_weapon, preset, armor, buffs_tpl, base_feats_tpl)
 # {r} = rang de phase (1 early, 2 mid, 3 late)
@@ -165,9 +164,12 @@ def run_phase(data: dc.Data, phase: str, md: bool = False) -> None:
         if pct >= DOMINANCE_THRESHOLD_PCT:
             flags.append(f"DOM>{DOMINANCE_THRESHOLD_PCT:.0f}%")
             dom_alerts.append(f"{scen[0]} : {ACTIVE_NAMES[best_k]} +{pct:.1f}% vs {ACTIVE_NAMES[sec_k]}")
-        if best_ttk < TTK_MIN_CONTRACT:
-            flags.append(f"TTK={best_ttk:.1f}<4!")
+        if best_ttk < dc.MIN_BOSS_ROUNDS:
+            flags.append(f"TTK={best_ttk:.1f}<{dc.MIN_BOSS_ROUNDS}")
             ttk_alerts.append(f"{scen[0]} ({ACTIVE_NAMES[best_k]}) : DPR {best_v:.1f}, TTK {best_ttk:.1f} rds")
+        best_ttd = res[best_k]["boss_ttd"]
+        if best_ttd < dc.MIN_SURVIVAL_ROUNDS:
+            flags.append(f"TTD={best_ttd:.1f}<{dc.MIN_SURVIVAL_ROUNDS}")
         flag_txt = " ; ".join(flags) if flags else "OK"
 
         if md:
@@ -189,11 +191,11 @@ def run_phase(data: dc.Data, phase: str, md: bool = False) -> None:
     summary = (
         f"Bilan {phase.upper()} ({len(SCENARIOS)} scénarios) : "
         f"Déluge={wins['flurry']} | Puissance={wins['power']} | Critique={wins['critstrike']} | "
-        f"Dominances (>{DOMINANCE_THRESHOLD_PCT:.0f}%)={len(dom_alerts)} | Pics TTK<4={len(ttk_alerts)}"
+        f"Dominances (>{DOMINANCE_THRESHOLD_PCT:.0f}%)={len(dom_alerts)} | TTK sous {dc.MIN_BOSS_ROUNDS}={len(ttk_alerts)}"
     )
     print(f"\n{summary}")
     if ttk_alerts:
-        print("  [ALERTE CONTRAT TTK < 4 rds]")
+        print(f"  [ALERTE CONTRAT TTK < {dc.MIN_BOSS_ROUNDS} rds]")
         for a in ttk_alerts:
             print(f"   - {a}")
 

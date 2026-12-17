@@ -1,0 +1,9 @@
+# Installation Steam 1.3.1 FR
+
+L’autorisation portait sur l’installation locale du tag `1.3.1` (`ef281b9`), ZIP SHA-256 `f13b1cf459840749304d05d45c8a01bdfa299c8d9e34683d18841c875f1d2c94`. Le jeu est resté fermé.
+
+La pose reprend les ressources de la pose témoin TSLRCM FR issue du même ZIP. Les manifestes du lot de 02 h 24 et du banc de 04 h 39 identifient les ressources existantes du mod. Les 810 ressources déjà conformes au témoin ont gardé leurs octets. La pose a remplacé 411 autres ressources, rétabli l’UTC TSLRCM de Hanharr depuis la sauvegarde de 02 h 24 et retiré 20 ressources absentes de la 1.3.1. Ces retraits couvrent les scripts d’Ataru expérimental, les UTC ajoutés des compagnons organiques et les objets et scripts utilitaires de l’ancien build local.
+
+La relecture valide les **1 221 ressources** du témoin FR, dont les **sept NCS de BUG‑007**. L’Interface Tactique Droïde est en français. Sa base 75 et son pouvoir 288 pointent vers `ov_drd_menu`. Ataru utilise sa ligne native 261. La vibrolame et le pistolet blaster ont une menace de 19–20 ×2. Le fusil disrupteur et sa variante 1M ont une menace de 18–20 ×3. Les 3 756 ressources non ciblées d’Override et Modules, les 29 fichiers de sauvegarde ou métadonnées, l’exécutable et le journal ont gardé leurs empreintes. La remise des interfaces reste à constater au lancement par l’utilisateur.
+
+Le [dossier de restauration](<C:/Users/emman/AppData/Local/K2D20-releases/1.3.1/Steam-FR-20261214-160611>) conserve les 432 ressources d’origine dans `backup/`. Le [manifeste](<C:/Users/emman/AppData/Local/K2D20-releases/1.3.1/Steam-FR-20261214-160611/manifest.json>) donne les empreintes avant et après. Le [rapport après pose](<C:/Users/emman/AppData/Local/K2D20-releases/1.3.1/Steam-FR-20261214-160611/verified.json>) donne les vérifications. Le mode `restore` du script local vérifie les empreintes de départ et restitue uniquement ces ressources. Aucune restauration n’a été exécutée.

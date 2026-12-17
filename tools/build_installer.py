@@ -38,6 +38,7 @@ from pykotor.resource.formats.twoda import read_2da
 from pykotor.resource.generics.dlg import read_dlg, write_dlg
 from pykotor.resource.generics.uti import read_uti, write_uti
 
+import build_items
 from build_overhaul import sanitize_tlk  # repli CP1252 (→, ↔, ≤, ≥, −) : le TLK EN est encode en Windows-1252
 from paths import (
     BASE_TLK,
@@ -666,7 +667,7 @@ def _generate_changes_ini(
     tlk_count: int,
     loose_files: list[str],
     localized_dlgs: list[tuple[str, str]],  # [(src_name_in_tslpatchdata, save_as_name)]
-    gff_baseitem_patches: list[tuple[str, list[tuple[str, str]]]],
+    gff_patches: list[tuple[str, bool, list[tuple[str, str]]]],
     compile_scripts: list[str],
     strref_map: dict[int, str],
     baseitem_row_to_mem: dict[int, int],
@@ -713,8 +714,9 @@ def _generate_changes_ini(
         ini_lines.append(f"Table{idx}={tname}")
 
     ini_lines.extend(["", "[GFFList]"])
-    for idx, (fname, _) in enumerate(gff_baseitem_patches):
-        ini_lines.append(f"Replace{idx}={fname}")
+    for idx, (fname, replace, _) in enumerate(gff_patches):
+        prefix = "Replace" if replace else "File"
+        ini_lines.append(f"{prefix}{idx}={fname}")
 
     ini_lines.extend([
         "",
@@ -839,10 +841,9 @@ def _generate_changes_ini(
             if mem_id is not None:
                 ini_lines.append(f"2DAMEMORY{mem_id}=RowIndex")
 
-    # Sections [GFFList] pour les .uti à BaseItem / Use_Limitation_Feat dynamiques
-    if gff_baseitem_patches:
-        ini_lines.extend(["", f"; {'=' * 67}", "; GFF Patches (BaseItem & Use_Limitation_Feat dynamiques via 2DAMEMORY)"])
-        for fname, fields in gff_baseitem_patches:
+    if gff_patches:
+        ini_lines.extend(["", f"; {'=' * 67}", "; GFF Patches"])
+        for fname, _, fields in gff_patches:
             ini_lines.extend(["", f"[{fname}]"])
             for fk, fv in fields:
                 ini_lines.append(f"{fk}={fv}")
@@ -965,8 +966,9 @@ def build_installer() -> None:
     loose_files: list[str] = []
     localized_dlgs_en: list[tuple[str, str]] = []
     localized_dlgs_fr: list[tuple[str, str]] = []
-    gff_baseitem_patches: list[tuple[str, list[tuple[str, str]]]] = []
+    gff_patches: list[tuple[str, bool, list[tuple[str, str]]]] = []
 
+    organic_stats = getattr(build_items, "ORGANIC_STATS", ())
     for f in sorted(OVR_DIR.iterdir()):
         if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".utm", ".ncs", ".dlg", ".utp", ".tga"}:
             continue
@@ -987,7 +989,7 @@ def build_installer() -> None:
                 # Dialogue 100 % piloté par dialog.tlk (ex. ov_drd_conv.dlg, ov_drd_lvl.dlg) :
                 # patché dynamiquement dans [GFFList] pour pointer vers les StrRef EN ou FR installés.
                 shutil.copy2(f, TSL_DATA_DIR / f.name)
-                gff_baseitem_patches.append((f.name, dlg_fields))
+                gff_patches.append((f.name, True, dlg_fields))
                 print(f"[OK] Dialogue TLK dynamique {f.name} -> [GFFList] ({len(dlg_fields)} StrRef patchés)")
                 continue
 
@@ -1001,6 +1003,13 @@ def build_installer() -> None:
             continue
 
         dst_path = TSL_DATA_DIR / f.name
+        if ext == ".utc" and f.stem in organic_stats:
+            # File# patche les six BYTE dans un UTC existant, ou utilise le modèle fourni.
+            shutil.copy2(f, dst_path)
+            creature = read_gff(f).root
+            stats = [(field, str(creature.get_uint8(field))) for field in build_items.ABILITY_FIELDS]
+            gff_patches.append((f.name, False, stats))
+            continue
         if ext == ".utp":
             shutil.copy2(f, dst_path)
             utp_gff = read_gff(f)
@@ -1014,7 +1023,7 @@ def build_installer() -> None:
                 if app_id in placeable_row_to_mem:
                     utp_fields.append(("Appearance", f"2DAMEMORY{placeable_row_to_mem[app_id]}"))
             if utp_fields:
-                gff_baseitem_patches.append((f.name, utp_fields))
+                gff_patches.append((f.name, True, utp_fields))
                 continue
         elif ext == ".uti":
             uti = read_uti(f)
@@ -1050,7 +1059,7 @@ def build_installer() -> None:
                 elif prop.property_name == 10 and prop.subtype in spell_row_to_mem:
                     fields.append((f"PropertiesList\\{p_idx}\\Subtype", f"2DAMEMORY{spell_row_to_mem[prop.subtype]}"))
             if fields:
-                gff_baseitem_patches.append((f.name, fields))
+                gff_patches.append((f.name, True, fields))
                 continue
         else:
             shutil.copy2(f, dst_path)
@@ -1059,7 +1068,7 @@ def build_installer() -> None:
 
     print(
         f"[OK] {len(loose_files)} fichiers communs + {len(localized_dlgs_en)} dialogues localisés "
-        f"+ {len(gff_baseitem_patches)} .uti [GFFList] copiés ({bilingual_utis} .uti bilingues EN+FR)"
+        f"+ {len(gff_patches)} ressources [GFFList] copiés ({bilingual_utis} .uti bilingues EN+FR)"
     )
 
     # 7b. Préparer [CompileList] : ov_scan_msg.nss (avec jeton #StrRefN# global de [TLKList]) + nwnnsscomp.exe + nwscript.nss
@@ -1087,7 +1096,7 @@ def build_installer() -> None:
     common_kwargs = dict(
         tlk_count=len(append_en),
         loose_files=loose_files,
-        gff_baseitem_patches=gff_baseitem_patches,
+        gff_patches=gff_patches,
         compile_scripts=compile_scripts,
         strref_map=strref_map,
         baseitem_row_to_mem=baseitem_row_to_mem,
@@ -1119,8 +1128,9 @@ def build_installer() -> None:
         print(f"[OK] {fname} généré ({out_p.stat().st_size} octets, {len(lines)} lignes)")
 
     # 9. Validation automatique des deux configurations
-    _validate_installer("changes_en.ini", len(loose_files) + len(localized_dlgs_en), [f for f, _ in gff_baseitem_patches], len(append_en))
-    _validate_installer("changes_fr.ini", len(loose_files) + len(localized_dlgs_fr), [f for f, _ in gff_baseitem_patches], len(append_fr))
+    expected_gff_files = [fname for fname, _, _ in gff_patches]
+    _validate_installer("changes_en.ini", len(loose_files) + len(localized_dlgs_en), expected_gff_files, len(append_en))
+    _validate_installer("changes_fr.ini", len(loose_files) + len(localized_dlgs_fr), expected_gff_files, len(append_fr))
     print(f"=== INSTALLATEUR MULTILINGUE PRÊT DANS {INSTALLER_DIR} ===")
 
 

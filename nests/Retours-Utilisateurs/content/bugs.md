@@ -96,3 +96,39 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
   2. **Ce que le mod change à ce niveau** : un Gardien du mod n'y a rien à choisir (`featgain.2da` : 0 don ; `classpowergain.2da` : 0 pouvoir) et y reçoit deux dons automatiques (`FORCE_JUMP_MASTERY`, comme en vanilla, et `UNARMED_SPECIALIST_II`, que le mod a déplacé du niveau 6 au niveau 12). En vanilla, il garde 1 pouvoir à choisir à chaque niveau : la situation « forme apprise et rien à choisir » n'existe pas.
   3. **Hypothèse à confirmer en jeu** : la notification d'un pouvoir gagné automatiquement ne peut pas être validée quand la montée de niveau ne comporte ni don ni pouvoir à choisir. Prédiction : blocage au niveau 12 chez le Gardien seulement, au 13 chez le Sentinelle et au 14 chez le Consulaire (seuls niveaux d'une forme sans aucun choix dans les tables du mod), ce qui correspond au signalement unique du joueur. Test discriminant : mettre `1` dans la ligne 12 de la colonne `jgd` et refaire un passage 11 → 12 en manuel.
   4. La cause exacte côté interface n'est pas établie : la logique de l'écran de montée de niveau est dans `swkotor2.exe`.
+
+### BUG-006 — Sentinelle Jedi : port d'armure intermédiaire bloqué malgré le don
+- **Date d'inscription** : 2026-12-12
+- **Statut** : `Corrigé (non déployé)`
+- **Configuration joueur** : Sentinelle Jedi. Version du mod et autres mods inconnus.
+- **Citation joueur** :
+  > Won't allow me to wear medium armor even though i have the feat for it. if i also take light armor feat both are allowed however.
+- **Diagnostic** : la v1.3 découple les dons dans `feat.2da`, mais les armures intermédiaires demandent encore les dons 6 et 5 dans `baseitems.2da`. Les armures lourdes demandent encore les dons 4, 5 et 6.
+- **Correctif** : `build_baseitems` exige uniquement le don de la catégorie sur les lignes 40–43. Le build et les contrôles vérifient également les armures légères et l'absence de prérequis sur les blindages droïdes.
+- **Vérification** : build `299 PASSED, 0 FAILED`. Les tables corrigées ont été contrôlées après une installation de test FR et EN via PyKotor. [Contrôle en jeu à effectuer](../../Mod-Moteur/choices.md#port-darmure-intermédiaire).
+- **Périmètre de release** — Correctif conservé dans le projet de travail, hors de la prochaine release.
+- **Version du correctif** — Aucune version de livraison attribuée.
+
+### BUG-007 — T3-M4 : interface tactique de droïde absente après Peragus
+- **Date d'inscription** : 2026-12-12
+- **Statut** : `Corrigé (non déployé)`
+- **Configuration joueur** : nouvelle partie avec le mod. Version du mod et autres mods inconnus.
+- **Citation joueur** :
+  > I've started a fresh game with this mod. Didn't receive tactical interface for the droids, so T3 can't use his special abilities. Already completed Peragus and still did not receive it.
+- **Diagnostic** : l'archive v1.3 contient l'interface et ses scripts. Le script pouvait enregistrer la remise comme terminée malgré un échec de création. Le déclencheur du cas joueur reste à confirmer.
+- **Correctif compilé** : le tick de groupe vérifie la présence des interfaces et retente leur remise si nécessaire. Sur une sauvegarde déjà marquée, il complète les exemplaires requis par les droïdes actifs.
+- **Candidat final validé le 2026-12-14** — Le ZIP reprend la v1.3 publiée (`84f07a4`) et modifie uniquement sept scripts `.ncs` pour BUG-007. Les poses TSLPatcher FR et EN sur copies de TSLRCM ont réussi sans erreur ni avertissement. Les sept scripts posés correspondent au candidat. Contrôles de cohérence **54/54**. [Rapport de Distribution](../../Distribution/content/controle_bug007_2026-12-14.md).
+- **Scénarios automatisés** — **60/60** sur le bytecode effectivement installé, à raison de 15 scénarios pour chacun des deux heartbeats dans chacune des deux langues. Ils couvrent notamment la partie neuve, la reprise d’une sauvegarde déjà marquée, les échecs de création et l’absence de doublons avec des interfaces déjà équipées.
+- **Essai manuel en jeu en attente** — Vérifier la remise des interfaces, équiper T3-M4, ouvrir sa Console Tactique et utiliser une de ses capacités en jeu. [Essais de Mod-Moteur](../../Mod-Moteur/choices.md#interfaces-tactiques-des-droïdes).
+- **Déploiement** — Candidat local. Version de déploiement à renseigner après publication.
+
+### BUG-008 — Choc, Foudre et Tempête ignorent la résistance à la Force
+
+- **Date de diagnostic** — 2026-12-16. L’audit fait suite au retour joueur sur l’efficacité de Foudre jusqu’à Telos en Difficile.
+- **Statut** — `Corrigé (non déployé)`.
+- **Version vérifiée** — 1.3.1, pose Steam FR sous TSLRCM. Le script installé concorde avec le bytecode livré.
+- **Diagnostic** — Sur ces trois pouvoirs, le script rejoint directement le jet de Réflexes, puis les dégâts électriques, en sautant le contrôle vanilla `ResistForce` par cible. Réflexes, Esquive Totale et les défenses contre les dégâts électriques s’appliquent toujours.
+- **Correctif du 2026-12-17** — Mod-Moteur a rétabli le contrôle de résistance à la Force pour chaque cible dans le build de travail, au rang effectif après repli sous armure. Une cible qui résiste reçoit le retour visuel d’origine, puis le lancer de zone poursuit son parcours.
+- **Vérification automatisée** — Le script compilé passe 33 scénarios avec les actions du moteur simulées, en monocible et en zone. Mod-Moteur rapporte 321 contrôles généraux réussis. [Rapport technique](../../Mod-Moteur/content/correctif_bug008_2026-12-17.md)
+- **Vérification en jeu en attente** — Contrôler les jets natifs, le retour visuel de résistance et l’absorption par un déflecteur sur une copie de jeu.
+- **Coordination** — Compte rendu déposé le 2026-12-17. [Inbox d’Organisateur](../../Organisateur/inbox.md)

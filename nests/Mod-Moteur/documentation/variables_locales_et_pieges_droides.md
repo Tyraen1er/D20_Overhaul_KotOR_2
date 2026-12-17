@@ -9,7 +9,8 @@
 - Les scripts d'action d'un nœud de dialogue s'exécutent avec `OBJECT_SELF` = **le propriétaire du dialogue** (le placeable terminal), cf. `a_compdlg.nss`. Un `DelayCommand` appartient à l'objet qui l'a programmé et est **perdu quand cet objet est détruit**. Pour toute durée, passer par `AssignCommand(oDroid, DelayCommand(...))`.
 - **Horloge `DelayCommand` en dialogue `CONVERSATION_TYPE_COMPUTER` (confirmé en jeu le 04/12/2026)** : l'horloge continue d'avancer pendant le dialogue. Ne **jamais** programmer de `DelayCommand(30.0, DestroyObject(oTerm))` sur un terminal temporaire (sinon il s'autodétruit en plein dialogue après 30 s) ; s'appuyer exclusivement sur `EndConversation` / `EndConverAbort` (`ov_drd_end`, `ov_drd_lend`, `ov_gam_end`) et le nettoyage `GetObjectByTag` avant création.
 - **Niveau réel du droïde (`Ov_DroidGetLevel`)** : toujours lire le niveau pris via `GetLevelByPosition(1, oD) + GetLevelByPosition(2, oD) + GetLevelByPosition(3, oD)` et **jamais** `GetHitDice(oD)` (qui reflète le niveau attendu par l'XP accumulée avant le passage de niveau).
-- `ActionEquipItem(oItem, slot, bInstant = TRUE)` : le 3e argument évite la file d'actions (utilisé pour la peau `CARMOUR` et la console en ceinture) ; vérifier `GetItemPossessedBy` avant `CreateItemOnObject` pour éviter l'accumulation si l'équipement échoue.
+- `ActionEquipItem(oItem, slot, bInstant = TRUE)` : le 3e argument évite la file d'actions (utilisé pour la peau `CARMOUR`). Vérifier `GetItemPossessedBy` avant `CreateItemOnObject` pour éviter l'accumulation si l'équipement échoue.
+- **Remise de l'interface tactique**. Le tick de groupe compte les interfaces en inventaire et en ceinture avant de compléter les trois exemplaires initiaux. Le drapeau 29 n'est enregistré qu'une fois cette remise réussie. Sur une sauvegarde déjà marquée, le tick fournit uniquement les exemplaires manquants aux droïdes actifs, en tenant compte des réserves en inventaire.
 - Dégâts scriptés depuis `OnDamaged` : garde anti-réentrance obligatoire via `GetDamageDealtByType(DAMAGE_TYPE_UNIVERSAL)` + drapeau `LocalBoolean` court (`OV_DRD_BOOL_DMG_LOCK` = 24, `0.05 s`) et `GetIsEnemy(oAtk, oVictim)` sur le renvoi Dôme III.
 - Tous les slots droïdes sont définis par constantes `OV_DRD_*` dans `ov_inc_droids.nss` (vérifié automatiquement par `verify_overhaul.py` : aucun numéro brut autorisé).
 
@@ -50,7 +51,7 @@ Légende : **C** = cœur (`ov_inc_core`), **D** = refonte droïdes (`ov_inc_droi
 | 26 | `OV_DRD_BOOL_DOME_REFL` | allié | renvoi 25 % Dôme III (D, protégé par `Ov_IsPartyMember` + `GetIsEnemy`, délai sur `oD`) |
 | 27 | `OV_DRD_BOOL_OPTIC_FF` | ennemi | Pris au dépourvu de Surcharge Optique (D, protégé par `!Ov_IsPartyMember`) |
 | 28 | — | PJ | garde anti-réentrance pop-up scan (C) |
-| 29 | `OV_BOOL_DRD_CONSOLES_GIVEN` | PJ | octroi unique de 3× `ov_drd_console` (`Plot=1`, non vendables) dans l'inventaire du PJ (C) |
+| 29 | `OV_BOOL_DRD_CONSOLES_GIVEN` | PJ | remise initiale des 3 interfaces `ov_drd_console` terminée (C) |
 | 30 | `OV_BOOL_INFIL_CD` | toute créature | cooldown 60 s par personnage de `ov_u_shield` (Cellule déflectrice portable, Infiltrateur II, C) |
 | 31 | `OV_BOOL_SAPPER_CD` | toute créature | cooldown 45 s par personnage de `ov_u_gren` (Grenade tactique rechargeable, Sapeur II, C) |
 | 32 | `OV_BOOL_EMISS_CD` | toute créature | cooldown 60 s par personnage de `ov_u_stim` (Injecteur de terrain, Émissaire II, C) |

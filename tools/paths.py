@@ -11,7 +11,7 @@ CSV_DIR = ROOT / "csv"
 CSV_FR_DIR = CSV_DIR / "fr"
 CSV_EN_DIR = CSV_DIR / "en"
 
-CSV_FEATS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - WIP Feats.csv"
+CSV_FEATS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Feats.csv"
 CSV_WEAPONS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - armes.csv"
 CSV_ARMORS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Armures.csv"
 CSV_POWERS = CSV_FR_DIR / "Kotor 2 - rééquilibrage - Spé Pouvoirs.csv"

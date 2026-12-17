@@ -17,6 +17,19 @@ Développeur externe responsable des outils compagnons hors-jeu du mod : scripts
 - Coordonner via `inbox.md` avec `Mod-Moteur` pour les mappings techniques d'IDs/items custom, avec `Rédacteur-en-chef` (FR) et `Traducteur-EN` (EN) pour la relecture des textes d'interface, et livrer les binaires prêts à distribuer à `Distribution`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination des commits et pushs relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
+### File permissions
+
+- **Refus par défaut** : l'agent n'a aucun droit d'accès (ni lecture, ni recherche, ni écriture) aux fichiers non couverts par `EDIT` ou `READ-ONLY` ci-dessous. Pour tout besoin hors liste, passer par `inbox.md`. Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours.
+- **EDIT** :
+  - `nests/Utilitaire/**` (sauf `intent.md`), `nests/*/inbox.md` (ajout de message uniquement).
+  - `tools/utilitaire/**` (propriété exclusive, incluant `kotor2_utilitaire/i18n.py`, `tests/`, `build_exe.py`, `build/`, `dist/`, `logs/`).
+  - Sous-dossiers temporaires de tests dans `%TEMP%` et, uniquement sur sauvegarde ou copie explicitement désignée par l'utilisateur, le dossier cible et son `_backups_d20_overhaul/`.
+- **READ-ONLY** :
+  - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/documentation.md`, `nests/*/intent.md`, `nests/Mod-Moteur/documentation.md`, `nests/Mod-Moteur/documentation/**`, `nests/Equilibrage/documentation.md`, `nests/Equilibrage/documentation/**`, `nests/Traducteur-EN/content/**`.
+  - `README.md`, `.gitignore`, `tools/paths.py`, `tools/KSE_353/**`, `mods/overhaul/**`, `csv/fr/**`, `csv/en/**`, `_reference/**`.
+  - Hors dépôt : installation KotOR 2 Steam (`Override/**`, `chitin.key`, `data/*.bif`, `dialog.tlk`, `saves/**`, `cloudsaves/**`).
+- **Exécution boîte noire** : exécution via `.venv` des tests unitaires, de `tools/utilitaire/run.py` et du build PyInstaller `tools/utilitaire/build_exe.py` (avec cache PyInstaller dirigé sous `tools/utilitaire/build/`).
+
 ## One-off tasks
 
 *(Toutes les tâches de la v1.0 sont accomplies ; binaire transmis à `Distribution`.)*

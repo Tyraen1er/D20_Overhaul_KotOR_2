@@ -9,7 +9,7 @@
 | **Consulaire** / *Maître Jedi* / *Seigneur Sith* | **24** *(Niv. 2–30)* | **15** | **Légère** | **Accès :** Éveil de Force II–III · *Postures III hors Duel interdites* |
 | **Soldat** *(Mandalore, Servante)* | — | Compagnon | **Légère + Interm. + Lourde** | **Auto :** 3 ports d'armure *(Niv. 1)* · **Accès :** Spé armes III *(Niv. 15)* |
 | **Technicien** *(Bao-Dur)* | — | Compagnon | **Intermédiaire** | **Accès :** Spé armes III *(Niv. 15)* |
-| **Éclaireur / Voyou** *(Mira, Atton, Hanharr)* | — | Compagnon | **Légère** | **Accès :** Spé armes III *(Niv. 15)* · **Auto :** Mira *Esquive Totale* *(Niv. 6)* |
+| **Éclaireur / Voyou** *(Mira, Atton, Hanharr)* | — | Compagnon | **Légère** | **Accès :** Spé armes III *(Niv. 15)* · **Auto :** *Esquive Totale* *(Éclaireur Niv. 6 : Mira, Hanharr)* |
 | **T3-M4** / **G0-T0** (*ExpertDroid* partagé) | **15** / **12** cap. | **11** | Blindages droïdes | **Auto :** 5/5 comp. droïdes (`4→5` / `5` pts/niv) · **Accès :** Spé dist. II |
 | **HK-47** (*CombatDroid*) | **9** cap. | **16** | Blindages droïdes | **Auto :** 3/5 comp. (*Démo, Vig, Rép* ; `3` pts/niv) · **Accès :** Spé dist. III |
 
@@ -98,7 +98,7 @@
 | **Pouvoir Amplifié** | 3 | R1 : Jedi/Sith · R2 : Cons./Maître/Seign. · R3 : Maître/Seign./Kreia | Dégâts pouvoirs offensifs **`+15 % / +30 % / +50 %`** *(coût `+2 / +4 / +6 PF`)* |
 | **Pouvoir Pénétrant** | 3 | Idem *Pouvoir Amplifié* | **`+2 / +4 / +6` au DD** des pouvoirs offensifs et de contrôle |
 | **Pouvoir Prolongé** | 1 | Tous Jedi / Sith (Niv. 1+) | **Durée `×2`** de tous les buffs de Force |
-| **Esquive Totale** | 1 | *Jedi Protecteur, Assassin Sith, Visas* (Niv. 15+) · *Mira auto Niv. 6* | AoE Réflexes : **0 dégât** si réussi, **½ dégâts** si raté *(ennemis Jedi/Sith Niv. 20+ l'ont aussi)* |
+| **Esquive Totale** | 1 | *Jedi Protecteur, Assassin Sith, Visas* (Niv. 15+) · *Mira & Hanharr auto (Éclaireur Niv. 6)* | AoE Réflexes : **0 dégât** si réussi, **½ dégâts** si raté *(ennemis Jedi/Sith Niv. 20+ l'ont aussi)* |
 
 ## Matrice rapide d'accès aux Rangs II & III
 

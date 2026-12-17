@@ -4,7 +4,7 @@
 
 Évalue les pouvoirs offensifs et de contrôle (DD, pénétration de Résistance à la
 Force, DPR, TTK, autonomie en PF) contre les grandes familles d'ennemis du mod :
-  - Boss étalon (Set_5)
+  - Boss étalon
   - Sith / Jedi obscur (SR 10 + 1,4×Niv, Volonté bonus, Esquive Totale Niv. 20+)
   - Mandalorien (0 SR, Volonté basse, armure lourde)
   - Bête apex (0 SR, Volonté très basse, Vigueur haute)
@@ -25,6 +25,8 @@ import argparse
 import math
 import sys
 from dataclasses import dataclass
+
+from dpr_check import MIN_BOSS_ROUNDS
 
 # ---------------------------------------------------------------------------
 # Utilitaires d20
@@ -88,6 +90,7 @@ class TargetProfile:
     will: int
     sr: int = 0
     evasion: bool = False  # Esquive Totale : réussite AoE Réf -> 0 dégât, échec -> /2
+    is_boss: bool = False
 
 
 @dataclass(frozen=True)
@@ -190,8 +193,9 @@ def make_targets(phase: str) -> list[TargetProfile]:
     sith_sr = int(10 + round(1.40 * lvl))
     sith_will_bonus = min(6, int(1 + 0.20 * lvl))
     return [
-        TargetProfile("Boss étalon (Set_5)", hp_boss, b_fort, b_ref, b_will, sr=0, evasion=False),
-        TargetProfile("Boss Sith (SR + Vol + Esq.Tot)", hp_boss, b_fort, b_ref, b_will + sith_will_bonus, sr=sith_sr, evasion=(lvl >= 20)),
+        TargetProfile("Boss étalon", hp_boss, b_fort, b_ref, b_will, is_boss=True),
+        TargetProfile("Boss Sith (SR + Vol + Esq.Tot)", hp_boss, b_fort, b_ref, b_will + sith_will_bonus,
+                      sr=sith_sr, evasion=(lvl >= 20), is_boss=True),
         TargetProfile("Élite Mandalorien (0 SR)", hp_elite, e_save + 2, e_save, e_save - 3, sr=0, evasion=False),
         TargetProfile("Bête apex (Vig+, Vol-)", hp_elite, e_save + 5, e_save, e_save - 6, sr=0, evasion=False),
     ]
@@ -284,7 +288,8 @@ def run_armor_tiers(phase: str, md: bool = False) -> None:
                 r = eval_power(caster, tgt, pw)
                 ttk_s = "  —" if r["ttk"] == float("inf") else f"{r['ttk']:>5.1f}"
                 pf_ok = "OUI" if r["can_kill_pool"] else "NON (OOM)"
-                flag = " [<4!]" if r["ttk"] < 4.0 else ""
+                threshold = MIN_BOSS_ROUNDS if tgt.is_boss else 4
+                flag = f" [<{threshold}!]" if r["ttk"] < threshold else ""
                 if md:
                     print(
                         f"| {pw.name} ({r['fp_cost']} PF / {r['casts']}×) | {tgt.name} "
@@ -321,7 +326,8 @@ def run_phase(phase: str, md: bool = False) -> None:
                 r = eval_power(caster, tgt, pw)
                 ttk_s = "  —" if r["ttk"] == float("inf") else f"{r['ttk']:>5.1f}"
                 pf_ok = "OUI" if r["can_kill_pool"] else "NON (OOM)"
-                flag = " [<4!]" if r["ttk"] < 4.0 else ""
+                threshold = MIN_BOSS_ROUNDS if tgt.is_boss else 4
+                flag = f" [<{threshold}!]" if r["ttk"] < threshold else ""
                 if md:
                     print(
                         f"| {pw.name} ({r['fp_cost']} PF / {r['casts']}×) | {tgt.name} "

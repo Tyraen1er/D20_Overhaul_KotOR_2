@@ -4,7 +4,13 @@
 
 ## 1. Cibles DPR nets & durées de boss (TTK)
 
-**Règle d'or** : aucun boss tué en moins de **4 rounds** ; cible **5–10 rounds** (`10–15` pour Sion/Traya).
+Le combat de boss dure **au moins 10 rounds**. L’Exilé doit tenir **au moins 5 rounds sans soin**. Une durée de 20 rounds ou plus satisfait le critère de durée. Le budget de DPR net pour une cible fixe est `PV du boss / 10` au maximum.
+
+Le TTK estime les rounds nécessaires pour vaincre la cible. Le TTD estime l’autonomie à partir des PV de départ, des boucliers et des défenses modélisés. Les deux critères sont indépendants. Par exemple, un TTK de 20 rounds et un TTD de 5 rounds satisfont les seuils, avec des soins ou de la protection à prévoir pour soutenir le combat au-delà de cette autonomie.
+
+### Repères historiques par posture
+
+Ces plages servent à comparer les anciennes simulations par posture. Le verdict actuel utilise les deux minima ci-dessus.
 
 | Phase (Boss étalon) | Duel (`1M`) | Ambidextrie (`2A`) | Arme Lourde (`2M`) | Haute Cadence (`HC`) |
 | :--- | :---: | :---: | :---: | :---: |

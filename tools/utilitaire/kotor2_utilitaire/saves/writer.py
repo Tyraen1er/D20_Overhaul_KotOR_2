@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import TYPE_CHECKING
 
 from pykotor.common.language import LocalizedString
@@ -44,6 +45,26 @@ def create_backup(save_dir: Path, backup_root: Path | None = None) -> Path:
 
     shutil.copytree(save_dir, dest)
     return dest
+
+
+def _replace_savegame(save_dir: Path, original: bytes, updated: bytes) -> Path:
+    """Sauvegarde le dossier puis remplace atomiquement son archive SAVEGAME.sav."""
+    path = save_dir / "SAVEGAME.sav"
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(dir=save_dir.parent, suffix=".sav.tmp", delete=False) as temporary:
+            temporary_path = Path(temporary.name)
+            temporary.write(updated)
+        if path.read_bytes() != original:
+            raise RuntimeError("SAVEGAME.sav a changé pendant la préparation de la réparation.")
+        backup = create_backup(save_dir)
+        if (backup / path.name).read_bytes() != original or path.read_bytes() != original:
+            raise RuntimeError("SAVEGAME.sav a changé pendant la copie de sécurité.")
+        temporary_path.replace(path)
+        return backup
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def _set_int_preserving_type(struct: GFFStruct, label: str, value: int, default_type: GFFFieldType) -> None:

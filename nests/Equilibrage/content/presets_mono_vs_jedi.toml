@@ -1,0 +1,514 @@
+# Progressions utilisées dans rapport_mono_vs_jedi_2026-12-13.md.
+# Les niveaux 16 et 26 sont les deux points de comparaison. Les budgets suivent le build intégré.
+# Les entrées feats alimentent le calcul de combat. Les places prises par les dons utilitaires sont incluses dans le calendrier.
+
+[builds.atton_tireur]
+character = "atton"
+name = "Atton Rand · Tireur embusqué"
+role = "Offense et sournoise"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "critstrike"
+armor = { 4 = "legere" }
+weapon = { 3 = "holdout", 9 = "disruptor_pistol" }
+offhand = { 9 = "disruptor_pistol" }
+feats = { 3 = ["Coup critique 1"], 5 = ["Ambidextrie 1"], 8 = ["Ambidextrie 2"], 11 = ["Ambidextrie 3"], 14 = ["Spécialisation de Tir Assassin 1"], 17 = ["Spécialisation de Tir Assassin 2"], 20 = ["Coup critique 2"], 23 = ["Coup critique 3"], 26 = ["Spécialisation de Tir Assassin 3"] }
+buffs = { 3 = [] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.atton_infiltrateur]
+character = "atton"
+name = "Atton Rand · Infiltrateur au pistolet"
+role = "Furtivité et sécurité"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "critstrike"
+armor = { 4 = "legere" }
+weapon = "holdout"
+feats = { 3 = ["Coup critique 1"], 8 = ["Duel 1"], 14 = ["Duel 2"], 17 = ["Duel 3"], 20 = ["Spécialisation de Tir Assassin 1"], 23 = ["Coup critique 2"], 26 = ["Esquive Ballistique 1"] }
+buffs = { 3 = [] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.baodur_briseur]
+character = "baodur"
+name = "Bao-Dur · Briseur de boucliers"
+role = "Mêlée et brise-bouclier"
+primary = "FOR"
+active = "power"
+armor = { 7 = "moyenne" }
+weapon = "unarmed"
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Coup critique 1"], 8 = ["Duel 1"], 11 = ["Duel 2"], 14 = ["Spécialisation Arme d'Impact 1"], 17 = ["Spécialisation Arme d'Impact 2"], 20 = ["Duel 3"], 23 = ["Spécialisation Arme d'Impact 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.baodur_sapeur]
+character = "baodur"
+name = "Bao-Dur · Sapeur Gand"
+role = "Démolition et réparation"
+primary = "INT"
+armor = { 7 = "moyenne" }
+weapon = { 6 = "ion_pistol", 9 = "ion_rifle" }
+feats = { 6 = [], 8 = ["Chasseur de prime Gand 1"], 11 = ["Chasseur de prime Gand 2"], 20 = ["Chasseur de prime Gand 3"], 23 = ["Spécialisation de Tir Tactique 1"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.brianna_duelliste]
+character = "handmaiden"
+name = "La Servante (Brianna) · Duelliste échani"
+role = "Duel échani"
+primary = "DEX"
+active = "flurry"
+armor = { 7 = "legere" }
+weapon = "unarmed"
+feats = { 6 = ["Attaque en puissance 1", "Attaque en puissance 2", "Robustesse 1", "Robustesse 2"], 7 = ["Techniques Echanis 1"], 8 = ["Techniques Echanis 2"], 9 = ["Duel 1"], 10 = ["Duel 2"], 11 = ["Duel 3"], 12 = ["Spécialisation Arme d'Impact 1"], 13 = ["Déluge de coups 1"], 14 = ["Spécialisation Arme d'Impact 2"], 15 = ["Spécialisation Arme d'Impact 3"], 16 = ["Techniques Echanis 3"], 18 = ["Déluge de coups 2"], 20 = ["Déluge de coups 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.brianna_avant_garde]
+character = "handmaiden"
+name = "La Servante (Brianna) · Avant-garde en lourde"
+role = "Première ligne"
+primary = "FOR"
+active = "power"
+armor = { 7 = "lourde" }
+weapon = "vibrosword"
+feats = { 6 = ["Attaque en puissance 1", "Attaque en puissance 2", "Robustesse 1", "Robustesse 2"], 7 = ["Maniement d'Arme Lourde 1"], 8 = ["Maniement d'Arme Lourde 2"], 9 = ["Maniement d'Arme Lourde 3"], 10 = ["Juggernaut 1"], 11 = ["Juggernaut 2"], 12 = ["Spécialisation Arme à Résonance 1"], 13 = ["Spécialisation Arme à Résonance 2"], 14 = ["Attaque en puissance 3"], 15 = ["Juggernaut 3"], 16 = ["Spécialisation Arme à Résonance 3"], 18 = ["Robustesse 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mical_medecin]
+character = "disciple"
+name = "Le Disciple (Mical) · Médecin de terrain"
+role = "Soins de groupe"
+primary = "SAG"
+stat_increases = { 8 = "CON" }
+armor = { 7 = "moyenne" }
+weapon = "vibroblade"
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Robustesse 1", "Robustesse 2"], 8 = ["Duel 1"], 9 = ["Duel 2"], 11 = ["Duel 3"], 12 = ["Sérénité Ithorienne 1"], 13 = ["Armure Tactique 1"], 14 = ["Armure Tactique 2"], 15 = ["Armure Tactique 3"], 16 = ["Spécialisation Arme à Résonance 1"], 18 = ["Spécialisation Arme à Résonance 2"], 20 = ["Robustesse 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mical_couverture]
+character = "disciple"
+name = "Le Disciple (Mical) · Soldat de couverture"
+role = "Protection et soins"
+primary = "FOR"
+stat_increases = { 8 = "CON" }
+active = "power"
+armor = { 7 = "lourde" }
+weapon = "vibrosword"
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Robustesse 1", "Robustesse 2"], 7 = ["Maniement d'Arme Lourde 1"], 8 = ["Maniement d'Arme Lourde 2"], 9 = ["Maniement d'Arme Lourde 3"], 10 = ["Spécialisation Arme à Résonance 1"], 11 = ["Spécialisation Arme à Résonance 2"], 12 = ["Juggernaut 1"], 13 = ["Juggernaut 2"], 14 = ["Attaque en puissance 2"], 15 = ["Attaque en puissance 3"], 16 = ["Spécialisation Arme à Résonance 3"], 18 = ["Juggernaut 3"], 20 = ["Robustesse 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mira_tireuse]
+character = "mira"
+name = "Mira · Tireuse au disrupteur"
+role = "Tir de précision"
+primary = "DEX"
+active = "critstrike"
+armor = { 7 = "legere" }
+weapon = "disruptor_rifle"
+feats = { 6 = ["Déluge de coups 1", "Coup critique 1", "Tir de précision 1"], 7 = ["Maniement d'Arme Lourde 1"], 9 = ["Maniement d'Arme Lourde 2"], 11 = ["Maniement d'Arme Lourde 3"], 13 = ["Spécialisation de Tir Assassin 1"], 15 = ["Spécialisation de Tir Assassin 2"], 17 = ["Coup critique 2"], 19 = ["Coup critique 3"], 21 = ["Spécialisation de Tir Assassin 3"], 23 = ["Esquive Ballistique 1"], 25 = ["Esquive Ballistique 2"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mira_artificiere]
+character = "mira"
+name = "Mira · Artificière au lance-poignet"
+role = "Grenades et lance-poignet"
+primary = "INT"
+active = "flurry"
+armor = { 7 = "legere" }
+weapon = "blaster_pistol"
+feats = { 6 = ["Déluge de coups 1", "Coup critique 1", "Tir de précision 1"], 7 = ["Chasseur de prime Gand 1"], 9 = ["Chasseur de prime Gand 2"], 15 = ["Duel 1"], 17 = ["Duel 2"], 19 = ["Duel 3"], 21 = ["Chasseur de prime Gand 3"], 23 = ["Spécialisation de Tir d'Assaut 1"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.kreia_controle]
+character = "kreia"
+name = "Kreia · Consulaire de contrôle"
+role = "Force offensive et contrôle"
+primary = "SAG"
+armor = { 4 = "sans" }
+weapon = { 3 = "vibroblade", 9 = "lightsaber" }
+feats = { 3 = [], 12 = ["Robustesse 1"], 16 = ["Duel 1"], 18 = ["Duel 2"] }
+buffs = { 3 = ["Résistance à l’énergie 1", "Vitesse 1"], 4 = [], 5 = [], 7 = [], 8 = [], 9 = [], 10 = [], 11 = ["Armure de Force 1"], 12 = [], 13 = [], 15 = [], 16 = ["Armure de Force 2"], 17 = ["Armure de Force 3"], 19 = [], 20 = [], 21 = [], 22 = ["Vitesse 2"], 23 = ["Vitesse 3"] }
+force_power = { 4 = "shock", 9 = "lightning2", 19 = "storm" }
+force_amplify = { 4 = 0, 6 = 1, 10 = 2 }
+force_penetrate = { 4 = 1, 8 = 2 }
+
+[builds.kreia_coordination]
+character = "kreia"
+name = "Kreia · Soigneuse et coordinatrice"
+role = "Soins et bonus de groupe"
+primary = "CHA"
+stat_increases = { 8 = "CON", 12 = "CON" }
+armor = { 4 = "sans" }
+weapon = { 3 = "vibroblade", 9 = "lightsaber" }
+feats = { 3 = [], 4 = ["Duel 1"], 6 = ["Duel 2"], 8 = ["Duel 3"], 10 = ["Sérénité Ithorienne 1"], 12 = ["Robustesse 1"], 14 = ["Robustesse 2"], 16 = ["Robustesse 3"] }
+buffs = { 3 = ["Résistance à l’énergie 1", "Vitesse 1"], 4 = ["Talent de Force 1"], 7 = [], 8 = [], 9 = [], 10 = ["Talent de Force 2"], 11 = ["Barrière 1"], 12 = [], 13 = [], 15 = [], 16 = ["Talent de Force 3"], 17 = ["Barrière 2"], 19 = [], 20 = [], 21 = [], 22 = ["Barrière 3"], 23 = ["Vitesse 2"], 24 = ["Vitesse 3"] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.visas_assaut]
+character = "visas"
+name = "Visas Marr · Assaut à deux sabres"
+role = "Deux sabres"
+primary = "DEX"
+active = "flurry"
+armor = { 7 = "legere" }
+weapon = { 6 = "vibroblade", 9 = "lightsaber" }
+offhand = { 11 = "short_saber" }
+feats = { 6 = ["Déluge de coups 1", "Déluge de coups 2", "Coup critique 1"], 9 = ["Ambidextrie 1"], 11 = ["Ambidextrie 2"], 12 = ["Ambidextrie 3"], 14 = ["Techniques Echanis 1"], 16 = ["Techniques Echanis 2"], 17 = ["Spécialisation Arme Laser 1"], 19 = ["Spécialisation Arme Laser 2"], 21 = ["Déluge de coups 3"], 23 = ["Esquive Ballistique 1"], 24 = ["Esquive Ballistique 2"] }
+buffs = { 6 = ["Résistance à l’énergie 1"], 8 = ["Vitesse 1"], 10 = ["Vitesse 2"], 11 = ["Barrière 1"], 13 = ["Barrière 2"], 15 = ["Vitesse 3"], 17 = ["Barrière 3"], 18 = [], 20 = [], 22 = [], 25 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.visas_protectrice]
+character = "visas"
+name = "Visas Marr · Duelliste protectrice"
+role = "Protection et contrôle"
+primary = "CHA"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "critstrike"
+armor = { 7 = "sans" }
+weapon = { 6 = "vibroblade", 9 = "lightsaber" }
+feats = { 6 = ["Déluge de coups 1", "Déluge de coups 2", "Coup critique 1"], 7 = ["Duel 1"], 9 = ["Duel 2"], 11 = ["Duel 3"], 12 = ["Grâce twi'lek 1"], 14 = ["Grâce twi'lek 2"], 16 = ["Grâce twi'lek 3"], 17 = ["Spécialisation Arme Laser 1"] }
+buffs = { 6 = ["Résistance à l’énergie 1"], 8 = ["Barrière 1"], 10 = ["Barrière 2"], 11 = [], 13 = [], 15 = ["Barrière 3"], 17 = [], 18 = [], 20 = [], 22 = [], 25 = [], 26 = [] }
+force_power = { 7 = "push", 17 = "whirlwind", 20 = "wave" }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mandalore_artilleur]
+character = "mandalore"
+name = "Mandalore · Artilleur mandalorien"
+role = "Tir en armure lourde"
+primary = "FOR"
+active = "power"
+armor = { 6 = "lourde" }
+weapon = { 5 = "repeating", 9 = "heavy_repeating" }
+feats = { 5 = ["Déluge de coups 1", "Attaque en puissance 1", "Attaque en puissance 2", "Coup critique 1", "Robustesse 1"], 6 = ["Maniement d'Arme haute cadence 1"], 7 = ["Maniement d'Arme haute cadence 2"], 8 = ["Maniement d'Arme haute cadence 3"], 9 = ["Spécialisation de Tir Pénétrant 1"], 10 = ["Spécialisation de Tir Pénétrant 2"], 11 = ["Attaque en puissance 3"], 12 = ["Juggernaut 1"], 13 = ["Juggernaut 2"], 14 = ["Tir de précision 1"], 15 = ["Spécialisation de Tir Pénétrant 3"], 16 = ["Juggernaut 3"], 18 = ["Tir de précision 2"], 20 = ["Tir de précision 3"], 22 = ["Robustesse 2"], 24 = ["Robustesse 3"] }
+buffs = { 5 = [] }
+force_amplify = { 6 = 0 }
+force_penetrate = { 6 = 0 }
+
+[builds.mandalore_briseur]
+character = "mandalore"
+name = "Mandalore · Briseur en armure lourde"
+role = "Première ligne"
+primary = "FOR"
+active = "power"
+armor = { 6 = "lourde" }
+weapon = "vibrosword"
+feats = { 5 = ["Attaque en puissance 1", "Robustesse 1"], 6 = ["Maniement d'Arme Lourde 1"], 7 = ["Maniement d'Arme Lourde 2"], 8 = ["Maniement d'Arme Lourde 3"], 9 = ["Juggernaut 1"], 10 = ["Juggernaut 2"], 11 = ["Spécialisation Arme à Résonance 1"], 12 = ["Spécialisation Arme à Résonance 2"], 13 = ["Attaque en puissance 2"], 14 = ["Attaque en puissance 3"], 15 = ["Juggernaut 3"], 16 = ["Spécialisation Arme à Résonance 3"], 18 = ["Robustesse 2"], 20 = ["Robustesse 3"], 22 = ["Résilience Zabrak 1"], 24 = ["Résilience Zabrak 2"] }
+buffs = { 5 = [] }
+force_amplify = { 6 = 0 }
+force_penetrate = { 6 = 0 }
+
+[builds.hanharr_berserker]
+character = "hanharr"
+name = "Hanharr · Berserker wookiee"
+role = "Dégâts de mêlée"
+primary = "FOR"
+active = "power"
+armor = { 5 = "sans" }
+weapon = "battleaxe"
+feats = { 4 = ["Déluge de coups 1", "Attaque en puissance 1", "Attaque en puissance 2", "Tir de précision 1"], 5 = ["Maniement d'Arme Lourde 1"], 7 = ["Maniement d'Arme Lourde 2"], 9 = ["Maniement d'Arme Lourde 3"], 11 = ["Spécialisation Arme Traditionnelle 1"], 13 = ["Spécialisation Arme Traditionnelle 2"], 15 = ["Raffinement Gamoréen 1"], 17 = ["Raffinement Gamoréen 2"], 19 = ["Attaque en puissance 3"], 21 = ["Spécialisation Arme Traditionnelle 3"], 23 = ["Raffinement Gamoréen 3"] }
+buffs = { 4 = [] }
+force_amplify = { 5 = 0 }
+force_penetrate = { 5 = 0 }
+
+[builds.hanharr_garde]
+character = "hanharr"
+name = "Hanharr · Garde wookiee"
+role = "Tenue et affaiblissement"
+primary = "CON"
+active = "flurry"
+armor = { 5 = "sans" }
+weapon = "vibroblade"
+feats = { 4 = ["Déluge de coups 1", "Attaque en puissance 1", "Attaque en puissance 2", "Tir de précision 1"], 5 = ["Duel 1"], 7 = ["Duel 2"], 9 = ["Duel 3"], 11 = ["Résilience Zabrak 1"], 13 = ["Résilience Zabrak 2"], 15 = ["Résilience Zabrak 3"], 17 = ["Spécialisation Arme à Résonance 1"], 19 = ["Spécialisation Arme à Résonance 2"], 21 = ["Déluge de coups 2"], 23 = ["Spécialisation Arme à Résonance 3"] }
+buffs = { 4 = [] }
+force_amplify = { 5 = 0 }
+force_penetrate = { 5 = 0 }
+
+[builds.t3m4_soutien]
+character = "t3m4"
+name = "T3-M4 · Astromécano de soutien"
+role = "Modules, réparation et établi"
+primary = "INT"
+armor = { 4 = "moyenne" }
+weapon = "ion_pistol"
+feats = { 3 = [], 18 = ["Duel 1"], 21 = ["Duel 2"] }
+buffs = { 3 = [] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.t3m4_tourelle]
+character = "t3m4"
+name = "T3-M4 · Contrôleur à tourelle"
+role = "Tourelle et contrôle de zone"
+primary = "INT"
+armor = { 4 = "legere" }
+weapon = "blaster_pistol"
+feats = { 3 = [], 6 = ["Duel 1"], 9 = ["Duel 2"], 12 = ["Duel 3"], 15 = ["Spécialisation de Tir d'Assaut 1"], 18 = ["Spécialisation de Tir d'Assaut 2"] }
+buffs = { 3 = [] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.g0t0_ecran]
+character = "g0t0"
+name = "G0-T0 · Écran de l’Échange"
+role = "Protection contre les critiques"
+primary = "INT"
+stat_increases = { 8 = "CON", 12 = "CON" }
+armor = { 7 = "legere" }
+weapon = "ion_pistol"
+feats = { 6 = [], 15 = ["Duel 1"], 18 = ["Duel 2"], 21 = ["Duel 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.g0t0_saboteur]
+character = "g0t0"
+name = "G0-T0 · Saboteur optique"
+role = "Contrôle et sécurité"
+primary = "INT"
+armor = { 7 = "legere" }
+weapon = "blaster_pistol"
+feats = { 6 = [], 9 = ["Duel 1"], 12 = ["Duel 2"], 15 = ["Duel 3"], 18 = ["Spécialisation de Tir d'Assaut 1"], 21 = ["Spécialisation de Tir d'Assaut 2"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.hk47_assassin]
+character = "hk47"
+name = "HK-47 · Assassin au disrupteur"
+role = "Tir critique et balise"
+primary = "DEX"
+active = "critstrike"
+armor = { 7 = "moyenne" }
+weapon = "disruptor_rifle"
+feats = { 6 = ["Attaque en puissance 1", "Robustesse 1"], 9 = ["Maniement d'Arme Lourde 1"], 11 = ["Maniement d'Arme Lourde 2"], 12 = ["Maniement d'Arme Lourde 3"], 15 = ["Spécialisation de Tir Assassin 1"], 17 = ["Spécialisation de Tir Assassin 2"], 18 = ["Coup critique 1"], 21 = ["Coup critique 2"], 23 = ["Spécialisation de Tir Assassin 3"], 24 = ["Tir de précision 1"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.hk47_appui]
+character = "hk47"
+name = "HK-47 · Appui au blaster lourd"
+role = "Tir à répétition et modules"
+primary = "DEX"
+active = "power"
+armor = { 7 = "lourde" }
+weapon = { 6 = "blaster_rifle", 9 = "heavy_repeating" }
+feats = { 6 = ["Attaque en puissance 1", "Robustesse 1"], 9 = ["Maniement d'Arme haute cadence 1"], 11 = ["Maniement d'Arme haute cadence 2"], 12 = ["Maniement d'Arme haute cadence 3"], 15 = ["Spécialisation de Tir Pénétrant 1"], 17 = ["Spécialisation de Tir Pénétrant 2"], 18 = ["Attaque en puissance 2"], 21 = ["Spécialisation de Tir Pénétrant 3"], 23 = ["Tir de précision 1"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.atton_disrupteur]
+character = "atton"
+name = "Atton Rand · Disrupteur, conversion après N3"
+role = "Offense"
+primary = "DEX"
+stat_increases = { 12 = "CON", 16 = "CON" }
+next_class = "JSN"
+switch_level = 3
+active = "critstrike"
+armor = { 4 = "sans" }
+weapon = "disruptor_rifle"
+feats = { 3 = ["Coup critique 1"], 4 = ["Maniement d'Arme Lourde 1"], 5 = ["Techniques Echanis 1"], 7 = ["Coup critique 2"], 8 = ["Coup critique 3"], 10 = ["Maniement d'Arme Lourde 2"], 12 = ["Maniement d'Arme Lourde 3"], 14 = ["Spécialisation de Tir Assassin 1"], 15 = ["Spécialisation de Tir Assassin 2"], 17 = ["Techniques Echanis 2"], 19 = ["Techniques Echanis 3"], 20 = ["Tir de précision 1"], 22 = ["Tir de précision 2"], 24 = ["Tir de précision 3"] }
+buffs = { 3 = [], 6 = ["Vitesse 1"], 7 = ["Talent de Force 1"], 9 = ["Vitesse 2"], 11 = ["Talent de Force 2"], 13 = ["Barrière 1"], 14 = ["Barrière 2"], 16 = ["Vitesse 3"], 18 = ["Talent de Force 3"], 20 = ["Barrière 3"], 21 = ["Armure de Force 1"], 23 = ["Armure de Force 2"], 25 = ["Armure de Force 3"] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.atton_sournoise]
+character = "atton"
+name = "Atton Rand · Disrupteur, conversion après N14"
+role = "Offense conditionnelle"
+primary = "DEX"
+stat_increases = { 12 = "CON", 16 = "CON" }
+next_class = "JSN"
+switch_level = 14
+active = "critstrike"
+armor = { 4 = "sans" }
+weapon = "disruptor_rifle"
+feats = { 3 = ["Coup critique 1"], 5 = ["Maniement d'Arme Lourde 1"], 8 = ["Techniques Echanis 1"], 11 = ["Coup critique 2"], 14 = ["Coup critique 3"], 15 = ["Maniement d'Arme Lourde 2"], 16 = ["Maniement d'Arme Lourde 3"], 18 = ["Spécialisation de Tir Assassin 1"], 19 = ["Spécialisation de Tir Assassin 2"], 21 = ["Techniques Echanis 2"], 23 = ["Techniques Echanis 3"], 25 = ["Tir de précision 1"], 26 = ["Tir de précision 2"] }
+buffs = { 3 = [], 17 = ["Vitesse 1"], 18 = ["Vitesse 2"], 20 = ["Vitesse 3"], 22 = ["Talent de Force 1"], 24 = ["Talent de Force 2"], 25 = ["Talent de Force 3"] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.baodur_gardien]
+character = "baodur"
+name = "Bao-Dur · Sabre double"
+role = "Offense"
+primary = "FOR"
+next_class = "JGD"
+switch_level = 6
+active = "power"
+armor = { 7 = "legere" }
+weapon = { 6 = "vibroblade", 9 = "double_saber" }
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Coup critique 1"], 7 = ["Maniement d'Arme haute cadence 1"], 8 = ["Raffinement Gamoréen 1"], 9 = ["Attaque en puissance 2"], 11 = ["Attaque en puissance 3"], 12 = ["Maniement d'Arme haute cadence 2"], 13 = ["Maniement d'Arme haute cadence 3"], 15 = ["Spécialisation Arme Laser 1"], 16 = ["Spécialisation Arme Laser 2"], 17 = ["Raffinement Gamoréen 2"], 19 = ["Raffinement Gamoréen 3"], 20 = ["Robustesse 1"], 22 = ["Robustesse 2"], 23 = ["Robustesse 3"], 24 = ["Esquive Ballistique 1"], 26 = ["Esquive Ballistique 2"] }
+buffs = { 6 = [], 9 = ["Vitesse 1"], 10 = ["Vitesse 2"], 14 = ["Talent de Force 1"], 17 = ["Vitesse 3"], 18 = ["Talent de Force 2"], 21 = ["Talent de Force 3"], 24 = ["Barrière 1"], 25 = ["Barrière 2"] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.brianna_sabre_double]
+character = "handmaiden"
+name = "La Servante (Brianna) · Sabre double"
+role = "Offense"
+primary = "DEX"
+next_class = "JGD"
+switch_level = 6
+active = "power"
+armor = { 7 = "sans" }
+weapon = { 6 = "vibroblade", 9 = "double_saber" }
+feats = { 6 = ["Attaque en puissance 1", "Attaque en puissance 2", "Robustesse 1", "Robustesse 2"], 7 = ["Maniement d'Arme haute cadence 1"], 8 = ["Techniques Echanis 1"], 9 = ["Techniques Echanis 2"], 11 = ["Attaque en puissance 3"], 12 = ["Maniement d'Arme haute cadence 2"], 13 = ["Maniement d'Arme haute cadence 3"], 15 = ["Spécialisation Arme Laser 1"], 16 = ["Spécialisation Arme Laser 2"], 17 = ["Techniques Echanis 3"], 19 = ["Robustesse 3"] }
+buffs = { 6 = [], 9 = ["Vitesse 1"], 10 = ["Vitesse 2"], 14 = ["Talent de Force 1"], 17 = ["Vitesse 3"], 18 = ["Talent de Force 2"], 21 = ["Talent de Force 3"], 24 = ["Barrière 1"], 25 = ["Barrière 2"] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mical_consulaire]
+character = "disciple"
+name = "Le Disciple (Mical) · Vibro-épée"
+role = "Offense"
+primary = "FOR"
+stat_increases = { 8 = "CON" }
+next_class = "JCN"
+switch_level = 6
+active = "power"
+armor = { 7 = "sans" }
+weapon = "vibrosword"
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Robustesse 1", "Robustesse 2"], 7 = ["Maniement d'Arme Lourde 1"], 8 = ["Raffinement Gamoréen 1"], 10 = ["Maniement d'Arme Lourde 2"], 12 = ["Attaque en puissance 2"], 14 = ["Attaque en puissance 3"], 16 = ["Raffinement Gamoréen 2"], 18 = ["Raffinement Gamoréen 3"], 20 = ["Spécialisation Arme à Résonance 1"], 22 = ["Robustesse 3"] }
+buffs = { 6 = [], 8 = ["Vitesse 1"], 9 = ["Vitesse 2"], 10 = ["Talent de Force 1"], 11 = ["Talent de Force 2"], 13 = ["Barrière 1"], 14 = ["Barrière 2"], 15 = ["Vitesse 3"], 16 = ["Talent de Force 3"], 17 = ["Barrière 3"], 18 = ["Armure de Force 1"], 19 = ["Armure de Force 2"], 21 = ["Armure de Force 3"], 22 = [], 23 = [], 25 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mira_disrupteur]
+character = "mira"
+name = "Mira · Fusil disrupteur"
+role = "Offense"
+primary = "DEX"
+next_class = "JSN"
+switch_level = 6
+active = "critstrike"
+armor = { 7 = "sans" }
+weapon = "disruptor_rifle"
+feats = { 6 = ["Déluge de coups 1", "Coup critique 1", "Tir de précision 1"], 7 = ["Maniement d'Arme Lourde 1"], 8 = ["Techniques Echanis 1"], 10 = ["Coup critique 2"], 11 = ["Coup critique 3"], 13 = ["Maniement d'Arme Lourde 2"], 15 = ["Maniement d'Arme Lourde 3"], 17 = ["Spécialisation de Tir Assassin 1"], 18 = ["Spécialisation de Tir Assassin 2"], 20 = ["Techniques Echanis 2"], 22 = ["Techniques Echanis 3"], 23 = ["Tir de précision 2"], 25 = ["Tir de précision 3"] }
+buffs = { 6 = [], 9 = ["Vitesse 1"], 10 = ["Vitesse 2"], 12 = ["Talent de Force 1"], 14 = ["Talent de Force 2"], 16 = ["Vitesse 3"], 17 = ["Talent de Force 3"], 19 = ["Barrière 1"], 21 = ["Barrière 2"], 23 = ["Barrière 3"], 24 = ["Armure de Force 1"], 26 = ["Armure de Force 2"] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.atton_repeteur_mono]
+character = "atton"
+name = "Atton · Répéteur monoclasse"
+role = "Tir soutenu et sournoise"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "flurry"
+armor = { 4 = "legere" }
+weapon = "heavy_repeating"
+feats = { 3 = ["Coup critique 1"], 5 = ["Maniement d'Arme haute cadence 1"], 8 = ["Maniement d'Arme haute cadence 2"], 11 = ["Maniement d'Arme haute cadence 3"], 14 = ["Déluge de coups 1"], 17 = ["Déluge de coups 2"], 20 = ["Déluge de coups 3"], 23 = ["Spécialisation de Tir Pénétrant 1"], 26 = ["Spécialisation de Tir Pénétrant 2"] }
+buffs = { 3 = [] }
+force_amplify = { 4 = 0 }
+force_penetrate = { 4 = 0 }
+
+[builds.baodur_repeteur_mono]
+character = "baodur"
+name = "Bao-Dur · Sapeur au répéteur"
+role = "Tir soutenu et démolition"
+primary = "INT"
+active = "flurry"
+armor = { 7 = "moyenne" }
+weapon = "heavy_repeating"
+feats = { 6 = [], 8 = ["Chasseur de prime Gand 1"], 11 = ["Chasseur de prime Gand 2"], 14 = ["Maniement d'Arme haute cadence 1"], 17 = ["Chasseur de prime Gand 3"], 20 = ["Maniement d'Arme haute cadence 2"], 23 = ["Maniement d'Arme haute cadence 3"], 26 = ["Déluge de coups 1"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mira_repeteur_mono]
+character = "mira"
+name = "Mira · Répéteur et esquive"
+role = "Tir soutenu et esquive"
+primary = "DEX"
+active = "flurry"
+armor = { 7 = "legere" }
+weapon = "heavy_repeating"
+feats = { 6 = ["Déluge de coups 1", "Coup critique 1", "Tir de précision 1"], 7 = ["Maniement d'Arme haute cadence 1"], 9 = ["Esquive Ballistique 1"], 11 = ["Maniement d'Arme haute cadence 2"], 13 = ["Maniement d'Arme haute cadence 3"], 15 = ["Spécialisation de Tir Pénétrant 1"], 17 = ["Déluge de coups 2"], 19 = ["Esquive Ballistique 2"], 21 = ["Déluge de coups 3"], 23 = ["Spécialisation de Tir Pénétrant 2"], 25 = ["Spécialisation de Tir Pénétrant 3"] }
+buffs = { 6 = [] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.baodur_gardien_moine]
+character = "baodur"
+name = "Bao-Dur · Gardien aux poings"
+role = "Première ligne et soins"
+primary = "SAG"
+next_class = "JGD"
+switch_level = 6
+active = "flurry"
+armor = { 7 = "moyenne" }
+weapon = "unarmed"
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Coup critique 1"], 7 = ["Duel 1"], 8 = ["Duel 2"], 9 = ["Duel 3"], 11 = ["Déluge de coups 2"], 12 = ["Déluge de coups 3"], 13 = ["Spécialisation Arme d'Impact 1"], 15 = ["Spécialisation Arme d'Impact 2"], 16 = ["Armure Tactique 1"], 17 = ["Armure Tactique 2"], 19 = ["Armure Tactique 3"], 20 = ["Sérénité Ithorienne 1"], 22 = ["Sérénité Ithorienne 2"], 23 = ["Sérénité Ithorienne 3"], 24 = ["Robustesse 1"], 26 = ["Robustesse 2"] }
+buffs = { 6 = [], 9 = ["Barrière 1"], 10 = ["Barrière 2"], 14 = [], 17 = ["Barrière 3"], 18 = [], 21 = [], 24 = ["Talent de Force 1"], 25 = ["Talent de Force 2"] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.brianna_gardienne_lourde]
+character = "handmaiden"
+name = "Brianna · Gardienne en lourde"
+role = "Première ligne en armure lourde"
+primary = "FOR"
+next_class = "JGD"
+switch_level = 6
+active = "power"
+armor = { 7 = "lourde" }
+weapon = "lightsaber"
+feats = { 6 = ["Attaque en puissance 1", "Attaque en puissance 2", "Robustesse 1", "Robustesse 2"], 7 = ["Duel 1"], 8 = ["Duel 2"], 9 = ["Duel 3"], 11 = ["Juggernaut 1"], 12 = ["Juggernaut 2"], 13 = ["Spécialisation Arme Laser 1"], 15 = ["Juggernaut 3"], 16 = ["Spécialisation Arme Laser 2"], 17 = ["Attaque en puissance 3"], 19 = ["Résilience Zabrak 1"], 20 = ["Résilience Zabrak 2"], 22 = ["Résilience Zabrak 3"], 23 = ["Robustesse 3"] }
+buffs = { 6 = [], 9 = [], 10 = [], 14 = ["Résistance à l’énergie 1"], 17 = [], 18 = ["Résistance à l’énergie 2"], 21 = ["Résistance à l’énergie 3"], 24 = [], 25 = [] }
+force_power = { 9 = "push", 10 = "whirlwind", 17 = "wave" }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }
+
+[builds.mical_consulaire_soigneur]
+character = "disciple"
+name = "Mical · Consulaire de soutien"
+role = "Soins et contrôle de Force"
+primary = "SAG"
+next_class = "JCN"
+switch_level = 6
+active = "none"
+armor = { 7 = "sans" }
+weapon = "lightsaber"
+feats = { 6 = ["Déluge de coups 1", "Attaque en puissance 1", "Robustesse 1", "Robustesse 2"], 8 = ["Grâce twi'lek 1"], 12 = ["Grâce twi'lek 2"], 16 = ["Grâce twi'lek 3"], 26 = ["Duel 1"] }
+buffs = { 6 = [], 8 = [], 9 = [], 10 = [], 11 = [], 13 = [], 14 = [], 15 = [], 16 = ["Talent de Force 1"], 17 = ["Talent de Force 2"], 18 = [], 19 = [], 21 = ["Talent de Force 3"], 22 = [], 23 = [], 25 = [], 26 = [] }
+force_power = { 10 = "push", 11 = "whirlwind", 15 = "wave" }
+force_amplify = { 7 = 0, 22 = 1, 24 = 2 }
+force_penetrate = { 7 = 0, 18 = 1, 20 = 2 }
+
+[builds.mira_sentinelle_gand]
+character = "mira"
+name = "Mira · Sentinelle artificière"
+role = "Artificière, tir et contrôle de Force"
+primary = "INT"
+next_class = "JSN"
+switch_level = 6
+active = "flurry"
+armor = { 7 = "legere" }
+weapon = "blaster_pistol"
+offhand = { 11 = "blaster_pistol" }
+feats = { 6 = ["Déluge de coups 1", "Coup critique 1", "Tir de précision 1"], 7 = ["Chasseur de prime Gand 1"], 8 = ["Chasseur de prime Gand 2"], 10 = ["Ambidextrie 1"], 11 = ["Ambidextrie 2"], 13 = ["Ambidextrie 3"], 15 = ["Chasseur de prime Gand 3"], 17 = ["Déluge de coups 2"], 18 = ["Déluge de coups 3"], 20 = ["Spécialisation de Tir d'Assaut 1"], 22 = ["Spécialisation de Tir d'Assaut 2"], 23 = ["Esquive Ballistique 1"], 25 = ["Esquive Ballistique 2"] }
+buffs = { 6 = [], 9 = ["Vitesse 1"], 10 = ["Vitesse 2"], 12 = ["Barrière 1"], 14 = ["Barrière 2"], 16 = ["Vitesse 3"], 17 = ["Barrière 3"], 19 = [], 21 = [], 23 = [], 24 = ["Talent de Force 1"], 26 = ["Talent de Force 2"] }
+force_amplify = { 7 = 0 }
+force_penetrate = { 7 = 0 }

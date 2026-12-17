@@ -58,13 +58,24 @@ KNOWN_BUILDS: Dict[str, Dict[str, object]] = {
         },
     }
 }
+# Variante du build Steam 817494 validée avec les mêmes ancres et signatures.
+KNOWN_BUILDS["6A522E71631DCEE93467BD2010F3B23D9145326E1E2E89305F13AB104DBBFFEF"] = KNOWN_BUILDS[
+    "7751F7D8B06C63A21EACBEF6E5DED6CB4F497FA960CCA6A6CF645552701DC04F"
+]
 
 USEFUL_LOG_IMPORTS = {
     "CreateFileA",
+    "CopyFileA",
     "WriteFile",
     "FlushFileBuffers",
     "SetFilePointer",
+    "SetEndOfFile",
     "CloseHandle",
+    "GetModuleFileNameA",
+    "GetLastError",
+    "SetLastError",
+    "GetCurrentProcessId",
+    "GetSystemTimeAsFileTime",
     "GetLocalTime",
     "GetTickCount",
     "OutputDebugStringA",

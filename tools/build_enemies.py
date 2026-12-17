@@ -335,9 +335,10 @@ def build_enemy_utcs(inst: Installation) -> dict[str, int]:
 
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
-    # Nettoyer les anciens .utc générés avant reconstruction (évite tout fichier fantôme)
+    # Nettoyer les anciens ennemis sans effacer les compagnons de build_items
     for old_utc in OVR_DIR.glob("*.utc"):
-        old_utc.unlink()
+        if not old_utc.stem.lower().startswith("p_"):  # owned by build_items
+            old_utc.unlink()
     inst = Installation(GAME_PATH)
     print(f"=== Build Jalon 4 (Ennemis .utc + peaux ov_hide_*.uti) -> {OVR_DIR} ===")
     n_hides = build_creature_hides(inst)

@@ -1,7 +1,11 @@
-# Handoff — Traducteur-EN (2026-12-07 — Refonte dons secondaires & utilitaires)
+# Handoff — Traducteur-EN (2026-12-17)
 
-- **Refonte des dons secondaires / utilitaires (parité EN terminée)** :
-  - `csv/en/Kotor 2 - Rebalancing - Feats.csv` : parité `1:1` exacte (`330` lignes) avec `csv/fr/Kotor 2 - rééquilibrage - WIP Feats.csv` — 19 anciens dons retirés/masqués (*Conditioning*, *Caution*, *Empathy*, *Gear Head*, 7 *Class Skill*, *Regenerate Force Points*, *Precise Shot IV–V*), *Precise Shot I–III* (`Lvl 1 / 8 / 15`), *Regenerate Vitality Points (Out-of-Combat QoL Feat)* (`ID 196`), et 6 nouveaux dons (`MOD_INFILTRATOR_1..2`, `MOD_SAPPER_1..2`, `MOD_EMISSARY_1..2`) en **100 % ASCII / CP1252 strict**, sans `[Mod D20-Overhaul]`.
-  - **4 guides EN** synchronisés en miroir exact : `docs/en/02_feats_stances_and_specializations.md`, `docs/en/05_feat_access_and_companions.md`, `docs/en/BUILD_CHEATSHEET.md` (Page 3 plus compacte que FR), `docs/en/README.md`.
-  - **3 gadgets infinis R2** (*Portable Deflector Cell*, *Rechargeable Tactical Grenade*, *Field Injector*) traduits en **100 % ASCII / CP1252 strict** et retournés à `Organisateur` / `Distribution`.
-- `inbox.md` nettoyé et `Distribution` notifié via `nests/Distribution/inbox.md`.
+- **Audit et clôture de `choices.md` (`## Projects on hold`)** :
+  - **Synchronisation Calibrage CSV armes EN** : vérifié sur `csv/en/Kotor 2 - Rebalancing - Weapons.csv` face à `csv/fr/Kotor 2 - rééquilibrage - armes.csv` (dont `L3, L4, L6, L8, L9, L11, L12, L13, L32, L48`) — parité exacte. Retiré de `choices.md`.
+  - **Parité CSV EN dons et armures droïdes** : parité structurelle vérifiée sur les 12 CSV EN (0 écart). Relève de la fonctionnalité durable `[x]` d'`intent.md`. Retiré de `choices.md`.
+- **Traitement de `inbox.md` (2026-12-17 — `Rédacteur-en-chef`)** :
+  - Parité EN *Total Evasion* (Mira & Hanharr, Scout Lvl 6) confirmée dans `docs/en/02_feats_stances_and_specializations.md`, `docs/en/05_feat_access_and_companions.md`, `docs/en/BUILD_CHEATSHEET.md` et `csv/en/Kotor 2 - Rebalancing - Feats.csv` (L126).
+  - Correctif CP1252 appliqué sur la description en jeu de `EVASION` (L126 de `csv/en/Kotor 2 - Rebalancing - Feats.csv`) : remplacement des deux flèches Unicode `→` par `->` ASCII (0 erreur CP1252 restante sur la colonne 9).
+  - Message supprimé de `Traducteur-EN/inbox.md` ; `Distribution` notifié dans `nests/Distribution/inbox.md`.
+- **Contrôle `tools/verify_coherence.py`** : 47 PASSED, 7 FAILED (uniquement PDF FR/EN et archive `.zip`, périmètre `Distribution`).
+- **État du nid** : `choices.md`, `plan.md` et `inbox.md` sont propres et sans tâche en attente.

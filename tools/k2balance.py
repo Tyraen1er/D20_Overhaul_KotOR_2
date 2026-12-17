@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import math
 from dataclasses import dataclass
+from pathlib import Path
 
 # ==============================================================================
 # 1. AUTOBALANCE.2DA & ENEMY MATHEMATICAL MODELS (KOTOR 2 vs SW d20 RCR)
@@ -66,7 +67,9 @@ BASE_ARCHETYPES: dict[str, dict[str, float]] = {
     "Set_5": {"vp": 42, "def": 19, "att": 11, "dmg": 11.0, "save": 9, "str_dmg": 6},
 }
 
-# Named solo bosses from datas_kotor/ennemis_reference_kotor2.md at their typical encounter level (RD boss 2/5/8)
+# Repères manuels inspirés de _reference/analyses_kotor/ennemis_reference_kotor2.md.
+# Les profils et leurs niveaux sont des hypothèses de simulation. Sion cumule
+# quatre phases et Traya ne compte ici qu'une barre, sans les sabres flottants.
 NAMED_BOSS_PRESETS: dict[str, EnemyStats] = {
     "brianna": EnemyStats("La Servante / Brianna (Telos 1v1)", 8, 8, 78, 16, 11, 9.0, 6, 7, 4, rd=2),
     "visas": EnemyStats("Visas Marr (Ebon Hawk 1v1)", 11, 10, 110, 23, 15, 14.0, 9, 12, 11, rd=5),
@@ -79,9 +82,28 @@ NAMED_BOSS_PRESETS: dict[str, EnemyStats] = {
 }
 
 
-def kotor2_enemy_stats(level: int, set_key: str = "Set_5") -> EnemyStats:
-    """Compute KotOR 2 enemy statistics at player level `L` using autobalance.2da formulas."""
-    ab = AUTOBALANCE_SETS[set_key]
+def read_autobalance_set(path: Path, set_key: str) -> AutobalanceSet:
+    """Read the coefficients from an effective 2DA (after installer patches)."""
+    try:
+        from pykotor.resource.formats.twoda import read_2da
+    except ImportError as error:
+        raise ValueError("La lecture d'une 2DA nécessite PyKotor (.venv).") from error
+
+    table = read_2da(path)
+    row = table.find_row(set_key.removeprefix("Set_"))
+    if row is None or row.get_string("name") != set_key:
+        raise ValueError(f"Ligne {set_key} introuvable dans {path}.")
+    return AutobalanceSet(
+        AUTOBALANCE_SETS[set_key].name,
+        *(float(row.get_string(col)) for col in ("vpmult", "tohitmult", "armormult", "damagemult", "savemult")),
+        int(row.get_string("crmod")),
+        float(row.get_string("levelmult")),
+    )
+
+
+def kotor2_enemy_stats(level: int, set_key: str = "Set_5", *, coefficients: AutobalanceSet | None = None) -> EnemyStats:
+    """Estimate generic enemy stats from archetype baselines and autobalance coefficients."""
+    ab = coefficients or AUTOBALANCE_SETS[set_key]
     base = BASE_ARCHETYPES[set_key]
 
     eff_lvl = 1 + max(math.floor(level * ab.levelmult) - 1, 1)
@@ -96,7 +118,8 @@ def kotor2_enemy_stats(level: int, set_key: str = "Set_5") -> EnemyStats:
     dmg_mult = 1 + max(math.ceil((level - 1) * ab.damagemult), 1)
     damage = round(base["dmg"] * dmg_mult + base["str_dmg"], 1)
     save = int(base["save"] + math.floor(level * ab.savemult))
-    boss_rd = (2 if level <= 10 else (5 if level <= 18 else 8)) if set_key in ("Set_4", "Set_5") else 0
+    # Passive du mod Ov_BestBossRD, distincte des coefficients de la 2DA.
+    boss_rd = min(8, 1 + level // 4) if set_key in ("Set_4", "Set_5") else 0
 
     return EnemyStats(
         name=f"KotOR 2 {ab.name} (Niv. joueur {level})",
@@ -420,7 +443,7 @@ def convert_jdr_power_to_kotor(
 
 def cmd_enemy_curve(args: argparse.Namespace) -> None:
     levels = [int(x) for x in args.levels.split(",")]
-    print(f"\n=== COURBES STATISTIQUES DES ENNEMIS (Palier KotOR 2 : {args.set} vs JdR SW d20) ===")
+    print(f"\n=== ARCHÉTYPE KOTOR 2 MODÉLISÉ ({args.set}) vs JdR SW d20 ===")
     header = f"{'Niv(L)':>6} | {'Système':<24} | {'PV (HP)':>8} | {'Déf(CA)':>7} | {'Attaque':>7} | {'Dég/Coup':>8} | {'Vig/Réf/Vol':>13}"
     print(header)
     print("-" * len(header))
@@ -466,6 +489,7 @@ def cmd_sim_duel(args: argparse.Namespace) -> None:
         str_mod = 4 + (lvl - 6) // 3
         # Sabre laser D20 Overhaul (2d8 = 9.0) + cellule plafonnée (+1/+2/+3.5)
         wpn_dmg = 9.0 + (1.0 if lvl < 14 else (2.0 if lvl < 20 else 3.5))
+        double_wpn_dmg = wpn_dmg - 2.0  # Sabre double et variante 1M : 2d6
         extra_att = 1 if lvl < 15 else (2 if lvl < 21 else 3)
 
         builds = [
@@ -494,8 +518,8 @@ def cmd_sim_duel(args: argparse.Namespace) -> None:
             BuildConfig(
                 name="Double Sabre (Haute Cadence III)",
                 style="double",
-                base_weapon_dmg=wpn_dmg,
-                offhand_weapon_dmg=wpn_dmg,
+                base_weapon_dmg=double_wpn_dmg,
+                offhand_weapon_dmg=double_wpn_dmg,
                 str_or_dex_mod=str_mod,
                 bonus_attack_mod=2,
                 bonus_flat_dmg=5.0,  # +3 Haute Cadence III + +2 Spé Laser I
@@ -505,8 +529,8 @@ def cmd_sim_duel(args: argparse.Namespace) -> None:
             BuildConfig(
                 name="Dbl-Sabre 1M + Court (Gam II B)",
                 style="dual",
-                base_weapon_dmg=wpn_dmg,
-                offhand_weapon_dmg=wpn_dmg - 2.0,  # Sabre court 2d6 (7.0) vs 2d8 (9.0)
+                base_weapon_dmg=double_wpn_dmg,
+                offhand_weapon_dmg=wpn_dmg - 2.0,  # Sabre court 2d6
                 str_or_dex_mod=str_mod + 1,  # +2/+3 FOR Gamorréen
                 bonus_attack_mod=2,  # +2 Spé Laser I (0/0 Ambidextrie III + balanced)
                 bonus_flat_dmg=2.0,

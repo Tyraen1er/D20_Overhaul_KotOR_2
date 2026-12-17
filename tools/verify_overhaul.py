@@ -334,7 +334,38 @@ for p2da in sorted(OVR.glob("*.2da")):
     check(not has_star, f"No literal '****' in {p2da.name}")
 
 # Check enemy UTCs count & MOD_BOSS_RD
-utc_files = list(OVR.glob("*.utc"))
+from pykotor.extract.installation import Installation
+from build_items import GAME_PATH, organic_source
+
+# Independent fixture from the validated organic companion profiles (section 1).
+organic_expected = {
+    "p_atton": (10, 15, 12, 14, 10, 14),
+    "p_baodur": (13, 9, 16, 17, 14, 8),
+    "p_handmaiden": (14, 16, 14, 10, 14, 10),
+    "p_disciple": (14, 9, 15, 12, 14, 15),
+    "p_mira": (11, 15, 12, 14, 14, 10),
+    "p_kreia": (8, 12, 12, 16, 18, 14),
+    "p_visas": (12, 17, 12, 10, 14, 14),
+    "p_mand": (15, 10, 16, 12, 10, 15),
+    "p_hanharr": (20, 14, 20, 10, 10, 8),
+}
+organic_inst = Installation(GAME_PATH)
+for rr, expected in organic_expected.items():
+    original = organic_source(organic_inst, rr)
+    path = OVR / f"{rr}.utc"
+    actual = path.read_bytes() if path.exists() else b""
+    fields = ("Str", "Dex", "Con", "Int", "Wis", "Cha")
+    before = read_gff(original).root
+    after = read_gff(actual).root if actual else None
+    stats = tuple(after.value(k) for k in fields) if after else ()
+    # Each changed BYTE accounts for exactly one binary difference.
+    changes = sum(before.value(k) != v for k, v in zip(fields, expected))
+    check(stats == expected and len(original) == len(actual)
+          and sum(a != b for a, b in zip(original, actual)) == changes,
+          f"{rr}: {stats} expected {expected}, only ability bytes changed")
+del organic_inst
+
+utc_files = [p for p in OVR.glob("*.utc") if not p.stem.lower().startswith("p_")]
 boss_marked = sum(1 for p in utc_files if fids["MOD_BOSS_RD"] in read_utc(p).feats)
 check(len(utc_files) >= 180 and boss_marked >= 50, f"Enemy UTCs={len(utc_files)}, boss_marked={boss_marked}")
 check(not any(k in p.stem.lower() for p in utc_files for k in ("cut", "dead", "body", "dummy", "fakpc")), "Zero cutscene/dead/dummy UTCs in Override")
@@ -470,6 +501,35 @@ check(ranged_1m_ok, "All 9 ranged 2M/Haute-Cadence 1M mirrors (incl. Adv_Mining_
 check("GetBaseItemType(oAd) != 54" in core_txt, "Ov_EnsureAutoGrants auto-migrates old bi=55 ov_gam_adapt in existing saves")
 
 swap_map = json.loads((MOD / "gamorrean_swap_map.json").read_text(encoding="utf-8"))
+# BaseItem controls both damage dice and critical profile, including adapted UTIs.
+expected_pairs = {21: 4, 18: 5, 77: 5, 20: 2, 3: 5, 23: 4, 9: 13}
+weapon_profiles = {
+    "Disrupter_Rifle": (21, "w_brifle_13", (1, 12, 1, 3)),
+    "Ion_Rifle": (18, "w_brifle_02", (2, 6, 2, 2)),
+    "Blaster_Rifle": (77, "w_brifle_04", (1, 12, 1, 2)),
+    "Blaster_Carbine": (20, "w_brifle_01", (2, 8, 1, 2)),
+    "Vibro_Sword": (3, "w_melee_06", (2, 6, 1, 2)),
+    "Repeating_Blaster": (23, "w_brifle_10", (2, 8, 1, 2)),
+    "Double_Bladed_Lightsaber": (9, None, (2, 6, 1, 2)),
+}
+def weapon_profile(idx):
+    row = bi_tbl.get_row(idx)
+    return tuple(int(row.get_string(key)) for key in ("numdice", "dietoroll", "critthreat", "crithitmult"))
+
+swap_bases = {e["res_2m"]: (read_uti(OVR / (e["res_2m"] + ".uti")).base_item,
+                            read_uti(OVR / (e["res_1m"] + ".uti")).base_item)
+              for e in swap_map}
+for label, (native, recipe, profile) in weapon_profiles.items():
+    mirror = mmap_1m[label]
+    pairs = {rr: dst for rr, (src, dst) in swap_bases.items() if src == native}
+    check(bi_tbl.get_row(native).get_string("label") == label
+          and weapon_profile(native) == weapon_profile(mirror) == profile
+          and len(pairs) == expected_pairs[native] and set(pairs.values()) == {mirror},
+          f"{label} {native}/{mirror}: dice and critical {profile}, {len(pairs)} adapted UTIs")
+    if recipe:
+        check(recipe in ic_map and recipe in icm_map and recipe in pairs,
+              f"{recipe}: both workbenches, native {native} and adapted {mirror}")
+
 gamswap_txt = (SRC / "ov_inc_gamswap.nss").read_text(encoding="latin1")
 check(len(swap_map) == 72, f"gamorrean_swap_map covers all 72 playable 2M/Double weapons incl. 3 T3 masterwork (found {len(swap_map)})")
 check(all((OVR / f"{e['res_1m']}.uti").exists() and e["tag_2m"] in gamswap_txt and e["tag_1m"] in gamswap_txt for e in swap_map),
@@ -999,6 +1059,16 @@ for pid, want_g in prof_grants_want.items():
             armor_prof_ok = False
 check(armor_prof_ok, "feat.2da: armor proficiencies 4/5/6 decoupled (0 cascade) & exact Lv1 grants (sol=L+M+H, jgd=H, jsn/tec=M, jcn/scd/sct=L)")
 
+armor_item_requirements = {
+    38: "5", 39: "5", 98: "5", 102: "5",
+    40: "6", 41: "6",
+    42: "4", 43: "4",
+    66: "", 67: "", 68: "",
+}
+for row, feat in armor_item_requirements.items():
+    actual = [bi_drd.get_row(row).get_string(f"reqfeat{index}") for index in range(5)]
+    check(actual == [feat, "", "", "", ""], f"BUG-006: baseitems.2da row {row} has the expected armor proficiency")
+
 armor_trees_open_ok = all(
     all(ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string(c) == "1" for c in organic_list_cols)
     and ft.get_row(fids[f"MOD_ARMOR_{fam}_{rk}"]).get_string("drx_list") == "4"
@@ -1041,10 +1111,23 @@ check(console_sp >= 0 and sp.get_row(console_sp).get_string("impactscript") == "
       and u_con_chk.cost == 0 and u_con_chk.add_cost == 0
       and len(u_con_chk.properties) == 1 and u_con_chk.properties[0].subtype == console_sp
       and u_con_chk.properties[0].cost_value == 13
-      and vanilla_shlds_untouched
-      and "OV_BOOL_DRD_CONSOLES_GIVEN" in core_txt
-      and core_txt.count('CreateItemOnObject("ov_drd_console", oPC, 1, TRUE);') == 3,
-      "ov_drd_console.uti (Plot=1, Cost=0, bi=75, 3x auto-granted to PC) & vanilla droid shields untouched")
+      and vanilla_shlds_untouched,
+      "ov_drd_console.uti (Plot=1, Cost=0, bi=75, unlimited use) & vanilla droid shields untouched")
+
+console_grant = core_txt.partition("void Ov_EnsureDroidConsoles(object oPC)")[2].partition("\n}")[0]
+party_tick = core_txt.partition("void Ov_PartyTick6s()")[2].partition("\n}")[0]
+check("GetIsPlayerMadeCharacter(oPC)" in party_tick
+      and "Ov_EnsureDroidConsoles(oPC);" in party_tick
+      and "int nMissing = (bGranted ? nDroids : 3) - nEquipped;" in console_grant
+      and "GetItemInSlot(INVENTORY_SLOT_BELT, oMember)" in console_grant
+      and "GetItemStackSize(oItem)" in console_grant
+      and re.search(
+          r"if \(!GetIsObjectValid\(CreateItemOnObject\(sConsole, oPC, 1, TRUE\)\)\) return;"
+          r".*SetLocalBoolean\(oPC, OV_BOOL_DRD_CONSOLES_GIVEN, TRUE\);",
+          console_grant,
+          re.S,
+      ) is not None,
+      "BUG-007: party heartbeat grants three interfaces and retries missing copies without duplicating equipped ones")
 
 drd_dlgs_ok = True
 for dn, exp_entries, exp_replies in (("ov_drd_conv.dlg", 6, 8), ("ov_drd_lvl.dlg", 33, 12)):

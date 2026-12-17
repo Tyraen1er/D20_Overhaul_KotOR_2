@@ -2,9 +2,13 @@
 
 ## Environnement local
 
-- **Exécutable installé** : `C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II\swkotor2.exe` (Steam Aspyr Remaster, version `1.0.2`, PE32 x86 `ImageBase=0x00400000`, `ASLR=False`, `6 588 416` octets, SHA-256 `7751F7D8B06C63A21EACBEF6E5DED6CB4F497FA960CCA6A6CF645552701DC04F`).
+- **Profil de l’injecteur** Steam Aspyr Remaster `1.0.2`, build Steam `817494`, PE32 x86 `ImageBase=0x00400000`, `ASLR=False`, `6 588 416` octets. L’empreinte d’origine des audits est `7751F7D8B06C63A21EACBEF6E5DED6CB4F497FA960CCA6A6CF645552701DC04F`. Les mêmes signatures et ancres ont été vérifiées sur l’empreinte source locale `6A522E71631DCEE93467BD2010F3B23D9145326E1E2E89305F13AB104DBBFFEF`. Les deux empreintes sont enregistrées dans `content/k2_injector.py`.
+- **Pose Steam FR du 17 décembre 2026** `C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II\swkotor2.exe`, SHA-256 `6749BED2D750CE1857CBA26C6F0E273AE3FB612E9C00DA7E1CDE7146B0D9CE12`, avec section `.ovpatch`. L’original vérifié se trouve dans `swkotor2.exe.orig` et `swkotor2.exe.bak.20261217_012124_973963`. L’émulation export et HUD, le `selftest` et la vérification d’empreinte après pose ont passé. Le jeu est resté fermé. Le journal était absent au moment de la pose.
+- **Police du mini-journal** `Override/ov_hudfontb.tpc`, SHA-256 `842086C3972259A7BBF332EA1044C288056D2757AC143CB312CE1CD25F2516D2`. Police rétablie avec l’accord de l’utilisateur, à partir de `dialogfont10x10b` dans le `TexturePacks/swpc_tex_gui.erf` local. Seules `fontheight` et `baselineheight` dans le TXI intégré passent de `0.160000` à `0.115000`. Le HUD a été testé en émulation avec les largeurs de cette police et des lignes de combat de test.
 - **Espace PE** : `.text` (`VA=0x00401000`, `VSize=0x5846a8`, `RSize=0x584800`) n'a que `0x158` (344 octets) de padding libre. En revanche, la table des en-têtes PE dispose de **352 octets libres** (40 requis), ce qui permet d'ajouter proprement une section exécutable/RW `.ovpatch` (`VA=0x00ab9000`).
 - **Environnement** : `.venv\Scripts\python.exe` (Python 3.14 + `pykotor`). Aucun compilateur C/C++ installé localement → injection pure Python PE32 sans dépendance externe (`k2_injector.py` et `combat_log_patches.py` restent 100 % stdlib). Les dépendances des outils de test/vérification du nid sont déclarées dans `content/requirements-dev.txt` (`capstone`, `unicorn`, `pillow`).
+
+[Versions publiées de KotOR II](documentation/versions_executables.md) recense les éditions, builds et manifestes à consulter avant de porter un patch sur un autre exécutable.
 
 ## Outil d'injection binaire (`content/k2_injector.py` + `content/combat_log_patches.py`)
 
@@ -13,14 +17,20 @@ Socle réversible et sûr pour `swkotor2.exe` :
 - `scan --pattern "..."` : recherche de signatures d'octets avec wildcards `??` dans `.text`.
 - `apply --patch <id|combat_log_all> [--dry-run]` : vérifie le SHA-256 + chaque signature d'octets avant écriture, crée la section `.ovpatch` (`PatchArena`), backup `.orig` + horodaté.
 - `restore` : restaure `swkotor2.exe.orig` avec vérification SHA-256.
-- `selftest` : valide toute la chaîne (ajout `.ovpatch`, 5 modules journal de combat, vérification Capstone à 100 % des 12 stubs x86 générés, IAT, rejet sur signature invalide, backup/restore) sur une copie temporaire sans toucher au vrai binaire. Lancer avec `--exe <jeu>\swkotor2.exe.orig` (le build patché n'est pas dans `KNOWN_BUILDS`).
+- `selftest` : valide la chaîne sur copie temporaire (ajout `.ovpatch`, cinq modules, vérification Capstone des stubs x86, IAT, rejet sur signature invalide, backup/restore). Lancer avec `--exe <jeu>\swkotor2.exe.orig`.
 
-Procédure d'installation sur le poste de dev : jeu fermé → `restore` → `selftest` (sur `.orig`) → `apply --patch combat_log_all` → noter le nouveau SHA-256 dans le handoff.
+Pour une installation locale validée par l’utilisateur, construire et contrôler `combat_log_all` sur une copie de l’exécutable d’origine reconnu avec le jeu fermé. Sauvegarder l’EXE en place et, lors d’un changement du reset, le journal existant. Remplacer l’EXE local avec le candidat vérifié et enregistrer le nouveau SHA-256 dans la section Environnement local.
+
+### Recherche de signatures pour un portage
+
+`scan` recherche dans `.text` sur toute empreinte PE32 lisible. `apply` utilise les adresses du profil enregistré et vérifie les octets au site de patch. Pour un autre build, masquer les déplacements relatifs susceptibles de varier, puis départager les résultats par la fonction englobante et les cibles d’appel. Avant d’ajouter l’empreinte au registre, vérifier aussi les routines appelées par les stubs, les imports et les offsets de structures dont ils dépendent. Tester le candidat sur copie.
+
+Sur la copie Steam `.orig` `6A522E71…`, `6a 40` donne 70 résultats et le motif contextualisé de l’initialisation `6a 40 6a 10 8b 45 cc` n’en donne qu’un (`0x007BD0FB`). Une signature masquée autour de l’appel de restauration du journal donne deux résultats. Décoder leurs cibles distingue l’appel à `AddCombatMessage` (`0x005FCE4B → 0x007BE1B0`). L’appel de restauration est aussi retrouvé dans l’exécutable patché.
 
 ### Modules journal de combat implémentés (`content/combat_log_patches.py`, FR, Steam Aspyr `1.0.2`)
 
 1. **`combat_log_history`** (`64 -> 512` entrées) : patch `CSWGuiManager` ctor (`0x7bd0ce/eb/fb`, `0x404 -> 0x2004`), `AddCombatMessage` (`0x7be1d1/e8`, `0x40 -> 0x200`), `CSWGuiInGameMessages` ctor (`0x7585d8/fe/60e/673`, `0x7004 -> 0x38004`, boucle init `0x40 -> 0x200`).
-2. **`combat_log_export`** (`combat_log.txt`) : hook via dispatcher partagé `0x7be25f` → écrit `[HH:MM:SS] <msg>\r\n` + `FlushFileBuffers` via IAT `KERNEL32.dll`.
+2. **`combat_log_export`** (`combat_log.txt`) — Le point d’entrée PE mène à un stub avant l’entrée CRT d’origine `0x91D5A2`. Le stub résout le chemin depuis l’EXE, ouvre le fichier avec `OPEN_ALWAYS`, copie un journal existant dans `combat_log.previous-<FILETIME>-<PID>.bak`, puis le vide via `SetEndOfFile` sur le même handle. Il garde ce handle pour les ajouts `[HH:MM:SS] <msg>\r\n` et le flush via le dispatcher `0x7be25f`. Dans `LoadCombatMsgList`, le `CALL` à `0x5FCE4B` restaure `PT_COM_MSG_LIST` via `AddCombatMessage`. Le dispatcher reconnaît l’adresse de retour `0x5FCE50` dans `[ebp+4]` et saute uniquement le callback d’export. L’enrichissement, le HUD et l’insertion dans l’historique suivent le chemin ordinaire. En cas d’échec d’ouverture, de sauvegarde ou de troncature, le handle d’export reste nul pour le lancement et les autres callbacks du journal continuent. `CopyFileA` refuse de remplacer une sauvegarde existante.
 3. **`combat_log_colors`** (11 catégories RGB FR dans `LB_COMBAT`) : hook `0x759c89` dans `CSWGuiInGameMessages::SetCombatMessages` (**après** `item->SetHighlight(0)` à `0x759c87 -> 0x419be0`, qui sinon réinitialise la couleur par défaut — bug vanilla qui rendait `LB_COMBAT` monochrome) → Or (Critique), Vert émeraude (Kill), Vert clair (Touche), Rouge (Raté/`" rate "`/`"Miss :"`), Cyan (Parade), Violet (RD/Rés/Immunité), Orange (Sournoise), Saumon (Dégâts infligés), Jaune (Sauvegarde Réflexes/Vigueur/Volonté), Bleu Force (Force), Gris-bleu (Décomposition).
 4. **`combat_log_enrich`** (préfixes FR) : hook slot 0 du dispatcher `0x7be25f` → préfixe `[CRIT] `, `[RATÉ] `, `[PARADE] `, `[RD/RÉS] `, `[SOURN.] `, `[FORCE] `, `[KILL] `, `[SAUV.] ` via l'allocateur `CExoString` natif (`0x733570` / `0x7337c0` / `0x733780`), anti-double-préfixe sur `'['`.
 5. **`combat_log_hud`** (mini-journal sous la minimap, 5 événements, fade-out 8 s) — deux `CGuiLabel` natifs :
@@ -34,6 +44,7 @@ Procédure d'installation sur le poste de dev : jeu fermé → `restore` → `se
 
 ### Tests hors jeu
 
+- `content/emu_log_export_test.py` (Unicorn) lance deux images PE neuves sur le même journal temporaire. Vérifie la copie et le reset avant le CRT, trois chargements par lancement dont un lot de 512 lignes, l’historique natif et la remise au callback HUD. Vérifie aussi l’écriture de nouvelles lignes de texte identique, la création d’un journal absent et les échecs d’ouverture, de copie ou de troncature.
 - `content/emu_hud_test.py` (Unicorn) : émule les stubs `combat_log_hud` avec de faux objets moteur et une reproduction de la mise en page d'Odyssey, sur les vraies lignes de `combat_log.txt` ; vérifie les deux couches contre une référence Python, le Rect, les drapeaux, le fondu, le garde-fou et les débordements de tampons. **À lancer après toute modification du module HUD**, avant `selftest` et l'installation.
 - `content/measure_hud.py` (Pillow) : mesure une capture (cadre, lignes, pas, vide haut / débordement bas). Sert à recalibrer `HUD_*` si la résolution ou la police change.
 - Installation des dépendances de test sur tout poste (dans le `.venv` du projet) : `.\.venv\Scripts\python.exe -m pip install -r nests\Patch-Binaire\content\requirements-dev.txt`. Les deux scripts tournent ensuite directement sans variable d'environnement (`K2_PYLIBS` reste acceptée en repli si besoin).
@@ -77,14 +88,23 @@ Procédure d'installation sur le poste de dev : jeu fermé → `restore` → `se
   - `0x82838c` : `42417` (`Décomposition de la parade : ...`)
 - **Repères HUD cible (lecture seule)** : `mipc28x6_p` (`0x74796e`), `LBL_NAME` (`0x742455`), `LBL_NAMEBG` (`0x742492`), `LBL_HEALTHBG` (`0x7424ce`), `TooltipDelay Sec` (`0x796e4a/f02/f73`).
 
-### Côté mod / scripts (`Mod-Moteur`)
+### Feedback et export
 
-- Aucun script D20-Overhaul n'appelle `SendMessageToPC` actuellement ; seuls `DisplayFeedBackText` (`k_inc_force.nss`, IDs `0/1/2`) et les effets natifs du moteur écrivent dans le journal.
-- Contournements D20-Overhaul visibles dans le journal (voir `Mod-Moteur` & `Retours-Utilisateurs`) : le critique confirmé en embuscade furtive génère une **2e ligne de dégâts** via `AssignCommand(oAtk, ApplyEffectToObject(..., EffectDamage(...)))` ; les RD/immunités s'appuient sur les mentions natives « Résisté » / « Réduction des dégâts ».
+`SendMessageToPC` (action 374) passe par le paquet Feedback de sous-type 9. L’export de `combat_log.txt` suit `AddCombatMessage`.
 
-## Autres éléments hardcodés déjà recensés
+## Questions moteur de la refonte Droïdes
 
-Voir [`../Mod-Moteur/documentation/architecture_odyssey_et_limites.md`](../Mod-Moteur/documentation/architecture_odyssey_et_limites.md) (établi `0x5a70e8` / `0x4ca630` / `0x4cb070` / `0x4cbcd0`, dons passifs vanilla, formules d'attaques actives, multiplicateur `0×` à distance, détection de critique dans `OnDamage`, `feat.2da` / `featgain.2da`).
+Un `EffectDamage` scripté peut relancer `ScriptDamaged` dans les conditions ordinaires de notification. Pour les wrappers concernés, le garde anti-réentrance couvre donc aussi les dégâts secondaires. Le signal utilisateur `1006` est émis par `k_ai_master` si le drapeau d’IA correspondant est actif. [Chemin natif et script de dégâts](content/critique_natif_aspyr_2026-12-14.md#action-725-et-événement-de-dégâts)
+
+Mod-Moteur tient les règles de durée et de destruction des terminaux, notamment l’annulation des `DelayCommand` de l’objet détruit et la poursuite de leurs délais pendant le dialogue informatique. [Règles moteur de Mod-Moteur](../Mod-Moteur/documentation/variables_locales_et_pieges_droides.md)
+
+## Archives de la refonte des critiques et des attaques
+
+Chantier clôturé le 14 décembre 2026. Les relevés d’Aspyr sont conservés à leur emplacement d’origine.
+
+- [Menace native, confirmation et action NWScript 725](content/critique_natif_aspyr_2026-12-14.md)
+- [Déclencheurs et propriétés NWScript](content/critique_natif_suivi_nwscript_2026-12-14.md)
+- [Affichage à l’inventaire et à l’établi, attribution de la frappe](content/critique_affichage_et_impact_aspyr_2026-12-14.md)
 
 ## Règles d'hygiène binaire
 

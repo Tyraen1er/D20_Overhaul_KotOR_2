@@ -33,7 +33,7 @@ def load_data() -> dc.Data:
     return dc.Data(json.loads(dc.DATA_FILE.read_text(encoding="utf-8")))
 
 # ---------------------------------------------------------------------------
-# Contrat §9 — plages DPR cibles par posture × phase (decisions_finales.md §9,
+# Repères DPR historiques par posture × phase (decisions_finales.md §9,
 # vérifiées sous dpr_check.py le 19/11 ; boss mid rehaussé à 400 PV en Jalon 4).
 # ---------------------------------------------------------------------------
 CONTRACT: dict[str, dict[str, tuple[int, int]]] = {
@@ -118,6 +118,7 @@ def setup_char(data: dc.Data, feats: dc.Feats, pk: str, preset: str, armor_tier:
                                is_melee=any_melee, is_saber=any_saber)
         char.stats = dict(g["mods"])
         char.use_gear = True
+        char.personal_crystal = any_saber
         char.gear_ac = g["gear_ac"]
         char.gear_saves = g["gear_saves"]
         char.gear_save_vig = g.get("gear_save_vig", 0)
@@ -184,7 +185,7 @@ def run_matrix(phases: list[str], data: dc.Data | None = None) -> list[dict]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Revue d'équilibrage vs contrat §9")
+    ap = argparse.ArgumentParser(description="Revue des durées de boss, de la survie et des repères DPR par posture")
     ap.add_argument("--phase", default="all", help="early,mid,late ou all (défaut)")
     ap.add_argument("--md", action="store_true", help="synthèse markdown finale")
     args = ap.parse_args()
@@ -199,9 +200,9 @@ def main() -> None:
         print("=" * 118)
         label = data.phases[ph]["label"]
         en = data.enemies[ph]
-        print(f" {label} (Niv. {data.phases[ph]['level']} — boss {en['hp']} PV / CA {en['defense']} / RD {en['rd']})")
+        print(f" {label} (étalon fixe Niv. {data.phases[ph]['level']}, {en['hp']} PV / CA {en['defense']} / RD {en['rd']})")
         print("=" * 118)
-        print(f" {'Posture':<18} | {'Contexte':<28} | {'Meilleure config':<38} | {'Atq':>4} | {'DPR':>6} | {'TTK':>5} | {'CA':>3} | {'TTD':>5} | Contrat §9")
+        print(f" {'Posture':<18} | {'Contexte':<28} | {'Meilleure config':<38} | {'Atq':>4} | {'DPR':>6} | {'TTK':>5} | {'CA':>3} | {'TTD':>5} | Durée | Survie sans soin | Repère DPR historique")
         print("-" * 118)
         for row in rows:
             if row["phase"] != ph:
@@ -217,14 +218,14 @@ def main() -> None:
             extra = "  [extra]" if b["_extra"] else ""
             print(f" {MODE_LABEL[mode]:<18} | {row['ctx']:<28} | {b['label'][:38]:<38} | {b['attack_main']:>+4d} "
                   f"| {b['dpr']:>6.1f} | {b['ttk']:>5.1f} | {b['player_ac']:>3} | {b['boss_ttd']:>5.1f} "
-                  f"| {lo}-{hi} {mark}{extra}")
+                  f"| {dc.verdict(b['ttk'])} | {dc.verdict_ttd(b['boss_ttd'])} | {lo}-{hi} {mark}{extra}")
             if not b["_in_contract"]:
                 flags += 1
 
-    # Enveloppe min-max par posture/phase vs contrat
+    # Enveloppe min-max par posture/phase vs repères DPR historiques
     print()
     print("=" * 118)
-    print(" ENVELOPPE (min-max des builds échantillonnés) vs CONTRAT §9")
+    print(" ENVELOPPE DPR (min-max des builds échantillonnés) vs REPÈRES HISTORIQUES")
     print("=" * 118)
     for ph in phases:
         for mode in ("single", "dual", "twohand", "double"):
@@ -235,12 +236,12 @@ def main() -> None:
             lo, hi = CONTRACT[ph][mode]
             vmin, vmax = min(vals), max(vals)
             status = "OK" if (lo <= vmin and vmax <= hi) else "ÉCART"
-            print(f" {data.phases[ph]['label']:<6} {MODE_LABEL[mode]:<18} : échantillon {vmin:6.1f} – {vmax:6.1f} | contrat {lo:3d} – {hi:3d} | {status}")
+            print(f" {data.phases[ph]['label']:<6} {MODE_LABEL[mode]:<18} : échantillon {vmin:6.1f} – {vmax:6.1f} | repère {lo:3d} – {hi:3d} | {status}")
 
     n_ok = sum(1 for r in rows if not r.get("missing") and r["best"]["_in_contract"])
     n_total = sum(1 for r in rows if not r.get("missing"))
     print()
-    print(f" BUILDS DANS LE CONTRAT : {n_ok}/{n_total}" + (f" — {flags} écart(s) à examiner" if flags else " — AUCUN ÉCART"))
+    print(f" BUILDS DANS LES REPÈRES DPR HISTORIQUES : {n_ok}/{n_total}" + (f" — {flags} écart(s)" if flags else " — AUCUN ÉCART"))
 
     if args.md:
         print()
@@ -253,7 +254,9 @@ def main() -> None:
                 lo, hi = b["_contract"]
                 mark = "OK" if b["_in_contract"] else ("BASSE" if b["dpr"] < lo else "HAUTE")
                 print(f"- **{data.phases[ph]['label']} {MODE_LABEL[r['mode']]}** — {r['ctx']} : "
-                      f"{b['label']} → **DPR {b['dpr']}** ({mark}, contrat {lo}–{hi})")
+                      f"{b['label']} · DPR {b['dpr']} ({mark}, repère {lo}–{hi}) · "
+                      f"TTK {b['ttk']:.1f} ({dc.verdict(b['ttk'])}) · "
+                      f"TTD sans soin {b['boss_ttd']:.1f} ({dc.verdict_ttd(b['boss_ttd'])})")
 
 
 if __name__ == "__main__":

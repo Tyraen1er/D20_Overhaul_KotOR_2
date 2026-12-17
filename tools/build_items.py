@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import struct
 import unicodedata
 from pathlib import Path
 
@@ -2538,6 +2539,54 @@ def build_utility_r2_items(inst: Installation) -> int:
     return cnt
 
 
+ORGANIC_STATS = {  # FOR, DEX, CON, INT, SAG, CHA
+    "p_atton": (10, 15, 12, 14, 10, 14),
+    "p_baodur": (13, 9, 16, 17, 14, 8),
+    "p_handmaiden": (14, 16, 14, 10, 14, 10),
+    "p_disciple": (14, 9, 15, 12, 14, 15),
+    "p_mira": (11, 15, 12, 14, 14, 10),
+    "p_kreia": (8, 12, 12, 16, 18, 14),
+    "p_visas": (12, 17, 12, 10, 14, 14),
+    "p_mand": (15, 10, 16, 12, 10, 15),
+    "p_hanharr": (20, 14, 20, 10, 10, 8),
+}
+ABILITY_FIELDS = ("Str", "Dex", "Con", "Int", "Wis", "Cha")
+
+
+def organic_source(inst: Installation, rr: str) -> bytes:
+    # TSLRCM supplies its own Hanharr in Override. Never copy a whole module UTC.
+    if rr == "p_hanharr":
+        override = GAME_PATH / "Override" / f"{rr}.utc"
+        if override.is_file():
+            return override.read_bytes()
+    resource = inst.resource(rr, ResourceType.UTC, order=[SearchLocation.CHITIN])
+    if resource is None:
+        raise FileNotFoundError(f"{rr}.utc in chitin.key")
+    return resource.data
+
+
+def build_organic_companions(inst: Installation) -> None:
+    for rr, stats in ORGANIC_STATS.items():
+        # GFF V3.2 stores BYTE values inline. Preserve every other byte, including
+        # unknown fields, scripts, localized strings, feats and list ordering.
+        data = bytearray(organic_source(inst, rr))
+        structs, _, fields, _, labels, _, _, _, indices = struct.unpack_from("<9I", data, 8)
+        _, start, count = struct.unpack_from("<III", data, structs)
+        pending = dict(zip(ABILITY_FIELDS, stats))
+        for index in struct.unpack_from(f"<{count}I", data, indices + start):
+            offset = fields + index * 12
+            kind, label = struct.unpack_from("<II", data, offset)
+            pos = labels + label * 16
+            key = data[pos:pos + 16].split(b"\0")[0].decode("ascii")
+            if key in pending:
+                if kind != 0:
+                    raise ValueError(f"{rr}.{key} must be a BYTE")
+                data[offset + 8] = pending.pop(key)
+        if pending:
+            raise ValueError(f"{rr}: missing {list(pending)}")
+        (OVR_DIR / f"{rr}.utc").write_bytes(data)
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     inst = Installation(GAME_PATH)
@@ -2581,6 +2630,8 @@ def main() -> None:
     print(f"[OK] Catégories d'armes (famille + maniement) dans les descriptions FR/EN : {n_cat} armes étiquetées ({n_cat_new} nouveaux .uti)")
     n_acat, n_acat_new = build_armor_category_tags(inst)
     print(f"[OK] Catégories d'armures & bures (texte vanilla FR/EN préservé) : {n_acat} armures/bures étiquetées ({n_acat_new} nouveaux .uti)")
+    build_organic_companions(inst)
+    print(f"[OK] {len(ORGANIC_STATS)} organic companion UTCs")
     n_dutc, n_duti, n_dutp, n_ddlg = build_droid_overhaul_assets(inst)
     print(f"[OK] Refonte Droïdes : {n_dutc} .utc (p_t3m4, p_g0t0, p_hk47) + {n_duti} .uti (boucliers/console) + {n_dutp} .utp + {n_ddlg} .dlg")
     n_smk = build_smoke_grenade_uti(inst)

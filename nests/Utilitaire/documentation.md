@@ -22,6 +22,20 @@ Ce nid couvre tous les outils compagnons hors-jeu destinés aux joueurs ou au mo
 - **Objets custom** : `mods/overhaul/Override/` contient 247 `.uti` `ov*` (dont 77 ajoutés après la v1.0 : `ov_dh_01..63`, `ov_drd_console`, `ov_smoke_gren`, `ov_a_*_base`, `ov_w_*_t3`). Aucun `.uti` vanilla dans `chitin.key` ne commence par `ov`. Depuis la **v1.0.1**, l'Utilitaire filtre les préfixes `("ov1m_", "ov_")` dans `converter.py` et `reader.py`, couvrant l'ensemble des 247 objets actuels et tout futur item `ov_*` en détection de profil et en conversion Overhaul → Vanilla.
 - **KSE** (`tools/KSE_353/`) est présent localement (non versionné) comme référence de structure des sauvegardes K2 (`SAVEGAME.sav`, `PARTYTABLE.res`, `AVAILNPC*.utc`).
 
+### Réparer les descriptions d'objets sérialisés
+
+Depuis la racine du dépôt, le script fonctionne en diagnostic par défaut. Passer le dossier de la copie qui contient `SAVEGAME.sav`.
+
+```powershell
+.venv\Scripts\python.exe tools\utilitaire\repair_upgrade_descriptions.py "C:\Temp\Copie de sauvegarde"
+.venv\Scripts\python.exe tools\utilitaire\repair_upgrade_descriptions.py "C:\Temp\Copie de sauvegarde" --apply
+```
+
+- `saves/upgrade_descriptions.py` cible le `DescIdentified` localisé d'une structure d'objet avec `BaseItem` entier `Int32` positif ou nul, `PropertiesList` et un identifiant `TemplateResRef` ou `Tag`. Les instances `u_*` restent filtrées aux types cristal, amélioration d'arme ou amélioration d'armure. Les emplacements couverts sont `inventory.res`, `pc.utc`, `availnpc*.utc`, ainsi que les inventaires et équipements enregistrés dans les IFO et GIT des modules visités.
+- Les en-têtes `[D20-Overhaul]`, `[Mod D20-Overhaul]`, `[Mod D20-Overhaul — Catégories]` et `[Mod D20-Overhaul — Categories]` doivent occuper leur propre ligne. Chaque locale conserve son bloc mod. Le préambule est retiré pour les améliorations `u_*` et conservé pour les autres objets, où il peut décrire les emplacements d'amélioration ou apporter du contexte à la catégorie. Les répétitions identiques sont ramenées à un bloc. Une citation du marqueur, une absence de bloc ou des blocs divergents font signaler et conserver le champ entier. Le diagnostic et l'application renvoient un code `1` si des descriptions restent à examiner.
+- La lecture passe par PyKotor. L'écriture garde les offsets GFF et ERF et modifie uniquement les chaînes localisées ciblées dans leurs créneaux d'origine. Une sérialisation complète change certains octets des GIT et des en-têtes ERF réels. `writer.py` prépare le remplacement atomique de `SAVEGAME.sav` après une copie de sécurité complète et horodatée dans `_backups_d20_overhaul`. Pour annuler, recopier `SAVEGAME.sav` depuis cette copie de sécurité. Un passage sans correction laisse le fichier et son horodatage intacts.
+- Les tests de `tools/utilitaire/tests/test_upgrade_descriptions.py` créent leurs propres copies temporaires, puis vérifient les en-têtes historiques, la conservation du préambule d'équipement, les différentes locales, les champs ambigus, les octets hors du champ corrigé, l'idempotence et la restauration. Depuis `tools/utilitaire`, les lancer avec `..\..\.venv\Scripts\python.exe -m unittest discover -s tests -v`.
+
 ### Ce que `pykotor` 2.3.12 apporte, et n'apporte pas
 
 - **Aucun support dédié des sauvegardes** : le paquet ne contient aucune occurrence de `SAVEGAME`, `PARTYTABLE` ou `GLOBALVARS`, et ses formats sont bif, bwm, erf, gff, key, lip, ltr, lyt, mdl, ncs, rim, ssf, tlk, tpc, twoda, txi, vis, wav.
@@ -34,12 +48,12 @@ Ce nid couvre tous les outils compagnons hors-jeu destinés aux joueurs ou au mo
 - Jeu installé (Steam, build « Remaster ») dans `C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II` — chemin déjà utilisé par `tools/install_to_game.py`. Son `Override/` contient l'Overhaul (les 993 fichiers de `mods/overhaul/Override/` y sont, parmi 3615).
 - Les sauvegardes sont dans `<jeu>\cloudsaves\<identifiant Steam>\` (un dossier par sauvegarde, du type `000000 - QUICKSAVE`) ; `<jeu>\saves\` existe mais est vide. La détection doit donc couvrir `saves/` et `cloudsaves/*/`, plus le parcours manuel.
 - Ces sauvegardes appartiennent à l'utilisateur : les lire va de soi, les modifier non. Tout test d'écriture se fait sur une copie, avec son accord.
-- Aucune sauvegarde vanilla (TSLRCM) n'est disponible : le jeu d'essai de l'étape 8 du plan est à constituer avec l'utilisateur.
+- Les sauvegardes locales disponibles pour les essais sont des sauvegardes Overhaul. [Essais Vanilla TSLRCM en réserve](choices.md#retours-de-tests-en-jeu).
 
 ### Points d'attention techniques
 
 - **Structure exacte d'une sauvegarde K2 (vérifiée le 02/12/2026 sur sauvegardes réelles)** :
-  - `savenfo.res` : `SAVEGAMENAME`, `PCNAME`, `AREANAME`, `LASTMODULE`, `TIMEPLAYED`.
+  - `savenfo.res` contient notamment `SAVEGAMENAME` (titre visible), `SAVENUMBER`, `PCNAME`, `AREANAME`, `LASTMODULE` et `TIMEPLAYED`. Les sauvegardes manuelles observées reprennent le numéro du dossier dans `SAVENUMBER`. Le QUICKSAVE et l'AUTOSAVE ont tous deux `SAVENUMBER=0`.
   - `PARTYTABLE.res` : `PT_GOLD` (crédits du groupe — cible des remboursements), `PT_XP_POOL`, `PT_MEMBERS` (`PT_MEMBER_ID` 0..11), `PT_AVAIL_NPCS`.
   - `SAVEGAME.sav` (ERF) : contient `<module>.sav` (ERF imbriqué par zone visitée), `availnpc<0..11>.utc` (compagnons recrutés), `inventory.res` (`ItemList` de l'inventaire partagé), `pc.utc` (souvent **obsolète** !).
   - **Piège critique — localisation du PC vivant** : la copie à jour de l'Exilé est dans `<LASTMODULE>.sav` → `Module.ifo` → `Mod_PlayerList[0]`, **pas** dans `pc.utc` (qui peut rester bloqué au niv. 2 alors que le PC est niv. 7). Exception constatée sur un `AUTOSAVE` créé pendant une transition de zone (`LASTMODULE=151har` absent de `SAVEGAME.sav`) : il faut alors chercher le `Mod_PlayerList[0]` correspondant au `PCNAME` avec le plus haut `Experience` parmi les `.sav` présents. À l'écriture du PC, mettre à jour **à la fois** `Mod_PlayerList[0]` et `pc.utc`.
@@ -49,4 +63,4 @@ Ce nid couvre tous les outils compagnons hors-jeu destinés aux joueurs ou au mo
   - Lors d'un changement de niveau en Respec (gain ou perte de niveaux), mettre à jour `ClassList`, `LvlStatList`, PV/PF, dons/pouvoirs/compétences **sans modifier `Experience`**.
 - **Retour en Vanilla** : retirer aussi les pouvoirs custom (282 à 286), pas seulement les dons ; objets custom remplacés par leur équivalent s'il existe (`ov1m_*` via `gamorrean_swap_map.json`, etc.), sinon supprimés avec remboursement du prix d'achat en crédits (`Gold`) et récapitulatif affiché avant confirmation.
 - **Dons non convertibles** : mis en suspens et soumis à l'utilisateur ; si le don de remplacement choisi avait été sélectionné à un niveau ultérieur, ce créneau ultérieur est libéré en cascade pour devenir un choix supplémentaire.
-- **Portée d'une conversion** à définir : seuls les personnages choisis, ou toutes les créatures enregistrées dans la sauvegarde (compagnons hors groupe, PNJ des `.rim` et `.git` du module).
+- **Portée de la conversion**. Le convertisseur traite l’Exilé et tous les compagnons recensés par le lecteur de sauvegardes. Le retour en Vanilla traite aussi leur équipement et l’inventaire partagé. [Extension aux PNJ de zone en réserve](choices.md#portée-de-la-conversion).

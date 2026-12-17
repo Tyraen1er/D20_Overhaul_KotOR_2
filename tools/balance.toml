@@ -1,0 +1,31 @@
+# Réglages pour une comparaison sans arguments.
+[run]
+levels = [8, 16, 26]
+builds = ["*"]
+bosses = ["etalon"]
+xp_ratio = 1.0
+sneak_uptimes = [0.0]
+# Bonus de multiplicateur simulé pour Tir Assassin III.
+assassin_crit_bonuses = [1]
+upgrades = "mod"
+
+# Les valeurs absentes viennent de l’étalon ou du modèle choisi.
+# Les profils set4, set5, sion et traya sont intégrés au lanceur.
+[bosses.etalon]
+
+# Variante historique fixe, à distinguer de l’archétype Set_5.
+[bosses.late_renforce]
+phase = "late"
+hp = 1008
+ca = 47
+rd = 8
+
+[bosses.late_melee]
+phase = "late"
+melee_fraction = 1.0
+
+[bosses.late_sith]
+phase = "late"
+sr = 46
+will = 43
+evasion = true

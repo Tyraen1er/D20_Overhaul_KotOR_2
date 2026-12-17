@@ -1,0 +1,70 @@
+﻿module;zone;declencheur;source;creatures_candidates;faction;actif_initial;minimum;maximum;reinitialise;reapparitions;positions_spawn;scripts;x;y;z;groupe_joueur
+103per;Péragus - Dépôt carburant;103drdambush;103per.mod;g_droid_mine_02;1;1;4;4;0;0;4;;-17.85;23.38;11.91;variable (T3 puis Exilé selon le segment)
+106per;Péragus - Hangar;106drdambush;106per.mod;c_drdspyder001 | g_droid_mine_024;1;0;3;3;0;0;3;OnEntered=t_spawndrd;-60.61;7.36;9.35;groupe à la fuite de Péragus, puis séquence de tourelle
+151har;Harbinger - Pont commandement;cheat;151har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;22.88;111.73;-0.0;groupe de fuite de Péragus
+151har;Harbinger - Pont commandement;cheat;151har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;5.77;66.01;-0.0;groupe de fuite de Péragus
+151har;Harbinger - Pont commandement;cheat;151har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;42.48;85.64;-0.04;groupe de fuite de Péragus
+151har;Harbinger - Pont commandement;cheat;151har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;22.1;62.19;-0.08;groupe de fuite de Péragus
+152har;Harbinger - Quartiers équipage;cheat;152har.mod;n_sithsoldier001;1;1;4;4;0;0;1;;-5.67;-19.35;-0.04;groupe de fuite de Péragus
+152har;Harbinger - Quartiers équipage;cheat;152har.mod;n_sithsoldier001;1;1;4;4;0;0;1;;79.09;-21.87;0.0;groupe de fuite de Péragus
+152har;Harbinger - Quartiers équipage;cheat;152har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;5.79;-44.77;-0.08;groupe de fuite de Péragus
+152har;Harbinger - Quartiers équipage;cheat;152har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;55.45;-44.63;0.0;groupe de fuite de Péragus
+152har;Harbinger - Quartiers équipage;cheat;152har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;19.1;-5.12;-0.04;groupe de fuite de Péragus
+154har;Harbinger - Pont commandement;cheat;154har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;22.88;111.73;-0.0;groupe selon la route, verrou local à vérifier
+154har;Harbinger - Pont commandement;cheat;154har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;5.77;66.01;-0.0;groupe selon la route, verrou local à vérifier
+154har;Harbinger - Pont commandement;cheat;154har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;42.48;85.64;-0.04;groupe selon la route, verrou local à vérifier
+154har;Harbinger - Pont commandement;cheat;154har.mod;n_sithsoldier001;1;1;4;4;0;0;4;;22.1;62.19;-0.08;groupe selon la route, verrou local à vérifier
+204tel;Station Citadelle - Résidentiel 082 Ouest;mercenariesentry;204tel.mod;203_merc002 | 203_merc003 | 203_merc004 | 203_merc01;1;0;6;6;0;0;6;;-41.32;-19.22;-0.0;groupe selon la route, verrou local à vérifier
+204tel;Station Citadelle - Résidentiel 082 Ouest;mercenariesen001;204tel.mod;203_merc002 | 203_merc003 | 203_merc004 | 203_merc01;1;0;8;8;0;0;8;;-50.03;-29.23;0.0;groupe selon la route, verrou local à vérifier
+204tel;Station Citadelle - Résidentiel 082 Ouest;mercenariesen002;204tel.mod;203_merc002 | 203_merc003 | 203_merc004 | 203_merc01;1;0;5;5;0;0;5;;-19.93;-39.06;0.0;groupe selon la route, verrou local à vérifier
+209tel;Bureaux de la Czerka;mercenariesen003;209tel.mod;203_merc002 | 203_merc003 | 203_merc004 | 203_merc01;1;0;2;2;0;0;2;;15.01;-37.12;-0.0;groupe selon la route, verrou local à vérifier
+209tel;Bureaux de la Czerka;mercenariesentry;209tel.mod;203_merc002 | 203_merc003 | 203_merc004 | 203_merc01;1;0;6;6;0;0;6;;15.94;-20.56;-0.0;groupe selon la route, verrou local à vérifier
+209tel;Bureaux de la Czerka;merc_office;209tel.mod;203_merc002 | 203_merc003 | 203_merc004 | 203_merc01;1;0;5;5;0;0;5;;14.38;-38.72;0.0;groupe selon la route, verrou local à vérifier
+231tel;Télos - Zone de restauration;concealed_turret;231tel.mod;;1;1;2;2;0;0;2;;303.48;88.21;-2.27;groupe selon la route, verrou local à vérifier
+231tel;Télos - Zone de restauration;concealed_turret;231tel.mod;;1;1;2;2;0;0;2;;579.17;332.36;4.01;groupe selon la route, verrou local à vérifier
+231tel;Télos - Zone de restauration;concealed_turret;231tel.mod;;1;1;2;2;0;0;2;;489.39;172.41;5.68;groupe selon la route, verrou local à vérifier
+301nar;Nar Shaddaa - PF atterrissage réfugiés;redeclipse001;301nar.mod;g_blkvulkgang008 | g_blkvulkgang009;1;0;6;6;0;0;6;OnEntered=k_recspawn;-59.26;16.56;9.67;groupe selon la route, verrou local à vérifier
+303nar;Nar Shaddaa - Docks;redeclipse004;Override/redeclipse004.ute;te_gand5 | te_gand6 | te_gandfind3;1;0;3;3;0;0;3;OnEntered=k_gand_spawn;-67.58;45.88;8.64;variable (phase aux docks et passages de T3-M4 en solo)
+303nar;Nar Shaddaa - Docks;redeclipse004;Override/redeclipse004.ute;te_gand5 | te_gand6 | te_gandfind3;1;0;3;3;0;0;3;OnEntered=k_gand_spawn;-67.75;50.81;8.64;variable (phase aux docks et passages de T3-M4 en solo)
+303nar;Nar Shaddaa - Docks;redeclipse004;Override/redeclipse004.ute;te_gand5 | te_gand6 | te_gandfind3;1;0;3;3;0;0;3;OnEntered=k_gand_spawn;-70.15;64.73;8.64;variable (phase aux docks et passages de T3-M4 en solo)
+303nar;Nar Shaddaa - Docks;redeclipse004;Override/redeclipse004.ute;te_gand5 | te_gand6 | te_gandfind3;1;0;3;3;0;0;3;OnEntered=k_gand_spawn;-60.84;64.4;8.64;variable (phase aux docks et passages de T3-M4 en solo)
+303nar;Nar Shaddaa - Docks;redeclipse004;Override/redeclipse004.ute;te_gand5 | te_gand6 | te_gandfind3;1;0;3;3;0;0;3;OnEntered=k_gand_spawn;-34.6;45.79;8.64;variable (phase aux docks et passages de T3-M4 en solo)
+351nar;Nar Shaddaa - Yacht de Goto;redeclipse002;351nar.mod;n_zhug001;1;0;8;8;0;0;8;OnEntered=k_bhspawn;-1.66;58.19;11.31;deux compagnons au départ, Exilé rejoignable sur le yacht
+351nar;Nar Shaddaa - Yacht de Goto;twinsun001;351nar.mod;n_twilekf001 | n_twilekf002;1;0;2;2;0;0;2;OnEntered=k_bhspawn;-2.15;50.08;11.65;deux compagnons au départ, Exilé rejoignable sur le yacht
+351nar;Nar Shaddaa - Yacht de Goto;gand001;351nar.mod;n_duros001 | n_duros003;1;0;3;3;0;0;3;OnEntered=k_bhspawn;-6.49;-0.91;11.07;deux compagnons au départ, Exilé rejoignable sur le yacht
+351nar;Nar Shaddaa - Yacht de Goto;gand001;351nar.mod;n_duros001 | n_duros003;1;0;3;3;0;0;3;OnEntered=k_bhspawn;-6.47;-5.22;11.07;deux compagnons au départ, Exilé rejoignable sur le yacht
+351nar;Nar Shaddaa - Yacht de Goto;gand001;351nar.mod;n_duros001 | n_duros003;1;0;3;3;0;0;3;OnEntered=k_bhspawn;11.15;-15.17;11.07;deux compagnons au départ, Exilé rejoignable sur le yacht
+351nar;Nar Shaddaa - Yacht de Goto;gand001;351nar.mod;n_duros001 | n_duros003;1;0;3;3;0;0;3;OnEntered=k_bhspawn;27.32;-25.27;11.07;deux compagnons au départ, Exilé rejoignable sur le yacht
+402dxn;Dxun - Atterrissage;g_drdassagrou001;402dxn.mod;c_boma1 | c_cannok1 | c_maalraas1;1;1;6;6;1;10;6;;-9.84;18.41;-0.43;groupe selon la route, verrou local à vérifier
+504ond;Ondéron - Rampe céleste;ds_barrack_guard;504ond.mod;ds_mil_droid | ds_ro_sold | ds_ro_sold_gun | ds_roy_grenade;1;1;8;8;0;0;8;;16.55;16.35;-0.0;groupe selon la route, verrou local à vérifier
+504ond;Ondéron - Rampe céleste;ds_barrack_guard;504ond.mod;ds_mil_droid | ds_ro_sold | ds_ro_sold_gun | ds_roy_grenade;1;1;8;8;0;0;8;;18.25;2.85;0.0;groupe selon la route, verrou local à vérifier
+504ond;Ondéron - Rampe céleste;ds_barrack_gu001;504ond.mod;ds_mil_droid | ds_ro_sold | ds_ro_sold_gun | ds_ro_sold_sarge | ds_roy_grenade;1;1;8;8;0;0;8;;-53.44;56.46;8.11;groupe selon la route, verrou local à vérifier
+504ond;Ondéron - Rampe céleste;ds_barrack_gu001;504ond.mod;ds_mil_droid | ds_ro_sold | ds_ro_sold_gun | ds_ro_sold_sarge | ds_roy_grenade;1;1;8;8;0;0;8;;-63.37;82.7;13.59;groupe selon la route, verrou local à vérifier
+504ond;Ondéron - Rampe céleste;ls_cowards;504ond.mod;va_troop_coward;1;0;8;8;0;0;8;;-53.21;55.54;7.92;groupe selon la route, verrou local à vérifier
+506ond;Ondéron - Palais royal;ls_reinforce;506ond.mod;roy_sold;1;1;3;3;0;0;4;;41.11;35.03;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc;506ond.mod;mil_droid_mk1 | va_sold_gren | va_sold_gun | va_speaker_002;1;1;4;4;0;0;6;;-23.55;56.56;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc;506ond.mod;mil_droid_mk1 | va_sold_gren | va_sold_gun | va_speaker_002;1;1;4;4;0;0;0;;-35.29;43.16;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc;506ond.mod;mil_droid_mk1 | va_sold_gren | va_sold_gun | va_speaker_002;1;1;4;4;0;0;6;;-34.88;47.55;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc001;506ond.mod;c_boma2 | si_jedi_appr | sith_elite | sith_wrangler;1;1;4;4;0;0;6;;-54.6;34.5;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_ro_dining;506ond.mod;roy_sold;1;1;3;3;0;0;4;;54.33;34.15;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_va_dining;506ond.mod;si_jedi_appr | sith_elite | va_sold_gren | va_sold_gun;1;1;4;4;0;0;5;;61.03;33.9;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc001;506ond.mod;c_boma2 | si_jedi_appr | sith_elite | sith_wrangler;1;1;4;4;0;0;6;;33.23;34.41;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;droid_encounter;506ond.mod;mil_droid_mk1;1;1;2;2;0;0;2;;66.31;33.9;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc001;506ond.mod;c_boma2 | si_jedi_appr | sith_elite | sith_wrangler;1;1;4;4;0;0;6;;76.37;117.97;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_vaklu_enc;506ond.mod;mil_droid_mk1 | va_sold_gren | va_sold_gun | va_speaker_002;1;1;4;4;0;0;6;;76.32;119.49;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_sith_chaos;506ond.mod;c_boma2 | c_maalraas1 | ds_si_jedi_appr;1;0;3;3;0;0;8;;-34.53;49.08;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_sith_chaos;506ond.mod;c_boma2 | c_maalraas1 | ds_si_jedi_appr;1;0;3;3;0;0;8;;-44.98;33.9;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_vaklu_enc;506ond.mod;ds_v_troop;1;0;3;3;0;0;4;;-43.31;33.9;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_troops;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;-39.79;34.08;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_troops;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;-54.13;33.9;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_troops;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;-84.5;87.88;-0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_droid_encount;506ond.mod;mil_droid_mk1;1;0;2;2;0;0;3;;-84.28;90.12;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_troops;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;36.6;34.17;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_vaklu_enc;506ond.mod;ds_v_troop;1;0;3;3;0;0;4;;35.18;43.22;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_troops;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;45.58;34.24;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_grenade;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;74.29;33.9;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_droid_encount;506ond.mod;mil_droid_mk1;1;0;2;2;0;0;3;;68.0;34.18;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_royal_troops;506ond.mod;ro_sold_gren | ro_sold_gun | ro_sold_hvy | ro_troop;1;0;4;4;0;0;6;;76.68;108.9;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ds_vaklu_enc;506ond.mod;ds_v_troop;1;0;3;3;0;0;4;;35.19;41.24;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+506ond;Ondéron - Palais royal;ls_noncombat;506ond.mod;roy_sold_noncom;2;1;4;4;0;0;4;;-76.76;106.38;0.0;groupe durant le palais, Exilé seul dans le duel de Kavar
+512ond;Iziz - Place ouest;bounty_hunter;512ond.mod;bh_thug1 | bh_thug2;1;1;4;4;0;0;4;;-82.48;44.06;10.0;groupe selon la route, verrou local à vérifier

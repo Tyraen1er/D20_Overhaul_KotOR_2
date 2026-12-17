@@ -18,7 +18,7 @@ Now that every feat tree has been introduced, here is the full reference table s
 | **Armor: Tactical Armor** *(Medium)* | All organic classes *(with Medium Armor Prof.)* | All organic classes | All organic classes |
 | **Armor: Ballistic Evasion** *(Light)* | All organic classes *(with Light Armor Prof.)* | All organic classes | All organic classes |
 | **Force Awakening** *(Empower, Penetrate)* | All Jedi / Sith | **Consular**, **Jedi Master**, **Sith Lord** | **Jedi Master**, **Sith Lord** *(+ Kreia Lvl 15+)* |
-| **Total Evasion** | — | — | **Jedi Watchman**, **Sith Assassin** *(+ Visas Lvl 15+; Mira auto at Lvl 6)* |
+| **Total Evasion** | — | — | **Jedi Watchman**, **Sith Assassin** *(+ Visas Lvl 15+; free at Scout Lvl 6: **Mira & Hanharr**)* |
 | **Utilities: Infiltrator & Sapper** *(Lvl 1 / 10)* | All classes *(including droids)* | All classes *(Lvl 10+)* | — |
 | **Utility: Emissary** *(Lvl 1 / 10)* | All organic classes | All organic classes *(Lvl 10+)* | — |
 | **Out-of-Combat QoL & Precise Shot** | Precise Shot I *(Lvl 1)* · QoL *(Lvl 4+, organic)* | Precise Shot II *(Lvl 8+, all)* | Precise Shot III *(Lvl 15+, all)* |

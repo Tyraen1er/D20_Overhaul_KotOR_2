@@ -9,7 +9,7 @@
 | **Consular** / *Jedi Master* / *Sith Lord* | **24** *(Lvl 2–30)* | **15** | **Light** | **Access:** Force Awakening II–III · *Stances III excl. Dueling locked* |
 | **Soldier** *(Mandalore, Handmaiden)* | — | Companion | **Light + Med. + Heavy** | **Auto:** 3 armor profs *(Lvl 1)* · **Access:** Weapon Spec III *(Lvl 15)* |
 | **Tech Specialist** *(Bao-Dur)* | — | Companion | **Medium** | **Access:** Weapon Spec III *(Lvl 15)* |
-| **Scout / Scoundrel** *(Mira, Atton, Hanharr)* | — | Companion | **Light** | **Access:** Weapon Spec III *(Lvl 15)* · **Auto:** Mira *Total Evasion* *(Lvl 6)* |
+| **Scout / Scoundrel** *(Mira, Atton, Hanharr)* | — | Companion | **Light** | **Access:** Weapon Spec III *(Lvl 15)* · **Auto:** *Total Evasion* *(Scout Lvl 6: Mira, Hanharr)* |
 | **T3-M4** / **G0-T0** (*ExpertDroid* shared) | **15** / **12** abil. | **11** | Droid Plating | **Auto:** 5/5 droid skills (`4→5` / `5` pts/lvl) · **Access:** Ranged Spec II |
 | **HK-47** (*CombatDroid*) | **9** abil. | **16** | Droid Plating | **Auto:** 3/5 skills (*Demo, Awar, Rep*; `3` pts/lvl) · **Access:** Ranged Spec III |
 
@@ -98,7 +98,7 @@
 | **Empower Power** | 3 | T1: Jedi/Sith · T2: Cons./Master/Lord · T3: Master/Lord/Kreia | Offensive power damage **`+15% / +30% / +50%`** *(cost `+2 / +4 / +6 FP`)* |
 | **Penetrate Power** | 3 | Same as *Empower Power* | **`+2 / +4 / +6` to DC** of offensive and control powers |
 | **Extend Power** | 1 | All Jedi / Sith (Lvl 1+) | **Duration `×2`** of all Force buffs |
-| **Total Evasion** | 1 | *Jedi Watchman, Sith Assassin, Visas* (Lvl 15+) · *Mira auto Lvl 6* | AoE Reflex: **0 damage** on save, **½ damage** on fail *(enemy Jedi/Sith Lvl 20+ have it too)* |
+| **Total Evasion** | 1 | *Jedi Watchman, Sith Assassin, Visas* (Lvl 15+) · *Mira & Hanharr auto (Scout Lvl 6)* | AoE Reflex: **0 damage** on save, **½ damage** on fail *(enemy Jedi/Sith Lvl 20+ have it too)* |
 
 ## Quick Tier II & III Access Matrix
 

@@ -1,0 +1,90 @@
+# Atton Voyou, N16 et N26. Le N17 est réservé au don de monoclassage.
+# Le calcul porte sur les dons équipés dans le simulateur. La place N17 reste libre pendant la mesure.
+
+[builds.atton_lourd]
+character = "atton"
+name = "Atton · Répéteur lourd, offense"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "flurry"
+armor = "legere"
+weapon = "heavy_repeating"
+mode = "double"
+feats = { 3 = ["Coup critique 1"], 5 = ["Déluge de coups 1"], 8 = ["Déluge de coups 2"], 11 = ["Spécialisation de Tir Pénétrant 1"], 14 = ["Spécialisation de Tir Pénétrant 2"], 20 = ["Spécialisation de Tir Pénétrant 3"], 23 = ["Techniques Echanis 1"], 26 = ["Techniques Echanis 2"] }
+
+[builds.atton_standard]
+character = "atton"
+name = "Atton · Répéteur standard, quatre tirs"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "flurry"
+armor = "legere"
+weapon = "repeating"
+mode = "double"
+feats = { 3 = ["Coup critique 1"], 5 = ["Déluge de coups 1"], 8 = ["Déluge de coups 2"], 11 = ["Spécialisation de Tir d'Assaut 1"], 14 = ["Spécialisation de Tir d'Assaut 2"], 20 = ["Spécialisation de Tir d'Assaut 3"], 23 = ["Techniques Echanis 1"], 26 = ["Techniques Echanis 2"] }
+
+[builds.atton_lourd_tactique]
+character = "atton"
+name = "Atton · Répéteur lourd en armure tactique"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "flurry"
+armor = "moyenne"
+weapon = "heavy_repeating"
+mode = "double"
+feats = { 3 = ["Coup critique 1"], 5 = ["Déluge de coups 1"], 8 = ["Déluge de coups 2"], 11 = ["Spécialisation de Tir Pénétrant 1"], 14 = ["Armure Tactique 1"], 20 = ["Armure Tactique 2"], 23 = ["Techniques Echanis 1"], 26 = ["Techniques Echanis 2"] }
+
+[builds.atton_lame_guerre]
+character = "atton"
+name = "Atton · Lame de guerre wookiee"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "power"
+armor = "legere"
+weapon = "warblade"
+mode = "double"
+feats = { 3 = ["Coup critique 1"], 5 = ["Techniques Echanis 1"], 8 = ["Techniques Echanis 2"], 11 = ["Attaque en puissance 1"], 14 = ["Attaque en puissance 2"], 20 = ["Attaque en puissance 3"], 23 = ["Spécialisation Arme Traditionnelle 1"], 26 = ["Spécialisation Arme Traditionnelle 2"] }
+
+[builds.atton_lame_tactique]
+character = "atton"
+name = "Atton · Lame de guerre en armure tactique"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "power"
+armor = "moyenne"
+weapon = "warblade"
+mode = "double"
+feats = { 3 = ["Coup critique 1"], 5 = ["Techniques Echanis 1"], 8 = ["Techniques Echanis 2"], 11 = ["Attaque en puissance 1"], 14 = ["Attaque en puissance 2"], 20 = ["Attaque en puissance 3"], 23 = ["Armure Tactique 1"], 26 = ["Armure Tactique 2"] }
+
+[builds.atton_vibrolame_duel]
+character = "atton"
+name = "Atton · Duel à la vibrolame"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "flurry"
+armor = "legere"
+weapon = "vibroblade"
+mode = "single"
+feats = { 3 = ["Coup critique 1"], 5 = ["Techniques Echanis 1"], 8 = ["Techniques Echanis 2"], 11 = ["Duel 1"], 14 = ["Duel 2"], 20 = ["Duel 3"], 23 = ["Déluge de coups 1"], 26 = ["Spécialisation Arme à Résonance 1"] }
+
+[builds.atton_pistolet_duel]
+character = "atton"
+name = "Atton · Duel au pistolet blaster"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "flurry"
+armor = "legere"
+weapon = "blaster_pistol"
+mode = "single"
+feats = { 3 = ["Coup critique 1"], 5 = ["Déluge de coups 1"], 8 = ["Duel 1"], 11 = ["Duel 2"], 14 = ["Duel 3"], 20 = ["Spécialisation de Tir d'Assaut 1"], 23 = ["Spécialisation de Tir d'Assaut 2"], 26 = ["Spécialisation de Tir d'Assaut 3"] }
+
+[builds.atton_deux_disrupteurs]
+character = "atton"
+name = "Atton · Deux pistolets disrupteurs"
+primary = "DEX"
+stat_increases = { 20 = "CON", 24 = "CON" }
+active = "critstrike"
+armor = { 4 = "legere" }
+weapon = { 3 = "holdout", 9 = "disruptor_pistol" }
+offhand = { 9 = "disruptor_pistol" }
+feats = { 3 = ["Coup critique 1"], 5 = ["Ambidextrie 1"], 8 = ["Ambidextrie 2"], 11 = ["Ambidextrie 3"], 14 = ["Spécialisation de Tir Assassin 1"], 20 = ["Spécialisation de Tir Assassin 2"], 23 = ["Coup critique 2"], 26 = ["Coup critique 3"] }

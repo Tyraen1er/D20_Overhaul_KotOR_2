@@ -12,10 +12,10 @@ u_m_edge_03,Basic Mullinine Edge,Edge (Melee),3,Keen,tier 3 lvl 10+ (rare from 5
 
 Effects:
 • Keen"
-u_m_edge_04,Basic Neutronium Edge,Edge (Melee),4,Damage Bonus (Slashing) +1d3,tier 4 lvl 12+ (rare from 7),On Hit (Slow: DD 3 + Lvl + Attr),,"Melee Weapon Upgrade — Edge (Melee)
+u_m_edge_04,Basic Neutronium Edge,Edge (Melee),4,Damage Bonus (Slashing) +1d3,tier 4 lvl 12+ (rare from 7),On Hit (Slow: DC 3 + Lvl + Attr),,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
-• On Hit (Slow: DD 3 + Lvl + Attr)"
+• On Hit (Slow: DC 3 + Lvl + Attr)"
 u_m_edge_05,Moderate Devaronian Edge,Edge (Melee),5,"Damage Bonus (Slashing) +2, Massive Criticals +1d8",tier 5 lvl 14+ (rare from 9),Massive Criticals +1d6,,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
@@ -29,10 +29,10 @@ u_m_edge_07,Improved Mullinine Edge,Edge (Melee),7,"Damage Bonus (Slashing) +1d4
 Effects:
 • Keen
 • Massive Criticals +1d4"
-u_m_edge_08,Improved Neutronium Edge,Edge (Melee),8,"Damage Bonus (Slashing) +3, Massive Criticals +1d4",tier 8 lvl 20+ (rare from 15),"On Hit (Slow: DD 5 + Lvl + Attr), Massive Criticals +1d4",,"Melee Weapon Upgrade — Edge (Melee)
+u_m_edge_08,Improved Neutronium Edge,Edge (Melee),8,"Damage Bonus (Slashing) +3, Massive Criticals +1d4",tier 8 lvl 20+ (rare from 15),"On Hit (Slow: DC 5 + Lvl + Attr), Massive Criticals +1d4",,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
-• On Hit (Slow: DD 5 + Lvl + Attr)
+• On Hit (Slow: DC 5 + Lvl + Attr)
 • Massive Criticals +1d4"
 u_m_edge_09,Severe Devaronian Edge,Edge (Melee),9,"Damage Bonus (Slashing) +2, Massive Criticals +2d6",tier 9 lvl 22+ (rare from 17),Massive Criticals +1d8,,"Melee Weapon Upgrade — Edge (Melee)
 
@@ -47,25 +47,25 @@ u_m_edge_11,Superior Mullinine Edge,Edge (Melee),11,"Damage Bonus (Slashing) +1d
 Effects:
 • Keen
 • Massive Criticals +1d6"
-u_m_edge_12,Superior Neutronium Edge,Edge (Melee),12,"Damage Bonus (Slashing) +5, Massive Criticals +1d6",tier 12 lvl 28+ (rare from 23),"On Hit (Slow: DD 7 + Lvl + Attr), Massive Criticals +1d6",,"Melee Weapon Upgrade — Edge (Melee)
+u_m_edge_12,Superior Neutronium Edge,Edge (Melee),12,"Damage Bonus (Slashing) +5, Massive Criticals +1d6",tier 12 lvl 28+ (rare from 23),"On Hit (Slow: DC 7 + Lvl + Attr), Massive Criticals +1d6",,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
-• On Hit (Slow: DD 7 + Lvl + Attr)
+• On Hit (Slow: DC 7 + Lvl + Attr)
 • Massive Criticals +1d6"
 u_m_edge_13,Deadly Devaronian Edge,Edge (Melee),13,"Damage Bonus (Slashing) +3, Massive Criticals +2d10",tier 13 lvl 30+ (rare from 25),Massive Criticals +2d6,,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
 • Massive Criticals +2d6"
-u_m_edge_14,Quadranium Edge,Edge (Melee),14,Damage Bonus (Slashing) +2d6,tier 14 lvl 30+ (rare from 27),On Hit (Stun: DD 9 + Lvl + Attr),,"Melee Weapon Upgrade — Edge (Melee)
+u_m_edge_14,Quadranium Edge,Edge (Melee),14,Damage Bonus (Slashing) +2d6,tier 14 lvl 30+ (rare from 27),On Hit (Stun: DC 9 + Lvl + Attr),,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
-• On Hit (Stun: DD 9 + Lvl + Attr)"
-u_m_edge_15,Ostrine Edge,Edge (Melee),15,"Damage Bonus (Cold) +2d8, Damage Resistance (Fire) +Resist_5/-, Keen",tier 15 lvl 30+ (rare from 29),"Keen, Damage Resistance (Fire) +5/-, On Hit (Paralysis: DD 9 + Lvl + Attr)",,"Melee Weapon Upgrade — Edge (Melee)
+• On Hit (Stun: DC 9 + Lvl + Attr)"
+u_m_edge_15,Ostrine Edge,Edge (Melee),15,"Damage Bonus (Cold) +2d8, Damage Resistance (Fire) +Resist_5/-, Keen",tier 15 lvl 30+ (rare from 29),"Keen, Damage Resistance (Fire) +5/-, On Hit (Paralysis: DC 9 + Lvl + Attr)",,"Melee Weapon Upgrade — Edge (Melee)
 
 Effects:
 • Keen
 • Damage Resistance (Fire) +5/-
-• On Hit (Paralysis: DD 9 + Lvl + Attr)"
+• On Hit (Paralysis: DC 9 + Lvl + Attr)"
 MELEE WEAPONS — ENERGY CELLS,,,,,,,,
 u_m_cell_01,Ion Cell,Power Cell (Melee),1,"Damage Bonus vs. Race +1d3, Massive Criticals +1",tier 1 lvl 6+ (rare from 1),"Damage Bonus (Ion) +1, Damage Bonus vs. Race +1d4",,"Melee Weapon Upgrade — Power Cell (Melee)
 
@@ -345,84 +345,84 @@ u_r_targ_02,Accuracy Scope Mark I,Scope (Ranged),2,Attack Bonus +1,tier 2 lvl 8+
 
 Effects:
 • Attack Bonus +1"
-u_r_targ_03,Targeting Scope Mark I,Scope (Ranged),3,On Hit +14,tier 3 lvl 10+ (rare from 5),On Hit (Stun: DD 5 + Lvl + Attr),,"Ranged Weapon Upgrade — Scope (Ranged)
+u_r_targ_03,Targeting Scope Mark I,Scope (Ranged),3,On Hit +14,tier 3 lvl 10+ (rare from 5),On Hit (Stun: DC 5 + Lvl + Attr),,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
-• On Hit (Stun: DD 5 + Lvl + Attr)"
-u_r_targ_04,Crippling Scope Mark I,Scope (Ranged),4,On Hit +10,tier 4 lvl 12+ (rare from 7),On Hit (Slow: DD 3 + Lvl + Attr),,"Ranged Weapon Upgrade — Scope (Ranged)
+• On Hit (Stun: DC 5 + Lvl + Attr)"
+u_r_targ_04,Crippling Scope Mark I,Scope (Ranged),4,On Hit +10,tier 4 lvl 12+ (rare from 7),On Hit (Slow: DC 3 + Lvl + Attr),,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
-• On Hit (Slow: DD 3 + Lvl + Attr)"
-u_r_targ_05,Pinpoint Scope Mark II,Scope (Ranged),5,"Keen, On Hit +14",tier 5 lvl 14+ (rare from 9),"Keen, On Hit (Stun: DD 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+• On Hit (Slow: DC 3 + Lvl + Attr)"
+u_r_targ_05,Pinpoint Scope Mark II,Scope (Ranged),5,"Keen, On Hit +14",tier 5 lvl 14+ (rare from 9),"Keen, On Hit (Stun: DC 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Keen
-• On Hit (Stun: DD 5 + Lvl + Attr)"
+• On Hit (Stun: DC 5 + Lvl + Attr)"
 u_r_targ_06,Accuracy Scope Mark II,Scope (Ranged),6,Attack Bonus +2,tier 6 lvl 16+ (rare from 11),Attack Bonus +2,,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +2"
-u_r_targ_07,Targeting Scope Mark II,Scope (Ranged),7,"Damage Bonus (Energy) +1, On Hit +14",tier 7 lvl 18+ (rare from 13),"Attack Bonus +1, On Hit (Stun: DD 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+u_r_targ_07,Targeting Scope Mark II,Scope (Ranged),7,"Damage Bonus (Energy) +1, On Hit +14",tier 7 lvl 18+ (rare from 13),"Attack Bonus +1, On Hit (Stun: DC 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +1
-• On Hit (Stun: DD 5 + Lvl + Attr)"
-u_r_targ_08,Crippling Scope Mark II,Scope (Ranged),8,"Damage Bonus (Energy) +1, On Hit +14",tier 8 lvl 20+ (rare from 15),"Attack Bonus +1, On Hit (Slow: DD 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+• On Hit (Stun: DC 5 + Lvl + Attr)"
+u_r_targ_08,Crippling Scope Mark II,Scope (Ranged),8,"Damage Bonus (Energy) +1, On Hit +14",tier 8 lvl 20+ (rare from 15),"Attack Bonus +1, On Hit (Slow: DC 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +1
-• On Hit (Slow: DD 5 + Lvl + Attr)"
-u_r_targ_09,Pinpoint Scope Mark III,Scope (Ranged),9,"Keen, On Hit +14",tier 9 lvl 22+ (rare from 17),"Attack Bonus +1, Keen, On Hit (Stun: DD 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+• On Hit (Slow: DC 5 + Lvl + Attr)"
+u_r_targ_09,Pinpoint Scope Mark III,Scope (Ranged),9,"Keen, On Hit +14",tier 9 lvl 22+ (rare from 17),"Attack Bonus +1, Keen, On Hit (Stun: DC 5 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +1
 • Keen
-• On Hit (Stun: DD 5 + Lvl + Attr)"
+• On Hit (Stun: DC 5 + Lvl + Attr)"
 u_r_targ_10,Accuracy Scope Mark III,Scope (Ranged),10,Attack Bonus +3,tier 10 lvl 24+ (rare from 19),Attack Bonus +3,,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +3"
-u_r_targ_11,Targeting Scope Mark III,Scope (Ranged),11,"Damage Bonus (Energy) +2, On Hit +18",tier 11 lvl 26+ (rare from 21),"Attack Bonus +2, On Hit (Stun: DD 7 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+u_r_targ_11,Targeting Scope Mark III,Scope (Ranged),11,"Damage Bonus (Energy) +2, On Hit +18",tier 11 lvl 26+ (rare from 21),"Attack Bonus +2, On Hit (Stun: DC 7 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +2
-• On Hit (Stun: DD 7 + Lvl + Attr)"
-u_r_targ_12,Crippling Scope Mark III,Scope (Ranged),12,"Damage Bonus (Energy) +3, On Hit +18",tier 12 lvl 28+ (rare from 23),"Attack Bonus +1, On Hit (Slow: DD 7 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+• On Hit (Stun: DC 7 + Lvl + Attr)"
+u_r_targ_12,Crippling Scope Mark III,Scope (Ranged),12,"Damage Bonus (Energy) +3, On Hit +18",tier 12 lvl 28+ (rare from 23),"Attack Bonus +1, On Hit (Slow: DC 7 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +1
-• On Hit (Slow: DD 7 + Lvl + Attr)"
-u_r_targ_13,Pinpoint Scope Mark IV,Scope (Ranged),13,"Keen, On Hit +18",tier 13 lvl 30+ (rare from 25),"Attack Bonus +1, Keen, On Hit (Stun: DD 7 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+• On Hit (Slow: DC 7 + Lvl + Attr)"
+u_r_targ_13,Pinpoint Scope Mark IV,Scope (Ranged),13,"Keen, On Hit +18",tier 13 lvl 30+ (rare from 25),"Attack Bonus +1, Keen, On Hit (Stun: DC 7 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +1
 • Keen
-• On Hit (Stun: DD 7 + Lvl + Attr)"
+• On Hit (Stun: DC 7 + Lvl + Attr)"
 u_r_targ_14,Accuracy Scope Mark IV,Scope (Ranged),14,Attack Bonus +4,tier 14 lvl 30+ (rare from 27),Attack Bonus +4,,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +4"
-u_r_targ_15,Targeting Scope Mark IV,Scope (Ranged),15,"Damage Bonus (Energy) +3, On Hit +22",tier 15 lvl 30+ (rare from 29),"Attack Bonus +2, On Hit (Stun: DD 9 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
+u_r_targ_15,Targeting Scope Mark IV,Scope (Ranged),15,"Damage Bonus (Energy) +3, On Hit +22",tier 15 lvl 30+ (rare from 29),"Attack Bonus +2, On Hit (Stun: DC 9 + Lvl + Attr)",,"Ranged Weapon Upgrade — Scope (Ranged)
 
 Effects:
 • Attack Bonus +2
-• On Hit (Stun: DD 9 + Lvl + Attr)"
+• On Hit (Stun: DC 9 + Lvl + Attr)"
 LIGHTSABERS — EMITTERS,,,,,,,,
 u_l_emit_01,Deflection Emitter,Emitter (Lightsaber),1,Blaster Bolt Deflection: +1 +1,tier 1 lvl 12+ (rare from 7),"Blaster Bolt Deflection +1, Defense Bonus +1",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Blaster Bolt Deflection +1
 • Defense Bonus +1"
-u_l_emit_02,Disrupting Emitter,Emitter (Lightsaber),2,"Defense Penalty +Penalty_-1, On Hit +10",tier 2 lvl 14+ (rare from 9),"Defense Penalty -1, On Hit (Stun: DD 3 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+u_l_emit_02,Disrupting Emitter,Emitter (Lightsaber),2,"Defense Penalty +Penalty_-1, On Hit +10",tier 2 lvl 14+ (rare from 9),"Defense Penalty -1, On Hit (Stun: DC 3 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -1
-• On Hit (Stun: DD 3 + Lvl + Attr)"
-u_l_emit_03,Crude Phobium Emitter,Emitter (Lightsaber),3,"Defense Penalty +Penalty_-3, On Hit +14",tier 3 lvl 16+ (rare from 11),"Defense Penalty -2, On Hit (Horror: DD 5 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+• On Hit (Stun: DC 3 + Lvl + Attr)"
+u_l_emit_03,Crude Phobium Emitter,Emitter (Lightsaber),3,"Defense Penalty +Penalty_-3, On Hit +14",tier 3 lvl 16+ (rare from 11),"Defense Penalty -2, On Hit (Horror: DC 5 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -2
-• On Hit (Horror: DD 5 + Lvl + Attr)"
+• On Hit (Horror: DC 5 + Lvl + Attr)"
 u_l_emit_04,Fencing Emitter,Emitter (Lightsaber),4,"Blaster Bolt Deflection: -2 +Penalty_-2, Damage Bonus (Energy) +1, Defense Bonus +1",tier 4 lvl 18+ (rare from 13),"Defense Bonus +2, Blaster Bolt Deflection -1",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
@@ -433,16 +433,16 @@ u_l_emit_05,Improved Deflection Emitter,Emitter (Lightsaber),5,"Blaster Bolt Def
 Effects:
 • Blaster Bolt Deflection +2
 • Defense Bonus +2"
-u_l_emit_06,Advanced Disrupting Emitter,Emitter (Lightsaber),6,"Defense Penalty +Penalty_-1, On Hit +10",tier 6 lvl 22+ (rare from 17),"Defense Penalty -1, On Hit (Stun: DD 5 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+u_l_emit_06,Advanced Disrupting Emitter,Emitter (Lightsaber),6,"Defense Penalty +Penalty_-1, On Hit +10",tier 6 lvl 22+ (rare from 17),"Defense Penalty -1, On Hit (Stun: DC 5 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -1
-• On Hit (Stun: DD 5 + Lvl + Attr)"
-u_l_emit_07,Synthesized Phobium Emitter,Emitter (Lightsaber),7,"Defense Penalty +Penalty_-3, On Hit +14",tier 7 lvl 24+ (rare from 19),"Defense Penalty -2, On Hit (Horror: DD 7 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+• On Hit (Stun: DC 5 + Lvl + Attr)"
+u_l_emit_07,Synthesized Phobium Emitter,Emitter (Lightsaber),7,"Defense Penalty +Penalty_-3, On Hit +14",tier 7 lvl 24+ (rare from 19),"Defense Penalty -2, On Hit (Horror: DC 7 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -2
-• On Hit (Horror: DD 7 + Lvl + Attr)"
+• On Hit (Horror: DC 7 + Lvl + Attr)"
 u_l_emit_08,Improved Fencing Emitter,Emitter (Lightsaber),8,"Blaster Bolt Deflection: -2 +Penalty_-2, Damage Bonus (Energy) +2, Defense Bonus +2",tier 8 lvl 26+ (rare from 21),"Defense Bonus +3, Blaster Bolt Deflection -1",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
@@ -453,25 +453,25 @@ u_l_emit_09,Expert Deflection Emitter,Emitter (Lightsaber),9,"Blaster Bolt Defle
 Effects:
 • Blaster Bolt Deflection +4
 • Defense Bonus +3"
-u_l_emit_10,Superior Disrupting Emitter,Emitter (Lightsaber),10,"Defense Penalty +Penalty_-1, On Hit +14",tier 10 lvl 30+ (rare from 25),"Defense Penalty -1, On Hit (Stun: DD 7 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+u_l_emit_10,Superior Disrupting Emitter,Emitter (Lightsaber),10,"Defense Penalty +Penalty_-1, On Hit +14",tier 10 lvl 30+ (rare from 25),"Defense Penalty -1, On Hit (Stun: DC 7 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -1
-• On Hit (Stun: DD 7 + Lvl + Attr)"
-u_l_emit_11,Phobium Alloy Emitter,Emitter (Lightsaber),11,"Defense Penalty +Penalty_-3, On Hit +18",tier 11 lvl 30+ (rare from 27),"Defense Penalty -2, On Hit (Horror: DD 9 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+• On Hit (Stun: DC 7 + Lvl + Attr)"
+u_l_emit_11,Phobium Alloy Emitter,Emitter (Lightsaber),11,"Defense Penalty +Penalty_-3, On Hit +18",tier 11 lvl 30+ (rare from 27),"Defense Penalty -2, On Hit (Horror: DC 9 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -2
-• On Hit (Horror: DD 9 + Lvl + Attr)"
+• On Hit (Horror: DC 9 + Lvl + Attr)"
 u_l_emit_12,Expert Fencing Emitter,Emitter (Lightsaber),12,"Damage Bonus (Energy) +3, Defense Bonus +2",tier 12 lvl 30+ (rare from 29),Defense Bonus +4,,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Bonus +4"
-u_l_emit_13,Refined Phobium Emitter,Emitter (Lightsaber),13,"Defense Penalty +Penalty_-1, On Hit +18",tier 13 lvl 30+ (rare from 30),"Defense Penalty -1, On Hit (Horror: DD 9 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
+u_l_emit_13,Refined Phobium Emitter,Emitter (Lightsaber),13,"Defense Penalty +Penalty_-1, On Hit +18",tier 13 lvl 30+ (rare from 30),"Defense Penalty -1, On Hit (Horror: DC 9 + Lvl + Attr)",,"Lightsaber Upgrade — Emitter (Lightsaber)
 
 Effects:
 • Defense Penalty -1
-• On Hit (Horror: DD 9 + Lvl + Attr)"
+• On Hit (Horror: DC 9 + Lvl + Attr)"
 LIGHTSABERS — LENSES,,,,,,,,
 u_l_lens_01,Synthesized Kunda Lens,Lens (Lightsaber),1,Blaster Bolt Deflection: +1 +1,tier 1 lvl 12+ (rare from 7),"Attack Bonus +1, Blaster Bolt Deflection +1",,"Lightsaber Upgrade — Lens (Lightsaber)
 
@@ -644,10 +644,10 @@ u_l_crys_07,"Crystal, Phond",Upgrade Crystal (Lightsaber),7,Damage Bonus (Slashi
 Effects:
 • Attribute Bonus (Strength) +1
 • Attack Bonus +1"
-u_l_crys_08,"Crystal, Bondar",Upgrade Crystal (Lightsaber),8,On Hit +10,tier 8 lvl 17+ (rare from 12),On Hit (Stun: DD 3 + Lvl + Attr),,"Upgrade Crystal — Lightsaber
+u_l_crys_08,"Crystal, Bondar",Upgrade Crystal (Lightsaber),8,On Hit +10,tier 8 lvl 17+ (rare from 12),On Hit (Stun: DC 3 + Lvl + Attr),,"Upgrade Crystal — Lightsaber
 
 Effects:
-• On Hit (Stun: DD 3 + Lvl + Attr)"
+• On Hit (Stun: DC 3 + Lvl + Attr)"
 u_l_crys_09,"Crystal, Velmorite",Upgrade Crystal (Lightsaber),9,"Attribute Bonus (Dexterity) +1, Keen",tier 9 lvl 18+ (rare from 13),"Attribute Bonus (Dexterity) +1, Keen",,"Upgrade Crystal — Lightsaber
 
 Effects:
@@ -742,11 +742,11 @@ Effects:
 • Alignment Restriction (Dark Side)
 • Attribute Bonus (Charisma) +2
 • Regenerate Force Points +2"
-u_l_crys_x23,"Crystal, Hurrikaine",Upgrade Crystal (Lightsaber),—,"Damage Bonus (Unstoppable) +1d8, On Hit +18",—,"Attack Bonus +2, On Hit (Stun: DD 7 + Lvl + Attr)",,"Upgrade Crystal — Lightsaber
+u_l_crys_x23,"Crystal, Hurrikaine",Upgrade Crystal (Lightsaber),—,"Damage Bonus (Unstoppable) +1d8, On Hit +18",—,"Attack Bonus +2, On Hit (Stun: DC 7 + Lvl + Attr)",,"Upgrade Crystal — Lightsaber
 
 Effects:
 • Attack Bonus +2
-• On Hit (Stun: DD 7 + Lvl + Attr)"
+• On Hit (Stun: DC 7 + Lvl + Attr)"
 ARMOR — OVERLAYS,,,,,,,,
 u_a_over_01,Heat Shielding Mark I,Overlay (Armor),1,Damage Immunity +10%,tier 1 lvl 6+ (rare from 1),"Damage Immunity (Fire/Cold) +15%, Damage Resistance (Fire/Cold) +5/-",,"Armor Upgrade — Overlay (Medium Armor only)
 

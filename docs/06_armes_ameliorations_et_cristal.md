@@ -37,28 +37,28 @@
 | **Hache de guerre gamorréenne** | Traditionnelle | **2M** | Tranchant `2d8` | `20, ×3` | Poignée, Lame |
 | **Lame de guerre wookiee** | Traditionnelle | **HC** *(équil.)* | Tranchant `1d10` | `20, ×3` | Poignée, Lame |
 | **Vibrolame** | Résonance | 1M *(équil.)* | Perforant `1d6` | `19-20, ×2` | Poignée, Lame, Cellule |
-| **Vibro-épée** | Résonance | **2M** | Tranchant `1d10` | `19-20, ×2` | Poignée, Lame, Cellule |
+| **Vibro-épée** | Résonance | **2M** | Tranchant `2d6` | `20, ×2` | Poignée, Lame, Cellule |
 | **Vibrolame double** | Résonance | **HC** *(équil.)* | Tranchant `1d8` | `20, ×2` | Poignée, Lame, Cellule |
 | **Sabre laser court** | Laser | 1M *(équil.)* | Énergie `2d6` | `19-20, ×2` | Couleur, 2 Cristaux, Émetteur, Lentille, Cellule |
 | **Sabre laser** | Laser | 1M | Énergie `2d8` | `19-20, ×2` | Couleur, 2 Cristaux, Émetteur, Lentille, Cellule |
-| **Double sabre laser** | Laser | **HC** *(équil.)* | Énergie `2d8` | `20, ×2` | Couleur, 2 Cristaux, Émetteur, Lentille, Cellule |
+| **Double sabre laser** | Laser | **HC** *(équil.)* | Énergie `2d6` | `20, ×2` | Couleur, 2 Cristaux, Émetteur, Lentille, Cellule |
 
 ### Armes à Distance
 
 | Arme | Famille | Maniement | Portée | Dégâts | Critique | Spécial | Emplacements |
 | :--- | :--- | :---: | :---: | :--- | :---: | :--- | :--- |
 | **Pistolet blaster** | Tir d'Assaut | 1M *(équil.)* | 23 m | Énergie `1d10` | `19-20, ×2` | — | Lunette, Pack |
-| **Carabine blaster** | Tir d'Assaut | **2M** | 25 m | Énergie `1d12` | `19-20, ×2` | — | Lunette, Pack |
-| **Blaster à répétition** | Tir d'Assaut | **HC** *(équil.)* | 28 m | Énergie `2d6` | `20, ×2` | — | Lunette, Pack |
+| **Carabine blaster** | Tir d'Assaut | **2M** | 25 m | Énergie `2d8` | `20, ×2` | — | Lunette, Pack |
+| **Blaster à répétition** | Tir d'Assaut | **HC** *(équil.)* | 28 m | Énergie `2d8` | `20, ×2` | — | Lunette, Pack |
 | **Blaster lourd** | Tir Pénétrant | 1M | 23 m | Énergie `1d12` | `19-20, ×2` | — | Lunette, Pack, Chambrage |
-| **Fusil blaster** | Tir Pénétrant | **2M** | 28 m | Énergie `1d12` | `19-20, ×2` | — | Lunette, Pack, Chambrage |
+| **Fusil blaster** | Tir Pénétrant | **2M** | 28 m | Énergie `1d12` | `20, ×2` | — | Lunette, Pack, Chambrage |
 | **Arbalète wookiee** | Tir Pénétrant | **2M** | 28 m | Énergie `1d10` | `20, ×3` | — | Lunette, Pack, Chambrage |
 | **Blaster lourd à répétition** | Tir Pénétrant | **HC** *(équil.)* | 28 m | Énergie `2d6` | `20, ×2` | — | Lunette, Pack, Chambrage |
 | **Blaster de poche** | Tir Assassin | 1M *(équil.)* | 23 m | Énergie `1d6` | `19-20, ×2` | Critiques massifs `+1d8` | Lunette, Pack |
 | **Pistolet disrupteur** | Tir Assassin | 1M | 23 m | Imparable `1d10` | `18-20, ×2` | Ignore la RD | Lunette, Pack |
-| **Fusil disrupteur** | Tir Assassin | **2M** | 28 m | Imparable `1d12` | `18-20, ×3` | Ignore la RD | Lunette, Pack |
+| **Fusil disrupteur** | Tir Assassin | **2M** | 28 m | Imparable `1d12` | `20, ×3` | Ignore la RD | Lunette, Pack |
 | **Pistolet à ions** | Tir Tactique | 1M *(équil.)* | 17 m | Ion `1d10` | `19-20, ×3` | `+1d10` vs Droïdes | Lunette |
-| **Fusil à ions** | Tir Tactique | **2M** | 28 m | Ion `2d6` | `19-20, ×3` | `+1d10` vs Droïdes | Lunette |
+| **Fusil à ions** | Tir Tactique | **2M** | 28 m | Ion `2d6` | `19-20, ×2` | `+1d10` vs Droïdes | Lunette |
 | **Pistolet sonique** | Tir Tactique | 1M *(équil.)* | 17 m | Sonique `1d10` | `18-20, ×2` | Effet `-DEX` *(DD évolutif)* | Lunette |
 | **Fusil sonique** | Tir Tactique | **2M** | 28 m | Sonique `2d6` | `18-20, ×2` | Effet `-DEX` *(DD évolutif)* | Lunette |
 

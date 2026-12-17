@@ -92,12 +92,12 @@ Designed to give Consulars, Jedi Masters, and Sith Lords meaningful feat investm
 | **Extend Power** | 1 | All Jedi/Sith (Lvl 1+) | **Doubles the duration (`×2`)** of all Force buffs |
 
 ### Total Evasion (Overhaul of *Evasion*)
-- **Vanilla:** exclusive to Mira (Scout Lvl 6); a successful Reflex save vs. an AoE dealt 0 damage, but a failed save dealt full (100%) damage.
+- **Vanilla:** exclusive to Scouts at Level 6 (**Mira** and **Hanharr**); a successful Reflex save vs. an AoE dealt 0 damage, but a failed save dealt full (100%) damage.
 - **D20 Overhaul:**
   - **Successful** Reflex save against an AoE (grenade, *Force Storm*, *Force Wave*…): **0 damage**.
   - **Failed** Reflex save: **half damage only**.
 - **Who gets it?**
-  - Free for **Mira** at Scout Level 6.
+  - Free for **Scouts** at Level 6 (**Mira** and **Hanharr**).
   - Selectable at Level 15+ by **Jedi Watchman**, **Sith Assassin**, and **Visas Marr**.
   - Watch out: **enemy Jedi and Sith at Level 20+** also have this feat!
 

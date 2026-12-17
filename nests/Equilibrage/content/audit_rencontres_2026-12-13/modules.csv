@@ -1,0 +1,92 @@
+﻿module;zone;git;groupe_joueur;placements;hostiles_factions_1_3;profils;scripts;declencheurs_ute;pieges_reperes;are_PlayerOnly;are_NoHangBack;are_NoRest;are_Unescapable
+001ebo;Ebon Hawk - Intérieur;001ebo.mod;T3 seul dans le tutoriel;2;0;6;117;0;0;0;0;0;1
+002ebo;Coque extérieure ;002ebo.mod;groupe selon la route, verrou local à vérifier;0;0;1;46;0;2;0;0;0;1
+003ebo;Ebon Hawk - Intérieur;003ebo.mod;variable selon le dialogue (Visas, entraînements, abordages);1;0;24;187;0;0;0;0;0;1
+004ebo;Ebon Hawk - Intérieur;004ebo.mod;groupe selon la route, verrou local à vérifier;27;25;4;36;0;0;0;0;0;1
+005ebo;Ebon Hawk - Intérieur;005ebo.mod;groupe selon la route, verrou local à vérifier;1;0;9;8;0;0;0;0;0;1
+006ebo;Untitled;006ebo.mod;groupe selon la route, verrou local à vérifier;0;0;2;29;0;0;0;0;0;1
+007ebo;Untitled;007ebo.mod;groupe selon la route, verrou local à vérifier;1;0;1;52;0;0;0;0;0;0
+012ebo;Ebon Hawk - Intérieur;012ebo.mod;groupe selon la route, verrou local à vérifier;1;0;5;49;0;0;0;0;0;0
+101per;Péragus - Niv. administratif;101per.mod;Exilé seul sur la première visite, puis groupe selon le segment;18;15;17;356;0;0;0;0;0;1
+102per;Péragus - Galeries;102per.mod;T3 seul puis autre segment avec l’Exilé;38;36;17;176;0;12;0;0;0;0
+103per;Péragus - Dépôt carburant;103per.mod;variable (T3 puis Exilé selon le segment);20;17;21;211;1;3;0;0;0;1
+104per;Péragus - Extérieur astéroïde;104per.mod;Exilé seul sur le trajet initial;2;0;3;89;0;0;0;0;0;0
+105per;Péragus - Dortoirs;105per.mod;variable selon le segment;21;21;29;137;0;4;0;0;0;1
+106per;Péragus - Hangar;106per.mod;groupe à la fuite de Péragus, puis séquence de tourelle;10;9;19;146;1;9;0;0;0;1
+107per;Péragus - Tourelle de la baie hangar;107per.mod;segment de tourelle, règles de mini-jeu;5;4;4;83;0;0;0;0;0;0
+151har;Harbinger - Pont commandement;151har.mod;groupe de fuite de Péragus;0;0;10;74;4;0;0;0;0;1
+152har;Harbinger - Quartiers équipage;152har.mod;groupe de fuite de Péragus;5;0;9;99;5;0;0;0;0;1
+153har;Harbinger - Pont des réacteurs;153har.mod;groupe de fuite, séparation de Kreia en cours de séquence;0;0;3;43;0;0;0;0;0;1
+154har;Harbinger - Pont commandement;154har.mod;groupe selon la route, verrou local à vérifier;1;0;12;54;4;0;0;0;0;0
+201tel;Citadelle - Module d'appontage;201tel.mod;groupe selon la route, verrou local à vérifier;21;0;51;162;0;0;0;0;0;0
+202tel;Citadelle - Module divertissement;202tel.mod;groupe selon la route, verrou local à vérifier;18;0;28;189;0;0;0;0;0;0
+203tel;Station Citadelle - Résidentiel 082 Est;203tel.mod;groupe selon la route, verrou local à vérifier;20;0;37;274;0;0;0;0;0;0
+204tel;Station Citadelle - Résidentiel 082 Ouest;204tel.mod;groupe selon la route, verrou local à vérifier;16;0;22;130;3;0;0;0;0;0
+205tel;Untitled;205tel.mod;groupe selon la route, verrou local à vérifier;7;0;7;20;0;0;0;0;0;0
+207tel;Station Citadelle - Cantina;207tel.mod;groupe selon la route, verrou local à vérifier;32;0;37;100;0;0;0;0;0;0
+208tel;Citadelle - Corpo. Echange Bumani;208tel.mod;groupe selon la route, verrou local à vérifier;12;0;22;273;0;0;0;0;0;0
+209tel;Bureaux de la Czerka;209tel.mod;groupe selon la route, verrou local à vérifier;11;0;26;265;3;0;0;0;0;0
+211tel;Citadelle - Piste à fonceurs;211TEL.rim;groupe selon la route, verrou local à vérifier;0;0;0;22;0;0;0;0;0;0
+220tel;Citadelle - Résidentiel;220tel.mod;groupe selon la route, verrou local à vérifier;16;9;7;27;0;0;0;0;0;0
+221tel;Citadelle - Quartier résidentiel;221tel.mod;groupe selon la route, verrou local à vérifier;18;6;26;68;0;5;0;0;0;0
+222tel;Citadelle - Module de divertissement 081;222tel.mod;groupe selon la route, verrou local à vérifier;24;11;20;51;0;0;0;0;0;0
+225tel;Citadelle - Quartier résidentiel;225tel.mod;groupe selon la route, verrou local à vérifier;0;0;1;5;0;0;0;0;0;0
+231tel;Télos - Zone de restauration;231tel.mod;groupe selon la route, verrou local à vérifier;30;24;17;128;3;22;0;0;0;0
+232tel;Télos - Base souterraine;232tel.mod;groupe selon la route, verrou local à vérifier;45;22;29;95;0;36;0;0;0;0
+233tel;Télos - Site Czerka;233tel.mod;groupe selon la route, verrou local à vérifier;19;3;12;40;0;6;0;0;0;0
+235tel;Navette orbitale de Télos;235tel.mod;groupe selon la route, verrou local à vérifier;0;0;0;9;0;0;0;0;0;1
+261tel;Télos - Plateau polaire;261tel.mod;groupe selon la route, verrou local à vérifier;4;0;10;28;0;0;0;0;0;0
+262tel;Télos - Académie secrète;262tel.mod;variable (duels de l’Exilé ou de la Servante, selon la scène);7;0;33;210;0;0;0;0;0;1
+298tel;Télos - Niveau inférieur base militaire;298tel.mod;HK-47 seul sur la mission de l’usine;32;21;28;118;0;0;0;0;0;0
+299tel;Télos - Usine de fabrication des droïdes HK;299tel.mod;HK-47 seul sur la mission de l’usine;76;16;42;151;0;16;0;0;0;0
+301nar;Nar Shaddaa - PF atterrissage réfugiés;301nar.mod;groupe selon la route, verrou local à vérifier;41;0;81;355;1;0;0;0;0;0
+302nar;Nar Shaddaa - Quadrant Réfugiés;302nar.mod;groupe selon la route, verrou local à vérifier;67;0;39;205;0;0;0;0;0;1
+303nar;Nar Shaddaa - Docks;303nar.mod;variable (phase aux docks et passages de T3-M4 en solo);39;0;66;275;5;1;0;0;0;0
+304nar;Nar Shaddaa - Jekk'Jekk Tarr;304nar.mod;variable (Exilé, Mira, gaz par zone);84;0;25;117;0;4;0;0;0;1
+305nar;Nar Shaddaa - Tunnels Jekk'Jekk Tarr;305nar.mod;Mira ou Hanharr seul en fosse, puis Exilé selon le segment;43;35;22;196;0;25;0;0;0;1
+306nar;Nar Shaddaa - Promenade touristique;306nar.mod;Atton seul face aux Sœurs jumelles, autres segments en groupe;30;0;48;146;0;0;0;0;0;1
+307nar;Nar Shaddaa - Promenade touristique;307nar.mod;groupe selon la route, verrou local à vérifier;28;0;42;39;0;0;0;0;0;1
+350nar;Nar Shaddaa - Refugee Landing Pad;350nar.mod;groupe selon la route, verrou local à vérifier;28;26;6;77;0;0;0;0;0;0
+351nar;Nar Shaddaa - Yacht de Goto;351nar.mod;deux compagnons au départ, Exilé rejoignable sur le yacht;56;50;37;153;6;28;0;0;0;1
+352nar;Untitled;352nar.mod;groupe selon la route, verrou local à vérifier;12;0;14;95;0;0;0;0;0;0
+371nar;PISTE À FONCEURS DE NAR SHADDAA;371NAR.rim;groupe selon la route, verrou local à vérifier;0;0;0;27;0;0;0;0;0;0
+401dxn;Dxun - Atterrissage;401DXN.rim;groupe selon la route, verrou local à vérifier;30;21;11;56;0;0;0;0;0;0
+402dxn;Dxun - Atterrissage;402dxn.mod;groupe selon la route, verrou local à vérifier;43;31;35;141;1;3;0;0;0;0
+403dxn;Dxun - Ruines mandaloriennes;403dxn.mod;groupe selon la route, verrou local à vérifier;19;0;24;194;0;0;0;0;0;1
+404dxn;Cache d'armes mand.;404dxn.mod;groupe selon la route, verrou local à vérifier;18;0;3;35;0;7;0;0;0;0
+410dxn;Dxun - Tombe;410dxn.mod;détachement de trois compagnons, sans Exilé;38;32;20;106;0;10;0;0;0;1
+411dxn;Dxun - Tombeau Sith;411dxn.mod;détachement de trois compagnons, sans Exilé;49;38;23;116;0;0;0;0;0;1
+421dxn;Dxun - Tourelle du blocus;421DXN.rim;groupe selon la route, verrou local à vérifier;0;0;0;12;0;0;0;0;0;0
+501ond;Ondéron - Spatioport d'Iziz;501ond.mod;groupe selon la route, verrou local à vérifier;18;0;19;112;0;0;0;0;0;0
+502ond;Ondéron - Quartier marchand;502ond.mod;groupe selon la route, verrou local à vérifier;55;0;49;164;0;0;0;0;0;0
+503ond;Ondéron - Cantina d'Iziz;503ond.mod;groupe selon la route, verrou local à vérifier;33;0;37;112;0;0;0;0;0;0
+504ond;Ondéron - Rampe céleste;504ond.mod;groupe selon la route, verrou local à vérifier;8;3;34;85;5;9;0;0;0;1
+505ond;Tourelle d'Ondéron;505OND.rim;groupe selon la route, verrou local à vérifier;0;0;0;14;0;0;0;0;0;0
+506ond;Ondéron - Palais royal;506ond.mod;groupe durant le palais, Exilé seul dans le duel de Kavar;24;5;58;159;26;7;0;0;0;1
+510ond;Piste de fonceurs d'Ondéron;510OND.rim;groupe selon la route, verrou local à vérifier;0;0;0;20;0;0;0;0;0;0
+511ond;Quartier marchand;511ond.mod;groupe selon la route, verrou local à vérifier;6;0;17;39;0;0;0;0;0;1
+512ond;Iziz - Place ouest;512ond.mod;groupe selon la route, verrou local à vérifier;26;0;20;115;1;0;0;0;0;0
+601dan;Dantooine - Plaine de Khoonda;601dan.mod;groupe selon la route, verrou local à vérifier;25;13;46;221;0;0;0;0;0;0
+602dan;Dantooine - Khoonda;602dan.mod;variable (défense de Khoonda, duel de Vrook);21;0;42;210;0;0;0;0;0;0
+603dan;Dantooine - Plaine de Khoonda;603DAN.rim;groupe selon la route, verrou local à vérifier;3;0;24;49;0;0;0;0;0;0
+604dan;Dantooine - Caverne de cristal;604dan.mod;groupe selon la route, verrou local à vérifier;16;15;14;99;0;0;0;0;0;0
+605dan;Dantooine - Cour de l'Enclave;605dan.mod;groupe selon la route, verrou local à vérifier;28;11;22;116;0;0;0;0;0;0
+610dan;Dantooine - niveau souterrain ;610dan.mod;groupe selon la route, verrou local à vérifier;51;39;15;184;0;8;0;0;0;1
+650dan;Dantooine - Enclave Jedi reconstruite;650dan.mod;groupe selon la route, verrou local à vérifier;0;0;13;101;0;0;0;0;0;1
+701kor;Korriban - Vallée des Seigneurs Noirs;701kor.mod;groupe selon la route, verrou local à vérifier;9;4;8;73;0;0;0;0;0;0
+702kor;Korriban - Académie Sith;702KOR.rim;groupe selon la route, verrou local à vérifier;20;11;10;63;0;2;0;0;0;1
+710kor;Korriban - Caverne des shyracks;710kor.mod;groupe selon la route, verrou local à vérifier;38;22;5;33;0;0;0;0;0;0
+711kor;Korriban - Tombeau secret;711kor.mod;Exilé seul dans les visions;38;22;21;92;0;6;0;0;0;1
+851nih;Ravageur - Pont de commandement;851nih.mod;groupe selon la route, verrou local à vérifier;56;45;29;63;0;0;0;0;0;1
+852nih;Ravageur - Pont;852nih.mod;Exilé, Visas et Mandalore, branche de perte de Visas possible;29;16;11;81;0;0;0;0;0;1
+853nih;853NIH;853nih.mod;groupe selon la route, verrou local à vérifier;0;0;6;8;0;0;0;0;0;0
+901mal;Malachor V - Surface;901mal.mod;principalement Exilé seul, séquences des compagnons à part;13;13;6;36;0;56;0;0;0;1
+902mal;Malachor V - Profondeurs;902mal.mod;Exilé seul et séquences de compagnons selon le segment;13;10;25;69;0;6;0;0;0;1
+903mal;Malachor V - Académie de Trayus;903mal.mod;Exilé seul sur sa route, séquences des compagnons TSLRCM;69;68;25;51;0;0;0;0;0;1
+904mal;Malachor V - Coeur de Trayus;904mal.mod;Exilé seul;1;0;7;69;0;0;0;0;0;1
+905mal;Malachor V - Le Croissant de Trayus;905mal.mod;Exilé seul sur sa route, séquences des compagnons TSLRCM;43;43;13;24;0;0;0;0;0;1
+906mal;Malachor V - Terrain d'initiation de Trayus;906mal.mod;Exilé seul sur sa route, séquences des compagnons TSLRCM;65;65;14;49;0;0;0;0;0;1
+907mal;Malachor V - Coeur de Trayus;907mal.mod;variable selon la scène TSLRCM;2;0;10;48;0;0;0;0;0;0
+908mal;Malachor V - Académie de Trayus;908mal.mod;groupe selon la route, verrou local à vérifier;0;0;0;3;0;0;0;0;0;1
+909mal;Malachor V - Académie de Trayus;909mal.mod;Atton seul face à Sion si le duel TSLRCM est déclenché;0;0;6;24;0;0;0;0;0;1
+950cor;Ebon Hawk - Intérieur;950cor.mod;groupe selon la route, verrou local à vérifier;6;0;7;47;0;0;0;0;0;0

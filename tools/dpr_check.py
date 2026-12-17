@@ -37,7 +37,7 @@ Exemples :
 
 Conventions moteur (héritées de tools/k2balance.py) :
   • toucher = (21 - (CA - Atq)) / 20, borné [5 %, 95 %] (1 auto-raté, 20 auto-touché) ;
-  • critique = menace sur la plage puis confirmation (≈ proba de toucher) ;
+  • critique estimé = chance de toucher × fraction de la plage de menace ;
   • la RD du boss est soustraite APRÈS multiplication critique, par coup ;
   • la Vitesse (Force) ajoute +1/+2 attaques main directrice (mid/late par défaut).
 """
@@ -52,7 +52,7 @@ import re
 import sys
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from paths import (
@@ -132,6 +132,7 @@ class Weapon:
     slots: int = 0
     allowed_slots: list[str] = field(default_factory=list)
     massive_avg: float = 0.0
+    ignores_standard_rd: bool = False
 
 
 @dataclass
@@ -920,6 +921,7 @@ def equip_best_gear(
     scores = dict(data.raw["base_char_scores"][preset][phase_key])
     if base_overrides:
         scores.update(base_overrides)
+    base_con = scores["CON"]
 
     # Cristal personnel de l'Exilé (actif sur sabre laser uniquement)
     if is_saber:
@@ -931,7 +933,6 @@ def equip_best_gear(
             if k not in (primary_stat, secondary_stat):
                 scores[k] += pc["other"]
 
-    base_con = scores["CON"]
     pools = data.raw.get("gear_pools", {})
     equipped: dict[str, str] = {}
     gear_ac = gear_saves = gear_atk = gear_rd = 0
@@ -1040,6 +1041,7 @@ class Char:
     gear_melee_dmg: float = 0.0
     gear_rd: int = 0
     gear_equipped: dict[str, str] = field(default_factory=dict)
+    personal_crystal: bool = False
 
 
 def build_char(data: Data, phase_key: str, preset: str, overrides: dict[str, int],
@@ -1157,7 +1159,7 @@ def effective_stats(data: Data, feats: Feats, base_stats: dict[str, int]) -> dic
 
 def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
              enemy: Enemy, up_mode: str, sneak_dice: int, sneak_uptime: float,
-             squad: dict | None = None) -> dict:
+             squad: dict | None = None, *, assassin_crit_bonus: int | None = None) -> dict:
     w = data.weapon_by_key[cfg.main]
     off_w = data.weapon_by_key[cfg.off] if cfg.off else None
     phase = data.phases[phase_key]
@@ -1213,7 +1215,12 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
         power_dmg = min(power_dmg, data.model["power_attack_cap"])
 
     # ---- améliorations (une par arme physique ; l'arme double = UN SEUL jeu appliqué aux deux bouts) --
-    up_main = best_upgrades(data, w, char.level, up_mode, phase)
+    main_upgrade_weapon = w
+    if char.personal_crystal and "Cristal" in w.allowed_slots:
+        free_slots = w.allowed_slots.copy()
+        free_slots.remove("Cristal")
+        main_upgrade_weapon = replace(w, allowed_slots=free_slots, slots=w.slots - 1)
+    up_main = best_upgrades(data, main_upgrade_weapon, char.level, up_mode, phase)
     if cfg.mode == "double":
         off_w, up_off = w, up_main  # second bout de la même arme
     elif off_w:
@@ -1278,6 +1285,9 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
     d_main = dm_crit + dm_flat
 
     # ---- critique -------------------------------------------------------------
+    assassin_bonus = (data.feats["familles"]["assassin"]["rank3"]["crit_mult"]
+                      if assassin_crit_bonus is None else assassin_crit_bonus)
+
     def crit_params(weapon: Weapon, up: Upgrades) -> tuple[int, int, float]:
         if data.model.get("keen_critstrike_additive", True):
             # Règle Odyssey Engine / d20 : Acéré (+1×) et Coup critique (+1×/+2×/+3×) s'additionnent sur la base
@@ -1289,7 +1299,7 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
         rng = min(rng, 20)
         mult = weapon.crit_mult
         if weapon.family == "assassin" and spec_rank_for(feats, weapon, data) >= 3:
-            mult += data.feats["familles"]["assassin"]["rank3"]["crit_mult"]
+            mult += assassin_bonus
         massive = weapon.massive_avg + up.massive
         return rng, mult, massive
 
@@ -1341,17 +1351,22 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
     sn_m, sn_o = sneak_avg(w), (sneak_avg(off_w) if off_w else 0.0)
 
     # ---- dégâts attendus, RD après multiplication critique ----------------------
-    def expected(dmg_crit: float, dmg_flat: float, atq: float, rng: int, mult: int, massive: float, sn: float) -> float:
+    def expected(dmg_crit: float, dmg_flat: float, atq: float, rng: int, mult: int,
+                 massive: float, sn: float, rd: int) -> float:
         p = hit_probability(atq, def_eff)
         p_threat = rng / 20.0
         p_crit = p * p_threat
-        base = max(dmg_crit + dmg_flat - enemy.rd, 0.0) + sn
+        base = max(dmg_crit + dmg_flat - rd, 0.0) + sn
         massive_add = (massive * mult) if data.model.get("massive_crit_multiplied", False) else massive
-        crit = max(dmg_crit * mult + dmg_flat + massive_add - enemy.rd, 0.0) + sn
+        crit = max(dmg_crit * mult + dmg_flat + massive_add - rd, 0.0) + sn
         return (p - p_crit) * base + p_crit * crit
 
-    e_main = expected(dm_crit, dm_flat, atq_m, rng_m, mult_m, massive_m, sn_m)
-    e_off = expected(do_crit, do_flat, atq_o, rng_o, mult_o, massive_o, sn_o) if off_w else 0.0
+    rd_main = 0 if w.ignores_standard_rd else enemy.rd
+    e_main = expected(dm_crit, dm_flat, atq_m, rng_m, mult_m, massive_m, sn_m, rd_main)
+    e_off = 0.0
+    if off_w:
+        rd_off = 0 if off_w.ignores_standard_rd else enemy.rd
+        e_off = expected(do_crit, do_flat, atq_o, rng_o, mult_o, massive_o, sn_o, rd_off)
     dpr_weapons = n_main * e_main + n_off * e_off
 
     # ---- procs de contrôle (Impact / Tactique) et Ébranlement (Résonance) -----
@@ -1511,9 +1526,10 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
         "label": cfg.label(data),
         "active": cfg.active,
         "attack_main": round(atq_m),
+        "target_effective_defense": def_eff,
         "p_hit": hit_probability(atq_m, def_eff),
         "attacks": n_main + n_off,
-        "dmg_hit_net": round(max(d_main - enemy.rd, 0.0) + sn_m, 1),
+        "dmg_hit_net": round(max(d_main - rd_main, 0.0) + sn_m, 1),
         "dpr_weapons": round(dpr_weapons, 1),
         "dpr_thorns": round(thorn_dpr, 1),
         "dpr": round(dpr, 1),
@@ -1538,32 +1554,24 @@ def evaluate(cfg: Config, data: Data, feats: Feats, char: Char, phase_key: str,
     }
 
 
+MIN_BOSS_ROUNDS = 10
+MIN_SURVIVAL_ROUNDS = 5
+
+
 def verdict(ttk: float) -> str:
     if ttk == float("inf"):
         return "AUCUN DÉGÂT"
-    if ttk < 4:
-        return "TROP VITE (<4 rds — règle d'or §3.B)"
-    if ttk < 5:
-        return "rapide (4-5)"
-    if ttk <= 10:
-        return "CIBLE ✓ (5-10)"
-    if ttk <= 15:
-        return "long (10-15)"
-    return "TROP LONG (>15)"
+    if ttk < MIN_BOSS_ROUNDS:
+        return f"TROP COURT (<{MIN_BOSS_ROUNDS})"
+    return f"OK (≥{MIN_BOSS_ROUNDS})"
 
 
 def verdict_ttd(ttd: float) -> str:
     if ttd == float("inf"):
-        return "INVULNÉRABLE (0 subi)"
-    if ttd < 4:
-        return "MORT TROP VITE (<4 rds)"
-    if ttd < 5:
-        return "fragile (4-5)"
-    if ttd <= 10:
-        return "CIBLE ✓ (5-10)"
-    if ttd <= 15:
-        return "solide (10-15)"
-    return "TANKY (>15)"
+        return "OK (0 dégât subi)"
+    if ttd < MIN_SURVIVAL_ROUNDS:
+        return f"TROP FRAGILE (<{MIN_SURVIVAL_ROUNDS})"
+    return f"OK (≥{MIN_SURVIVAL_ROUNDS})"
 
 
 # ============================================================================
@@ -1655,6 +1663,7 @@ def run_report(data: Data, feats: Feats, args) -> None:
             char.stats = dict(g["mods"])
             char.stats.update(overrides)
             char.use_gear = True
+            char.personal_crystal = any_saber
             char.gear_ac = g["gear_ac"]
             char.gear_saves = g["gear_saves"]
             char.gear_save_vig = g.get("gear_save_vig", 0)
@@ -1691,7 +1700,7 @@ def run_report(data: Data, feats: Feats, args) -> None:
             continue
 
         best = results[0]
-        tgt = f", {enemy.name}" if enemy.name else " (boss étalon §9)"
+        tgt = f", {enemy.name}" if enemy.name else f" (étalon fixe §9, N{phase['level']})"
         header = (f" {pk.upper()} (Niv. {char.level}{tgt} : {enemy.hp} PV / CA {enemy.defense} / RD {enemy.rd} / "
                   f"Atq {enemy.attack:+d}, {enemy.attacks}×{enemy.dmg_hit:g}) — BAB {char.bab} | stats "
                   + " ".join(f"{k}{v:+d}" for k, v in eff_stats.items() if v))
@@ -1703,7 +1712,7 @@ def run_report(data: Data, feats: Feats, args) -> None:
         print(f" 🏆 MEILLEURE CONFIG : {best['label']} | active : {best['active']} | {best['attacks']} att/rd | "
               f"Atq {best['attack_main']:+d} | toucher {best['p_hit'] * 100:.0f}% | "
               f"{best['dmg_hit_net']} dég nets/coup | DPR {best['dpr']} | {best['ttk']:.1f} rounds → {verdict(best['ttk'])}")
-        print(f" 🛡 SURVIE (Boss)    : CA {best['player_ac']} | RD {best['player_rd']} | "
+        print(f" 🛡 SURVIE SANS SOIN : CA {best['player_ac']} | RD {best['player_rd']} | "
               f"Imm {best['player_imm'] * 100:.0f}% | Esq {best['player_dodge'] * 100:.0f}% | "
               f"EHP {best['player_hp']:.0f}+{best['shield_hp']:.0f} | "
               f"subi {best['boss_dtps']:.1f}/rd ({best['boss_hit_pct']:.0f}% hit) → TTD {best['boss_ttd']:.1f} rds ({verdict_ttd(best['boss_ttd'])})")
@@ -1713,22 +1722,23 @@ def run_report(data: Data, feats: Feats, args) -> None:
         if best["procs"]:
             print(f"    effets : {best['procs']}")
 
-        cols = f" {'#':>2} | {'arme [mode]':<36} | {'active':<10} | {'Atq':>4} | {'%':>4} | {'att':>3} | {'dég/hit':>7} | {'DPR':>6} | {'TTK':>5} | {'CA':>3} | {'TTD':>5} | verdict"
+        cols = f" {'#':>2} | {'arme [mode]':<36} | {'active':<10} | {'Atq':>4} | {'%':>4} | {'att':>3} | {'dég/hit':>7} | {'DPR':>6} | {'TTK':>5} | {'CA':>3} | {'TTD':>5} | Durée | Survie sans soin"
         print(cols)
         print("-" * len(cols))
         for i, r in enumerate(results[: args.top], 1):
             ttd_s = "  inf" if r["boss_ttd"] == float("inf") else f"{r['boss_ttd']:>5.1f}"
             print(f" {i:>2} | {r['label'][:36]:<36} | {r['active']:<10} | {r['attack_main']:>+4d} | "
                   f"{r['p_hit'] * 100:>3.0f}% | {r['attacks']:>3} | {r['dmg_hit_net']:>7.1f} | {r['dpr']:>6.1f} | "
-                  f"{r['ttk']:>5.1f} | {r['player_ac']:>3} | {ttd_s} | {verdict(r['ttk'])}")
+                  f"{r['ttk']:>5.1f} | {r['player_ac']:>3} | {ttd_s} | {verdict(r['ttk'])} | {verdict_ttd(r['boss_ttd'])}")
 
         ttd_md = "∞" if best["boss_ttd"] == float("inf") else f"{best['boss_ttd']:.1f}"
         md_lines.append(f"### {pk.upper()} — {best['label']} ({best['active']}) : "
                         f"**DPR {best['dpr']}** → TTK {best['ttk']:.1f} rds ({verdict(best['ttk'])}) | "
-                        f"CA {best['player_ac']} / RD {best['player_rd']} / TTD {ttd_md} rds")
+                        f"CA {best['player_ac']} / RD {best['player_rd']} / TTD sans soin {ttd_md} rds "
+                        f"({verdict_ttd(best['boss_ttd'])})")
 
     print("\n" + "-" * 124)
-    print(" Hypothèses : critique confirmé (≈ proba toucher) ; RD boss soustraite par coup après mult ; "
+    print(" Hypothèses : critique estimé par touches × fraction de menace ; RD par coup après mult ; "
           "Critiques massifs & dés d'upgrades non multipliés sur crit (Odyssey Engine) ;")
     print(" Acéré + Coup critique additifs ; Duel = 1M mêlée, mains nues et distance ; arme équilibrée = "
           f"{data.model['balanced_bonus']} Atq ; mains nues = famille Impact (+Spé mains nues auto) ;")
@@ -1791,6 +1801,16 @@ def selftest() -> None:
     # mode "mod" : 2 cristaux distincts sur sabre + paliers Craft.csv (Niv. 20 dispo en Late Niv. 26)
     up_sbr = best_upgrades(data, data.weapon_by_key["lightsaber"], 26, "mod", data.phases["late"])
     assert up_sbr.damage >= 3.5 and up_sbr.attack >= 6, up_sbr
+    crystal_char = replace(build_char(data, "late", "gardien", {}, "auto"), personal_crystal=True)
+    dual = Config("lightsaber", "short_saber", "dual", "none")
+    dual_result = evaluate(dual, data, feats, crystal_char, "late", enemy, "mod", 0, 0.0)
+    main_upgrades, off_upgrades = dual_result["upgrades"].split(" | ")
+    assert main_upgrades.count("u_l_crys_") == 1 and off_upgrades.count("u_l_crys_") == 2, dual_result
+    implant = {"name": "Implant de test", "level_req": 1, "con_req": 14, "stats": {"CON": 2}}
+    implant_data = Data({**data.raw, "gear_pools": {"implant": [implant]}})
+    low_con = equip_best_gear(implant_data, "late", "gardien", "sans", "FOR", "CON", base_overrides={"CON": 12})
+    high_con = equip_best_gear(implant_data, "late", "gardien", "sans", "FOR", "CON", base_overrides={"CON": 14})
+    assert "implant" not in low_con["equipped"] and high_con["equipped"]["implant"] == implant["name"]
     # --- distance +150% DEX en 1M/D, Duel 1M à distance, INT via Gand II -------
     c_sen = build_char(data, "late", "sentinelle", {}, "auto")  # DEX +9, INT +3
     f_none = parse_feats(data, "")
@@ -1805,6 +1825,19 @@ def selftest() -> None:
     r_rep = evaluate(Config("repeating", None, "double", "none"), data, f_none, c_sen, "late", enemy, "none", 0, 0.0)
     assert r_rep["dmg_hit_net"] == round(rep_dmg + 9.0 * 1.5 - 3, 1), r_rep
     assert r_rep["attack_main"] == c_sen.bab + 9, r_rep
+    # La RD physique/blaster se teste pour chaque arme dans un équipement mixte.
+    enemy_rd = replace(enemy, defense=0, rd=8)
+    enemy_no_rd = replace(enemy_rd, rd=0)
+    dual_wielder = replace(c_sen, speed_attacks=0)
+    for main, off, expected_rd_loss in (
+        ("disruptor_pistol", "disruptor_pistol", 0.0),
+        ("disruptor_pistol", "blaster_pistol", 7.6),
+        ("blaster_pistol", "disruptor_pistol", 7.6),
+    ):
+        config = Config(main, off, "dual", "none")
+        against_rd = evaluate(config, data, f_none, dual_wielder, "late", enemy_rd, "none", 0, 0.0)
+        against_no_rd = evaluate(config, data, f_none, dual_wielder, "late", enemy_no_rd, "none", 0, 0.0)
+        assert math.isclose(against_no_rd["dpr"] - against_rd["dpr"], expected_rd_loss, abs_tol=0.11), config
     c_int = build_char(data, "late", "sentinelle", {"DEX": 2, "INT": 8}, "auto")
     f_gand1 = parse_feats(data, "Chasseur de prime Gand 1")
     r_gand1 = evaluate(Config("blaster_pistol", None, "single", "none"), data, f_gand1, c_int, "late", enemy, "none", 0, 0.0)
@@ -1907,7 +1940,7 @@ def main() -> None:
     ap.add_argument("--char", default="gardien", help="Preset : gardien | sentinelle | consulaire")
     ap.add_argument("--stats", help="Override de modificateurs, ex. \"FOR=5,DEX=9,SAG=7\"")
     ap.add_argument("--phases", default="all", help="early,mid,late ou all")
-    ap.add_argument("--level", type=int, help="Niveau perso alternatif (remplace celui de la phase pour les paliers d'améliorations)")
+    ap.add_argument("--level", type=int, help="Niveau perso alternatif pour les paliers d'améliorations. L'étalon reste fixe.")
     ap.add_argument("--enemy", help="Boss custom \"PV,CA,RD[,ATQ,DMG,ATT]\" (ex. 200,26,5)")
     ap.add_argument("--armor", default="sans",
                     help="Armure portée : sans | legere | moyenne | lourde (défaut : sans = robe Jedi). "

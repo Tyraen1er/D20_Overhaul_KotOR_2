@@ -92,12 +92,12 @@ Calibré pour donner au Consulaire, au Maître Jedi et au Seigneur Sith de vrais
 | **Pouvoir Prolongé** | 1 | Tous Jedi/Sith (Niv. 1+) | **Double la durée** (`×2`) de tous vos buffs de Force |
 
 ### Esquive Totale (refonte du don *Esquive*)
-- **Avant (vanilla) :** réservé à Mira (Éclaireur niv. 6) ; réussir un jet de Réflexes contre une attaque de zone infligeait 0 dégât, mais un échec infligeait 100 % des dégâts.
+- **Avant (vanilla) :** réservé aux Éclaireurs au niveau 6 (**Mira** et **Hanharr**) ; réussir un jet de Réflexes contre une attaque de zone infligeait 0 dégât, mais un échec infligeait 100 % des dégâts.
 - **Avec le mod :**
   - Si vous **réussissez** votre jet de Réflexes contre une attaque de zone (grenade, *Tempête de Force*, *Vague de Force*…) : **0 dégât**.
   - Si vous le **ratez** : **demi-dégâts seulement**.
 - **Qui peut l'obtenir ?**
-  - Gratuit pour **Mira** au niveau 6 d'Éclaireur.
+  - Gratuit pour les **Éclaireurs** au niveau 6 (**Mira** et **Hanharr**).
   - Sélectionnable au niveau 15+ par le **Jedi Protecteur**, l'**Assassin Sith** et **Visas Marr**.
   - Attention : les **Jedi et Sith ennemis de niveau 20+** possèdent également ce don !
 

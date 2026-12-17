@@ -14,7 +14,7 @@ from __future__ import annotations
 import struct
 from typing import Dict, List, Optional, Tuple
 
-from k2_injector import PE32Image, PatchArena, PatchSpec, register_patch
+from k2_injector import PE32Error, PE32Image, PatchArena, PatchSpec, register_patch
 
 # ---------------------------------------------------------------------------
 # Constantes vérifiées sur Steam Aspyr Remaster 1.0.2 (ImageBase = 0x00400000)
@@ -34,14 +34,13 @@ VA_CGUITEXT_SETCOLOR = 0x00417010      # __thiscall CGuiText::SetColor(float* rg
 VA_CGUILABEL_SETEXTENT = 0x004199A0    # __thiscall CGuiLabel::SetExtent(Rect*)
 VA_CGUILABEL_SETALPHA = 0x00419880     # __thiscall CGuiLabel::SetAlpha(float)
 VA_GUIINGAME_FRAME = 0x0074C320        # __thiscall CSWGuiInGame::Render/Update (9B prologue)
+VA_LOAD_COMBAT_MESSAGE_CALL = 0x005FCE4B  # LoadCombatMsgList → AddCombatMessage
 
 # Imports IAT KERNEL32.dll vérifiés
 IAT_FLUSH_FILE_BUFFERS = 0x0098608C
-IAT_SET_FILE_POINTER = 0x00986090
 IAT_WRITE_FILE = 0x009860A8
 IAT_GET_TICK_COUNT = 0x009860C4
 IAT_GET_LOCAL_TIME = 0x00986140
-IAT_CREATE_FILE_A = 0x00986210
 
 # Offsets HUD CSWGuiInGame vérifiés
 OFF_GUIMGR_GUIINGAME = 0x98
@@ -377,6 +376,10 @@ def _get_or_init_add_msg_pipeline(pe: PE32Image, arena: PatchArena) -> Dict[str,
     if pipe is not None:
         return pipe
 
+    # L'adresse de retour distingue ce CALL direct de toutes les nouvelles entrées.
+    if pe.read_va(VA_LOAD_COMBAT_MESSAGE_CALL, 5) != bytes.fromhex("e8 60 13 1c 00"):
+        raise PE32Error("Appel de réinjection du journal introuvable dans LoadCombatMsgList.")
+
     # 3 pointeurs de callbacks (0 = inactif) exécutés dans l'ordre :
     #   [0] enrich_fn(CExoString* pMsg)
     #   [1] export_fn(CExoString* pMsg)
@@ -394,7 +397,9 @@ def _get_or_init_add_msg_pipeline(pe: PE32Image, arena: PatchArena) -> Dict[str,
     asm.emit(b"\xFF\xD0")                                # call eax
     asm.label("skip_0")
 
-    # Slot 1 : export_fn([ebp+8])
+    # Slot 1 : omet seulement l'export lors de la restauration de PT_COM_MSG_LIST.
+    # EBP est toujours celui d'AddCombatMessage, même après le callback d'enrichissement.
+    asm.emit(b"\x81\x7D\x04" + struct.pack("<I", VA_LOAD_COMBAT_MESSAGE_CALL + 5)).je("skip_1")
     asm.emit(b"\xA1" + struct.pack("<I", slots_va + 4))  # mov eax, [slots+4]
     asm.emit(b"\x85\xC0").je("skip_1")
     asm.emit(b"\xFF\x75\x08")                            # push dword ptr [ebp+8]
@@ -512,9 +517,116 @@ def _apply_combat_log_history(pe: PE32Image, arena: PatchArena, _build: Dict[str
 # Module 2 : `combat_log_export` (export temps réel `combat_log.txt`)
 # ---------------------------------------------------------------------------
 
+LOG_FILENAME = b"combat_log.txt\0"
+LOG_BACKUP_TEMPLATE = b"combat_log.previous-0000000000000000-00000000.bak\0"
+LOG_PATH_CAPACITY = 260  # Limite des API de fichiers ANSI employées dans ce build.
+LOG_ORIGINAL_ENTRY = 0x0091D5A2
+
+
+def _install_log_startup(pe: PE32Image, arena: PatchArena, handle_va: int) -> int:
+    # Le loader a résolu l'IAT à l'entrée PE, avant le CRT et le chargement d'une partie.
+    entry_offset = pe.opt_off + 0x10
+    entry_rva = struct.unpack_from("<I", pe.data, entry_offset)[0]
+    if pe.image_base + entry_rva != LOG_ORIGINAL_ENTRY or pe.read_va(
+        LOG_ORIGINAL_ENTRY, 10
+    ) != bytes.fromhex("e8 e0 da 00 00 e9 78 fe ff ff"):
+        raise PE32Error("Point d’entrée Aspyr inattendu pour le journal de combat.")
+
+    names = {
+        "GetModuleFileNameA", "GetLastError", "SetLastError", "CreateFileA",
+        "CopyFileA", "GetSystemTimeAsFileTime", "GetCurrentProcessId", "SetEndOfFile",
+        "CloseHandle",
+    }
+    imports = pe.find_iat_imports(names)
+    iat = {name: imports.get(f"KERNEL32.dll!{name}", 0) for name in names}
+    if missing := sorted(name for name, va in iat.items() if not va):
+        raise PE32Error(f"Imports manquants pour le journal de combat : {', '.join(missing)}")
+
+    log_path = arena.alloc_zero("log_path", LOG_PATH_CAPACITY)
+    backup_path = arena.alloc_zero("log_backup_path", LOG_PATH_CAPACITY)
+    filename = arena.alloc_bytes("log_filename", LOG_FILENAME)
+    backup_template = arena.alloc_bytes("log_backup_template", LOG_BACKUP_TEMPLATE)
+    filetime = arena.alloc_zero("log_backup_time", 8, align=4)
+
+    asm = X86Builder()
+    asm.emit(b"\x9C\x60\xFC")                         # pushfd; pushad; cld
+    asm.call_iat(iat["GetLastError"])
+    asm.emit(b"\x50")                                 # Sauvegarde le dernier état Win32 du thread.
+
+    # Ancre les deux chemins dans le dossier du jeu, même si le dossier courant diffère.
+    asm.push_imm32(LOG_PATH_CAPACITY).push_imm32(log_path).push_imm8(0)
+    asm.call_iat(iat["GetModuleFileNameA"])
+    asm.emit(b"\x85\xC0").je("resume")                 # eax = longueur, 0 en cas d'échec.
+    asm.emit(b"\x3D" + struct.pack("<I", LOG_PATH_CAPACITY)).jae("resume")
+    asm.label("find_directory")
+    asm.emit(b"\x48").jns("check_separator")           # dec eax, sans sortir du tampon.
+    asm.jmp("resume")
+    asm.label("check_separator")
+    asm.emit(b"\x80\xB8" + struct.pack("<I", log_path) + b"\x5C").jne("find_directory")
+    asm.emit(b"\x40")                                 # inc eax, conserver le séparateur.
+    asm.emit(b"\x3D" + struct.pack("<I", LOG_PATH_CAPACITY - len(LOG_BACKUP_TEMPLATE))).ja("resume")
+    asm.emit(b"\x89\xC5")                             # ebp = longueur du dossier.
+    _mov_r_imm(asm, "esi", log_path)
+    _mov_r_imm(asm, "edi", backup_path)
+    asm.emit(b"\x89\xE9\xF3\xA4")                    # mov ecx, ebp; rep movsb
+    _mov_r_imm(asm, "esi", backup_template)
+    _mov_r_imm(asm, "ecx", len(LOG_BACKUP_TEMPLATE))
+    asm.emit(b"\xF3\xA4")                             # Ajoute le nom de la copie de secours.
+    asm.emit(b"\x8D\xBD" + struct.pack("<I", log_path)) # lea edi, [ebp+log_path]
+    _mov_r_imm(asm, "esi", filename)
+    _mov_r_imm(asm, "ecx", len(LOG_FILENAME))
+    asm.emit(b"\xF3\xA4")
+
+    # Verrouille le journal en écriture. Si un autre processus écrit déjà, il garde sa session.
+    # OPEN_ALWAYS crée un journal absent et laisse intact un journal existant.
+    asm.push_imm8(0).push_imm32(0x80).push_imm8(4).push_imm8(0).push_imm8(1)
+    asm.push_imm32(0xC0000000).push_imm32(log_path)   # GENERIC_READ | GENERIC_WRITE
+    asm.call_iat(iat["CreateFileA"])
+    asm.emit(b"\x83\xF8\xFF").je("resume")             # INVALID_HANDLE_VALUE
+    asm.emit(b"\x89\xC3")                             # ebx = handle à conserver jusqu'à la sortie.
+    asm.call_iat(iat["GetLastError"])
+    asm.emit(b"\x85\xC0").je("publish_handle")           # Nouveau fichier déjà vide.
+    asm.emit(b"\x3D\xB7\x00\x00\x00").jne("close")  # ERROR_ALREADY_EXISTS
+
+    # Une copie par lancement, suffixée FILETIME et PID. Un nom déjà pris bloque le reset.
+    asm.push_imm32(filetime).call_iat(iat["GetSystemTimeAsFileTime"])
+    time_offset = LOG_BACKUP_TEMPLATE.index(b"0")
+    asm.emit(b"\x8D\xBD" + struct.pack("<I", backup_path + time_offset))
+    asm.emit(b"\xA1" + struct.pack("<I", filetime + 4)).call("write_hex32")
+    asm.emit(b"\xA1" + struct.pack("<I", filetime)).call("write_hex32")
+    asm.emit(b"\x47")                                 # Saute le tiret dans le modèle de nom.
+    asm.call_iat(iat["GetCurrentProcessId"]).call("write_hex32")
+    asm.push_imm8(1).push_imm32(backup_path).push_imm32(log_path)
+    asm.call_iat(iat["CopyFileA"])
+    asm.emit(b"\x85\xC0").je("close")
+    asm.emit(b"\x53").call_iat(iat["SetEndOfFile"])    # Position initiale du handle : zéro.
+    asm.emit(b"\x85\xC0").je("close")
+
+    asm.label("publish_handle")
+    asm.emit(b"\x89\x1D" + struct.pack("<I", handle_va)).jmp("resume")
+    asm.label("close")
+    asm.emit(b"\x53").call_iat(iat["CloseHandle"])      # Garde l'export désactivé après un échec.
+    asm.label("resume")
+    asm.call_iat(iat["SetLastError"])
+    asm.emit(b"\x61\x9D").jmp(LOG_ORIGINAL_ENTRY)        # popad; popfd; reprend le CRT intact.
+
+    asm.label("write_hex32")                         # EAX vers 8 chiffres à [EDI], avance EDI.
+    _mov_r_imm(asm, "ecx", 8)
+    asm.label("hex_digit")
+    asm.emit(b"\xC1\xC0\x04\x89\xC2\x83\xE2\x0F") # rol eax,4; mov edx,eax; and edx,15
+    asm.emit(b"\x80\xC2\x30\x80\xFA\x39").jbe("hex_write")
+    asm.emit(b"\x80\xC2\x07")                        # add dl, 7 pour A–F
+    asm.label("hex_write")
+    asm.emit(b"\x88\x17\x47\x49").jne("hex_digit")   # mov [edi],dl; inc edi; dec ecx
+    asm.emit(b"\xC3")
+
+    startup_va = asm.alloc_in(arena, "stub_combat_log_startup")
+    struct.pack_into("<I", pe.data, entry_offset, startup_va - pe.image_base)
+    return startup_va
+
+
 def _apply_combat_log_export(pe: PE32Image, arena: PatchArena, _build: Dict[str, object]) -> List[str]:
     pipe = _get_or_init_add_msg_pipeline(pe, arena)
-    fname_va = arena.alloc_cstr("log_filename", "combat_log.txt")
     crlf_va = arena.alloc_bytes("log_crlf", b"\r\n", align=2)
     handle_va = arena.alloc_zero("log_file_handle", 4, align=4)
 
@@ -533,31 +645,9 @@ def _apply_combat_log_export(pe: PE32Image, arena: PatchArena, _build: Dict[str,
     asm.emit(b"\x8B\x30")                            # mov esi, [eax]
     asm.emit(b"\x85\xF6").je("done")
 
-    # Vérifie si le HANDLE est déjà ouvert
+    # Le démarrage ouvre le seul handle d'export. Le dispatcher n'ouvre ni ne vide le fichier.
     asm.emit(b"\x8B\x1D" + struct.pack("<I", handle_va))  # mov ebx, [handle_va]
-    asm.emit(b"\x85\xDB").jne("have_handle")
-
-    # CreateFileA("combat_log.txt", GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL)
-    asm.push_imm8(0)                                 # hTemplateFile = NULL
-    asm.push_imm32(0x80)                             # FILE_ATTRIBUTE_NORMAL
-    asm.push_imm8(4)                                 # OPEN_ALWAYS
-    asm.push_imm8(0)                                 # lpSecurityAttributes = NULL
-    asm.push_imm8(1)                                 # FILE_SHARE_READ
-    asm.push_imm32(0x40000000)                       # GENERIC_WRITE
-    asm.push_imm32(fname_va)                         # lpFileName
-    asm.call_iat(IAT_CREATE_FILE_A)
-    asm.emit(b"\x83\xF8\xFF").je("done")             # cmp eax, -1 (INVALID_HANDLE_VALUE); je done
-    asm.emit(b"\x89\xC3")                            # mov ebx, eax
-    asm.emit(b"\xA3" + struct.pack("<I", handle_va)) # mov [handle_va], eax
-
-    # SetFilePointer(h, 0, NULL, FILE_END=2)
-    asm.push_imm8(2)
-    asm.push_imm8(0)
-    asm.push_imm8(0)
-    asm.emit(b"\x53")                                # push ebx
-    asm.call_iat(IAT_SET_FILE_POINTER)
-
-    asm.label("have_handle")
+    asm.emit(b"\x85\xDB").je("done")
     # GetLocalTime(&st)
     asm.emit(b"\x8D\x45\xF0\x50")                    # lea eax, [ebp-0x10]; push eax
     asm.call_iat(IAT_GET_LOCAL_TIME)
@@ -614,7 +704,11 @@ def _apply_combat_log_export(pe: PE32Image, arena: PatchArena, _build: Dict[str,
 
     fn_va = asm.alloc_in(arena, "fn_export_log_line")
     pe.write_va(pipe["slots_va"] + 4, struct.pack("<I", fn_va))
-    return [f"Export disque temps réel (`combat_log.txt`) câblé @ 0x{fn_va:08x} (horodatage + flush)."]
+    startup_va = _install_log_startup(pe, arena, handle_va)
+    return [
+        f"Journal archivé puis réinitialisé une fois au point d’entrée PE @ 0x{startup_va:08x}.",
+        f"Export disque temps réel (`combat_log.txt`) @ 0x{fn_va:08x}, hors historique rechargé.",
+    ]
 
 
 # ---------------------------------------------------------------------------
