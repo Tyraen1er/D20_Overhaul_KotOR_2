@@ -1849,7 +1849,23 @@ void Ov_SithDrainForceCheck()
     wrappers = {
         "k_hen_heartbt01": '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_PartyTick6s();\n    Ov_RefreshPassives(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_HEARTBEAT);\n}\n',
         "k_def_heartbt01": '#include "k_inc_switch"\n#include "ov_inc_core"\n' + drain_hook + '\nvoid main() {\n    Ov_PartyTick6s();\n    Ov_RefreshPassives(OBJECT_SELF);\n    Ov_SithDrainForceCheck();\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_DEFAULT_EVENT_ON_HEARTBEAT);\n}\n',
-        "k_hen_damage01":  '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_OnDamageHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_DAMAGE);\n}\n',
+        "k_hen_damage01": '''#include "k_inc_switch"
+#include "ov_inc_core"
+void main() {
+    // 003EBO has a module-local TSLRCM handler shadowed by this Override script.
+    if (GetModuleName() == "003EBO"
+        && OBJECT_SELF == GetObjectByTag("VisasMarr")
+        && GetCurrentHitPoints(OBJECT_SELF) <= 1)
+    {
+        SetGlobalNumber("003_Visas_Trn_Won", 1);
+        ExecuteScript("k_trainend", GetArea(GetFirstPC()), 200);
+        return;
+    }
+
+    Ov_OnDamageHook(OBJECT_SELF);
+    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_DAMAGE);
+}
+''',
         "k_def_damage01":  '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_OnDamageHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_DEFAULT_EVENT_ON_DAMAGE);\n}\n',
         "k_hen_attacked01": '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_OnAttackedHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_ATTACKED);\n}\n',
         "k_def_attacked01": '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_PollStealth();\n    Ov_OnAttackedHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_DEFAULT_EVENT_ON_ATTACKED);\n}\n',
