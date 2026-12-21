@@ -958,6 +958,13 @@ def build_baseitems(feat_ids: dict[str, int]) -> TwoDA:
     bi = read_2da(REF_2DA / "baseitems_tslrcm.2da")
     by_label = {bi.get_row(i).get_string("label"): i for i in range(len(bi))}
 
+    # BUG-006: each category requires only its own armor proficiency.
+    armor_proficiencies = {
+        "Armor_Class_6": "6",
+        "Armor_Class_7": "6",
+        "Armor_Class_8": "4",
+        "Armor_Class_9": "4",
+    }
     arm_updated = 0
     for lbl, (ac, max_dex) in ARMOR_BASEITEM_MAP.items():
         if lbl in by_label:
@@ -966,6 +973,10 @@ def build_baseitems(feat_ids: dict[str, int]) -> TwoDA:
             r.set_string("dexbonus", str(max_dex))
             if lbl == "Armor_Zeison_Sha":
                 r.set_string("itemtype", "31")
+            if lbl in armor_proficiencies:
+                r.set_string("reqfeat0", armor_proficiencies[lbl])
+                for column in ("reqfeat1", "reqfeat2", "reqfeat3", "reqfeat4"):
+                    r.set_string(column, "")
             arm_updated += 1
 
     weap_rows = read_csv_rows(CSV_WEAPONS)
