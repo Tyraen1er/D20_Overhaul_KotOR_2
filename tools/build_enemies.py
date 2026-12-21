@@ -257,7 +257,8 @@ def build_enemy_utcs(inst: Installation) -> dict[str, int]:
             dirty = True
 
         if fam == "sith":
-            if EquipmentSlot.ARMOR not in u.equipment:
+            # Keep the 411DXN sparring actors in their native outfits.
+            if rr not in ("sith_warrior", "sith_warrior001") and EquipmentSlot.ARMOR not in u.equipment:
                 robe = "a_robe_18" if cr >= 14 else "a_robe_09"
                 u.equipment[EquipmentSlot.ARMOR] = InventoryItem(ResRef(robe), droppable=False)
                 dirty = True
