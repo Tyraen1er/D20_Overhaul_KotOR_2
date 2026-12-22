@@ -227,10 +227,6 @@ int OV_SP_DEATH_FEAST = {sids["FORCE_POWER_DEATH_FEAST"]};
 int OV_SP_SCAR_1      = {sids["FORCE_POWER_FORCE_SCAR_I"]};
 int OV_SP_SCAR_2      = {sids["FORCE_POWER_FORCE_SCAR_II"]};
 int OV_SP_SCAR_3      = {sids["FORCE_POWER_FORCE_SCAR_III"]};
-// Scanner tactique : pouvoir a 0 PF reserve au PJ + StrRef TLK du pop-up (<CUSTOM9010..9013>)
-int OV_SP_SCAN        = {sids["FORCE_POWER_TACTICAL_SCAN"]};
-int OV_TLK_SCAN_MSG   = {sids["TLK_TACTICAL_SCAN_MSG"]};
-
 // Refonte Droides : 3x3 Dons uniques (T3-M4, G0-T0, HK-47)
 int OV_T3_U1   = {fids["MOD_T3_UNIQUE_1"]};
 int OV_T3_U2   = {fids["MOD_T3_UNIQUE_2"]};
@@ -567,9 +563,8 @@ void Ov_EnsureAutoGrants(object oTarget)
         }}
     }}
 
-    // 6. Scanner tactique : pouvoir a 0 PF accorde au SEUL personnage joueur, quelle que soit sa
-    // classe (aucune colonne de classe dans spells.2da) ; fiable sur sauvegardes existantes.
-    if (oTarget == oPC && !GetHasSpell(OV_SP_SCAN, oPC)) GrantSpell(OV_SP_SCAN, oPC);
+    // 6. Le script d'octroi est compile avec l'index de spells.2da obtenu a l'installation.
+    if (oTarget == oPC) ExecuteScript("ov_scan_grant", oPC);
 
     // 7. Refonte Droides : octroi automatique des 3 Dons Uniques (T3-M4, G0-T0, HK-47) + Sneak Attack HK-47
     int nDK = Ov_GetDroidKind(oTarget);
@@ -4067,10 +4062,7 @@ void main()
 
 
 def build_scan_script() -> None:
-    """Génère et compile `ov_scan_use.ncs` : impactscript du Scanner tactique (pouvoir à 0 PF,
-    accordé au seul PJ par `Ov_EnsureAutoGrants`). Affiche PV, CA, esquive, RD et immunités de la
-    cible active ou de l'ennemi visible le plus proche via `DisplayMessageBox` (tokens 9010..9013).
-    Les traits du Bestiaire utilisent les mêmes prédicats/formules que `Ov_RefreshPassives`."""
+    """Génère l'octroi du Scanner tactique, son impactscript et son pop-up."""
     scan_code = '''//:: ov_scan_use - Scanner tactique : pouvoir a 0 PF reserve au personnage joueur
 //:: Affiche PV, CA, esquive, RD et immunites de la cible (pop-up DisplayMessageBox + pause).
 //:: Chaines ASCII volontairement sans accents (convention des scripts du mod).
@@ -4225,11 +4217,23 @@ void main()
 '''
     compile_script("ov_scan_use", scan_code)
 
+    sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
+    grant_code = """void main()
+{
+    if (OBJECT_SELF != GetFirstPC() || !GetIsPlayerMadeCharacter(OBJECT_SELF)) return;
+    int nScan = SCAN_SPELL_ID;
+    if (!GetHasSpell(nScan, OBJECT_SELF)) GrantSpell(nScan, OBJECT_SELF);
+}
+"""
+    compile_script("ov_scan_grant", grant_code.replace("SCAN_SPELL_ID", str(sids["FORCE_POWER_TACTICAL_SCAN"])))
+    (SRC_DIR / "ov_scan_grant_tsl.nss").write_text(
+        grant_code.replace("SCAN_SPELL_ID", "#2DAMEMORY0#"), encoding="ascii"
+    )
+
     # Wrapper minimal (4 lignes, zero #include) pour afficher le DisplayMessageBox :
     # - `ov_scan_msg.ncs` : compilé avec notre StrRef local (tests directs via install_to_game.py)
     # - `src/ov_scan_msg_tsl.nss` : gabarit autonome pour TSLPatcher [CompileList] (#StrRef0# dynamique
     #   sur tout dialog.tlk FR/EN/moddé, sans avoir à recompiler ov_scan_use ni embarquer ov_inc_core.nss).
-    sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
     scan_msg_strref = sids["TLK_TACTICAL_SCAN_MSG"]
     msg_local = (
         "//:: ov_scan_msg - Affiche le pop-up du Scanner tactique (StrRef local)\n"
