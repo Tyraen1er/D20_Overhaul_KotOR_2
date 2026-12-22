@@ -57,6 +57,8 @@ SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
 OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 OV_SCAN_GRANT_TSL_NSS = OUT_MOD / "src" / "ov_scan_grant_tsl.nss"
 INSTALL_COMPILED_NCS = {"ov_scan_msg.ncs", "ov_scan_grant.ncs"}
+SCAN_USE_NCS = "ov_scan_use.ncs"
+SCAN_USE_EN_NCS = "ov_scan_use_en.ncs"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
 RELEASE_ZIP_NAME = f"KotOR2_D20_Overhaul_v{MOD_VERSION}.zip"
@@ -711,19 +713,22 @@ def _generate_changes_ini(
         "[install_folder0]",
     ])
 
+    redirect_scan_use = lang_code == "en" and SCAN_USE_NCS in loose_files
     rep_idx = 0
     for fname in loose_files:
-        ini_lines.append(f"Replace{rep_idx}={fname}")
+        source_name = SCAN_USE_EN_NCS if redirect_scan_use and fname == SCAN_USE_NCS else fname
+        ini_lines.append(f"Replace{rep_idx}={source_name}")
         rep_idx += 1
     for src_dlg_name, _ in localized_dlgs:
         ini_lines.append(f"Replace{rep_idx}={src_dlg_name}")
         rep_idx += 1
 
-    # Redirection !SaveAs pour les dialogues localisés
-    for src_dlg_name, save_as_name in localized_dlgs:
+    # Les ressources localisées gardent le même resref dans Override.
+    save_as_files = localized_dlgs + ([(SCAN_USE_EN_NCS, SCAN_USE_NCS)] if redirect_scan_use else [])
+    for source_name, save_as_name in save_as_files:
         ini_lines.extend([
             "",
-            f"[{src_dlg_name}]",
+            f"[{source_name}]",
             f"!SaveAs={save_as_name}",
         ])
 
@@ -940,6 +945,7 @@ def build_installer() -> None:
     #    - Les .dlg sont dupliqués en *_fr.dlg et *_en.dlg (traduits) avec !SaveAs
     #    - Les .uti reçoivent leur description EN dans Language.ENGLISH (tout en gardant FR dans Language.FRENCH)
     #    - Les scripts de message et d'octroi du Scanner sont compilés à la pose.
+    #    - Le script de résultat EN est posé sous le resref du script FR.
     en_uti_descs = _load_english_uti_descriptions()
     bilingual_utis = 0
     loose_files: list[str] = []
@@ -950,7 +956,7 @@ def build_installer() -> None:
     for f in sorted(OVR_DIR.iterdir()):
         if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".utm", ".ncs", ".dlg", ".utp", ".tga"}:
             continue
-        if f.name.lower() in INSTALL_COMPILED_NCS:
+        if f.name.lower() in INSTALL_COMPILED_NCS or f.name.lower() == SCAN_USE_EN_NCS:
             continue
         ext = f.suffix.lower()
         if ext == ".dlg":
@@ -1036,6 +1042,10 @@ def build_installer() -> None:
             shutil.copy2(f, dst_path)
 
         loose_files.append(f.name)
+
+    if SCAN_USE_NCS not in loose_files:
+        raise FileNotFoundError(OVR_DIR / SCAN_USE_NCS)
+    shutil.copy2(OVR_DIR / SCAN_USE_EN_NCS, TSL_DATA_DIR / SCAN_USE_EN_NCS)
 
     print(
         f"[OK] {len(loose_files)} fichiers communs + {len(localized_dlgs_en)} dialogues localisés "

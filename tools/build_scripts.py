@@ -4217,6 +4217,40 @@ void main()
 '''
     compile_script("ov_scan_use", scan_code)
 
+    # L'installateur EN pose cette variante sous le même resref ov_scan_use.
+    scan_text_en = {
+        "Aucune cible a portee du scanner.": "No target within scanner range.",
+        " (Niv ": " (Lv. ",
+        ") - PV ": ") - VP ",
+        " - CA ": " - AC ",
+        "Esquive totale": "Total Evasion",
+        "aucune": "none",
+        "/- (tous degats)": "/- (all damage)",
+        "/- (physique)": "/- (physical)",
+        "RD d'equipement (montant dans le guide)": "Equipment DR (see the guide)",
+        "Energie/Feu ": "Energy/Fire ",
+        "resist. d'equipement": "Equipment resistance",
+        "Esquive : ": "Dodge: ",
+        "RD : ": "DR: ",
+        "Resist. / immunites : ": "Resistances / Immunities: ",
+        "Esprit": "Mind-affecting",
+        "Maladie": "Disease",
+        "Peur": "Fear",
+        "Paralysie": "Paralysis",
+        "Etourdissement": "Stun",
+        "Renversement": "Knockdown",
+        "Attaque sournoise": "Sneak Attack",
+        "Coup critique": "Critical Hits",
+        "Mort": "Death",
+    }
+    scan_code_en = scan_code
+    for french, english in scan_text_en.items():
+        literal = json.dumps(french)
+        if literal not in scan_code_en:
+            raise ValueError(f"Scanner tactique : traduction orpheline pour {french!r}")
+        scan_code_en = scan_code_en.replace(literal, json.dumps(english))
+    compile_script("ov_scan_use_en", scan_code_en)
+
     sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
     grant_code = """void main()
 {
