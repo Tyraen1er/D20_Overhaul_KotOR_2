@@ -1,8 +1,8 @@
 # Documentation — Architecture & Organisation du Projet
 
-## 1. Topologie des nids (mise à jour le 17/12/2026)
+## 1. Topologie des nids (mise à jour le 24/12/2026)
 
-Le projet est structuré en **10 nids** (1 méta-nid d'architecture + 8 nids opérationnels aux frontières strictes + 1 nid de secours transverse), chacun encadré dans son `intent.md` par une sous-section `### File permissions` (`EDIT` / `READ-ONLY` en refus par défaut) :
+Le projet est structuré en **11 nids** (1 méta-nid d'architecture + 9 nids opérationnels aux frontières strictes + 1 nid de secours transverse), chacun encadré dans son `intent.md` par une sous-section `### File permissions` (`EDIT` / `READ-ONLY` en refus par défaut) :
 
 - **[Organisateur](intent.md)** : architecture des fichiers du dépôt (`tools/paths.py`, `README.md`, `.gitignore`, `.trieste-nests/`, dossiers), cohérence globale des nids et règles transverses.
 - **[Mod-Moteur](../Mod-Moteur/intent.md)** : chef développeur du mod — implémentation Odyssey/NWScript, générateurs Python (`build_overhaul.py`, `build_items.py`, `build_scripts.py`, `build_droid_scripts.py`, `build_enemies.py`), extraction (`k2mod.py`, `extract_*.py`), correctifs `.venv` de `pykotor` et suite de vérification (`verify_overhaul.py`). Ne touche pas au packaging `dist/`/PDF ni à l'édition binaire de `swkotor2.exe`.
@@ -13,6 +13,7 @@ Le projet est structuré en **10 nids** (1 méta-nid d'architecture + 8 nids op�
 - **[Traducteur-EN](../Traducteur-EN/intent.md)** : localisation anglaise complète — parité stricte EN depuis les sources FR validées : 12 CSV `csv/en/`, guides `docs/en/*.md`, `docs/HOW_TO_TRANSLATE.md`, et livrables de chaînes EN dans `nests/Traducteur-EN/content/` transmis via `inbox.md` à `Distribution` et `Utilitaire`.
 - **[Distribution](../Distribution/intent.md)** : responsable du produit fini — gère la chaîne de fabrication sans fouiller ni modifier le code interne du mod : génération des PDF (`tools/build_pdf.py`), assemblage du livrable décompressé TSLPatcher (`dist/KotOR2_D20_Overhaul/`) et de l'archive finale (`dist/*.zip`) via `tools/build_installer.py` (propriété exclusive), et contrôle systématique de cohérence pré-release (`tools/verify_coherence.py`).
 - **[Retours-Utilisateurs](../Retours-Utilisateurs/intent.md)** : filtre & vitrine communauté — juge la pertinence des retours joueurs avec l'utilisateur (sans accès au code `tools/`, `mods/` ni `_reference/`), dispatche les tâches validées dans les `inbox.md` des autres nids et prépare les textes publics (changelogs, pages NexusMods/DeadlyStream, annonces, réponses).
+- **[Test](../Test/intent.md)** : superviseur des tests en jeu — pilote le serveur local `Basalt + Mistral 5 Nano` avec vision (`D:\Basalt`, `http://127.0.0.1:8080`) via le harnais `nests/Test/content/basalt_vision.py` pour exécuter des vérifications visuelles/fonctionnelles dans KotOR 2 à la demande des autres nids, et renvoie ses verdicts et preuves par `inbox.md` sans jamais modifier le code du mod ni les données.
 - **[Backup-LLM](../Backup-LLM/intent.md)** : nid de secours transverse — lorsque les autres nids sont désactivés faute de quota principal, hérite dynamiquement des permissions `EDIT`/`READ-ONLY` de l'`intent.md` du nid repris (à l'exclusion de tous les `intent.md` et `choices.md`, verrouillés en `READ-ONLY`).
 
 ### Frontières clés anti-collision
@@ -22,6 +23,7 @@ Le projet est structuré en **10 nids** (1 méta-nid d'architecture + 8 nids op�
 - **Textes & Lore FR vs Traduction EN (`Rédacteur-en-chef` vs `Traducteur-EN`)** : `Rédacteur-en-chef` est la source de vérité en français (plume, lore, descriptions FR, guides FR) ; `Traducteur-EN` maintient la parité anglaise (`csv/en/`, `docs/en/`, `HOW_TO_TRANSLATE.md`, textes EN de l'installateur et de `Utilitaire`).
 - **Textes & Lore vs Mécaniques (`Rédacteur-en-chef` vs `Equilibrage`)** : `Equilibrage` gouverne les valeurs chiffrées et tests de builds ; `Rédacteur-en-chef` gouverne la plume, le lore, les descriptions et les guides Markdown FR.
 - **Architecture vs Retours (`Organisateur` vs `Retours-Utilisateurs`)** : `Organisateur` gère la structure du dépôt et des nids ; `Retours-Utilisateurs` évalue et route les retours joueurs.
+- **Tests en jeu vs Développement (`Test` vs nids producteurs)** : `Test` exécute et documente les vérifications en jeu (captures, vision Mistral 5 Nano, lecture de `combat_log.txt`) à la demande des autres nids et renvoie un verdict dans leur `inbox.md`, sans jamais modifier le code du mod, les CSV, les guides ou `dist/`.
 - **Gouvernance des permissions fichiers (`### File permissions`)** : chaque `intent.md` applique le refus par défaut (*deny-by-default* en lecture, recherche et écriture). Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours ; `nests/*/inbox.md` est limité à l'ajout de message ; aucun fichier `.py` n'est co-édité (hors CSS/typographie de `tools/build_pdf.py`) ; une clause *Exécution boîte noire* autorise le processus Python d'une commande CLI permise à lire ses entrées internes sans autoriser l'agent LLM à ouvrir les fichiers hors de sa liste. [Rapport d'audit détaillé](content/audit_permissions_nids_2026-12-17.md)
 
 ## 2. Architecture assainie du dépôt

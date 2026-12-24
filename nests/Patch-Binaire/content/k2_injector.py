@@ -549,6 +549,11 @@ def _load_external_patches() -> None:
         register_all_combat_log_patches()
     except ImportError:
         pass
+    try:
+        from telemetry_dev_patches import register_telemetry_dev_patches
+        register_telemetry_dev_patches()
+    except ImportError:
+        pass
 
 
 COMBAT_LOG_ALL_IDS = [
@@ -644,12 +649,15 @@ def cmd_selftest(exe_path: Path) -> int:
         rel = struct.unpack_from("<i", patched_jump, 1)[0]
         assert hook_va + 5 + rel == stub_va
 
-        # 2. Application complète des 5 modules journal de combat sur la copie
+        # 2. Application complète des 5 modules journal de combat (+ telemetry_dev si présent) sur la copie
         pe_all = PE32Image.from_file(tmp_exe)
         build = KNOWN_BUILDS[orig_digest]
         sec_all = pe_all.add_section(".ovpatch", size=0x4000)
         arena_all = PatchArena(pe_all, sec_all)
-        for pid in COMBAT_LOG_ALL_IDS:
+        selftest_ids = list(COMBAT_LOG_ALL_IDS)
+        if "telemetry_dev" in PATCH_REGISTRY:
+            selftest_ids.append("telemetry_dev")
+        for pid in selftest_ids:
             PATCH_REGISTRY[pid].apply_fn(pe_all, arena_all, build)
 
         # Vérifie que tous les stubs code (fn_* / stub_*) se désassemblent à 100 % avec Capstone

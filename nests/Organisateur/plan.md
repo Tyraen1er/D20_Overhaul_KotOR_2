@@ -31,3 +31,8 @@
 ### 4. Assemblage & release finale — `Distribution` → `Organisateur`
 - [ ] Mettre à jour `MOD_VERSION` dans `tools/paths.py`, raccorder dans `tools/build_installer.py` les ressources critiques (`ov_crit_msg`/`ov_crit_fail`, `itempropdef.2da`, `ov_scan_use_en.ncs`, `ov_scan_grant.nss`), régénérer `dist/KotOR2_D20_Overhaul/` (4 PDF + installateur décompressé) et le `.zip` final.
 - [ ] Valider `verify_overhaul.py` (`0 FAILED`), `verify_coherence.py` (`0 FAILED`) et `dpr_check.py --selftest`, puis créer et pousser le tag de release.
+
+## Suivi — Mise en route des tests automatisés en jeu (`Patch-Binaire` → `Test`)
+
+- [x] **`Patch-Binaire`** : appliquer les patchs locaux de confort (`combat_log_all` + `ov_hudfontb.tpc`) sur `D:\SteamLibrary\steamapps\common\Knights of the Old Republic II\swkotor2.exe` (`6A522E71…`) puis notifier `Test`. *(Terminé le 24/12/2026 — `swkotor2.exe` SHA-256 `6749BED2…`, `ov_hudfontb.tpc` posé, émulation & selftest OK.)*
+- [ ] **`Test`** : exécuter la Phase 0 (socle prêt : `prepare_save.py`, `kotor2_driver.py`, `manuel_jeu_llm.md` v0.1, `combat_log.txt` vérifié au lancement ; mock-tests live bloqués par la décision `D3` d'isolation bureau Windows dans `nests/Test/choices.md`).

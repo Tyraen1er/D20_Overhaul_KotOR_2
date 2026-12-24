@@ -5,7 +5,7 @@ Coordonner l'organisation globale du projet KotOR 2 D20-Overhaul : maintenir une
 ## Lasting features
 
 - [x] Le dépôt dispose d'une architecture de fichiers saine, lisible et synchronisée avec tous les scripts de build et de vérification.
-- [x] Les différents aspects du projet sont répartis dans 8 nids opérationnels dédiés (`Mod-Moteur`, `Patch-Binaire`, `Utilitaire`, `Equilibrage`, `Rédacteur-en-chef`, `Traducteur-EN`, `Distribution`, `Retours-Utilisateurs`) et un nid de secours (`Backup-LLM`) aux périmètres stricts et sans duplication.
+- [x] Les différents aspects du projet sont répartis dans 9 nids opérationnels dédiés (`Mod-Moteur`, `Patch-Binaire`, `Utilitaire`, `Equilibrage`, `Rédacteur-en-chef`, `Traducteur-EN`, `Distribution`, `Retours-Utilisateurs`, `Test`) et un nid de secours (`Backup-LLM`) aux périmètres stricts et sans duplication.
 - [x] Chaque nid dispose dans son `intent.md` (`### File permissions`) de permissions fichiers explicites `EDIT` et `READ-ONLY` en refus par défaut (*deny-by-default*).
 - [x] Les tâches ouvertes du projet sont identifiées et distribuées dans les nids qui en ont la responsabilité.
 

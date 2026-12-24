@@ -1,0 +1,519 @@
+"""Test par émulation (Unicorn) du module `telemetry_dev` (feedback_log.txt + game_state.txt).
+
+Valide sous Unicorn (x86 32-bit) sur une image patchée en mémoire (`combat_log_all` + `telemetry_dev`,
+ainsi que `telemetry_dev` seul) :
+  1. Chaînage du point d'entrée PE (`stub_telemetry_startup` -> `stub_combat_log_startup` -> CRT),
+     ouverture & troncature de `feedback_log.txt` et `game_state.txt`, conservation de LastError.
+  2. Export `feedback_log.txt` depuis `AddFeedbackMessage` (0x007BE139) : horodatage `[HH:MM:SS]`,
+     sanitisation `\r`/`\n`, flush, et exclusion des entrées restaurées par `LoadCombatMsgList`
+     (adresse de retour `0x005FCB8C`).
+  3. Snapshot `game_state.txt` depuis `CSWGuiInGame::Update` (0x0074C320) :
+     - Écran de chargement (`g_pAppManager == NULL`) -> `ingame=0`, zéro crash.
+     - État complet (leader + cible, coordonnées/orientation négatives, HP/FP, module, pause, solo,
+       combat, `hud_visible`, `gui_panels`, `target_name`).
+     - Throttling 200 ms + chaînage vers `stub_hud_fade_tick`.
+     - Réécriture en place plus courte (`SetFilePointer(0)` + `SetEndOfFile`, aucun résidu).
+     - Résilience si `CreateFileA` échoue (`INVALID_HANDLE_VALUE`).
+
+Usage :
+    python emu_telemetry_test.py [--exe chemin/swkotor2.exe.orig]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import struct
+import sys
+import tempfile
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+if os.environ.get("K2_PYLIBS"):
+    sys.path.insert(0, os.environ["K2_PYLIBS"])
+
+try:
+    from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_32, Uc
+    from unicorn.x86_const import (
+        UC_X86_REG_EAX,
+        UC_X86_REG_EBP,
+        UC_X86_REG_ECX,
+        UC_X86_REG_EIP,
+        UC_X86_REG_ESP,
+    )
+except ImportError as exc:  # pragma: no cover
+    print(f"Dépendance manquante : {exc}.", file=sys.stderr)
+    raise SystemExit(2)
+
+import combat_log_patches as C  # noqa: E402
+import k2_injector as K  # noqa: E402
+import telemetry_dev_patches as T  # noqa: E402
+
+C.register_all_combat_log_patches()
+T.register_telemetry_dev_patches()
+
+PAGE = 0x1000
+STUB_PAGE = 0x00D00000
+HEAP_BASE = 0x00E00000
+STACK_BASE = 0x00F00000
+STACK_SIZE = 0x20000
+STOP_VA = STUB_PAGE + 0xF00
+
+
+def align_up(v: int, a: int = PAGE) -> int:
+    return (v + a - 1) & ~(a - 1)
+
+
+def read_cstr(uc: Uc, va: int, limit: int = 512) -> bytes:
+    out = bytearray()
+    for i in range(limit):
+        b = uc.mem_read(va + i, 1)[0]
+        if b == 0:
+            break
+        out.append(b)
+    return bytes(out)
+
+
+class TelemetryHarness:
+    def __init__(self, orig_exe: Path, game_dir: Path, patch_ids: List[str], fail_open: bool = False) -> None:
+        self.game_dir = game_dir
+        self.fail_open = fail_open
+        self.pe = K.PE32Image.from_file(orig_exe)
+        build = K.KNOWN_BUILDS[K.sha256_bytes(self.pe.data)]
+        sec = self.pe.add_section(".ovpatch", size=0x4000, characteristics=K.SEC_CHAR_RWX)
+        arena = K.PatchArena(self.pe, sec)
+        for pid in patch_ids:
+            K.PATCH_REGISTRY[pid].apply_fn(self.pe, arena, build)
+        self.allocs = {label: (va, sz) for label, va, sz in arena.allocations}
+        self.entry_va = self.pe.image_base + struct.unpack_from("<I", self.pe.data, self.pe.opt_off + 0x10)[0]
+
+        self.uc = Uc(UC_ARCH_X86, UC_MODE_32)
+        self._map_pe()
+        self.uc.mem_map(STUB_PAGE, 0x2000)
+        self.uc.mem_map(HEAP_BASE, 0x40000)
+        self.uc.mem_map(STACK_BASE, STACK_SIZE)
+        self.uc.mem_write(STOP_VA, b"\x90\xC3")
+
+        # Etat Win32 simulé
+        self.last_error = 0x1234
+        self.tick = 1000
+        self.local_time = (2026, 12, 24, 4, 19, 30, 45, 0)  # 19:30:45
+        self.next_handle = 0x100
+        self.files: Dict[int, object] = {}
+        self.flushes: Dict[int, int] = {}
+        self.stub_handlers: Dict[int, Tuple[str, int]] = {}
+        self.engine_hooks: Dict[int, str] = {}
+        self.chained_to_hud = False
+        self.chained_to_crt = False
+
+        self._wire_iat()
+        self._wire_engine_mocks()
+        self.uc.hook_add(UC_HOOK_CODE, self._on_code)
+
+    def _map_pe(self) -> None:
+        base = self.pe.image_base
+        end = max(s.virtual_address + max(s.virtual_size, s.raw_size) for s in self.pe.sections)
+        self.uc.mem_map(base, align_up(end))
+        self.uc.mem_write(base, bytes(self.pe.data[:0x400]))
+        for s in self.pe.sections:
+            raw = bytes(self.pe.data[s.raw_ptr:s.raw_ptr + s.raw_size])
+            self.uc.mem_write(base + s.virtual_address, raw)
+
+    def _wire_iat(self) -> None:
+        names = {
+            "GetModuleFileNameA": 12,
+            "GetLastError": 0,
+            "SetLastError": 4,
+            "CreateFileA": 28,
+            "CopyFileA": 12,
+            "GetSystemTimeAsFileTime": 4,
+            "GetCurrentProcessId": 0,
+            "SetEndOfFile": 4,
+            "SetFilePointer": 16,
+            "CloseHandle": 4,
+            "WriteFile": 20,
+            "FlushFileBuffers": 4,
+            "GetLocalTime": 4,
+            "GetTickCount": 0,
+        }
+        imports = self.pe.find_iat_imports(set(names.keys()))
+        stub_va = STUB_PAGE
+        for name, arg_bytes in names.items():
+            iat_va = imports.get(f"KERNEL32.dll!{name}", 0)
+            if not iat_va:
+                continue
+            self.uc.mem_write(iat_va, struct.pack("<I", stub_va))
+            self.uc.mem_write(stub_va, b"\xC3" if arg_bytes == 0 else b"\xC2" + struct.pack("<H", arg_bytes))
+            self.stub_handlers[stub_va] = (name, arg_bytes)
+            stub_va += 8
+
+    def _wire_engine_mocks(self) -> None:
+        # Mocks pour les fonctions moteur appelées par game_state
+        self.mock_leader_va = 0
+        self.mock_target_va = 0
+        self.mock_leader_hp = (85, 120)
+        self.mock_leader_fp_max = 150
+        self.mock_target_hp = (42, 60)
+
+        for va, name in (
+            (T.VA_SERVER_GET_CREATURE, "get_creature"),
+            (T.VA_SERVER_GET_GAME_OBJECT, "get_game_object"),
+            (T.VA_CREATURE_GET_MAX_FP, "get_max_fp"),
+        ):
+            self.engine_hooks[va] = name
+
+        # Vtable factice pour leader & target en HEAP_BASE + 0x30000
+        self.vt_leader = HEAP_BASE + 0x30000
+        self.vt_target = HEAP_BASE + 0x30200
+        vt_code = STUB_PAGE + 0x800
+        for vt, tag in ((self.vt_leader, "leader"), (self.vt_target, "target")):
+            for off, kind, argb in (
+                (T.VT_AS_SW_OBJECT, f"{tag}_as_sw", 0),
+                (T.VT_GET_CUR_HP, f"{tag}_cur_hp", 4),
+                (T.VT_GET_MAX_HP, f"{tag}_max_hp", 4),
+            ):
+                self.uc.mem_write(vt + off, struct.pack("<I", vt_code))
+                self.uc.mem_write(vt_code, b"\xC3" if argb == 0 else b"\xC2" + struct.pack("<H", argb))
+                self.engine_hooks[vt_code] = kind
+                vt_code += 8
+
+    def _ret_stdcall(self, uc: Uc, ret_val: int, arg_bytes: int) -> None:
+        esp = uc.reg_read(UC_X86_REG_ESP)
+        ret_va = struct.unpack("<I", uc.mem_read(esp, 4))[0]
+        uc.reg_write(UC_X86_REG_EAX, ret_val & 0xFFFFFFFF)
+        uc.reg_write(UC_X86_REG_ESP, esp + 4 + arg_bytes)
+        uc.reg_write(UC_X86_REG_EIP, ret_va)
+
+    def _on_code(self, uc: Uc, address: int, size: int, user_data) -> None:
+        if address == C.LOG_ORIGINAL_ENTRY:
+            self.chained_to_crt = True
+            uc.emu_stop()
+            return
+        if "stub_hud_fade_tick" in self.allocs and address == self.allocs["stub_hud_fade_tick"][0]:
+            self.chained_to_hud = True
+            uc.emu_stop()
+            return
+        if address == T.VA_GUIINGAME_FRAME + 9 or address == T.VA_ADD_FEEDBACK_RESUME:
+            uc.emu_stop()
+            return
+
+        if address in self.engine_hooks:
+            kind = self.engine_hooks[address]
+            esp = uc.reg_read(UC_X86_REG_ESP)
+            if kind == "get_creature":
+                oid = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
+                self._ret_stdcall(uc, self.mock_leader_va if oid == 0x00001001 else 0, 4)
+            elif kind == "get_game_object":
+                oid = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
+                self._ret_stdcall(uc, self.mock_target_va if oid == 0x00002002 else 0, 4)
+            elif kind == "get_max_fp":
+                self._ret_stdcall(uc, self.mock_leader_fp_max, 0)
+            elif kind == "leader_as_sw":
+                self._ret_stdcall(uc, uc.reg_read(UC_X86_REG_ECX), 0)
+            elif kind == "target_as_sw":
+                self._ret_stdcall(uc, uc.reg_read(UC_X86_REG_ECX), 0)
+            elif kind == "leader_cur_hp":
+                self._ret_stdcall(uc, self.mock_leader_hp[0], 4)
+            elif kind == "leader_max_hp":
+                self._ret_stdcall(uc, self.mock_leader_hp[1], 4)
+            elif kind == "target_cur_hp":
+                self._ret_stdcall(uc, self.mock_target_hp[0], 4)
+            elif kind == "target_max_hp":
+                self._ret_stdcall(uc, self.mock_target_hp[1], 4)
+            return
+
+        if address not in self.stub_handlers:
+            return
+        name, arg_bytes = self.stub_handlers[address]
+        esp = uc.reg_read(UC_X86_REG_ESP)
+        args = [struct.unpack("<I", uc.mem_read(esp + 4 + i * 4, 4))[0] for i in range(arg_bytes // 4)]
+
+        if name == "GetLastError":
+            self._ret_stdcall(uc, self.last_error, 0)
+        elif name == "SetLastError":
+            self.last_error = args[0]
+            self._ret_stdcall(uc, 0, 4)
+        elif name == "GetTickCount":
+            self._ret_stdcall(uc, self.tick, 0)
+        elif name == "GetCurrentProcessId":
+            self._ret_stdcall(uc, 0x1234, 0)
+        elif name == "GetSystemTimeAsFileTime":
+            uc.mem_write(args[0], struct.pack("<Q", 0x01DB500000000000))
+            self._ret_stdcall(uc, 0, 4)
+        elif name == "GetLocalTime":
+            uc.mem_write(args[0], struct.pack("<8H", *self.local_time))
+            self._ret_stdcall(uc, 0, 4)
+        elif name == "GetModuleFileNameA":
+            exe_str = str(self.game_dir / "swkotor2.exe").encode("cp1252") + b"\x00"
+            uc.mem_write(args[1], exe_str[:args[2]])
+            self._ret_stdcall(uc, len(exe_str) - 1, 12)
+        elif name == "CreateFileA":
+            if self.fail_open:
+                self.last_error = 5
+                self._ret_stdcall(uc, 0xFFFFFFFF, 28)
+                return
+            path = Path(read_cstr(uc, args[0]).decode("cp1252"))
+            disp = args[4]  # 2=CREATE_ALWAYS, 4=OPEN_ALWAYS
+            existed = path.exists()
+            mode = "w+b" if disp == 2 or not existed else "r+b"
+            fh = open(path, mode)
+            h = self.next_handle
+            self.next_handle += 4
+            self.files[h] = fh
+            self.flushes[h] = 0
+            self.last_error = 183 if (disp == 4 and existed) else 0
+            self._ret_stdcall(uc, h, 28)
+        elif name == "CopyFileA":
+            src = Path(read_cstr(uc, args[0]).decode("cp1252"))
+            dst = Path(read_cstr(uc, args[1]).decode("cp1252"))
+            dst.write_bytes(src.read_bytes())
+            self._ret_stdcall(uc, 1, 12)
+        elif name == "SetFilePointer":
+            fh = self.files[args[0]]
+            fh.seek(args[1], args[3])
+            self._ret_stdcall(uc, fh.tell(), 16)
+        elif name == "SetEndOfFile":
+            fh = self.files[args[0]]
+            fh.truncate()
+            self._ret_stdcall(uc, 1, 4)
+        elif name == "WriteFile":
+            fh = self.files[args[0]]
+            data = bytes(uc.mem_read(args[1], args[2]))
+            fh.write(data)
+            if args[3]:
+                uc.mem_write(args[3], struct.pack("<I", len(data)))
+            self._ret_stdcall(uc, 1, 20)
+        elif name == "FlushFileBuffers":
+            fh = self.files[args[0]]
+            fh.flush()
+            self.flushes[args[0]] = self.flushes.get(args[0], 0) + 1
+            self._ret_stdcall(uc, 1, 4)
+        elif name == "CloseHandle":
+            fh = self.files.pop(args[0], None)
+            if fh:
+                fh.close()
+            self._ret_stdcall(uc, 1, 4)
+
+    def close_all(self) -> None:
+        for fh in list(self.files.values()):
+            fh.close()
+        self.files.clear()
+
+    def run_startup(self) -> None:
+        esp = STACK_BASE + STACK_SIZE - 0x100
+        self.uc.reg_write(UC_X86_REG_ESP, esp)
+        self.uc.emu_start(self.entry_va, STOP_VA, count=50000)
+
+    def call_feedback(self, text: str, ret_addr: int) -> None:
+        str_va = HEAP_BASE + 0x1000
+        cexo_va = HEAP_BASE + 0x1400
+        raw = text.encode("cp1252") + b"\x00"
+        self.uc.mem_write(str_va, raw)
+        self.uc.mem_write(cexo_va, struct.pack("<II", str_va, len(raw)))
+        ebp = STACK_BASE + STACK_SIZE - 0x400
+        esp = ebp - 0x20
+        self.uc.mem_write(ebp + 4, struct.pack("<I", ret_addr))
+        self.uc.mem_write(ebp + 8, struct.pack("<I", cexo_va))
+        self.uc.mem_write(ebp - 0x10, struct.pack("<I", HEAP_BASE + 0x2000))
+        self.uc.reg_write(UC_X86_REG_EBP, ebp)
+        self.uc.reg_write(UC_X86_REG_ESP, esp)
+        self.uc.emu_start(T.VA_ADD_FEEDBACK_HOOK, STOP_VA, count=50000)
+
+    def call_frame(self, p_ingame: int) -> None:
+        self.chained_to_hud = False
+        esp = STACK_BASE + STACK_SIZE - 0x200
+        self.uc.mem_write(esp, struct.pack("<II", STOP_VA, 0))
+        self.uc.reg_write(UC_X86_REG_ESP, esp)
+        self.uc.reg_write(UC_X86_REG_ECX, p_ingame)
+        self.uc.emu_start(T.VA_GUIINGAME_FRAME, STOP_VA, count=100000)
+
+
+def parse_kv(text: str) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for line in text.splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            out[k] = v
+    return out
+
+
+def build_fake_world(h: TelemetryHarness) -> int:
+    uc = h.uc
+    p_app = HEAP_BASE + 0x4000
+    p_clapp = HEAP_BASE + 0x4100
+    p_clint = HEAP_BASE + 0x4200
+    p_srvapp = HEAP_BASE + 0x4300
+    p_srvint = HEAP_BASE + 0x10000     # besoin de +0x1F2EC -> jusqu'à 0x2F300
+    p_mod = HEAP_BASE + 0x4600
+    p_mod_str = HEAP_BASE + 0x4800
+    p_cguimgr = HEAP_BASE + 0x4900
+    p_ingame = HEAP_BASE + 0x5000      # besoin de +0x1824
+    p_tgt_name = HEAP_BASE + 0x7000
+    p_leader = HEAP_BASE + 0x7200      # besoin de +0x1198
+    p_stats = HEAP_BASE + 0x9000
+    p_target = HEAP_BASE + 0x9400
+
+    uc.mem_write(T.VA_G_APP_MANAGER, struct.pack("<I", p_app))
+    uc.mem_write(p_app + 4, struct.pack("<II", p_clapp, p_srvapp))
+    uc.mem_write(p_clapp + 4, struct.pack("<I", p_clint))
+    uc.mem_write(p_srvapp + 4, struct.pack("<I", p_srvint))
+
+    # Pause (bit 1 = pause joueur, bit 0 = 1 -> mask 3), solo=1
+    uc.mem_write(p_srvint + T.OFF_SERVERINT_PAUSE_BYTE, b"\x03")
+    uc.mem_write(p_srvint + T.OFF_SERVERINT_SOLO, struct.pack("<I", 1))
+
+    # Module = "005EBO"
+    uc.mem_write(p_mod_str, b"005EBO\x00")
+    uc.mem_write(p_mod + 0x104, struct.pack("<I", p_mod_str))
+    uc.mem_write(p_srvint + T.OFF_SERVERINT_MODULE, struct.pack("<I", p_mod))
+
+    # CGuiManager : 2 panneaux ouverts
+    uc.mem_write(T.VA_G_GUI_MANAGER, struct.pack("<I", p_cguimgr))
+    uc.mem_write(p_cguimgr + 0x8C, struct.pack("<I", 2))
+
+    # CSWGuiInGame : visible (bit 1), oidTarget = 0x2002, target_name = "Droïde assassin\n(hostile)"
+    uc.mem_write(p_ingame + T.OFF_INGAME_FLAGS, struct.pack("<I", 2))
+    uc.mem_write(p_ingame + T.OFF_INGAME_OID_TARGET, struct.pack("<I", 0x00002002))
+    uc.mem_write(p_tgt_name, "Droïde assassin\n(hostile)".encode("cp1252") + b"\x00")
+    uc.mem_write(p_ingame + T.OFF_INGAME_TARGET_NAME_CSTR, struct.pack("<I", p_tgt_name))
+
+    # Leader : oid = 0x1001, combat = 1, pos = (-12.345, 45.678, -0.5), ori = (-0.707, 0.707)
+    uc.mem_write(p_clint + T.OFF_CLIENTINT_OID_PLAYER, struct.pack("<I", 0x00001001))
+    uc.mem_write(p_leader, struct.pack("<I", h.vt_leader))
+    uc.mem_write(p_leader + T.OFF_OBJ_POS_X, struct.pack("<fff", -12.345, 45.678, -0.5))
+    uc.mem_write(p_leader + T.OFF_OBJ_ORI_X, struct.pack("<ff", -0.707, 0.707))
+    uc.mem_write(p_leader + T.OFF_CREATURE_IN_COMBAT, struct.pack("<I", 1))
+    uc.mem_write(p_leader + T.OFF_CREATURE_STATS, struct.pack("<I", p_stats))
+    uc.mem_write(p_stats + T.OFF_STATS_CUR_FP, struct.pack("<hH", 95, 10))  # 105 FP
+    h.mock_leader_va = p_leader
+
+    # Target : type = 5 (CSWSCreature > 4), pos = (3.25, -8.5)
+    uc.mem_write(p_target, struct.pack("<I", h.vt_target))
+    uc.mem_write(p_target + T.OFF_OBJ_TYPE, b"\x05")
+    uc.mem_write(p_target + T.OFF_OBJ_POS_X, struct.pack("<ff", 3.25, -8.5))
+    h.mock_target_va = p_target
+
+    return p_ingame
+
+
+def run_suite(orig_exe: Path) -> None:
+    # 1. Test combiné combat_log_all + telemetry_dev
+    with tempfile.TemporaryDirectory(prefix="k2_telem_test_") as td:
+        gdir = Path(td)
+        (gdir / "feedback_log.txt").write_bytes(b"OLD FEEDBACK\r\n")
+        (gdir / "game_state.txt").write_bytes(b"OLD STATE\r\n")
+
+        h = TelemetryHarness(orig_exe, gdir, list(K.COMBAT_LOG_ALL_IDS) + ["telemetry_dev"])
+        try:
+            h.run_startup()
+            assert h.chained_to_crt, "Le démarrage PE n'a pas chaîné jusqu'au CRT !"
+            assert h.last_error == 0x1234, f"GetLastError non préservé : {h.last_error:#x}"
+            assert (gdir / "feedback_log.txt").read_bytes() == b"", "feedback_log.txt non vidé au démarrage !"
+            assert (gdir / "game_state.txt").read_bytes() == b"", "game_state.txt non vidé au démarrage !"
+
+            # Feedback live vs restauré
+            h.call_feedback("Verdict critique\r\n[CRIT x2]", ret_addr=0x0082E0AB)
+            h.call_feedback("Ancien message restauré", ret_addr=T.VA_LOAD_FEEDBACK_RET)
+            h.call_feedback("Scanner tactique : OK", ret_addr=0x0082E100)
+            fb_lines = (gdir / "feedback_log.txt").read_bytes().decode("cp1252").splitlines()
+            assert fb_lines == [
+                "[19:30:45] Verdict critique  [CRIT x2]",
+                "[19:30:45] Scanner tactique : OK",
+            ], f"feedback_log inattendu : {fb_lines}"
+
+            # game_state : écran de chargement (g_pAppManager == NULL)
+            h.tick = 5000
+            h.call_frame(p_ingame=0)
+            assert h.chained_to_hud, "Le hook frame n'a pas chaîné vers stub_hud_fade_tick !"
+            kv = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            assert kv == {"tick": "5000", "ingame": "0", "leader_valid": "0", "target_valid": "0"}, kv
+
+            # Throttling : t + 100 ms -> pas de réécriture
+            p_ingame = build_fake_world(h)
+            h.tick = 5100
+            h.call_frame(p_ingame)
+            assert h.chained_to_hud
+            kv_throttled = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            assert kv_throttled["tick"] == "5000", "Throttling 200 ms non respecté !"
+
+            # Snapshot complet à t + 200 ms
+            h.tick = 5200
+            h.call_frame(p_ingame)
+            assert h.chained_to_hud
+            kv_full = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            expected = {
+                "tick": "5200",
+                "ingame": "1",
+                "paused": "1",
+                "pause_mask": "3",
+                "solo": "1",
+                "hud_visible": "1",
+                "gui_panels": "2",
+                "module": "005EBO",
+                "leader_valid": "1",
+                "combat": "1",
+                "leader_x_mm": "-12345",
+                "leader_y_mm": "45678",
+                "leader_z_mm": "-500",
+                "leader_ox_milli": "-707",
+                "leader_oy_milli": "707",
+                "leader_hp": "85",
+                "leader_hp_max": "120",
+                "leader_fp": "105",
+                "leader_fp_max": "150",
+                "target_valid": "1",
+                "target_x_mm": "3250",
+                "target_y_mm": "-8500",
+                "target_hp": "42",
+                "target_hp_max": "60",
+                "target_name": "Droïde assassin (hostile)",
+            }
+            assert kv_full == expected, f"Mismatch:\ngot={kv_full}\nexp={expected}"
+
+            # Réécriture plus courte (sans cible ni leader) -> pas de résidu en fin de fichier
+            h.mock_leader_va = 0
+            h.mock_target_va = 0
+            h.tick = 5500
+            h.call_frame(p_ingame)
+            raw_short = (gdir / "game_state.txt").read_bytes().decode("cp1252")
+            kv_short = parse_kv(raw_short)
+            assert kv_short["tick"] == "5500"
+            assert kv_short["leader_valid"] == "0" and kv_short["combat"] == "0"
+            assert kv_short["target_valid"] == "0"
+            assert "target_name" not in kv_short, "Résidu d'ancien snapshot après SetEndOfFile !"
+        finally:
+            h.close_all()
+
+    # 2. Test telemetry_dev seul + résilience échec CreateFileA
+    with tempfile.TemporaryDirectory(prefix="k2_telem_solo_") as td:
+        gdir = Path(td)
+        h2 = TelemetryHarness(orig_exe, gdir, ["telemetry_dev"], fail_open=True)
+        try:
+            h2.run_startup()
+            assert h2.chained_to_crt
+            h2.call_feedback("Ignoré sans crash", ret_addr=0x0082E0AB)
+            h2.tick = 9000
+            h2.call_frame(p_ingame=0)
+            assert not (gdir / "feedback_log.txt").exists()
+            assert not (gdir / "game_state.txt").exists()
+        finally:
+            h2.close_all()
+
+    print("TOUS LES TESTS D'ÉMULATION TELEMETRY_DEV PASSENT (combiné + seul + échec ouverture)")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Test Unicorn du module telemetry_dev")
+    parser.add_argument("--exe", type=Path, default=K.DEFAULT_EXE.with_name(K.DEFAULT_EXE.name + ".orig"))
+    args = parser.parse_args()
+    if not args.exe.exists():
+        print(f"Backup vanilla introuvable : {args.exe}", file=sys.stderr)
+        return 2
+    run_suite(args.exe)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
