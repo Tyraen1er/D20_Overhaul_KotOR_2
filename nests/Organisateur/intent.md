@@ -17,6 +17,7 @@ Coordonner l'organisation globale du projet KotOR 2 D20-Overhaul : maintenir une
 - Toute modification du contenu des CSV de rééquilibrage (couche utilisateur) requiert une validation directe de l'utilisateur.
 - Tout déplacement ou renommage de fichier du dépôt doit être accompagné de la mise à jour des chemins dans `tools/paths.py` et dans les scripts associés, puis validé par `tools/verify_overhaul.py` et `tools/dpr_check.py --selftest`. Organisateur confie aux nids responsables les changements dans leurs scripts.
 - Frontières clés : `Organisateur` gouverne la structure des fichiers et des nids ; `Distribution` gère la fabrication du produit fini sans toucher au code du mod ; `Retours-Utilisateurs` filtre et route les retours joueurs.
+- **Pas touche au binaire (règle d'architecture validée le 24/12/2026)** : le gameplay du mod reste **100 % portable** (tables `.2da`, objets, NWScript uniquement), sans aucun patch binaire requis pour les joueurs (Windows Aspyr/Legacy/GOG, Steam Deck/Linux, macOS, mobile). Lorsqu'une mécanique bute sur une limite codée en dur dans `swkotor2.exe` (ex. plafond `+10` de CA Dodge, forme Ataru 261), on **redesigne la mécanique** dans les limites natives d'Odyssey. `Patch-Binaire` sert exclusivement au reverse-engineering/diagnostic et aux outils locaux optionnels de confort.
 - Politique Git : aucun fichier généré (`dist/`, `docs/*.pdf`, `mods/overhaul/`, binaires compilés) n'est versionné dans Git ; tous les livrables générés résident localement dans `dist/` sous 2 formes (`dist/KotOR2_D20_Overhaul/` décompressé + archive `dist/*.zip`). Aucun nid ne fait de `git commit` ni de `git push` sans demande explicite de l'utilisateur ; `Organisateur` coordonne les commits propres et les pushs sur GitHub à la demande (sauf commits/tags de release gérés par `Distribution` à la demande).
 
 ### File permissions
@@ -27,7 +28,7 @@ Coordonner l'organisation globale du projet KotOR 2 D20-Overhaul : maintenir une
   - `README.md`, `.gitignore`, `.trieste-nests/**`, `tools/paths.py`, `docs/assets/**`.
   - Structure des dossiers du dépôt et `nests/*/intent.md` uniquement sur instruction explicite de l'utilisateur.
 - **READ-ONLY** :
-  - Ensemble de l'arborescence du dépôt (`nests/**`, `tools/**`, `csv/**`, `docs/**`, `assets/**`, `mods/**`, `dist/**`, `_reference/**`, `logs/**`) et état Git en lecture seule, exclusivement pour l'audit d'architecture et la coordination sans jamais se substituer à l'expertise métier d'un autre nid.
+  - Ensemble de l'arborescence du dépôt (`nests/**`, `tools/**`, `csv/**`, `docs/**`, `assets/**`, `mods/**`, `dist/**`, `_reference/**`, `_binaries/**`, `logs/**`) et état Git en lecture seule, exclusivement pour l'audit d'architecture et la coordination sans jamais se substituer à l'expertise métier d'un autre nid.
 - **Exécution boîte noire** : exécution en contrôle seul via `.venv` de `tools/verify_overhaul.py`, `tools/verify_coherence.py` et `tools/dpr_check.py --selftest` (le processus Python lit ses entrées internes et écrit ses journaux `logs/**`).
 
 ## One-off tasks

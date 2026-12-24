@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -53,6 +55,7 @@ class RespecDialog(QDialog):
         convert_items_to_vanilla: bool = False,
         item_report: ItemConversionReport | None = None,
         swap_map: dict[str, str] | None = None,
+        stage_builds: Callable[[list[CharacterBuild]], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.tr_mgr = translator
@@ -65,6 +68,7 @@ class RespecDialog(QDialog):
         self.convert_items_to_vanilla = convert_items_to_vanilla
         self.item_report = item_report
         self.swap_map = swap_map or {}
+        self.stage_builds = stage_builds
         self.current_idx = 0
         self._updating_ui = False
 
@@ -193,7 +197,8 @@ class RespecDialog(QDialog):
 
         self.btn_cancel = QPushButton(t("wiz_btn_cancel"))
         self.btn_cancel.clicked.connect(self.reject)
-        self.btn_apply = QPushButton(t("wiz_btn_apply"))
+        label = ("Préparer le respec" if self.tr_mgr.lang == "fr" else "Stage respec") if self.stage_builds else t("wiz_btn_apply")
+        self.btn_apply = QPushButton(label)
         self.btn_apply.setStyleSheet("font-weight: bold; padding: 6px 14px;")
         self.btn_apply.clicked.connect(self._on_apply)
 
@@ -731,6 +736,16 @@ class RespecDialog(QDialog):
                 rem=len(self.item_report.removed),
                 gold=self.item_report.total_gold_refund,
             )
+        if self.stage_builds is not None:
+            if msg and QMessageBox.question(self, self.windowTitle(), msg.strip()) != QMessageBox.StandardButton.Yes:
+                return
+            try:
+                self.stage_builds(self.builds)
+            except Exception as exc:
+                QMessageBox.critical(self, t("err_title"), str(exc))
+                return
+            self.accept()
+            return
         msg += t("wiz_confirm_body", save=self.save.save_name)
 
         reply = QMessageBox.question(

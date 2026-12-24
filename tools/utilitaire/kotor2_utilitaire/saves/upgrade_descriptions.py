@@ -8,12 +8,10 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from struct import pack, unpack_from
-from typing import Iterator
 
-from bioware_kaitai_formats.erf import Erf
-from pykotor.resource.formats.erf import read_erf
 from pykotor.resource.formats.gff import GFFBinaryReader, GFFFieldType, GFFStruct
 
+from .item_resources import item_structs, map_item_resources
 from .writer import _replace_savegame
 
 
@@ -61,21 +59,6 @@ class _DescriptionReader(GFFBinaryReader):
             if field_type_id == GFFFieldType.LocalizedString and label == _DESCRIPTION:
                 self.descriptions[id(gff_struct)] = start
         super()._load_field_value_by_id(gff_struct, field_type_id, label, data_or_offset)
-
-
-def _item_structs(root: GFFStruct, location: str) -> Iterator[tuple[GFFStruct, str]]:
-    if (
-        root.exists("BaseItem") and root.what_type("BaseItem") == GFFFieldType.Int32
-        and root.get_int32("BaseItem") >= 0
-        and root.exists("PropertiesList") and root.what_type("PropertiesList") == GFFFieldType.List
-    ):
-        yield root, location
-    for label, kind, value in root:
-        if kind == GFFFieldType.Struct:
-            yield from _item_structs(value, f"{location}/{label}")
-        elif kind == GFFFieldType.List and label != "PropertiesList":
-            for index, child in enumerate(value):
-                yield from _item_structs(child, f"{location}/{label}[{index}]")
 
 
 def _clean_substring(text: bytes, *, keep_prefix: bool) -> bytes:
@@ -139,7 +122,7 @@ def _repair_gff(
     field_data_end = field_data_start + field_data_size
     offsets = sorted(reader.references)
     updated = None
-    for item, path in _item_structs(root, location):
+    for item, path in item_structs(root, location):
         template = item.acquire("TemplateResRef", "")
         ref = template.strip() if isinstance(template, str) else ""
         ref = ref or item.acquire("Tag", "")
@@ -171,61 +154,6 @@ def _repair_gff(
     return data if updated is None else bytes(updated)
 
 
-def _repair_archive(
-    data: bytes, prefix: str,
-    changes: list[UpgradeDescriptionChange], skipped: list[UpgradeDescriptionChange],
-) -> bytes:
-    if not _MARKER.search(data):
-        return data
-    archive = read_erf(data)
-    # read_erf charge les ressources, mais ne conserve pas leurs positions physiques.
-    layout = Erf.from_bytes(data)
-    if layout.header.entry_count == 0:
-        return data
-    entries = layout.resource_list.entries
-    ranges = sorted((entry.offset_to_data, entry.resource_size) for entry in entries if entry.resource_size)
-    header = layout.header
-    end = max(
-        160,
-        header.offset_to_key_list + header.entry_count * 24,
-        header.offset_to_resource_list + header.entry_count * 8,
-        header.offset_to_localized_string_list + header.localized_string_size,
-    )
-    for start, size in ranges:
-        if start < end or start + size > len(data):
-            raise ValueError(f"Ressources ERF hors limites ou superposées dans {prefix or 'SAVEGAME.sav'}.")
-        end = start + size
-
-    updated = None
-    for resource, entry in zip(archive, entries, strict=True):
-        extension = resource.restype.extension
-        resref = str(resource.resref).lower()
-        path = f"{prefix}{resref}.{extension}"
-        if not _MARKER.search(resource.data):
-            continue
-        if extension == "sav":
-            repaired = _repair_archive(resource.data, path + "/", changes, skipped)
-        elif (
-            (prefix and extension in {"git", "ifo"})
-            or (not prefix and (resref, extension) == ("inventory", "res"))
-            or (not prefix and extension == "utc" and (resref == "pc" or resref.startswith("availnpc")))
-        ):
-            repaired = _repair_gff(resource.data, path, changes, skipped)
-        else:
-            continue
-
-        if repaired == resource.data:
-            continue
-        start = entry.offset_to_data
-        end = start + entry.resource_size
-        if len(repaired) != entry.resource_size or data[start:end] != resource.data:
-            raise ValueError(f"Position de la ressource ERF incohérente pour {path}.")
-        if updated is None:
-            updated = bytearray(data)
-        updated[start:end] = repaired
-    return data if updated is None else bytes(updated)
-
-
 def repair_upgrade_descriptions(save_dir: Path, *, apply: bool = False) -> UpgradeDescriptionRepair:
     """Inspecte une sauvegarde et, sur demande, applique la correction avec copie de sécurité."""
     save_dir = save_dir.resolve()
@@ -233,6 +161,9 @@ def repair_upgrade_descriptions(save_dir: Path, *, apply: bool = False) -> Upgra
     original = path.read_bytes()
     changes: list[UpgradeDescriptionChange] = []
     skipped: list[UpgradeDescriptionChange] = []
-    updated = _repair_archive(original, "", changes, skipped)
+    updated = map_item_resources(
+        original, lambda data, path: _repair_gff(data, path, changes, skipped),
+        include_area_items=True, may_contain_items=_MARKER.search,
+    )
     backup = _replace_savegame(save_dir, original, updated) if apply and changes else None
     return UpgradeDescriptionRepair(tuple(changes), tuple(skipped), backup)

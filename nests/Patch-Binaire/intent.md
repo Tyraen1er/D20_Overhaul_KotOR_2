@@ -27,7 +27,7 @@ Analyser et éditer le binaire swkotor2.exe (reverse engineering, patchs ciblés
   - Hors dépôt, uniquement sur validation de l'utilisateur avec backup préalable : `<Steam>/Knights of the Old Republic II/{swkotor2.exe, swkotor2.exe.orig, swkotor2.exe.bak.*, combat_log.txt, combat_log.previous-*.bak}` et sous-dossiers d'auto-test `%TEMP%/k2_injector_test_*` et `%TEMP%/k2-log-export-test-*`.
 - **READ-ONLY** :
   - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/documentation.md`, `nests/*/intent.md`, `nests/Mod-Moteur/documentation.md`, `nests/Mod-Moteur/documentation/**`, `nests/Mod-Moteur/content/*.md`, `nests/Retours-Utilisateurs/content/bugs.md`.
-  - `README.md`, `.gitignore`, `tools/paths.py`, `_reference/**`, `mods/overhaul/**`.
+  - `README.md`, `.gitignore`, `tools/paths.py`, `_reference/**`, `mods/overhaul/**`, `_binaries/**` (strictement ignoré par Git, aucun commit de binaire).
   - Hors dépôt : installation KotOR 2 Steam (`<Steam>/Knights of the Old Republic II/**`, `appmanifest_208580.acf`) et captures HUD désignées par l'utilisateur.
 - **Exécution boîte noire** : exécution via `.venv` (`python -B`) des scripts de `nests/Patch-Binaire/content/*.py` (le processus lit ses librairies Python sans autoriser l'agent à inspecter d'autres fichiers).
 

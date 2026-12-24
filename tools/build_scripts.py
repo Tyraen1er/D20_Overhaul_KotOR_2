@@ -73,14 +73,13 @@ def compile_script(name: str, code: str) -> int:
     return size
 
 
-def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str, str]:
+def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str]:
     """Construit dynamiquement depuis `baseitems.2da` et `baseitem_1m_map.json` :
       1. `Ov_GetArmorDexCap`
       2. `Ov_GetWeaponFamily`
       3. `Ov_IsHeavy2HBaseItem`
       4. `Ov_IsMirror1MBaseItem`
-      5. `Ov_GetWeaponBaseThreat`
-      6. `Ov_IsSonicBaseItem`"""
+      5. `Ov_IsSonicBaseItem`"""
     bi_path = OVR_DIR / "baseitems.2da"
     bi = read_2da(bi_path) if bi_path.exists() else None
     mirror_map: dict[str, int] = (
@@ -122,28 +121,29 @@ def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str, str]:
     # 4b. Variantes miroirs 1M des armes Haute Cadence / Double (Option B : +1 atq en main principale uniquement, 0 CA)
     double_1m_cond = " || ".join(f"nBI == {i}" for i in double_1m_ids) if double_1m_ids else "FALSE"
 
-    # 5. Plages de menace critiques exactes lues depuis baseitems.2da (+ Mains nues -1 -> 2 = 19-20)
-    threat_lines = ["    if (nBI == -1) return 2; // Unarmed 19-20 x2"]
-    all_weap_ids = sorted({i for ids in fam_ids.values() for i in ids if i >= 0})
-    if bi is not None:
-        for wid in all_weap_ids:
-            if wid < len(bi):
-                thr = bi.get_row(wid).get_string("critthreat").strip()
-                if thr.isdigit() and int(thr) > 1:
-                    threat_lines.append(f"    if (nBI == {wid}) return {int(thr)};")
-    threat_body = "\n".join(threat_lines)
-
-    # 6. Armes soniques (baseitems 17, 22 + Sonic_Rifle_1M)
+    # 5. Armes soniques (baseitems 17, 22 + Sonic_Rifle_1M)
     sonic_ids = [17, 22]
     if "Sonic_Rifle" in mirror_map:
         sonic_ids.append(mirror_map["Sonic_Rifle"])
     sonic_cond = " || ".join(f"nBI == {i}" for i in sonic_ids)
 
-    return dex_cap_body, fam_body, heavy_2h_cond, mirror_1m_cond, double_1m_cond, threat_body, sonic_cond
+    return dex_cap_body, fam_body, heavy_2h_cond, mirror_1m_cond, double_1m_cond, sonic_cond
 
 
 def build_ov_inc_core(fids: dict[str, int], sids: dict[str, int]) -> str:
-    dex_cap_body, fam_body, heavy_2h_cond, mirror_1m_cond, double_1m_cond, threat_body, sonic_cond = _build_dynamic_baseitem_helpers()
+    dex_cap_body, fam_body, heavy_2h_cond, mirror_1m_cond, double_1m_cond, sonic_cond = _build_dynamic_baseitem_helpers()
+    profiles = json.loads((OUT_DIR / "critical_profiles.json").read_text(encoding="utf-8"))
+    profile_code = "\n".join(
+        f"    if (nBI == {base}) return {value['threat'] * 100 + value['multiplier']};"
+        for base, value in profiles.items() if value["threat"]
+    )
+    layout = json.loads((OUT_DIR / "critical_properties.json").read_text(encoding="utf-8"))
+    cost_code = "\n".join(
+        f"    if (nCost == {index}) return "
+        + (" + ".join(f"(Random({row['sides']}) + 1)" for _ in range(row["dice"])) if row["dice"] else str(row["flat"]))
+        + ";"
+        for index, row in enumerate(layout["costs"]) if index
+    )
     code = f'''//:: ov_inc_core - KotOR 2 Overhaul Core Library (Passes 1, 2 & 3)
 
 int OV_GAM_1 = {fids["MOD_GAMORREAN_1"]};
@@ -227,10 +227,6 @@ int OV_SP_DEATH_FEAST = {sids["FORCE_POWER_DEATH_FEAST"]};
 int OV_SP_SCAR_1      = {sids["FORCE_POWER_FORCE_SCAR_I"]};
 int OV_SP_SCAR_2      = {sids["FORCE_POWER_FORCE_SCAR_II"]};
 int OV_SP_SCAR_3      = {sids["FORCE_POWER_FORCE_SCAR_III"]};
-// Scanner tactique : pouvoir a 0 PF reserve au PJ + StrRef TLK du pop-up (<CUSTOM9010..9013>)
-int OV_SP_SCAN        = {sids["FORCE_POWER_TACTICAL_SCAN"]};
-int OV_TLK_SCAN_MSG   = {sids["TLK_TACTICAL_SCAN_MSG"]};
-
 // Refonte Droides : 3x3 Dons uniques (T3-M4, G0-T0, HK-47)
 int OV_T3_U1   = {fids["MOD_T3_UNIQUE_1"]};
 int OV_T3_U2   = {fids["MOD_T3_UNIQUE_2"]};
@@ -310,10 +306,35 @@ int Ov_IsSonicBaseItem(int nBI)
     return ({sonic_cond});
 }}
 
-int Ov_GetWeaponBaseThreat(int nBI)
+int Ov_GetCriticalProfile(int nBI)
 {{
-{threat_body}
-    return 1;
+{profile_code}
+    return 0;
+}}
+
+int Ov_RollMassiveCriticalCost(int nCost)
+{{
+{cost_code}
+    return 0;
+}}
+
+int Ov_RollMassiveCriticals(object oWeapon)
+{{
+    if (!GetIsObjectValid(oWeapon)) return 0;
+    int nDamage = 0;
+    int nGroup = 0;
+    while (nGroup < {layout["groups"]})
+    {{
+        int nCost = 1;
+        while (nCost < {len(layout["costs"])})
+        {{
+            int nProperty = {layout["first_property"]} + nGroup * {len(layout["costs"])} + nCost;
+            if (GetItemHasItemProperty(oWeapon, nProperty)) nDamage += Ov_RollMassiveCriticalCost(nCost);
+            nCost++;
+        }}
+        nGroup++;
+    }}
+    return nDamage;
 }}
 
 int Ov_IsPartyMember(object oTarget)
@@ -632,9 +653,8 @@ void Ov_EnsureAutoGrants(object oTarget)
         }}
     }}
 
-    // 6. Scanner tactique : pouvoir a 0 PF accorde au SEUL personnage joueur, quelle que soit sa
-    // classe (aucune colonne de classe dans spells.2da) ; fiable sur sauvegardes existantes.
-    if (oTarget == oPC && !GetHasSpell(OV_SP_SCAN, oPC)) GrantSpell(OV_SP_SCAN, oPC);
+    // 6. Le script d'octroi est compile avec l'index de spells.2da obtenu a l'installation.
+    if (oTarget == oPC) ExecuteScript("ov_scan_grant", oPC);
 
     // 7. Refonte Droides : octroi automatique des 3 Dons Uniques (T3-M4, G0-T0, HK-47) + Sneak Attack HK-47
     int nDK = Ov_GetDroidKind(oTarget);
@@ -1586,15 +1606,115 @@ void Ov_RemoveSupernaturalACDec(object oVictim)
     }}
 }}
 
+const int OV_BOOL_WEAPON_IMPACT_TARGET = 33;
+const int OV_BOOL_WEAPON_IMPACT_ATTACKER = 34;
+const int OV_BOOL_DAMAGE_FROM_HOOK = 35;
+
+void Ov_ClearWeaponImpact(object oAtk, object oVictim)
+{{
+    SetLocalBoolean(oAtk, OV_BOOL_WEAPON_IMPACT_ATTACKER, FALSE);
+    SetLocalBoolean(oVictim, OV_BOOL_WEAPON_IMPACT_TARGET, FALSE);
+}}
+
+void Ov_ApplyDamageFromHook(object oVictim, int nDamage, int nType)
+{{
+    int bPrevious = GetLocalBoolean(oVictim, OV_BOOL_DAMAGE_FROM_HOOK);
+    SetLocalBoolean(oVictim, OV_BOOL_DAMAGE_FROM_HOOK, TRUE);
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDamage, nType), oVictim);
+    SetLocalBoolean(oVictim, OV_BOOL_DAMAGE_FROM_HOOK, bPrevious);
+}}
+
+void Ov_ResolveWeaponCritical(object oVictim, object oWeapon, int nProfile, int nFam, int nDealt,
+                              int nThreat, int bRanged, int bAmbush, int bSpectre, int bCrystal,
+                              int bShien, int bDroidHook, int nDC)
+{{
+    object oAtk = OBJECT_SELF;
+    if (GetIsDead(oVictim) || (oVictim == GetFirstPC() && !GetIsPlayerMadeCharacter(oVictim))) return;
+    int bGuaranteedCrit = bAmbush || bSpectre;
+    if (!bGuaranteedCrit && d20() > nThreat) return;
+
+    // The original weapon d20 is unavailable here. A silent touch attack supplies confirmation.
+    int bCritical = !GetIsImmune(oVictim, IMMUNITY_TYPE_CRITICAL_HIT);
+    if (bCritical && !bGuaranteedCrit)
+    {{
+        if (bRanged) bCritical = TouchAttackRanged(oVictim, FALSE) > 0;
+        else bCritical = TouchAttackMelee(oVictim, FALSE) > 0;
+    }}
+    object oPlayer = GetFirstPC();
+    if (Ov_IsPartyMember(oAtk) || Ov_IsPartyMember(oVictim))
+    {{
+        if (bCritical) ExecuteScript("ov_crit_msg", oPlayer);
+        else ExecuteScript("ov_crit_fail", oPlayer);
+    }}
+
+    // These controls depend on a threat, with their own Fortitude save.
+    if (nFam == 1 && GetHasFeat(OV_SP_BLUNT_2, oAtk))
+    {{
+        if (!FortitudeSave(oVictim, nDC, SAVING_THROW_TYPE_NONE, oAtk))
+        {{
+            float fKD = GetHasFeat(OV_SP_BLUNT_3, oAtk) ? 12.0 : 6.0;
+            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectKnockdown(), oVictim, fKD);
+        }}
+        else Ov_CheckMatukaiPunish(oVictim, oAtk);
+    }}
+    else if (nFam == 7 && GetHasFeat(OV_SP_TAC_2, oAtk))
+    {{
+        if (!FortitudeSave(oVictim, nDC, SAVING_THROW_TYPE_NONE, oAtk))
+        {{
+            float fSt = GetHasFeat(OV_SP_TAC_3, oAtk) ? 12.0 : 6.0;
+            effect eSt = (GetRacialType(oVictim) == RACIAL_TYPE_DROID) ? EffectDroidStun() : EffectStunned();
+            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSt, oVictim, fSt);
+        }}
+        else Ov_CheckMatukaiPunish(oVictim, oAtk);
+    }}
+    if (!bCritical || GetIsDead(oVictim)) return;
+
+    // HK-47 shares the verdict instead of rolling its own critical.
+    if (bDroidHook && Ov_GetDroidKind(oAtk) == 3)
+    {{
+        int nHKLvl = Ov_DroidGetLevel(oAtk);
+        int nCapHK = (nHKLvl >= 22) ? 3 : ((nHKLvl >= 12) ? 2 : 1);
+        int nUsedHK = GetLocalNumber(oAtk, OV_DRD_SLOT_HK_REGEN);
+        int nCurHK = GetLocalNumber(oAtk, OV_DRD_SLOT_CHARGES);
+        int nMaxHK = Ov_DroidMaxCharges(3, nHKLvl);
+        if (nUsedHK < nCapHK && nCurHK < nMaxHK)
+        {{
+            SetLocalNumber(oAtk, OV_DRD_SLOT_HK_REGEN, nUsedHK + 1);
+            SetLocalNumber(oAtk, OV_DRD_SLOT_CHARGES, nCurHK + 1);
+            Ov_DroidSyncOffHide(oAtk);
+        }}
+    }}
+
+    int nMultiplier = nProfile % 100;
+    if (bShien) nMultiplier++;
+    if (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_3, oAtk)) nMultiplier++;
+    int nExtra = (nMultiplier - 1) * nDealt + Ov_RollMassiveCriticals(oWeapon);
+    if (bCrystal) nExtra += d6(2);
+    if (bGuaranteedCrit) ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_FORCE_PUSH), oVictim);
+    if (nExtra > 0) Ov_ApplyDamageFromHook(oVictim, nExtra, DAMAGE_TYPE_ACID);
+}}
+
 void Ov_OnDamageHook(object oVictim)
 {{
+    if (GetLocalBoolean(oVictim, OV_BOOL_DAMAGE_FROM_HOOK)) return;
     object oAtk = GetLastDamager();
     if (!GetIsObjectValid(oAtk)) return;
 
     int nDealt = GetTotalDamageDealt();
     object oW = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON, oAtk);
     object oL = GetItemInSlot(INVENTORY_SLOT_LEFTWEAPON, oAtk);
-    int nBI = GetIsObjectValid(oW) ? GetBaseItemType(oW) : -1;
+    int bWeaponImpact = GetLocalBoolean(oVictim, OV_BOOL_WEAPON_IMPACT_TARGET)
+        && GetLocalBoolean(oAtk, OV_BOOL_WEAPON_IMPACT_ATTACKER) && GetIsEnemy(oVictim, oAtk);
+    if (bWeaponImpact) Ov_ClearWeaponImpact(oAtk, oVictim);
+    object oImpactWeapon = bWeaponImpact ? GetLastWeaponUsed(oAtk) : oW;
+    if (bWeaponImpact && !GetIsObjectValid(oImpactWeapon))
+    {{
+        // A single main weapon also covers a double weapon's secondary swing.
+        if (GetIsObjectValid(oL)) bWeaponImpact = FALSE;
+        oImpactWeapon = oW;
+    }}
+    int nBI = GetIsObjectValid(oImpactWeapon) ? GetBaseItemType(oImpactWeapon) : -1;
+    if (GetIsObjectValid(oImpactWeapon) && oImpactWeapon == GetItemInSlot(INVENTORY_SLOT_HANDS, oAtk)) nBI = -1;
     int nFam = Ov_GetWeaponFamily(nBI);
     int bIsRanged = (nBI >= 0) ? Ov_IsRangedBaseItem(nBI) : FALSE;
     int bIsMirror1M = (nBI >= 0) ? Ov_IsMirror1MBaseItem(nBI) : FALSE;
@@ -1617,47 +1737,40 @@ void Ov_OnDamageHook(object oVictim)
     }}
 
     // 1. Embuscade furtive & Spectre de la Force II / III
-    int bAmbush = (Ov_ConsumeStealthAmbush(oAtk) || IsStealthed(oAtk));
-    int bSpectreKillCrit = (GetLocalNumber(oAtk, 18) >= 2);
-    int bGuaranteedCrit = (bAmbush || bSpectreKillCrit);
-
-    // DAMAGE_TYPE_ACID correspond aux degats imparables des disrupteurs.
-    if (bGuaranteedCrit && nDealt > 0 && !GetIsDead(oVictim))
+    int bAmbush = bWeaponImpact && (Ov_ConsumeStealthAmbush(oAtk) || IsStealthed(oAtk));
+    int bSpectreKillCrit = bWeaponImpact && (GetLocalNumber(oAtk, 18) >= 2);
+    if (bWeaponImpact && nDealt > 0 && bSpectreKillCrit) SetLocalNumber(oAtk, 18, 1);
+    if (bAmbush && nDealt > 0 && !GetIsDead(oVictim) && GetHasSpell(157, oAtk))
     {{
-        if (bSpectreKillCrit) SetLocalNumber(oAtk, 18, 1); // Critique consomme, esquive +25% conservee
-        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_FORCE_PUSH), oVictim);
-        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_ACID), oVictim));
-        // Spectre de la Force II : embuscade +2d6 degats + Etourdissement 1t (Vig annule)
-        if (bAmbush && GetHasSpell(157, oAtk))
-        {{
-            AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(2), DAMAGE_TYPE_PIERCING), oVictim));
-            if (!FortitudeSave(oVictim, 10 + nLvl + nStat, SAVING_THROW_TYPE_NONE, oAtk))
-            {{
-                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectStunned(), oVictim, 6.0);
-            }}
-            else
-            {{
-                Ov_CheckMatukaiPunish(oVictim, oAtk);
-            }}
-        }}
+        AssignCommand(oAtk, Ov_ApplyDamageFromHook(oVictim, d6(2), DAMAGE_TYPE_PIERCING));
+        if (!FortitudeSave(oVictim, 10 + nLvl + nStat, SAVING_THROW_TYPE_NONE, oAtk))
+            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectStunned(), oVictim, 6.0);
+        else Ov_CheckMatukaiPunish(oVictim, oAtk);
     }}
 
-    if (GetIsDead(oVictim) || nFam == 0) return;
+    if (GetIsDead(oVictim)) return;
 
-    // 2. Plage de critique dynamique (baseitems.2da + Acere + Duel I-III + Cristal Assassin Sith)
-    int nBaseThreat = Ov_GetWeaponBaseThreat(nBI);
-    if (GetIsObjectValid(oW) && GetItemHasItemProperty(oW, 28)) nBaseThreat = nBaseThreat * 2;
+    int nProfile = Ov_GetCriticalProfile(nBI);
+    int nThreat = nProfile / 100;
+    if (GetIsObjectValid(oImpactWeapon) && GetItemHasItemProperty(oImpactWeapon, ITEM_PROPERTY_KEEN)) nThreat *= 2;
 
-    int nExtraThreat = 0;
-    int bDuelPosture = (!GetIsObjectValid(oL) && !(GetIsObjectValid(oW) && (Ov_IsDoubleBaseItem(nBI) || Ov_IsHeavy2HBaseItem(nBI)) && !bIsMirror1M));
+    int bDuelPosture = (!GetIsObjectValid(oL) && (nBI == -1
+        || (GetIsObjectValid(oW) && (!(Ov_IsDoubleBaseItem(nBI) || Ov_IsHeavy2HBaseItem(nBI)) || bIsMirror1M))));
     if (bDuelPosture)
     {{
-        if (GetHasFeat(OV_DUE_3, oAtk)) nExtraThreat += 3;
-        else if (GetHasFeat(OV_DUE_2, oAtk)) nExtraThreat += 2;
-        else if (GetHasFeat(OV_DUE_1, oAtk)) nExtraThreat += 1;
+        if (GetHasFeat(OV_DUE_3, oAtk)) nThreat += 3;
+        else if (GetHasFeat(OV_DUE_2, oAtk)) nThreat += 2;
+        else if (GetHasFeat(OV_DUE_1, oAtk)) nThreat += 1;
     }}
-    int bSithAssnCrystal = (oAtk == GetFirstPC() && nFam == 4 && Ov_HasPersonalCrystal(oAtk) && GetLevelByClass(CLASS_TYPE_SITHASSASSIN, oAtk) > 0);
-    if (bSithAssnCrystal) nExtraThreat += 1;
+    int bSithAssnCrystal = (oAtk == GetFirstPC() && nFam == 4 && GetIsObjectValid(oImpactWeapon)
+        && GetItemHasItemProperty(oImpactWeapon, 62) && GetLevelByClass(CLASS_TYPE_SITHASSASSIN, oAtk) > 0);
+    if (bSithAssnCrystal) nThreat++;
+
+    int nMainBase = GetIsObjectValid(oW) ? GetBaseItemType(oW) : -1;
+    int bNativeSaber = nMainBase == 8 || nMainBase == 9 || nMainBase == 10;
+    int bNativeAtaru = bNativeSaber && IsFormActive(oAtk, FORM_SABER_IV_ATARU);
+    if (bNativeSaber && nThreat > 1 && IsFormActive(oAtk, FORM_SABER_III_SORESU)) nThreat--;
+    int bShien = bNativeSaber && IsFormActive(oAtk, FORM_SABER_V_SHIEN);
 
     // Refonte Droides :
     //   a) Dome de Deflection T3 (OV_DRD_BOOL_DOME_REFL sur victime alliee) : renvoie 25% des degats a un attaquant ennemi (melee & distance)
@@ -1669,7 +1782,7 @@ void Ov_OnDamageHook(object oVictim)
         ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_COM_BLASTER_DEFLECTION), oVictim);
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBeam(VFX_BEAM_ION_RAY_01, oVictim, BODY_NODE_HAND), oAtk, 0.35);
         AssignCommand(oVictim, PlaySound("cb_ht_blastfrce1"));
-        AssignCommand(oVictim, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nRefl, DAMAGE_TYPE_BLASTER), oAtk));
+        AssignCommand(oVictim, Ov_ApplyDamageFromHook(oAtk, nRefl, DAMAGE_TYPE_BLASTER));
     }}
 
     //   b) & c) Effets offensifs droide sur cible ennemie uniquement (garde de camp + garde anti-reentrance OnDamaged)
@@ -1693,13 +1806,13 @@ void Ov_OnDamageHook(object oVictim)
             if (nSneakD > 0)
             {{
                 bLockNow = TRUE;
-                AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(nSneakD), DAMAGE_TYPE_PIERCING), oVictim));
+                AssignCommand(oAtk, Ov_ApplyDamageFromHook(oVictim, d6(nSneakD), DAMAGE_TYPE_PIERCING));
             }}
         }}
 
         //   c) Balise de Ciblage (T2/T3) & Rayon Decoupeur T3 (-4 RD) : non cumulables (max) et plafonnes a la RD estimee de la cible
         int nBalTier = Ov_DroidGetBaliseTier(oVictim);
-        if (nBalTier >= 3) nExtraThreat += 1;
+        if (nBalTier >= 3) nThreat++;
         int nBalPen = (nBalTier == 2) ? (1 + (nLvl / 5)) : ((nBalTier >= 3) ? (2 + (nLvl / 4)) : 0);
         int nCutPen = GetLocalBoolean(oVictim, OV_DRD_BOOL_CUT_DEBUFF) ? 4 : 0;
         int nWantPen = (nBalPen > nCutPen) ? nBalPen : nCutPen;
@@ -1726,7 +1839,7 @@ void Ov_OnDamageHook(object oVictim)
             if (nWantPen > 0)
             {{
                 bLockNow = TRUE;
-                AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nWantPen, DAMAGE_TYPE_UNIVERSAL), oVictim));
+                AssignCommand(oAtk, Ov_ApplyDamageFromHook(oVictim, nWantPen, DAMAGE_TYPE_UNIVERSAL));
             }}
         }}
 
@@ -1737,60 +1850,18 @@ void Ov_OnDamageHook(object oVictim)
         }}
     }}
 
-    int nTotalThreat = nBaseThreat + nExtraThreat;
-    if (nTotalThreat > 19) nTotalThreat = 19;
-
-    // Simulation critique etendu (Duel +1/+2/+3 & Cristal Assassin +1) et Critiques Massifs +2d6 / Tir Assassin III (+1 mult)
-    int bSimulatedCrit = FALSE;
-    if (!bGuaranteedCrit && nDealt > 0 && nExtraThreat > 0 && d20() <= nExtraThreat)
-    {{
-        bSimulatedCrit = TRUE;
-        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_ACID), oVictim));
-    }}
-    // HK-47 Protocole d'Assassinat : +1 charge sur critique (plage totale, attaque d'arme uniquement,
-    // max 1x N1 / 2x N12 / 3x N22 par combat, teste uniquement si charges < max)
-    if (Ov_GetDroidKind(oAtk) == 3 && nDealt > 0 && !bDrdLocked && !bPureUniv)
-    {{
-        int nHKLvl = Ov_DroidGetLevel(oAtk);
-        int nCapHK = (nHKLvl >= 22) ? 3 : ((nHKLvl >= 12) ? 2 : 1);
-        int nUsedHK = GetLocalNumber(oAtk, OV_DRD_SLOT_HK_REGEN);
-        int nCurHK = GetLocalNumber(oAtk, OV_DRD_SLOT_CHARGES);
-        int nMaxHK = Ov_DroidMaxCharges(3, nHKLvl);
-        if (nUsedHK < nCapHK && nCurHK < nMaxHK && (bGuaranteedCrit || bSimulatedCrit || d20() <= nTotalThreat))
-        {{
-            SetLocalNumber(oAtk, OV_DRD_SLOT_HK_REGEN, nUsedHK + 1);
-            SetLocalNumber(oAtk, OV_DRD_SLOT_CHARGES, nCurHK + 1);
-            Ov_DroidSyncOffHide(oAtk);
-        }}
-    }}
-    if (bSithAssnCrystal && (bGuaranteedCrit || bSimulatedCrit || d20() <= nBaseThreat))
-    {{
-        AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(2), DAMAGE_TYPE_ACID), oVictim));
-    }}
-    if (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_3, oAtk) && nDealt > 0)
-    {{
-        if (bGuaranteedCrit || bSimulatedCrit || d20() <= nTotalThreat)
-        {{
-            AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nDealt, DAMAGE_TYPE_ACID), oVictim));
-        }}
-    }}
+    if (nThreat > 19) nThreat = 19;
+    // Ataru 261 can restore native threat on a saber with critthreat zero.
+    // Keep its native resolution until a portable replacement preserves its targeted AC.
+    if (bWeaponImpact && nProfile > 0 && nDealt > 0 && !bNativeAtaru)
+        AssignCommand(oAtk, Ov_ResolveWeaponCritical(oVictim, oImpactWeapon, nProfile, nFam, nDealt,
+            nThreat, bIsRanged, bAmbush, bSpectreKillCrit, bSithAssnCrystal, bShien,
+            !bDrdLocked && !bPureUniv, 10 + nLvl + nStat));
 
     if (GetIsDead(oVictim)) return;
 
-    // 3. Procs des 8 Specialisations d'arme (Rangs II & III)
-    if (nFam == 1 && GetHasFeat(OV_SP_BLUNT_2, oAtk)) // Impact II-III : Renversement sur plage critique
-    {{
-        if (d20() <= nTotalThreat)
-        {{
-            if (!FortitudeSave(oVictim, 10 + nLvl + nStat, SAVING_THROW_TYPE_NONE, oAtk))
-            {{
-                float fKD = GetHasFeat(OV_SP_BLUNT_3, oAtk) ? 12.0 : 6.0;
-                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectKnockdown(), oVictim, fKD);
-            }}
-            else Ov_CheckMatukaiPunish(oVictim, oAtk);
-        }}
-    }}
-    else if (nFam == 2 && GetHasFeat(OV_SP_PRIM_2, oAtk)) // Trad II-III : Bris d'armure -3 CA (cumulable en R3!)
+    // 3. Procs des specialisations independants de la menace.
+    if (nFam == 2 && GetHasFeat(OV_SP_PRIM_2, oAtk)) // Trad II-III : Bris d'armure -3 CA (cumulable en R3!)
     {{
         if (!FortitudeSave(oVictim, 5 + nLvl + nStat, SAVING_THROW_TYPE_NONE, oAtk))
         {{
@@ -1860,24 +1931,11 @@ void Ov_OnDamageHook(object oVictim)
             else Ov_CheckMatukaiPunish(oVictim, oAtk);
         }}
     }}
-    else if (nFam == 7 && GetHasFeat(OV_SP_TAC_2, oAtk)) // Tactique II-III : Stun 1-2 tours sur plage critique
-    {{
-        if (d20() <= nTotalThreat)
-        {{
-            if (!FortitudeSave(oVictim, 10 + nLvl + nStat, SAVING_THROW_TYPE_NONE, oAtk))
-            {{
-                float fSt = GetHasFeat(OV_SP_TAC_3, oAtk) ? 12.0 : 6.0;
-                effect eSt = (GetRacialType(oVictim) == RACIAL_TYPE_DROID) ? EffectDroidStun() : EffectStunned();
-                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSt, oVictim, fSt);
-            }}
-            else Ov_CheckMatukaiPunish(oVictim, oAtk);
-        }}
-    }}
     else if (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_2, oAtk)) // Assassin II : +2d6 degats sur cible incapacitee/embusquee
     {{
         if (bAmbush || Ov_IsIncapacitated(oVictim))
         {{
-            AssignCommand(oAtk, ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d6(2), DAMAGE_TYPE_PIERCING), oVictim));
+            AssignCommand(oAtk, Ov_ApplyDamageFromHook(oVictim, d6(2), DAMAGE_TYPE_PIERCING));
         }}
     }}
 
@@ -1947,6 +2005,13 @@ void Ov_OnAttackedHook(object oDefender)
     // Don QoL (196) : couper instantanement le boost vitesse hors combat des la 1re attaque
     if (GetHasFeat(196, oDefender) && Ov_HasQoLSpeedEffect(oDefender)) Ov_RefreshPassives(oDefender);
     object oAtkQoL = GetLastAttacker(oDefender);
+    if (GetIsObjectValid(oAtkQoL) && GetIsEnemy(oDefender, oAtkQoL))
+    {{
+        SetLocalBoolean(oDefender, OV_BOOL_WEAPON_IMPACT_TARGET, TRUE);
+        SetLocalBoolean(oAtkQoL, OV_BOOL_WEAPON_IMPACT_ATTACKER, TRUE);
+        DelayCommand(0.1, SetLocalBoolean(oDefender, OV_BOOL_WEAPON_IMPACT_TARGET, FALSE));
+        AssignCommand(oAtkQoL, DelayCommand(0.1, SetLocalBoolean(oAtkQoL, OV_BOOL_WEAPON_IMPACT_ATTACKER, FALSE)));
+    }}
     if (GetIsObjectValid(oAtkQoL) && GetHasFeat(196, oAtkQoL) && Ov_HasQoLSpeedEffect(oAtkQoL)) Ov_RefreshPassives(oAtkQoL);
     // Matukai III : riposte mod. SAG en degats directs si l'attaquant rate son coup
     if (Ov_GetActiveCaracTree(oDefender) == 5 && GetHasFeat(OV_MAT_3, oDefender))
@@ -4273,10 +4338,7 @@ void main()
 
 
 def build_scan_script() -> None:
-    """Génère et compile `ov_scan_use.ncs` : impactscript du Scanner tactique (pouvoir à 0 PF,
-    accordé au seul PJ par `Ov_EnsureAutoGrants`). Affiche PV, CA, esquive, RD et immunités de la
-    cible active ou de l'ennemi visible le plus proche via `DisplayMessageBox` (tokens 9010..9013).
-    Les traits du Bestiaire utilisent les mêmes prédicats/formules que `Ov_RefreshPassives`."""
+    """Génère l'octroi du Scanner tactique, son impactscript et son pop-up."""
     scan_code = '''//:: ov_scan_use - Scanner tactique : pouvoir a 0 PF reserve au personnage joueur
 //:: Affiche PV, CA, esquive, RD et immunites de la cible (pop-up DisplayMessageBox + pause).
 //:: Chaines ASCII volontairement sans accents (convention des scripts du mod).
@@ -4431,11 +4493,23 @@ void main()
 '''
     compile_script("ov_scan_use", scan_code)
 
+    sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
+    grant_code = """void main()
+{
+    if (OBJECT_SELF != GetFirstPC() || !GetIsPlayerMadeCharacter(OBJECT_SELF)) return;
+    int nScan = SCAN_SPELL_ID;
+    if (!GetHasSpell(nScan, OBJECT_SELF)) GrantSpell(nScan, OBJECT_SELF);
+}
+"""
+    compile_script("ov_scan_grant", grant_code.replace("SCAN_SPELL_ID", str(sids["FORCE_POWER_TACTICAL_SCAN"])))
+    (SRC_DIR / "ov_scan_grant_tsl.nss").write_text(
+        grant_code.replace("SCAN_SPELL_ID", "#2DAMEMORY0#"), encoding="ascii"
+    )
+
     # Wrapper minimal (4 lignes, zero #include) pour afficher le DisplayMessageBox :
     # - `ov_scan_msg.ncs` : compilé avec notre StrRef local (tests directs via install_to_game.py)
     # - `src/ov_scan_msg_tsl.nss` : gabarit autonome pour TSLPatcher [CompileList] (#StrRef0# dynamique
     #   sur tout dialog.tlk FR/EN/moddé, sans avoir à recompiler ov_scan_use ni embarquer ov_inc_core.nss).
-    sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
     scan_msg_strref = sids["TLK_TACTICAL_SCAN_MSG"]
     msg_local = (
         "//:: ov_scan_msg - Affiche le pop-up du Scanner tactique (StrRef local)\n"
@@ -4700,6 +4774,26 @@ void main()
     compile_script("ov_u_stim", stim_code)
 
 
+def build_critical_feedback(sids: dict[str, int]) -> None:
+    messages = (
+        ("ov_crit_msg", "TLK_CRIT_HIT", "[D20-Overhaul] Critical hit!"),
+        ("ov_crit_fail", "TLK_CRIT_FAILED", "[D20-Overhaul] Critical confirmation failed."),
+    )
+    for index, (name, key, fallback) in enumerate(messages):
+        body = (
+            "void main() {\n"
+            "    string sMessage = GetStringByStrRef(CRIT_STRREF);\n"
+            "    if (GetStringLeft(sMessage, 14) != \"[D20-Overhaul]\")\n"
+            f"        sMessage = \"{fallback}\";\n"
+            "    SendMessageToPC(OBJECT_SELF, sMessage);\n"
+            "}\n"
+        )
+        compile_script(name, body.replace("CRIT_STRREF", str(sids[key])))
+        (SRC_DIR / f"{name}_tsl.nss").write_text(
+            body.replace("CRIT_STRREF", f"#StrRef{index}#"), encoding="latin1"
+        )
+
+
 def main() -> None:
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     OVR_DIR.mkdir(parents=True, exist_ok=True)
@@ -4714,6 +4808,7 @@ def main() -> None:
     build_personal_crystal_script()
     build_gamorrean_swap_scripts(fids)
     build_scan_script()
+    build_critical_feedback(sids)
     build_smoke_grenade_script()
     build_utility_r2_scripts()
     print("=== Jalon 3 BUILD OK (tous les scripts compiles sans erreur) ===")

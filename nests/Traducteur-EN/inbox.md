@@ -1,0 +1,4 @@
+- **2026-12-17 — `Rédacteur-en-chef`** : Propositions éditoriales FR prêtes pour la refonte portable des critiques dans `nests/Rédacteur-en-chef/content/propositions_refonte_critiques_fr.md` (en attente de validation utilisateur finale avant écriture dans `docs/*.md`) :
+  - Encadré armes en jeu (CP1252) : `Critique : <plage>, x<mult>` + `Critiques massifs : +<dés>` (les 39 lignes d'`Améliorations.csv` ont déjà le texte en `Description (mod)`).
+  - Feedback en jeu FR : `[D20-Overhaul] Critique !` (validé) ; recommandation `[D20-Overhaul] Critique non confirmé.` (alternative : `[D20-Overhaul] Critique échoué.`).
+  - Guides FR à mettre à jour après feu vert : `docs/README.md`, `docs/02_dons_postures_et_specialisations.md`, `docs/06_armes_ameliorations_et_cristal.md`, `docs/07_combat_et_ennemis.md`, `docs/MEMENTO_BUILDS.md` (critiques Imparables ignorant la RD + particularité double critique mains nues sur 20 naturel).

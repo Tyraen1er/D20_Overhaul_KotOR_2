@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 tools/KSE_353/
+_binaries/
 
 # Logs d'execution locaux (pykotor)
 logs/*.log
@@ -15,3 +16,6 @@ mods/overhaul/
 # Livrables generes (PDF, installateur decompresse et archive .zip)
 dist/
 docs/*.pdf
+
+# Binaires proprietaires du jeu telecharges localement (Steam macOS/Linux/Windows)
+_binaries/

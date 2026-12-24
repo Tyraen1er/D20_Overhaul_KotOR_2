@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from pykotor.common.language import Gender, Language
 from pykotor.resource.formats.gff import read_gff
+from pykotor.resource.formats.ncs import read_ncs
 from pykotor.resource.generics.dlg import read_dlg
 from pykotor.resource.formats.tlk import read_tlk
 from pykotor.resource.formats.tpc import read_tpc
@@ -30,6 +31,11 @@ def check(cond: bool, msg: str) -> None:
 fids = json.loads((MOD / "feat_ids.json").read_text(encoding="utf-8"))
 sids = json.loads((MOD / "spell_ids.json").read_text(encoding="utf-8"))
 tlk = read_tlk(MOD / "dialog.tlk")
+critical_profiles = json.loads((MOD / "critical_profiles.json").read_text(encoding="utf-8"))
+critical_layout = json.loads((MOD / "critical_properties.json").read_text(encoding="utf-8"))
+critical_first = critical_layout["first_property"]
+critical_stride = len(critical_layout["costs"])
+critical_limit = critical_first + critical_stride * critical_layout["groups"]
 
 # =========================================================================
 # PASS 1 CHECKS
@@ -145,7 +151,7 @@ for srr, exp_pen in [("u_l_emit_04", 1), ("u_l_emit_08", 1), ("u_l_lens_03", 2),
 
 for hrr, min_cv in [("w_blaste_03", 8), ("w_blaste_07", 8), ("g_w_hldoblstr002", 8), ("w_blaste_27", 10)]:
     u = read_uti(OVR / f"{hrr}.uti")
-    mcs = [p.cost_value for p in u.properties if p.property_name == 49]
+    mcs = [p.cost_value for p in u.properties if critical_first <= p.property_name < critical_limit]
     check(bool(mcs) and max(mcs) >= min_cv, f"{hrr} Massive Criticals cv={mcs} (>={min_cv})")
 
 # =========================================================================
@@ -224,6 +230,7 @@ expected_ncs = [
     "k_sp1_generic.ncs", "k_hen_heartbt01.ncs", "k_def_heartbt01.ncs",
     "k_hen_damage01.ncs", "k_def_damage01.ncs", "k_hen_attacked01.ncs",
     "k_def_attacked01.ncs", "k_def_death01.ncs", "k_sup_bands.ncs",
+    "ov_crit_msg.ncs", "ov_crit_fail.ncs",
     "k_sup_healing.ncs", "k_trp_generic.ncs", "k_sup_grenade.ncs",
     "a_addcombatpre.ncs", "a_q_cryst_change.ncs",
     "ov_gam_use.ncs", "ov_gam_end.ncs", "ov_gam_c_can.ncs", "ov_gam_a_upgr.ncs", "ov_gam_a_swap.ncs", "ov_gam_a_ref.ncs",
@@ -441,7 +448,6 @@ check((OVR / "ov_gam_c_wb.ncs").exists() and (OVR / "ov_gam_c_wb.ncs").stat().st
       "ov_gam_c_wb.ncs compiled (portable workbench always available out of real combat)")
 check(not any((OVR / f"{x}.ncs").exists() for x in ("ov_gam_c_s2", "ov_gam_a_s1", "ov_gam_a_s2", "ov_gam_a_rst", "ov_gam_a_p3", "ov_gam_a_swup", "ov_gam_a_go", "ov_gam_a_p1", "ov_gam_a_p2")),
       "Zero obsolete ov_gam_* ghost scripts")
-from pykotor.resource.formats.ncs import read_ncs
 for fn in ("ov_gam_a_upgr.ncs", "ov_gam_a_swap.ncs"):
     ncs_obj = read_ncs(OVR / fn)
     bad_ss = [ins for ins in ncs_obj.instructions if "STORE_STATE" in str(ins) and ins.args[0] != 0]
@@ -501,7 +507,7 @@ check(ranged_1m_ok, "All 9 ranged 2M/Haute-Cadence 1M mirrors (incl. Adv_Mining_
 check("GetBaseItemType(oAd) != 54" in core_txt, "Ov_EnsureAutoGrants auto-migrates old bi=55 ov_gam_adapt in existing saves")
 
 swap_map = json.loads((MOD / "gamorrean_swap_map.json").read_text(encoding="utf-8"))
-# BaseItem controls both damage dice and critical profile, including adapted UTIs.
+# BaseItem identifies both the native damage dice and the scripted critical profile.
 expected_pairs = {21: 4, 18: 5, 77: 5, 20: 2, 3: 5, 23: 4, 9: 13}
 weapon_profiles = {
     "Disrupter_Rifle": (21, "w_brifle_13", (1, 12, 1, 3)),
@@ -514,7 +520,58 @@ weapon_profiles = {
 }
 def weapon_profile(idx):
     row = bi_tbl.get_row(idx)
-    return tuple(int(row.get_string(key)) for key in ("numdice", "dietoroll", "critthreat", "crithitmult"))
+    profile = critical_profiles[str(idx)]
+    return int(row.get_string("numdice")), int(row.get_string("dietoroll")), profile["threat"], profile["multiplier"]
+
+
+damage_bases = {str(index) for index in range(len(bi_tbl))
+                if int(bi_tbl.get_row(index).get_string("damageflags") or "0")}
+check(damage_bases == set(critical_profiles) - {"-1"}
+      and all(bi_tbl.get_row(int(key)).get_string("critthreat") == "0"
+          for key in critical_profiles if key != "-1")
+      and not bi_tbl.get_row(45).get_string("critthreat")
+      and critical_profiles["-1"]["threat"] == 2,
+      "Native weapon threat disabled across the generated profiles, with the unarmed script profile and glove fallback preserved")
+check(all("double critique" in tlk.get(int(ft.get_row(feat).get_string("description"))).text
+          for feat in (212, 213, 214)),
+      "All three Unarmed Specialist descriptions explain the double critical rule")
+
+critical_defs = read_2da(OVR / "itempropdef.2da")
+critical_records = json.loads((MOD / "critical_migration.json").read_text(encoding="utf-8"))
+critical_native = []
+critical_actual = set()
+for path in OVR.glob("*.uti"):
+    for index, prop in enumerate(read_uti(path).properties):
+        if prop.property_name == 49:
+            critical_native.append(path.name)
+        if critical_first <= prop.property_name < critical_limit:
+            critical_actual.add((path.stem, index, prop.property_name, prop.cost_value,
+                                 255 if prop.upgrade_type is None else prop.upgrade_type))
+critical_expected = {(record["resref"], record["index"], record["property_name"],
+                      record["cost_value"], record["upgrade_type"]) for record in critical_records}
+check(not critical_native and len(critical_expected) >= 98 and critical_actual == critical_expected
+      and len(critical_defs) == critical_limit
+      and all(critical_defs.get_row(prop_id).get_string("label") ==
+              f"OV_Massive_Criticals_{(prop_id - critical_first) // critical_stride}_{(prop_id - critical_first) % critical_stride}"
+              for prop_id in range(critical_first, critical_limit)),
+      f"Massive Criticals: native property 49 removed, {len(critical_actual)} migrated properties match the manifest")
+check(critical_layout["costs"][4] == {"dice": 0, "sides": 0, "flat": 4}
+      and critical_layout["costs"][8] == {"dice": 1, "sides": 8, "flat": 0}
+      and critical_layout["costs"][10] == {"dice": 2, "sides": 6, "flat": 0}
+      and critical_layout["costs"][13] == {"dice": 2, "sides": 10, "flat": 0},
+      "Massive Criticals preserves flat and dice outcomes from iprp_damagecost")
+
+for index, (name, key, fr, en) in enumerate((
+    ("ov_crit_msg", "TLK_CRIT_HIT", "Critique !", "Critical hit!"),
+    ("ov_crit_fail", "TLK_CRIT_FAILED", "Critique échoué.", "Critical confirmation failed."),
+)):
+    ncs = read_ncs(OVR / f"{name}.ncs")
+    template = (SRC / f"{name}_tsl.nss").read_text(encoding="latin1")
+    check(tlk.get(sids[key]).text == f"[D20-Overhaul] {fr}"
+          and f"GetStringByStrRef(#StrRef{index}#)" in template
+          and f"[D20-Overhaul] {en}" in template
+          and any(sids[key] in op.args for op in ncs.instructions if op.ins_type.name == "CONSTI"),
+          f"{name}: current TLK StrRef, distributable template and English fallback")
 
 swap_bases = {e["res_2m"]: (read_uti(OVR / (e["res_2m"] + ".uti")).base_item,
                             read_uti(OVR / (e["res_1m"] + ".uti")).base_item)
@@ -676,8 +733,15 @@ check(scan_msg_ncs.exists() and scan_msg_ncs.stat().st_size > 20
 check(all(k in scan_src for k in ("GetAC(", "GetCurrentHitPoints(", "GetMaxHitPoints(", "FEAT_EVASION",
                                   "Ov_BestBossRD(", "Ov_BestBeastRD(", "GetIsImmune(")),
       "ov_scan_use: reports PV, CA, esquive, RD and immunities")
-check("if (oTarget == oPC && !GetHasSpell(OV_SP_SCAN, oPC)) GrantSpell(OV_SP_SCAN, oPC);" in core_txt,
-      "ov_inc_core: tactical scan granted to the PC only (Ov_EnsureAutoGrants)")
+check('if (oTarget == oPC) ExecuteScript("ov_scan_grant", oPC);' in core_txt and "OV_SP_SCAN" not in core_txt,
+      "ov_inc_core: tactical scan grant delegates to the installer-compiled script for the PC")
+scan_grant_tsl = (SRC / "ov_scan_grant_tsl.nss").read_text(encoding="ascii")
+check((OVR / "ov_scan_grant.ncs").is_file()
+      and scan_grant_tsl.count("#2DAMEMORY0#") == 1
+      and "#include" not in scan_grant_tsl
+      and "OBJECT_SELF != GetFirstPC() || !GetIsPlayerMadeCharacter(OBJECT_SELF)" in scan_grant_tsl
+      and "!GetHasSpell(nScan, OBJECT_SELF)) GrantSpell(nScan, OBJECT_SELF)" in scan_grant_tsl,
+      "ov_scan_grant: standalone 2DA row template with a PC-only grant and an existing-spell guard")
 check(all(f"int Ov_Best{name}(int nPcLvl)" in core_txt
           for name in ("BossRD", "MandoImm", "SoldierImm", "AssnDodge", "AssnRef", "BeastRD")),
       "ov_inc_core: bestiary formulas factored into Ov_Best* (single source for passives and scanner)")
@@ -894,7 +958,7 @@ u_b30 = read_uti(OVR / "w_blaste_30.uti")
 b30_props = {(p.property_name, p.subtype, p.cost_value) for p in u_b30.properties}
 check(u_b30.upgrade_level == 0
       and (11, 12, 9) in b30_props and (38, 0, 4) in b30_props
-      and (28, 0, 0) in b30_props and (49, 0, 8) in b30_props,
+      and (28, 0, 0) in b30_props and (critical_first + 8, 0, 8) in b30_props,
       "w_blaste_30 (Freedon Nadd Blaster) has ulvl=0, +1d10 Energy, +4 Atk, Keen, Massive Criticals +1d8")
 
 u_r29 = read_uti(OVR / "a_robe_29.uti")
@@ -1240,10 +1304,11 @@ check(tur_plc_id >= 0 and tur_utp.root.get_uint32("Appearance") == tur_plc_id
       and "Ov_DroidArmorDexCap(oE)" in u6_src
       and "(nEst * 40) / 100" in inc_drd_src and "(nEst * 60) / 100" in inc_drd_src
       and "(nEst * 80) / 100" in inc_drd_src and "if (nBonus > 100) nBonus = 100;" in inc_drd_src
-      and "nCurHK < nMaxHK && (bGuaranteedCrit || bSimulatedCrit || d20() <= nTotalThreat)" in core_txt
+      and "if (!bCritical || GetIsDead(oVictim)) return;" in core_txt
+      and "if (nUsedHK < nCapHK && nCurHK < nMaxHK)" in core_txt
       and "Taris" not in t3_u1_desc and "Peragus" not in t3_u1_desc and "République" not in g0_u1_desc
       and all(tlk.get(sids[f"TLK_DROID_L{i}"]).text.startswith("[Voir détail]") for i in range(1, 10)),
-      "Droid Overhaul (D1/D2): visible turret 8m (3/4 targets), Optic DEX cap, IEM 40/60/80(100), HK-47 total threat, TLK resync & [Voir détail] buttons")
+      "Droid Overhaul (D1/D2): visible turret 8m (3/4 targets), Optic DEX cap, IEM 40/60/80(100), HK-47 shared verdict, TLK resync & [Voir détail] buttons")
 
 # CAPSULE FUMIGÈNE TACTIQUE (ov_smoke_gren — Option B, Laboratoire Grenades / Démolition 8, cd 30 s)
 chem_2da = read_2da(OVR / "chemicalcreate.2da")

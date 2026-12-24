@@ -106,6 +106,10 @@ Chantier clôturé le 14 décembre 2026. Les relevés d’Aspyr sont conservés 
 - [Déclencheurs et propriétés NWScript](content/critique_natif_suivi_nwscript_2026-12-14.md)
 - [Affichage à l’inventaire et à l’établi, attribution de la frappe](content/critique_affichage_et_impact_aspyr_2026-12-14.md)
 
+## Faisabilité des correctifs Aspyr multi-OS
+
+[Audit sur les exécutables fournis](content/audit_faisabilite_multi_os_2026-12-24.md) pour les empreintes exactes, les deux plafonds de Défense, les ancres de confirmation et les conditions de distribution. Le GOG analysé est Aspyr. Le moteur Steam macOS est `KOTOR2sub`, en deux tranches Intel. Le plafond de Défense est qualifié en émulation isolée sur les cinq images moteur. La pose en jeu et le pont d’impact critique restent à qualifier selon la décision du nid.
+
 ## Règles d'hygiène binaire
 
 - Ne jamais modifier `swkotor2.exe` sans backup préalable + vérification exacte des octets attendus à l'offset ciblé.

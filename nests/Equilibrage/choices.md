@@ -1,5 +1,14 @@
 ## Open decisions
 
+### D1 · Quelle identité donner à Ataru ?
+
+Mod-Moteur a confirmé que la forme 261 associe sa CA monocible à une menace critique native qui subsiste avec la table à zéro. L’Ataru actuelle donne au total +3 CA contre l’adversaire ciblé et −2 contre les autres. Le premier build garde cette forme provisoirement.
+
+- **A · Mobilité** — +15 % de déplacement, +2 Attaque au sabre, +1 face de menace scriptée et −2 CA générale. Au N26, **97,1 DPR** sur l’étalon et **86,9** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
+- **B · Assaut** — +2 dégâts de base au sabre, +2 faces de menace scriptée et −3 CA générale. Au N26, **106,5 DPR** sur l’étalon et **84,1** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
+
+Je propose **A**. Elle donne à Ataru un rôle de déplacement et de précision. Son DPR reste celui de l’Ataru vanilla sur les cibles que le build touche déjà à 95 %. [Comparaison N16 et N26 et essais en jeu](content/rapport_critiques_portables_2026-12-17.md#ataru).
+
 ## Projects on hold
 
 ### Grande Bête d’Orage
@@ -12,7 +21,7 @@ Le boss `c_stormbeast004` de `902mal` est Set 5. À N29, la sensibilité du buil
 
 ### Périmètre de la prochaine release
 
-Vérifier avec Distribution le périmètre de la prochaine release réservée à [BUG-007](../Retours-Utilisateurs/content/bugs.md). Garder le recrutement, les sept bases d’armes et les autres travaux indépendants hors de ce lot. La refonte des critiques et des attaques est annulée.
+Vérifier avec Distribution le périmètre de la release réservée à [BUG-007](../Retours-Utilisateurs/content/bugs.md). Garder le recrutement, les sept bases d’armes et les autres travaux indépendants hors de ce lot.
 
 ### Durée des combats et pression des groupes
 
@@ -44,3 +53,11 @@ Demande d’`Organisateur` du 17 décembre 2026. Adapter `tools/build_craft_csv.
 ### Vérifications en jeu de la Foudre
 
 L’[audit de la Foudre](content/audit_foudre_2026-12-16.md) compare les 38 familles de pouvoirs et chiffre une piste de rééquilibrage. Relever les cibles atteintes, les PF débités, les sauvegardes et le délai jusqu’à la première élimination sur un groupe compact au N16, un groupe dispersé avec accès à Tempête et une cible Sith au N26. Établir le comportement en jeu avant toute décision sur les valeurs.
+
+### Ajustements suggérés par les deux retours joueur
+
+Vérifier en priorité la CA totale d’Échani III, les paquets de Puissance III et le lieu du premier duel échani. [Repères et protocoles](content/audit_retours_joueur_2026-12-20.md).
+
+- **Rencontres et Force.** Comparer trois rencontres à l’entrée précoce et tardive. Tester ensuite la valeur d’un contrôle armuré dont un effet bref subsiste sur sauvegarde réussie. Kreia et la Foudre servent de témoins au pilote.
+- **Compagnons.** Essayer des choix initiaux plus cohérents pour Bao-Dur, Atton et Visas. Pour Mandalore, vérifier le tireur FOR après implémentation de l’inné Haute Cadence de la fiche existante.
+- **Droïdes.** Tester la contribution d’un marquage à la pose de la Tourelle, l’interruption réelle de Décharge et les PV utiles et purges de l’Essaim.

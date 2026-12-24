@@ -598,6 +598,11 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
     feat = read_2da(REF_2DA / "feat_tslrcm.2da")
     tlk = read_tlk(BASE_TLK)
     rows = read_csv_rows(CSV_FEATS)
+    unarmed_schedule = {
+        212: (4, 1),   # UNARMED_SPECIALIST_I (+1d4)
+        213: (12, 1),  # UNARMED_SPECIALIST_II (+2d4)
+        214: (19, 4),  # UNARMED_SPECIALIST_III (+3d4)
+    }
 
     tmpl = {h: "" for h in feat.get_headers()}
     tmpl["icon"] = "if_duel01"
@@ -632,16 +637,17 @@ def build_feats_and_tlk() -> tuple[TwoDA, dict[str, int]]:
             hidden_count += 1
         elif desc_col_idx >= 0 and len(r) > desc_col_idx and r[desc_col_idx].strip() and fid < len(feat):
             desc_ref = len(tlk)
-            tlk.add(sanitize_tlk(r[desc_col_idx].strip()))
+            description = r[desc_col_idx].strip()
+            if fid in unarmed_schedule:
+                description += (
+                    "\n\nSans arme ni gants, un 20 naturel confirmé sur une attaque ordinaire peut donner "
+                    "un double critique si le critique du mod se déclenche sur la même frappe."
+                )
+            tlk.add(sanitize_tlk(description))
             feat.get_row(fid).set_string("description", str(desc_ref))
             vanilla_desc_updated += 1
 
     # 1b. Calibrage B4-1 : Spécialiste combat à mains nues plafonné au Rang III (+3d4) et harmonisé Prestige
-    unarmed_schedule = {
-        212: (4, 1),   # UNARMED_SPECIALIST_I (+1d4)
-        213: (12, 1),  # UNARMED_SPECIALIST_II (+2d4)
-        214: (19, 4),  # UNARMED_SPECIALIST_III (+3d4 — plafond final)
-    }
     base_jedi_grants = ("jcn_granted", "jgd_granted", "jsn_granted", "handmaiden", "baodur")
     prestige_grants = ("sas_granted", "sld_granted", "sma_granted", "jwa_granted", "jma_granted", "jwm_granted")
     for fid, (base_lvl, prest_lvl) in unarmed_schedule.items():
@@ -1194,6 +1200,21 @@ def build_baseitems(feat_ids: dict[str, int]) -> TwoDA:
         pt_idx = len(bi)
         bi.add_row(str(pt_idx), pt_dict)
         mirror_map["Plasma_Torch"] = pt_idx
+
+    critical_profiles = {}
+    for index in range(len(bi)):
+        row = bi.get_row(index)
+        damage_type = int(row.get_string("damageflags") or "0")
+        if not damage_type:
+            continue
+        critical_profiles[index] = {
+            "threat": int(row.get_string("critthreat") or "0"),
+            "multiplier": int(row.get_string("crithitmult") or "2"),
+            "damage_type": damage_type,
+        }
+        row.set_string("critthreat", "0")
+    critical_profiles[-1] = {"threat": 2, "multiplier": 2, "damage_type": 1}
+    (OUT_DIR / "critical_profiles.json").write_text(json.dumps(critical_profiles, indent=2) + "\n", encoding="utf-8")
 
     assert_no_literal_stars(bi, "baseitems.2da")
     write_2da(bi, OVR_DIR / "baseitems.2da")
@@ -1886,6 +1907,13 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
 
     missing_fam = {n for n, _ in POWER_FAMILY_SPELLS} - matched_families
     assert not missing_fam, f"Familles Spé Pouvoirs non matchées : {missing_fam}"
+
+    for key, text in (
+        ("TLK_CRIT_HIT", "[D20-Overhaul] Critique !"),
+        ("TLK_CRIT_FAILED", "[D20-Overhaul] Critique échoué."),
+    ):
+        spell_ids[key] = len(tlk)
+        tlk.add(text)
 
     assert_no_literal_stars(sp, "spells.2da")
     write_2da(sp, OVR_DIR / "spells.2da")

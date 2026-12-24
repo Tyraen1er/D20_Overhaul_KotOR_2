@@ -1,11 +1,15 @@
 # Handoff — Traducteur-EN (2026-12-17)
 
-- **Audit et clôture de `choices.md` (`## Projects on hold`)** :
-  - **Synchronisation Calibrage CSV armes EN** : vérifié sur `csv/en/Kotor 2 - Rebalancing - Weapons.csv` face à `csv/fr/Kotor 2 - rééquilibrage - armes.csv` (dont `L3, L4, L6, L8, L9, L11, L12, L13, L32, L48`) — parité exacte. Retiré de `choices.md`.
-  - **Parité CSV EN dons et armures droïdes** : parité structurelle vérifiée sur les 12 CSV EN (0 écart). Relève de la fonctionnalité durable `[x]` d'`intent.md`. Retiré de `choices.md`.
-- **Traitement de `inbox.md` (2026-12-17 — `Rédacteur-en-chef`)** :
-  - Parité EN *Total Evasion* (Mira & Hanharr, Scout Lvl 6) confirmée dans `docs/en/02_feats_stances_and_specializations.md`, `docs/en/05_feat_access_and_companions.md`, `docs/en/BUILD_CHEATSHEET.md` et `csv/en/Kotor 2 - Rebalancing - Feats.csv` (L126).
-  - Correctif CP1252 appliqué sur la description en jeu de `EVASION` (L126 de `csv/en/Kotor 2 - Rebalancing - Feats.csv`) : remplacement des deux flèches Unicode `→` par `->` ASCII (0 erreur CP1252 restante sur la colonne 9).
-  - Message supprimé de `Traducteur-EN/inbox.md` ; `Distribution` notifié dans `nests/Distribution/inbox.md`.
-- **Contrôle `tools/verify_coherence.py`** : 47 PASSED, 7 FAILED (uniquement PDF FR/EN et archive `.zip`, périmètre `Distribution`).
-- **État du nid** : `choices.md`, `plan.md` et `inbox.md` sont propres et sans tâche en attente.
+- **Audit EN prêt pour la refonte portable des critiques (`main`, post-`c02504b`)** :
+  - **`Rédacteur-en-chef` (`tri-rd6nkxvk`)** est encore en cours d'exécution sur les sources FR ; la traduction/synchronisation EN attend ses formulations FR finales afin de garantir une parité stricte.
+  - **Feedback EN validé (100 % ASCII / CP1252 strict)** :
+    - `[D20-Overhaul] Critical hit!`
+    - `[D20-Overhaul] Critical confirmation failed.`
+  - **Passages EN identifiés à synchroniser dès livraison FR** :
+    - `docs/en/06_weapons_workbench_and_crystal.md` : L16-L17 (visibilité en jeu sur fiches d'armes suite à `critthreat = 0` et neutralisation propriété native 49 *Massive Criticals* sur 98 `.uti`), L21-L64 (catalogue / note *Unstoppable* + *Unarmed* double-crit), L81-L92 (rôles *Edge*/*Power Pack*/*Lens*/*Crystals* pour *Keen* & *Massive Criticals*).
+    - `docs/en/07_combat_and_enemies.md` : section/encadré résolution des coups critiques (*Unstoppable* bypasses DR, confirmation, feedback `[D20-Overhaul] ...`, *feature* mains nues).
+    - `docs/en/02_feats_stances_and_specializations.md` : L61-L62 (*What about Unarmed Combat?* — potentiel double-crit), L27 (*Dueling*) et L59 (*Assassin Fire*).
+    - `docs/en/BUILD_CHEATSHEET.md` : L18-L26 (*Core Build Rules*), L193-L199 (Établi).
+    - `docs/en/README.md` : synthèse si mise à jour côté FR.
+    - `csv/en/` : `Weapons.csv` (L25 *Unarmed*, L17/L22 *Hold-out*, etc.), `Feats.csv` (`UNARMED_SPECIALIST_I-III` L211-L213, `MOD_DUEL_1-3` L251-L253, `MOD_SPEC_ASSASSIN_3` L281), `Upgrades.csv` (les ~40 descriptions *Massive Criticals* contiennent déjà la mention `• Massive Criticals +...` en CP1252 valide).
+- **Travaux antérieurs de la session** : `choices.md` vidé (parité CSV armes & 12 CSV vérifiée), `inbox.md` traité (parité EN *Total Evasion* confirmée + correctif CP1252 `→` -> `->` sur `EVASION` L126 de `Feats.csv`, `Distribution` notifié).

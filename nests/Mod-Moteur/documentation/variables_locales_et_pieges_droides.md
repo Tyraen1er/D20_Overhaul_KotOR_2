@@ -55,10 +55,13 @@ Légende : **C** = cœur (`ov_inc_core`), **D** = refonte droïdes (`ov_inc_droi
 | 30 | `OV_BOOL_INFIL_CD` | toute créature | cooldown 60 s par personnage de `ov_u_shield` (Cellule déflectrice portable, Infiltrateur II, C) |
 | 31 | `OV_BOOL_SAPPER_CD` | toute créature | cooldown 45 s par personnage de `ov_u_gren` (Grenade tactique rechargeable, Sapeur II, C) |
 | 32 | `OV_BOOL_EMISS_CD` | toute créature | cooldown 60 s par personnage de `ov_u_stim` (Injecteur de terrain, Émissaire II, C) |
+| 33 | `OV_BOOL_WEAPON_IMPACT_TARGET` | victime | notification d’attaque en attente de dégâts, expirée après 0,1 s |
+| 34 | `OV_BOOL_WEAPON_IMPACT_ATTACKER` | attaquant | autre extrémité de la notification, expirée après 0,1 s |
+| 35 | `OV_BOOL_DAMAGE_FROM_HOOK` | victime | garde de réentrée pendant l’application des dégâts produits par le hook |
 
 ## 4. Slots libres connus
 
-- **Droïde** : `LocalNumber` tous occupés (`12–16, 21, 23, 24, 26` droïdes ; `17, 18, 22` cœur ; `19, 20, 25, 27, 28` victime). Utiliser `LocalBoolean 25, 33–63`.
-- **PJ** : `LocalNumber 19, 20, 25, 26, 27, 28` ; `LocalBoolean 20, 22–27, 33–63`.
-- **Ennemi** : `LocalNumber 12, 13, 14, 16, 21, 23, 24` ; `LocalBoolean 25, 28–29, 33–63`.
+- **Droïde** : `LocalNumber` tous occupés (`12–16, 21, 23, 24, 26` droïdes ; `17, 18, 22` cœur ; `19, 20, 25, 27, 28` victime). Utiliser `LocalBoolean 25, 36–63`.
+- **PJ** : `LocalNumber 19, 20, 25, 26, 27, 28` ; `LocalBoolean 20, 22–27, 36–63`.
+- **Ennemi** : `LocalNumber 12, 13, 14, 16, 21, 23, 24` ; `LocalBoolean 25, 28–29, 36–63`.
 - Toute nouvelle variable **doit être ajoutée à ce registre** dans la même session.

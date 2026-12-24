@@ -1,0 +1,1 @@
+- **2026-12-24 — Backup-LLM (information)** : Sur demande directe de l'utilisateur, création du dossier `_binaries/` (sous-dossiers `macos/` et `linux/`) pour héberger localement les binaires Steam macOS/Linux de KotOR 2, et ajout de `_binaries/` dans `.gitignore`. Aucun commit effectué.

@@ -99,15 +99,16 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
 
 ### BUG-006 — Sentinelle Jedi : port d'armure intermédiaire bloqué malgré le don
 - **Date d'inscription** : 2026-12-12
-- **Statut** : `Corrigé (non déployé)`
+- **Statut** : `Déployé`
 - **Configuration joueur** : Sentinelle Jedi. Version du mod et autres mods inconnus.
 - **Citation joueur** :
   > Won't allow me to wear medium armor even though i have the feat for it. if i also take light armor feat both are allowed however.
+- **Second signalement (2026-12-21)** :
+  > "Hey enjoying the mod only about 2hrs deep. I'm not sure if its a bug or not, but I noticed that I had medium armor as a Sentinel and not Light. This forbade me from wearing a medium armor piece when crafted. I used the KSE to add light armor too and it fixed it, but was also wondering if not being able to wear medium armor at the start was intended or a bug. Thank you!"
 - **Diagnostic** : la v1.3 découple les dons dans `feat.2da`, mais les armures intermédiaires demandent encore les dons 6 et 5 dans `baseitems.2da`. Les armures lourdes demandent encore les dons 4, 5 et 6.
 - **Correctif** : `build_baseitems` exige uniquement le don de la catégorie sur les lignes 40–43. Le build et les contrôles vérifient également les armures légères et l'absence de prérequis sur les blindages droïdes.
 - **Vérification** : build `299 PASSED, 0 FAILED`. Les tables corrigées ont été contrôlées après une installation de test FR et EN via PyKotor. [Contrôle en jeu à effectuer](../../Mod-Moteur/choices.md#port-darmure-intermédiaire).
-- **Périmètre de release** — Correctif conservé dans le projet de travail, hors de la prochaine release.
-- **Version du correctif** — Aucune version de livraison attribuée.
+- **Version du correctif** — `v1.3.3` (`dist/KotOR2_D20_Overhaul_v1.3.3.zip`, tag `1.3.3` poussé le 2026-12-21).
 
 ### BUG-007 — T3-M4 : interface tactique de droïde absente après Peragus
 - **Date d'inscription** : 2026-12-12
@@ -132,3 +133,46 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
 - **Vérification automatisée** — Le script compilé passe 33 scénarios avec les actions du moteur simulées, en monocible et en zone. Mod-Moteur rapporte 321 contrôles généraux réussis. [Rapport technique](../../Mod-Moteur/content/correctif_bug008_2026-12-17.md)
 - **Vérification en jeu en attente** — Contrôler les jets natifs, le retour visuel de résistance et l’absorption par un déflecteur sur une copie de jeu.
 - **Coordination** — Compte rendu déposé le 2026-12-17. [Inbox d’Organisateur](../../Organisateur/inbox.md)
+
+### BUG-009 — CTD systématique à l'entrée du Tombeau de Freedon Nadd (Dxun `411dxn`)
+- **Date de signalement** : 2026-12-21
+- **Statut** : `Déployé`
+- **Configuration joueur** : TSLRCM + K2CP + D20-Overhaul uniquement. Groupe : Servante (leader), Atton, T3-M4.
+- **Citation joueur** :
+  > "I don't know if the issue is related to this mod or not, but I have encountered a stable CTD in the tomb of Freedon Nadd. When I enter the tomb and the cutscene shows sith officer running forward, the game crashes to desktop, reloading earlier saves doesn't help. I don't use anything else aside from this mod, restored content mod and the community patch. The party composition is handmaiden (leader), Atton and T3. I thought the restored content mod was the culprit but I couldn't find any info about this issue."
+- **Cause & correctif** : incompatibilité de robe Sith (`a_robe_09`) équipée sur `sith_warrior.utc` et `sith_warrior001.utc` dans `411dxn`, étendue en règle générale sur 14 `.utc` (2 `sith_warrior*` de Dxun + 12 autres Dark Jedi / Sith Apprentice).
+- **Version du correctif** : `v1.3.4` (`dist/KotOR2_D20_Overhaul_v1.3.4.zip`, tag `1.3.4` poussé le 2026-12-21).
+
+### BUG-010 — Techniques Echanis III (Echani Precision 3) : plafond de DEX des armures non supprimé
+- **Date de signalement** : 2026-12-24
+- **Statut** : `En cours`
+- **Configuration joueur** : PJ avec modificateur de DEX `+12` et *Techniques Echanis III*.
+- **Citation joueur** :
+  > "echani precision 3 doesn't seem to be working as intended. Have +12 dex bonus and any light armor gives me higher defense. Also tried with 2 different medium armors one with 9 defense 5 max dex, one with 10 def 4 max dex both give same defense."
+- **Symptômes** :
+  1. Avec `+12` de modificateur de DEX et *Techniques Echanis III*, les armures légères donnent toujours plus de Défense que les armures intermédiaires.
+  2. Deux armures intermédiaires (`CA 9 / DEX max +5` vs `CA 10 / DEX max +4`) donnent exactement la même Défense finale (`14`), ce qui prouve que le plafond de DEX de l'armure reste appliqué au lieu d'être supprimé.
+- **Nids concernés** : `Organisateur` (orchestration), `Mod-Moteur` (diagnostic + fix), `Distribution` (empaquetage).
+- **Version du correctif** : en cours (prochain tag après `1.3.5`).
+
+### BUG-011 — Ambidextrie + Techniques Echanis : malus main gauche `-10` conservé et modificateur de FOR négatif encore appliqué
+- **Date de signalement** : 2026-12-24
+- **Statut** : `En cours`
+- **Configuration joueur** : *Ambidextrie II* + *Techniques Echanis* (FOR avec modificateur `-1`), 2 vibrolames identiques.
+- **Citation joueur** :
+  > "I have noticed that dual wielding is seemingly not working properly with echani techniques. I have the second dual wielding feat (ambidexterity) I'm using two vibroblades. I am *listed* as having a +13 to hit with my offhand, but nevertheless, this is what the log shows:
+  >
+  > [Player] fails with attack on Mercenary. Miss with 27 vs defense 30 for damage 0
+  >
+  > Attack breakdown: offhand 27 = roll 14 + base 10 + dual wield penalty - 10 + strength mod -1 + effect bonus 14.
+  >
+  > It seems as though strength mod is still being applied (as the difference prior to the feat applying vs after is equal to my dex bonus, not my dex bonus +1) though the description says dex mod replaces strength mod instead of being added on top
+  >
+  > Also, the difference between my mainhand and off hand is 6 despite using the same weapon and balanced only giving a +2, which seems... not right
+  >
+  > In the latter case, I think that applying the first vanilla two weapon fighting feat to the first ambidexterity feat's effects should solve any discrepancy, but then I don't know much about Kotor 2 modding, I have to assume making the effects apply via script was done for a reason"
+- **Symptômes** :
+  1. **Malus main gauche `-10` non réduit** : avec *Ambidextrie II* et deux vibrolames, le journal de combat affiche encore `dual wield penalty -10` sur la main gauche et un écart de **6 points** entre main droite et main gauche (au lieu de `-4 / -4` attendu).
+  2. **Modificateur de FOR négatif non compensé par *Techniques Echanis*** : le journal applique `strength mod -1` et le delta apporté par *Techniques Echanis* correspond à `+DEX` au lieu de `+(DEX - FOR)` (il manque `+1` lorsque `mod. FOR = -1`).
+- **Nids concernés** : `Organisateur` (orchestration), `Mod-Moteur` (diagnostic + fix), `Distribution` (empaquetage).
+- **Version du correctif** : en cours (prochain tag après `1.3.5`).

@@ -1,0 +1,90 @@
+# Critiques portables et refonte d’Ataru
+
+## Mains nues
+
+Aux poings nus, Déluge gagne environ **5 % de dégâts directs** grâce au critique natif dans le modèle de référence. Le build léger de l’Exilé gagne **4,0 dégâts par round (DPR)** au N26. Avec 25 % de verdicts scriptés sur les touches, il obtient les deux critiques sur une même frappe dans **3,7 % des rounds**. Sur ces **4,0 DPR**, environ **1,0 DPR** provient des frappes où les deux verdicts coïncident.
+
+| Profil sans gants | Chance de toucher | Frappes/round | DPR script seul → avec natif | Double par round |
+|---|---:|---:|---:|---:|
+| Exilé N8, Déluge | 95 % | 2 | 24,7 → 25,9 | 1,9 % |
+| Exilé N16, lourde, Déluge III | 95 % | 2 | 36,8 → 38,8 | 2,5 % |
+| Exilé N26, lourde, Déluge III | 95 % | 2 | 44,2 → 46,7 | 2,5 % |
+| Exilé N16, légère, Déluge III | 95 % | 3 | 60,6 → 63,8 | 3,7 % |
+| Exilé N26, légère, Déluge III | 95 % | 3 | 71,6 → 75,6 | 3,7 % |
+| Brianna N14 / Exilé N16, Déluge I | 80 % | 2 | 31,0 → 32,6 | 2,0 % |
+| Brianna N23 / Exilé N26, Déluge III | 80 % | 2 | 37,2 → 39,2 | 2,0 % |
+| Bao-Dur N14 / Exilé N16, Puissance I | 65 % | 1 | 13,5 → 14,9 | 0,7 % |
+| Bao-Dur N23 / Exilé N26, Puissance I | 60 % | 1 | 15,4 → 17,0 | 0,8 % |
+
+Au N26, le même Exilé léger monte à **51,3 DPR** avec une Matraque et Déluge III, contre **75,6** aux poings avec le natif. Le build au sabre simple atteint **93,9 DPR**, le build au sabre double **195,4** et le disrupteur **175,0**. Chaque build conserve ses propres dons et améliorations dans ces trois derniers repères. La neutralisation des critiques natifs sur les armes correspond à la cible de la refonte, hors forme Ataru conservée provisoirement.
+
+### Gants et manœuvres
+
+Dans le jeu de base, équiper des gants supprime le jet de confirmation natif des coups de poing, même sur un 20. Déluge et Attaque en puissance peuvent produire des critiques natifs aux poings nus. Des relevés du journal montrent aussi la menace élargie de Coup critique et le multiplicateur ×3 d’Attaque en puissance. La reproduction sur le build portable et ses éditions cibles reste à faire. [Mécanique de combat](https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Combat) · [Relevés du journal vanilla](https://www.reddit.com/r/kotor/comments/1dpumec/can_you_actually_crit_without_a_weapon/)
+
+| Exilé N26, légère, CA cible 44 et RD 8 | Sans gants, avec le natif | Gants de précision sans arme, script seul | Double par round sans gants |
+|---|---:|---:|---:|
+| Attaque ordinaire | 50,4 DPR | 51,5 DPR | 2,5 % |
+| Déluge III | 75,6 DPR | 77,3 DPR | 3,7 % |
+| Attaque en puissance III, natif ×3 | 78,8 DPR | 75,3 DPR | 2,5 % |
+| Coup critique III, menace native 17–20 et script à 55 % sur touche | 73,4 DPR | 66,6 DPR | 20,8 % |
+
+Les gants de précision donnent +1 Attaque et +2 dégâts contondants. Avec Déluge, contre la CA 56, ils font passer la précision de 70 à 75 % et donnent **61,0 DPR**, contre **55,6 aux poings nus** avec cumul. Le build léger bénéficie davantage de ces gants quand le +1 Attaque convertit une face du d20 en touche. Les gants de désintégration ajoutent **+1d6 Unstoppable** et les gants de foudre **+1 Attaque et +1d6 électrique** au N30. À 95 % de toucher et trois frappes, ce dé vaut jusqu’à **10,0 DPR** avant mitigation propre à son type. [Données d’équipement](../../../tools/dpr_data.json)
+
+**Coup critique III est le cas à mesurer en priorité.** Si le moteur garde 17–20 et que le script menace sur 25 % des touches, la fréquence des doubles plafonne à **9,8 % des rounds** de deux frappes, avec les deux confirmations garanties. Le scénario à 55 % utilise 2 faces × 4 + 3 de Duel III pour le script et atteint **20,8 %**. Si seul le 20 menace nativement, la ligne à 55 % retombe à **65,5 DPR et 5,4 % de doubles par round**. La manœuvre coûte −5 CA dans le modèle.
+
+Proposition de libellé après vérification des gants et des manœuvres. « Aux poings nus, un critique naturel confirmé peut se cumuler avec un critique du mod sur la même frappe. » Le 20 naturel est le déclencheur d’une attaque ordinaire. Le libellé couvre aussi une éventuelle plage élargie sur Coup critique.
+
+### Hypothèses et calcul
+
+Les résultats reprennent [les presets](build_presets.toml), [le modèle DPR](../../../tools/dpr_check.py) et [ses étalons](../../../tools/dpr_review.py), avec CA/RD 20/2, 29/5 et 44/8 aux N8, 16 et 26. Les compagnons ont 80 % de l’XP depuis le recrutement. La variante légère part du preset Exilé Impact, utilise FOR 14 / DEX 14 / CON 12 / INT 10 / SAG 16 / CHA 10 et remplace Juggernaut par Esquive Ballistique. Les trois attaques de Déluge en légère incluent une attaque de Vitesse II. Les manœuvres de l’Exilé au N26 sont évaluées en variantes du même profil. Le DPR mesure les frappes directes et leurs critiques. La riposte de Sérénité Ithorienne, les contrôles, les coups fatals, les immunités et les dégâts innés distincts de Brianna et Bao-Dur sont hors calcul du gain natif.
+
+- Avec `p` la probabilité de toucher, la probabilité native par frappe vaut `min(p, w/20) × q` pour une plage de largeur `w`, où `q = borne((21 + Attaque − CA)/20, 0, 1)` est la probabilité de confirmation native. À la confirmation, les jets sont comparés à la CA directement. [Règles de confirmation](https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Combat#Critical_Threat)
+- Pour `s` la probabilité de critique scripté après une touche, deux jets indépendants donnent `P(double par frappe) = P(natif) × s` et `P(au moins un double en n frappes) = 1 − (1 − P(double))^n`. Le modèle utilise la largeur scriptée divisée par 20 pour `s`. Une confirmation propre au script ou une plage différente modifie `s`.
+- Le supplément natif moyen vaut `n × P(natif) × (multiplicateur natif − 1) × dégâts multipliables`. Dans le tableau, le bonus Unstoppable reconstruit sa propre assiette à partir d’une frappe normale. S’il copie les dégâts réellement reçus, il peut recopier le supplément natif sur les doubles. Pour l’Exilé léger N26 avec Déluge, cette copie ajoute encore environ **1,0 DPR** par rapport au même modèle de copie avec le natif neutralisé, en plus des **4,0 DPR** du moteur. La RD déjà subie réduit aussi le montant copié sur les touches ordinaires.
+
+### Sensibilité au premier script portable
+
+Le résolveur en cours d’intégration copie les dégâts reçus et demande une confirmation par attaque de contact silencieuse. Aux poings, le script prend deux faces de base et trois de Duel III, soit 25 % de menace après une touche. Il applique cette même largeur aux manœuvres dans l’état du code consulté. Pour Déluge III léger N26, le supplément total lié au natif vaut `3,975 × (1 + 0,25 × taux de confirmation)`, car la vague recopie parfois le bonus natif. Les taux de confirmation sont des entrées de simulation à remplacer par des relevés en jeu. [Résolveur NWScript](../../../tools/build_scripts.py#L1632) · [Calcul de la menace](../../../tools/build_scripts.py#L1757).
+
+| Réussite du contact | DPR script seul → avec natif, sans gants | Double par round | DPR avec gants de précision |
+|---|---:|---:|---:|
+| 50 % | 59,3 → 63,8 | 1,9 % | 65,7 |
+| 75 % | 62,6 → 67,3 | 2,8 % | 69,4 |
+| 95 % | 65,2 → 70,2 | 3,5 % | 72,3 |
+
+Avec **75 % de réussite du contact** au N26, l’attaque ordinaire donne **44,9 DPR aux poings nus et 46,3 avec les gants**, pour **1,9 % de doubles par round** aux poings nus. Puissance III donne **73,0 et 68,8 DPR**, avec **1,9 %** de doubles si le natif reste ×3. Coup critique III donne **54,3 et 46,3 DPR**, avec **7,4 %** de doubles si la menace native reste 17–20. Le gain de Coup critique vient surtout des critiques natifs dans cette variante. Avec une menace native limitée au 20, Coup critique III donne les mêmes chiffres de dégâts directs et de doubles que l’attaque ordinaire.
+
+## Vague critique Unstoppable
+
+À montant brut et fréquence de déclenchement fixes, le passage du paquet critique en Unstoppable rend au plus une RD par critique, soit `min(RD applicable, montant du paquet)`. Le simulateur soustrait déjà une seule RD sur un critique natif intégré. Une variante fictive applique une deuxième RD au paquet critique distinct, puis la retire. La frappe initiale garde sa RD dans les deux cas.
+
+| Profil | Niv. / RD | Paquet critique soumis à la RD → Unstoppable | Gain |
+|---|---:|---:|---:|
+| Poings, Exilé, Déluge | 8 / 2 | 23,9 → 24,7 DPR | +0,8 |
+| Poings, Exilé léger, Déluge III | 16 / 5 | 57,0 → 60,6 DPR | +3,6 |
+| Poings, Exilé léger, Déluge III | 26 / 8 | 65,9 → 71,6 DPR | +5,7 |
+| Sabre simple, Coup critique III | 26 / 8 | 85,5 → 93,9 DPR | +8,4 |
+| Double sabre | 26 / 8 | 193,9 → 195,4 DPR | +1,5 |
+| Vibro-épée, Attaque en puissance III | 26 / 8 | 47,9 → 48,7 DPR | +0,8 |
+| Disrupteur, dégâts déjà imparables | 26 / 8 | 175,0 → 175,0 DPR | 0 |
+
+Le gain atteint **environ 9,8 %** sur le sabre simple optimisé critique, soit **7,60 → 6,92 rounds** sur 650 PV. Le stress test à RD 12 donne **+8,6 DPR** aux poings et **+12,5 DPR** au sabre simple. Pour Déluge III au N26, avec une confirmation scriptée réussie dans 75 % des cas, le gain imputable à la RD 8 passe de **+5,7 à +4,3 DPR**. Ces valeurs isolent la RD standard. Le traitement des immunités à Unstoppable et de l’assiette du paquet se vérifie dans le build.
+
+## Ataru
+
+Mod-Moteur a confirmé que la forme native 261 applique encore son +1 de menace avec `critthreat = 0`. La largeur de menace est lue comme non signée, donc une valeur négative dans la table ne compense pas ce décalage. Le premier build garde Ataru native et exclut provisoirement les frappes au sabre sous cette forme du verdict du mod. La forme vanilla donne au total +3 CA contre l’adversaire actuel et −2 contre les autres, avec −4 en parade de tirs et +1 face de menace. [Plan de Mod-Moteur](../../Mod-Moteur/plan.md) · [Effets vanilla](https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Forms#Aggression_.28Ataru.29)
+
+- **A · Mobilité.** Sabre en main directrice, +15 % de déplacement, +2 Attaque au sabre, +1 face de menace scriptée et −2 CA générale. La vitesse sert à atteindre la prochaine cible. À vitesse libre, 15 % de vitesse supplémentaire raccourcit d’environ 13 % le trajet. Le cumul avec Vitesse et le délai réel jusqu’à la frappe se mesurent en jeu.
+- **B · Assaut.** Sabre en main directrice, +2 dégâts de base au sabre, +2 faces de menace scriptée et −3 CA générale. La pression augmente dès que le personnage peut frapper de façon soutenue. Le gain s’ajoute à Coup critique et Acéré.
+
+Chaque version remplace la défense monocible et le malus de parade natifs par ses propres règles. Le témoin et les options utilisent le même Exilé au sabre simple avec Coup critique III. La survie mesure le nombre de rounds sans soin sous les attaques de l’étalon. Pour la référence vanilla, seule la situation face à l’adversaire actuel est affichée. La colonne CA 64 augmente uniquement la défense de la cible. La vitesse de déplacement et les tirs déviés sont hors simulation.
+
+| Forme | N16 DPR / survie en rounds | N26 DPR / survie en rounds | N26 contre CA 64, précision et DPR |
+|---|---:|---:|---:|
+| Témoin sans forme | 90,8 / 7,88 | 93,9 / 12,47 | 75 % / 74,1 |
+| Référence Ataru vanilla, cible actuelle | 94,0 / 10,02 | 97,1 / 15,14 | 75 % / 76,7 |
+| A · Mobilité | 94,0 / 6,89 | 97,1 / 11,16 | 85 % / 86,9 |
+| B · Assaut | 103,8 / 6,49 | 106,5 / 11,16 | 75 % / 84,1 |
+
+**Préférence proposée pour A.** Elle garde le rendement de l’Ataru de référence sur les étalons, augmente de **10 points** la précision à CA 64 et se distingue par le temps d’approche. B réduit le temps d’attaque sur 650 PV de 6,69 à 6,10 rounds par rapport à Ataru vanilla et renforce un profil déjà en dessous du repère de 10 rounds. Avec l’une ou l’autre version, vérifier le changement de forme et le retrait du sabre, la persistance après chargement et l’attribution des bonus à la bonne main. Pour A, mesurer le temps de contact avec et sans Vitesse. Pour B, mesurer l’interaction avec Coup critique III, Acéré et les Critiques massifs.

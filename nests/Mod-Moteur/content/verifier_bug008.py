@@ -110,7 +110,7 @@ def run_ncs(instructions, cast):
     ip = base = 0
     binary = {
         "ADDII": operator.add, "SUBII": operator.sub, "MULII": operator.mul,
-        "DIVII": lambda a, b: int(a / b), "LTII": operator.lt, "LTFF": operator.lt,
+        "DIVII": lambda a, b: int(a / b), "MODII": operator.mod, "LTII": operator.lt, "LTFF": operator.lt,
         "LEQII": operator.le, "LEQFF": operator.le, "GEQII": operator.ge,
         "GTII": operator.gt, "GTFF": operator.gt, "EQUALII": operator.eq,
         "EQUALOO": operator.eq, "NEQUALII": operator.ne, "NEQUALOO": operator.ne,
@@ -140,6 +140,10 @@ def run_ncs(instructions, cast):
         elif code == "MOVSP":
             assert args[0] < 0 and -args[0] // 4 <= len(stack)
             del stack[args[0] // 4:]
+        elif code in ("INCxSP", "INCxBP"):
+            offset = args[0] if args[0] < 2**31 else args[0] - 2**32
+            index = (base if code.endswith("BP") else len(stack)) + offset // 4
+            stack[index] += 1
         elif code in ("JZ", "JNZ", "JMP", "JSR"):
             if code == "JSR":
                 returns.append(ip)

@@ -13,15 +13,33 @@ Toutes les commandes s'exécutent depuis la racine du projet avec `.venv\Scripts
 
 Les neuf compagnons organiques sont produits par `build_items.py`. Le nettoyage de `build_enemies.py` préserve les UTC `p_*`. La vérification binaire requiert les sources de jeu locales du build, dont le modèle TSLRCM de Hanharr dans Override lorsqu’il existe. Voir le [relevé des recrutements et contrôles des sept bases](content/controle_recrutement_armes_2026-12-13.md) pour les variantes, les recettes et les correspondances 1M.
 
-Le build d’usage utilise à nouveau les plages et multiplicateurs natifs. La prochaine release prend uniquement le correctif des interfaces tactiques sur le ZIP GitHub 1.3 du tag `84f07a4`. [Restauration et delta BUG-007](content/retrait_critiques_bug007_2026-12-14.md)
+Pour les robes Sith ajoutées par `build_enemies.py`, le `BodyVar` de `baseitems.2da` désigne la colonne `model*` d’`appearance.2da`. Une apparence de type B sans modèle pour cette variante garde sa tenue native et reçoit sa peau de bonus habituelle. Cette règle couvre notamment les acteurs de `411dxn`, `305nar` et `903mal`.
 
-Duel I–III lance un d20 supplémentaire après l’impact. `Ov_OnDamageHook` lit les dégâts après la résolution native. Un critique confirmé peut donc aussi déclencher un bonus scripté qui reprend son montant. Le paquet du mod utilise le type 16 des disrupteurs (`DAMAGE_TYPE_ACID`, Unstoppable), comme les dégâts supplémentaires du cristal d’Assassin Sith déclenchés sur critique. [Générateur des scripts de dégâts](../../tools/build_scripts.py#L1739)
+L’octroi du Scanner tactique passe par `ov_scan_grant.ncs` pour utiliser l’index réel de `FORCE_POWER_TACTICAL_SCAN` dans `spells.2da`. Le build de travail compile avec son index local. Le paquet compile `ov_scan_grant_tsl.nss` après fusion des tables en lui passant le jeton `2DAMEMORY` de cette ligne. Si un autre installateur remplace ensuite la table et déplace la ligne, réappliquer le patch D20 recalcule l’index du script.
 
-Les évolutions des critiques reposent sur les tables, les ressources et NWScript afin de préserver la portabilité du mod entre plateformes et éditions. L’onglet Combat affiche le résultat natif de la frappe. `SendMessageToPC` écrit dans l’onglet Feedback. [Audit du journal de combat](../Patch-Binaire/documentation.md#audit-du-système-de-journal-de-combat)
-
-L’audit d’Aspyr situe le test de menace natif avant la confirmation. Ataru décale ce seuil d’un point via son ID de forme native et un contrôle de sabre. `SetCurrentForm` sélectionne une seule forme. [Audit du seuil natif](../Patch-Binaire/content/critique_natif_aspyr_2026-12-14.md#seuil-de-menace) · [Leviers NWScript](../Patch-Binaire/content/critique_natif_suivi_nwscript_2026-12-14.md#paramètres-natifs-et-mutation-dune-instance)
+La 1.3.1 des interfaces tactiques a été construite sur le ZIP GitHub 1.3 du tag `84f07a4`. Le prototype de critiques portables est dans le build de travail de `main`. [Restauration et delta BUG-007](content/retrait_critiques_bug007_2026-12-14.md)
 
 Le build d’usage rétablit la résistance à la Force par cible pour Choc, Foudre et Tempête. Le [rapport BUG-008](content/correctif_bug008_2026-12-17.md) décrit le correctif compilé et les essais en jeu. L’[audit de la 1.3.1](content/audit_force_droides_2026-12-16.md) documente aussi l’attribution d’un impact, les quotas au niveau 8 et la sélection native de la RD.
+
+### Prototype des critiques portables
+
+Le générateur réserve les profils scriptés dans `critical_profiles.json`, puis met à zéro la menace native des armes dans `baseitems.2da`. Les fiches d’armes FR et EN affichent le profil du mod avec et sans Acéré. Les coups sans arme et sans gants peuvent garder le critique du moteur et obtenir celui du mod sur la même frappe. Ataru 261 déclenche encore une menace sur 20 avec une largeur native de zéro. Le prototype garde ses défenses et exclut provisoirement les frappes sous cette forme du verdict scripté si le sabre principal active les bonus natifs. [Audit du seuil natif](../Patch-Binaire/content/critique_natif_aspyr_2026-12-14.md#seuil-de-menace)
+
+Les wrappers `OnAttacked` arment deux drapeaux de courte durée sur l’attaquant et la victime. `OnDamaged` les consomme et lit l’arme indiquée par `GetLastWeaponUsed`. Ce rapprochement des notifications reste à valider en jeu et l’API ne fournit pas de clé de frappe. Le mod lance sa menace après la touche puis une attaque de contact silencieuse pour la confirmation. Ce jet utilise le parcours de contact du moteur. La parité du jet natif, les manœuvres actives et Juyo restent à traiter. Les effets générés depuis le hook sont gardés contre la réentrée. [Données d’impact auditées](../Patch-Binaire/content/critique_affichage_et_impact_aspyr_2026-12-14.md#données-accessibles-à-mod-moteur-au-moment-du-combat)
+
+Le verdict confirmé déclenche Tir Assassin III, la recharge de HK-47, les Critiques massifs et le supplément du cristal Assassin Sith selon leurs conditions. Impact et Tactique utilisent la menace commune, puis Vigueur. La vague critique Unstoppable (type 16) reprend `GetTotalDamageDealt() × (multiplicateur − 1)` et ajoute les effets critiques applicables. Le montant observé peut déjà comprendre le critique natif à mains nues.
+
+La propriété 49 est remplacée par une propriété marqueur avec le même coût et les mêmes métadonnées. `critical_properties.json` décrit les valeurs et `critical_migration.json` liste les modèles concernés. Le résolveur lit les marqueurs présents sur l’arme effective. La validation en jeu doit encore couvrir le montage, le retrait et les objets préexistants.
+
+`ov_crit_msg` et `ov_crit_fail` écrivent le verdict du mod dans Feedback via `SendMessageToPC`. Le TLK local est FR et les messages ont un repli anglais. Les gabarits `*_tsl.nss` permettent de relier les deux messages à la langue de pose. L’onglet Combat affiche le résultat moteur. [Audit du journal](../Patch-Binaire/documentation.md#audit-du-système-de-journal-de-combat)
+
+### Combats de Visas sur l’Ebon Hawk
+
+Le recrutement sur `003EBO` utilise `VisasCut`, dont `ScriptDamaged` est `k_visas_damage` et `Min1HP` vaut 1. Le script vanilla dans `003EBO_s.rim` lance la reddition à 50 % de PV ou moins (instructions 137–162). Celui du `003ebo.mod` TSLRCM local lance une scène intermédiaire à mi-vie (instructions 137–216), puis lance le dialogue à 1 PV sur un événement de dégâts ultérieur (instructions 217–225 et 330–332). Le texte de débogage qui annonce « below 50% » dans cette dernière branche reprend l’ancien libellé vanilla.
+
+L’entraînement de Kreia utilise `VisasMarr`. `a_vissparr` active la protection à 1 PV. À la réception de dégâts dans `003EBO`, le `k_hen_damage01.ncs` de TSLRCM reconnaît Visas à 1 PV ou moins, fixe `003_Visas_Trn_Won = 1` et lance `k_trainend` avec le paramètre 200. Ce dernier arrête le combat et ouvre `vissparrpc`. Le banc sur le bytecode du module confirme la victoire à 1 PV et le passage au gestionnaire générique à 2 PV, pour une autre créature ou hors du module.
+
+Le ZIP 1.3 pose aussi un `k_hen_damage01.ncs` dans `Override`. Il prend la place du script homonyme de `003ebo.mod` et exécute seulement `Ov_OnDamageHook` puis `k_ai_master` avec l’événement 2006. La branche de victoire manque dans ce ZIP, dans l’Override Steam lu localement et dans le build courant. Le modèle `p_visas.utc` garde le même tag et le même hook que le modèle stock. La protection à 1 PV reste active et la fin de l’entraînement ne se déclenche pas. [Générateur du wrapper](../../tools/build_scripts.py#L2062) · [Entrée de pose FR](../../dist/KotOR2_D20_Overhaul/tslpatchdata/changes_fr.ini#L1045)
 
 ## Références techniques essentielles (`documentation/`)
 

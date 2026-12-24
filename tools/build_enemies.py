@@ -18,9 +18,10 @@ from collections import defaultdict
 from pathlib import Path
 
 from pykotor.common.misc import EquipmentSlot, InventoryItem, ResRef
-from pykotor.extract.installation import Installation
+from pykotor.extract.installation import Installation, SearchLocation
 from pykotor.resource.formats.erf import read_erf
 from pykotor.resource.formats.gff import read_gff
+from pykotor.resource.formats.twoda import read_2da
 from pykotor.resource.generics.utc import read_utc, write_utc
 from pykotor.resource.generics.uti import UTIProperty, read_uti, write_uti
 from pykotor.resource.type import ResourceType
@@ -35,6 +36,8 @@ FEAT_EVASION = 125
 FEAT_ARMOR_LIGHT = 5
 FEAT_ARMOR_MED = 6
 FEAT_ARMOR_HEAVY = 4
+SITH_ROBE = "a_robe_09"
+SITH_MASTER_ROBE = "a_robe_18"
 
 
 def make_prop(prop_id: int, subtype: int, cost_table: int, cost_value: int) -> UTIProperty:
@@ -202,9 +205,50 @@ def _collect_safe_module_utcs(core_resrefs: set[str]) -> list[tuple[str, bytes, 
     return safe
 
 
+def _equipment_resource(inst: Installation, resref: str, restype: ResourceType) -> bytes | None:
+    generated = OVR_DIR / f"{resref}.{restype.extension}"
+    if generated.is_file():
+        return generated.read_bytes()
+    resource = inst.resource(resref, restype, order=[SearchLocation.OVERRIDE, SearchLocation.CHITIN])
+    return resource.data if resource else None
+
+
+def _sith_robe_appearances(inst: Installation) -> dict[str, set[int]]:
+    allowed: dict[str, set[int]] = {SITH_ROBE: set(), SITH_MASTER_ROBE: set()}
+    appearance_data = _equipment_resource(inst, "appearance", ResourceType.TwoDA)
+    baseitems_data = _equipment_resource(inst, "baseitems", ResourceType.TwoDA)
+    if appearance_data is None or baseitems_data is None:
+        return allowed
+
+    appearances = read_2da(appearance_data)
+    baseitems = read_2da(baseitems_data)
+    headers = set(appearances.get_headers())
+    if "modeltype" not in headers or "bodyvar" not in baseitems.get_headers():
+        return allowed
+
+    for robe, appearance_ids in allowed.items():
+        item_data = _equipment_resource(inst, robe, ResourceType.UTI)
+        if item_data is None:
+            continue
+        base_item = read_uti(item_data).base_item
+        if not 0 <= base_item < len(baseitems):
+            continue
+        bodyvar = baseitems.get_row(base_item).get_string("bodyvar").strip().lower()
+        model = f"model{bodyvar}"
+        for appearance_id in range(len(appearances)):
+            row = appearances.get_row(appearance_id)
+            # Les apparences B utilisent un modèle de corps distinct pour chaque tenue.
+            if row.get_string("modeltype").strip().upper() != "B" or (
+                model in headers and row.get_string(model).strip() not in ("", "****")
+            ):
+                appearance_ids.add(appearance_id)
+    return allowed
+
+
 def build_enemy_utcs(inst: Installation) -> dict[str, int]:
     fids: dict[str, int] = json.loads(FEAT_IDS_FILE.read_text(encoding="utf-8")) if FEAT_IDS_FILE.exists() else {}
     feat_boss_rd = fids.get("MOD_BOSS_RD")
+    robe_appearances = _sith_robe_appearances(inst)
 
     stats = {
         "sith": 0, "soldier": 0, "mando": 0, "beast": 0, "droid": 0, "assassin": 0,
@@ -258,9 +302,10 @@ def build_enemy_utcs(inst: Installation) -> dict[str, int]:
 
         if fam == "sith":
             if EquipmentSlot.ARMOR not in u.equipment:
-                robe = "a_robe_18" if cr >= 14 else "a_robe_09"
-                u.equipment[EquipmentSlot.ARMOR] = InventoryItem(ResRef(robe), droppable=False)
-                dirty = True
+                robe = SITH_MASTER_ROBE if cr >= 14 else SITH_ROBE
+                if u.appearance_id in robe_appearances[robe]:
+                    u.equipment[EquipmentSlot.ARMOR] = InventoryItem(ResRef(robe), droppable=False)
+                    dirty = True
             if EquipmentSlot.HIDE not in u.equipment:
                 hide = "ov_hide_sith_l3" if cr >= 14 else ("ov_hide_sith_l2" if cr >= 8 else "ov_hide_sith_l1")
                 u.equipment[EquipmentSlot.HIDE] = InventoryItem(ResRef(hide), droppable=False)

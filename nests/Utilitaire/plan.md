@@ -1,0 +1,2 @@
+- Attendre la validation finale par Mod-Moteur de la règle et du manifeste de neutralisation. Brancher la règle confirmée sur le module préparé et vérifier la concordance sur les améliorations libres et les propriétés reportées sur les armes équipées.
+- Relancer le diagnostic sur la sauvegarde Steam la plus récente. Appliquer les changements conformes à la spécification avec sauvegarde complète horodatée, puis contrôler la relecture des objets et l'idempotence.

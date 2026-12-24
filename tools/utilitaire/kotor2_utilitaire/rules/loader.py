@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -352,28 +353,35 @@ def _read_2da_from_inst(
     return read_2da(res.data)
 
 
-def load_ruleset(game_dir: Path, profile: SaveProfile) -> Ruleset:
+def load_ruleset(
+    game_dir: Path, profile: SaveProfile,
+    *, table_provider: Callable[[str], TwoDA | None] | None = None, talktable: Any | None = None,
+) -> Ruleset:
     """Charge les tables `.2da` et `dialog.tlk` de l'installation pour le profil demandé.
 
     - `OVERHAUL` : lit `Override` puis `chitin.key` (BIF).
     - `VANILLA` : lit `chitin.key` (BIF) directement pour ignorer les tables Overhaul d'`Override`.
     """
-    inst = Installation(game_dir)
-    tlk_path = game_dir / "dialog.tlk"
-    tlk = read_tlk(tlk_path) if tlk_path.is_file() else None
+    if table_provider is None:
+        inst = Installation(game_dir)
+        tlk_path = game_dir / "dialog.tlk"
+        tlk = read_tlk(tlk_path) if tlk_path.is_file() else None
+        locations = (
+            [SearchLocation.OVERRIDE, SearchLocation.CHITIN]
+            if profile == SaveProfile.OVERHAUL else [SearchLocation.CHITIN]
+        )
 
-    locations = (
-        [SearchLocation.OVERRIDE, SearchLocation.CHITIN]
-        if profile == SaveProfile.OVERHAUL
-        else [SearchLocation.CHITIN]
-    )
+        def table_provider(name: str) -> TwoDA | None:
+            return _read_2da_from_inst(inst, name, locations)
+    else:
+        tlk = talktable
 
-    classes_2da = _read_2da_from_inst(inst, "classes", locations)
-    feat_2da = _read_2da_from_inst(inst, "feat", locations)
-    featgain_2da = _read_2da_from_inst(inst, "featgain", locations)
-    powergain_2da = _read_2da_from_inst(inst, "classpowergain", locations)
-    spells_2da = _read_2da_from_inst(inst, "spells", locations)
-    skills_2da = _read_2da_from_inst(inst, "skills", locations)
+    classes_2da = table_provider("classes")
+    feat_2da = table_provider("feat")
+    featgain_2da = table_provider("featgain")
+    powergain_2da = table_provider("classpowergain")
+    spells_2da = table_provider("spells")
+    skills_2da = table_provider("skills")
 
     if any(t is None for t in (classes_2da, feat_2da, featgain_2da, powergain_2da, spells_2da, skills_2da)):
         raise RuntimeError(f"Tables .2da introuvables dans {game_dir}")
@@ -402,7 +410,7 @@ def load_ruleset(game_dir: Path, profile: SaveProfile) -> Ruleset:
         atk_name = row.get_string("attackbonustable").strip().lower()
         if atk_name and atk_name != "****":
             if atk_name not in atk_cache:
-                atk_cache[atk_name] = _read_2da_from_inst(inst, atk_name, locations)
+                atk_cache[atk_name] = table_provider(atk_name)
             atk_2da = atk_cache[atk_name]
             if atk_2da is not None:
                 for r_idx in range(atk_2da.get_height()):
@@ -413,7 +421,7 @@ def load_ruleset(game_dir: Path, profile: SaveProfile) -> Ruleset:
         sav_name = row.get_string("savingthrowtable").strip().lower()
         if sav_name and sav_name != "****":
             if sav_name not in sav_cache:
-                sav_cache[sav_name] = _read_2da_from_inst(inst, sav_name, locations)
+                sav_cache[sav_name] = table_provider(sav_name)
             sav_2da = sav_cache[sav_name]
             if sav_2da is not None:
                 for r_idx in range(sav_2da.get_height()):

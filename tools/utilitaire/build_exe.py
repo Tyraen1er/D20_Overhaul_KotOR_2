@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -32,6 +34,11 @@ EXCLUDED_MODULES = [
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save-editor", action="store_true", help="Construit le second programme, l'éditeur de sauvegardes.")
+    is_editor = parser.parse_args().save_editor
+    name = "Kotor2_Save_Editor" if is_editor else EXE_NAME
+    entry = ROOT / "run_save_editor.py" if is_editor else ENTRY
     cmd = [
         sys.executable,
         "-m",
@@ -41,7 +48,7 @@ def main() -> int:
         "--onefile",
         "--windowed",
         "--name",
-        EXE_NAME,
+        name,
         "--distpath",
         str(DIST_DIR),
         "--workpath",
@@ -53,12 +60,12 @@ def main() -> int:
     ]
     for mod in EXCLUDED_MODULES:
         cmd.extend(["--exclude-module", mod])
-    cmd.append(str(ENTRY))
+    cmd.append(str(entry))
 
     print("Exécution :", " ".join(cmd))
-    res = subprocess.run(cmd, cwd=str(ROOT))
+    res = subprocess.run(cmd, cwd=str(ROOT), env={**os.environ, "PYINSTALLER_CONFIG_DIR": str(BUILD_DIR / "cache")})
     if res.returncode == 0:
-        exe_path = DIST_DIR / f"{EXE_NAME}.exe"
+        exe_path = DIST_DIR / f"{name}.exe"
         if exe_path.exists():
             size_mb = exe_path.stat().st_size / (1024 * 1024)
             print(f"OK : {exe_path} ({size_mb:.1f} Mo)")

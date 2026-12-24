@@ -1,5 +1,4 @@
 # Relais — Équilibrage
 
-- Tous les travaux du plan, les trois fonctionnalités à réaliser et la tâche de release de l’intention sont en [réserve](choices.md#projects-on-hold). Le plan est vide.
-- La demande d’`Organisateur` sur `tools/build_craft_csv.py` a rejoint la réserve. Le message traité a été retiré de l’inbox.
-- L’[audit de la Foudre](content/audit_foudre_2026-12-16.md) est disponible. Les mesures en jeu figurent dans les projets en réserve, avec les autres vérifications de combat.
+- [Audit des deux messages joueur](content/audit_retours_joueur_2026-12-20.md) terminé sur données, ressources et simulations. Version du joueur inconnue. Les checks en jeu prioritaires portent sur la CA totale d’Échani III, les paquets de Puissance III et l’identification du premier duel échani. Les pistes de design sont en réserve dans `choices.md`.
+- Le `plan.md` conserve les essais des [critiques portables](content/rapport_critiques_portables_2026-12-17.md). La décision [D1](choices.md#d1--quelle-identité-donner-à-ataru-) attend l’utilisateur.

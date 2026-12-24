@@ -29,7 +29,7 @@ from pykotor.resource.formats.erf import read_erf
 from pykotor.resource.formats.gff import GFFList, read_gff, write_gff
 from pykotor.resource.formats.key import read_key
 from pykotor.resource.formats.tlk import read_tlk
-from pykotor.resource.formats.twoda import read_2da
+from pykotor.resource.formats.twoda import read_2da, write_2da
 from pykotor.resource.generics.utc import read_utc, write_utc
 from pykotor.resource.generics.uti import UTIProperty, read_uti, write_uti
 from pykotor.resource.generics.utp import read_utp, write_utp
@@ -42,6 +42,7 @@ from paths import (
     GEAR_CSV_NAMES as GEAR_CSVS,
     OUT_MOD as OUT_DIR,
     OVR_DIR,
+    REF_2DA,
     ROOT,
 )
 from weapon_taxonomy import FAMILY_TEXT, WIELD_TEXT, build_taxonomy, classify
@@ -1461,16 +1462,17 @@ def _category_lines(fam: int, wield: str) -> tuple[list[str], list[str]]:
 
 def _strip_category_block(text: str) -> str:
     raw_lines = (text or "").split("\n")
+    prefixes = (*CAT_LINE_PREFIXES, "Critique du mod : ", "Mod critical: ")
     out: list[str] = []
     i = 0
     while i < len(raw_lines):
-        if raw_lines[i].strip() in LEGACY_CAT_HEADERS and i + 1 < len(raw_lines) and raw_lines[i + 1].startswith(CAT_LINE_PREFIXES):
+        if raw_lines[i].strip() in LEGACY_CAT_HEADERS and i + 1 < len(raw_lines) and raw_lines[i + 1].startswith(prefixes):
             i += 1
-            while i < len(raw_lines) and raw_lines[i].startswith(CAT_LINE_PREFIXES):
+            while i < len(raw_lines) and raw_lines[i].startswith(prefixes):
                 i += 1
             continue
-        if raw_lines[i].startswith(CAT_LINE_PREFIXES):
-            while i < len(raw_lines) and raw_lines[i].startswith(CAT_LINE_PREFIXES):
+        if raw_lines[i].startswith(prefixes):
+            while i < len(raw_lines) and raw_lines[i].startswith(prefixes):
                 i += 1
             continue
         out.append(raw_lines[i])
@@ -1604,6 +1606,7 @@ def build_weapon_category_tags(inst: Installation) -> tuple[int, int]:
         return 0, 0
     mirror_map: dict[str, int] = json.loads(MIRROR_MAP_FILE.read_text(encoding="utf-8"))
     tax = build_taxonomy(mirror_map)
+    critical_profiles = json.loads((OUT_DIR / "critical_profiles.json").read_text(encoding="utf-8"))
     tlk = read_tlk(OUT_DIR / "dialog.tlk")
     en_tlk_path = ROOT / "_reference" / "autres_mods" / "Ultimate Balancing Mod" / "dialog.tlk"
     en_tlk = read_tlk(en_tlk_path) if en_tlk_path.exists() else None
@@ -1648,6 +1651,13 @@ def build_weapon_category_tags(inst: Installation) -> tuple[int, int]:
             en = fr
 
         fr_lines, en_lines = _category_lines(fam, wield)
+        profile = critical_profiles[str(uti.base_item)]
+        width, multiplier = profile["threat"], profile["multiplier"]
+        if width:
+            base_range = "20" if width == 1 else f"{21 - width}–20"
+            keen_range = f"{21 - 2 * width}–20"
+            fr_lines.append(f"Critique du mod : {base_range} ×{multiplier} ({keen_range} avec Acéré)")
+            en_lines.append(f"Mod critical: {base_range} ×{multiplier} ({keen_range} with Keen)")
         set_uti_desc(
             uti,
             _insert_category_block(fr, fr_lines),
@@ -2587,6 +2597,90 @@ def build_organic_companions(inst: Installation) -> None:
         (OVR_DIR / f"{rr}.utc").write_bytes(data)
 
 
+def build_critical_item_properties(inst: Installation) -> None:
+    resource = inst.resource("itempropdef", ResourceType.TwoDA, order=[SearchLocation.CHITIN])
+    if resource is None:
+        raise FileNotFoundError("itempropdef.2da in chitin.key")
+    table = read_2da(resource.data)
+    costs = read_2da(REF_2DA / "iprp_damagecost_tslrcm.2da")
+    source = table.get_row(49)
+    fields = {key: source.get_string(key) for key in table.get_headers()}
+    effects = []
+    for index in range(len(costs)):
+        row = costs.get_row(index)
+        dice = int(row.get_string("numdice") or "0")
+        effects.append({"dice": dice, "sides": int(row.get_string("die") or "0"), "flat": 0 if dice else index})
+
+    # Group 0 is intrinsic, 1..6 are embedded slots, 7..18 are upgrade.2da types 0..11.
+    # Use distinct IDs so different sources with the same damage cost can stack.
+    first_property = 70
+    groups = 19
+    if len(table) != first_property:
+        raise ValueError(f"Expected {first_property} stock item property definitions, got {len(table)}")
+    for group in range(groups):
+        for cost in range(len(effects)):
+            table.add_row(str(len(table)), {**fields, "label": f"OV_Massive_Criticals_{group}_{cost}"})
+    write_2da(table, OVR_DIR / "itempropdef.2da")
+    layout = {"first_property": first_property, "groups": groups, "costs": effects}
+    (OUT_DIR / "critical_properties.json").write_text(json.dumps(layout, indent=2) + "\n", encoding="utf-8")
+
+
+def migrate_massive_critical_templates(inst: Installation) -> int:
+    """Change only PropertyName in generated and stock UTI property structs."""
+    layout = json.loads((OUT_DIR / "critical_properties.json").read_text(encoding="utf-8"))
+    first = layout["first_property"]
+    stride = len(layout["costs"])
+    upgrade = read_2da(OVR_DIR / "upgrade.2da")
+    upgrade_types = {}
+    for index in range(len(upgrade)):
+        row = upgrade.get_row(index)
+        category = row.get_string("upgradetype")
+        if category.isdigit():
+            upgrade_types[row.get_string("template").lower()] = int(category)
+    stock = {str(entry.resref).lower() for entry in read_key(GAME_PATH / "chitin.key").key_entries if entry.restype == ResourceType.UTI}
+    generated = {p.stem.lower() for p in OVR_DIR.glob("*.uti")}
+    manifest = []
+    for resref in sorted(generated | stock):
+        path = OVR_DIR / f"{resref}.uti"
+        if resref in generated:
+            gff = read_gff(path)
+        else:
+            resource = inst.resource(resref, ResourceType.UTI, order=[SearchLocation.CHITIN])
+            if resource is None:
+                continue
+            gff = read_gff(resource.data)
+        if not gff.root.exists("PropertiesList"):
+            continue
+        changed = False
+        for index, prop in enumerate(gff.root.get_list("PropertiesList")):
+            prop_id = prop.get_uint16("PropertyName")
+            if prop_id != 49 and not first <= prop_id < first + layout["groups"] * stride:
+                continue
+            cost = prop.get_uint16("CostValue")
+            slot = prop.get_uint8("UpgradeType") if prop.exists("UpgradeType") else 255
+            if resref in upgrade_types:
+                group = 7 + upgrade_types[resref]
+            elif slot == 255:
+                group = 0
+            else:
+                if not 0 <= slot <= 5:
+                    raise ValueError(f"Unknown Massive Criticals slot {slot} on {resref}")
+                group = 1 + slot
+            if not 0 <= cost < stride or not 0 <= group < layout["groups"]:
+                raise ValueError(f"Unsupported Massive Criticals property on {resref}: cost={cost}, group={group}")
+            target = first + group * stride + cost
+            if prop_id == 49:
+                prop.set_uint16("PropertyName", target)
+                changed = True
+            elif prop_id != target:
+                raise ValueError(f"Inconsistent Massive Criticals marker on {resref}: {prop_id} != {target}")
+            manifest.append({"resref": resref, "index": index, "cost_value": cost, "upgrade_type": slot, "property_name": target})
+        if changed:
+            write_gff(gff, path)
+    (OUT_DIR / "critical_migration.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return len(manifest)
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     inst = Installation(GAME_PATH)
@@ -2638,6 +2732,8 @@ def main() -> None:
     print(f"[OK] Capsule fumigène tactique : {n_smk} fichier .uti (ov_smoke_gren.uti, 300 cr)")
     n_util = build_utility_r2_items(inst)
     print(f"[OK] Objets infinis R2 (Infiltrateur/Sapeur/Émissaire II) : {n_util} fichiers .uti (ov_u_shield, ov_u_gren, ov_u_stim)")
+    build_critical_item_properties(inst)
+    print(f"[OK] Critiques massifs : {migrate_massive_critical_templates(inst)} propriétés migrées")
     total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new + n_duti + n_smk + n_util
     print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg + n_ddlg} .dlg générés) ===")
 
