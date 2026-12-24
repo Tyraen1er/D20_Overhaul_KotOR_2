@@ -261,18 +261,12 @@ class DriverHandler(BaseHTTPRequestHandler):
                 return
 
             if parsed.path == "/heartbeat":
-                seconds = float(body.get("seconds", 6.8))
-                unpause = bool(body.get("unpause", False))
-                repause = bool(body.get("repause", False))
-                backend = str(body.get("backend", "scan"))
-                if unpause:
-                    drv.focus_kotor2()
-                    drv.send_key("space", duration=0.08, backend=backend)
-                time.sleep(seconds)
-                if repause:
-                    drv.focus_kotor2()
-                    drv.send_key("space", duration=0.08, backend=backend)
-                _json_response(self, 200, {"ok": True, "seconds": seconds})
+                result = drv.heartbeat(
+                    float(body.get("seconds", 6.8)),
+                    repause=bool(body.get("repause", False)),
+                    backend=str(body.get("backend", "scan")),
+                )
+                _json_response(self, 200, {**result, "seconds": result["elapsed_s"]})
                 return
 
             if parsed.path == "/step":

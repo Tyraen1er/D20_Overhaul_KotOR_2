@@ -4,7 +4,7 @@ Valide la logique x86 des stubs sans lancer le jeu : image patchée construite e
 copie de `swkotor2.exe.orig`, faux `CSWGuiInGame` / labels / sprite de texte, fonctions moteur
 remplacées par des crochets Python, et une reproduction de la mise en page texte d'Odyssey
 (`0x47AF30`, voir `../documentation/odyssey_text_layout.md`). Les événements proviennent des
-vraies lignes de `combat_log.txt`.
+vraies lignes de `combat_log.txt`, complétées si nécessaire par des événements de test.
 
 Usage :
     python emu_hud_test.py            (une dizaine de secondes)
@@ -15,6 +15,7 @@ pas dans l'interpréteur, mettre dans `K2_PYLIBS` un dossier issu de `pip instal
 
 from __future__ import annotations
 
+import argparse
 import os
 import random
 import struct
@@ -59,7 +60,7 @@ def load_font_widths() -> List[float]:
     return [(lr[c][0] - ul[c][0]) * 256.0 for c in range(256)]
 
 
-W = load_font_widths()
+W: List[float] = []
 
 
 def cw(c: int) -> float:
@@ -359,6 +360,8 @@ def expect_layout(w: World, events: List[str], parities: List[int], sprite_ok: b
 
 
 def load_log_lines() -> List[str]:
+    if not LOG.exists():
+        return []
     log = LOG.read_bytes().decode("cp1252", "replace")
     return [trunc(l[11:]) for l in log.splitlines() if l.startswith("[") and "composition " not in l]
 
@@ -580,11 +583,33 @@ def section6(lines: List[str]) -> None:
 
 
 def main() -> int:
+    global ORIG, FONT, LOG, W
+    parser = argparse.ArgumentParser(description="Émulation HUD sur la copie originale du jeu")
+    parser.add_argument("--exe", type=Path, default=ORIG, help="Chemin de swkotor2.exe.orig")
+    ORIG = parser.parse_args().exe
+    FONT = ORIG.parent / "Override" / "ov_hudfontb.tpc"
+    LOG = ORIG.parent / "combat_log.txt"
     if not ORIG.exists():
         print(f"Backup vanilla introuvable : {ORIG}", file=sys.stderr)
         return 2
+    W = load_font_widths()
     lines = load_log_lines()
     print(f"{len(lines)} lignes de journal réelles exploitables ({LOG.name})")
+    # Les sections 1 et 2 consomment les neuf premières lignes. L'export est
+    # remis à zéro au démarrage, y compris si aucun combat n'a encore eu lieu.
+    if len(lines) < 9:
+        print(f"Complément en mémoire de {9 - len(lines)} événements synthétiques.")
+        lines.extend([
+            "Ilmiane utilise Grenade à fragmentation.",
+            "[SAUV.] Fantassin d'assaut Sith, jet de Réflexes : échec ! (contre un DD de 19)",
+            "Fantassin d'assaut Sith subit 20 (20 tranchants).",
+            "[CRIT] Attaque réussie contre Droïde mineur.",
+            "[PARADE] Attaque déviée.",
+            "[RATÉ] Droïde excavateur T1 rate son attaque contre Ilmiane.",
+            "Ilmiane réussit son attaque contre Droïde mineur T1. 16 contre une défense de 9.",
+            "[RD/RÉS] Résistance aux dégâts.",
+            "[KILL] Droïde mineur détruit.",
+        ][:9 - len(lines)])
     w = section1(lines)
     section1b(lines)
     section2(w, lines)

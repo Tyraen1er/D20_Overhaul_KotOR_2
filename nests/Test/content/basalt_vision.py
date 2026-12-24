@@ -33,6 +33,10 @@ def get_health(base_url: str = DEFAULT_BASE_URL, timeout: float = 5.0) -> dict[s
     return resp.json()
 
 
+def get_default_model_id(base_url: str = DEFAULT_BASE_URL) -> str:
+    return get_health(base_url).get("model") or "Mistral-5-Nano-Preview MXFP4"
+
+
 def find_window_rect(hints: tuple[str, ...] = DEFAULT_WINDOW_HINTS) -> tuple[str, tuple[int, int, int, int]] | None:
     try:
         import win32gui
@@ -109,8 +113,7 @@ def ask_vision(
     timeout: float = 120.0,
 ) -> dict[str, Any]:
     if not model:
-        health = get_health(base_url=base_url)
-        model = health.get("model") or "Mistral-5-Nano-Preview MXFP4"
+        model = get_default_model_id(base_url)
 
     messages: list[dict[str, Any]] = []
     if system_prompt:

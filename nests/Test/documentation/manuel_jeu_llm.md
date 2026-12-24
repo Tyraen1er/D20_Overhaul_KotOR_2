@@ -1,19 +1,20 @@
 # Manuel de référence du LLM local — Jouer à KotOR 2 (`1024x768` fenêtré)
 
-> **Version** : **v1.3** — Guide générique des contrôles, de la navigation par carte sectorisée, des macros rapides et des règles moteur de KotOR 2 FR (`1024x768` fenêtré, format natif 4:3).
+> **Version** : **v1.4** — Guide des contrôles, de la navigation et des macros de KotOR 2 FR (`1024x768` fenêtré).
 
 ---
 
 ## 1. Principes d'efficacité & Règles moteur Odyssey
 
 1. **Déplacements : utiliser la Carte Sectorisée (`navigate`) ou `advance_scan` + Mode Solo** :
-   - Ne jamais tâtonner à l'aveugle avec `w`/`a`/`d` tour par tour : utilise `navigate` en visant un **secteur** (ex. `"J5"`), un **tag de POI** du briefing carte (ex. `"workbench"`, `"security"`) ou un **alias** (`"ennemi"`, `"etabli"`, `"porte"`, `"terminal"`). Le pilote Python gère la trajectoire à 10 Hz, évite les murs (le walkmesh interdit toute chute) et s'arrête dès l'arrivée ou l'entrée en combat.
+   - Utilise `navigate` avec un secteur (`"J5"`), un tag du briefing ou un alias (`"ennemi"`, `"etabli"`, `"porte"`, `"terminal"`). Le pilote attend une mesure après chaque impulsion. Distingue `ARRIVED`, `INTERACTION` et `COMBAT_OR_AUTOPAUSE`. Observe la situation avant l'action suivante.
+   - Si la carte manque ou si le module a changé, signale le blocage. En cas de perte de télémétrie, de pause moteur ou de HUD masqué, observe l'écran et attends. Évite tout appui sur `Space` à l'aveugle. Le nom d'écran déduit des panneaux est indicatif.
    - Si les compagnons bloquent un couloir/porte, active le **Mode Solo** via `macro` `{"name": "toggle_solo"}` (ou clic `(832, 740)`).
    - À courte portée (< 15 m), `press e` verrouille une porte/établi/PNJ/ennemi et `press r` (hors combat) ou `press 1` (en combat) lance le pathfinding natif du moteur jusqu'à la cible.
 2. **Combat : `combat_rounds` + clavier exclusivement** :
    - Pour tester une arme, les critiques ou un pouvoir sur plusieurs manches, utilise `combat_rounds` (`{"rounds": 3, "key": "1"}`) qui exécute 3 manches d'un coup et renvoie toutes les lignes de `combat_log.txt` et `feedback_log.txt`.
    - Ne jamais cliquer à la souris sur un ennemi 3D ; utiliser `q`/`e` (changer de cible), `1`/`2`/`3` (Attaque / Force / Grenade), `4`/`5`/`6` (objets rapides), `tab` (changer de compagnon).
-3. **Tick heartbeat Odyssey (`6,8 s` non-pausé)** : après un chargement ou un changement d'équipement, laisser le jeu tourner non-pausé `6,8 s` (`heartbeat` — déjà inclus automatiquement dans la macro `equip_slot` si `"heartbeat": true`).
+3. **Tick heartbeat Odyssey (`6,8 s` non-pausé)** obligatoire après un chargement ou un changement d'équipement. `load_first_save` et `equip_slot` l'incluent. Après une manipulation manuelle, appelle `heartbeat`. Une auto-pause peut l'interrompre.
 4. **Source de vérité = Télémétrie + `combat_log.txt` + `feedback_log.txt`** :
    - `ÉTAT MOTEUR` (`game_state.txt`) donne les vrais PV/PF, la pause, le combat et la position `(x, y)` ;
    - `feedback_log.txt` capture tous les messages `SendMessageToPC` du mod (verdicts de critiques portables, Scanner tactique, etc.) ;

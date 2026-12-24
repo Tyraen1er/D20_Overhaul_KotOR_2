@@ -5,7 +5,7 @@ Optimisations majeures v2 :
      pré-digérée en HUD textuel clair à chaque tour (0 OCR nécessaire sur les chiffres/états).
   2. Briefing de Carte sectorisée (`sector_map.py`) avec secteur courant du PJ, azimuts relatifs
      (DEVANT/GAUCHE/DROITE/DERRIÈRE + distance en m) et mini-grille ASCII.
-  3. Primitives de déplacement et de combat exécutées à 10–15 Hz côté Python sans LLM :
+  3. Primitives de déplacement et de combat exécutées côté Python sans LLM :
        - `navigate`      : rejoint un secteur (`J5`), un POI (`workbench`, `ennemi`) ou `(x, y)`
        - `advance_scan`  : avance en couloir avec rebond anti-mur automatique (0 chute possible)
        - `combat_rounds` : enchaîne N rounds de combat pause-pas en 1 seul tour LLM
@@ -62,7 +62,7 @@ Actions haut niveau (À PRIVILÉGIER — remplacent 4 à 8 tours manuels) :
 - "navigate"      : {"target": "J5 | workbench | etabli | ennemi | <tag_poi>", "stop_dist": 2.2}
                     (ou {"x": 53.0, "y": 48.2, "stop_dist": 2.2} — pilote automatiquement le PJ sur la carte sectorisée avec contournement des murs et arrêt immédiat si un combat/auto-pause se déclenche)
 - "advance_scan"  : {"seconds": 5.0, "interact": true}
-                    (avance en couloir à 10 Hz avec rebond automatique contre les murs — aucune chute n'est possible dans KotOR 2 — et arrêt dès qu'un ennemi ou une porte est trouvé)
+                    (avance par impulsions avec rebond contre les murs et arrêt dès qu'un combat ou une interaction se déclenche)
 - "combat_rounds" : {"rounds": 3, "key": "1", "step_duration": 4.2}
                     (enchaîne 1 à 6 rounds de combat pause-pas avec la touche '1'=Attaque, '2'=Force ou '3'=Grenade, et retourne toutes les lignes de combat_log.txt + feedback_log.txt d'un coup)
 - "macro"         : {"name": "equip_slot", "slot": "arme_droite|arme_gauche|corps|gants|ceinture|implant|tete|bras_gauche|bras_droit", "row": 2, "heartbeat": true}
@@ -82,6 +82,7 @@ Règles strictes :
 2. En combat, utilise `combat_rounds` (pour échantillonner plusieurs attaques rapidement) ou le clavier (`q`/`e`, `1`..`6`, `step`). Ne clique jamais sur un ennemi 3D à la souris.
 3. Si une ALERTE SCREEN-DIFF signale que l'écran n'a presque pas bougé (< 1 %), ne répète JAMAIS la même action : change de méthode ou utilise `navigate` / `blocked`.
 4. `combat_log.txt` et `feedback_log.txt` font seuls foi pour les jets, DD, critiques et dégâts. Dès que l'objectif complet est vérifié, renvoie immédiatement `done`.
+5. Attends un nouveau tour pour juger le résultat d'une action. Utilise `done` seul.
 
 === MANUEL DE RÉFÉRENCE KOTOR 2 (1024x768) ===
 {manual}
@@ -197,9 +198,9 @@ def execute_action(
 
     if act == "macro":
         mname = str(args.get("name", "")).strip()
-        res = drv.run_ui_macro(mname, args=args, remote_url=driver_url)
+        drv.run_ui_macro(mname, args={**args, "map_json": str(map_path)}, remote_url=driver_url)
         diffs = drv.diff_all_logs(advance=True)
-        return f"macro({mname!r}) OK -> {res}", diffs["combat_log"], diffs["feedback_log"]
+        return f"macro({mname!r}) OK", diffs["combat_log"], diffs["feedback_log"]
 
     if act == "press":
         key = str(args.get("key", "")).strip().lower()
@@ -238,12 +239,9 @@ def execute_action(
 
     if act == "heartbeat":
         seconds = float(args.get("seconds", 6.8))
-        gs = drv.read_game_state()
-        if gs.get("fresh") and gs.get("paused") is True:
-            drv.do_press("space", hold=0.08, remote_url=driver_url)
-        time.sleep(seconds)
+        st = drv.heartbeat(seconds, remote_url=driver_url)
         diffs = drv.diff_all_logs(advance=True)
-        return f"heartbeat({seconds}s) OK", diffs["combat_log"], diffs["feedback_log"]
+        return f"heartbeat({st['elapsed_s']}s) OK", diffs["combat_log"], diffs["feedback_log"]
 
     if act == "wait":
         seconds = min(10.0, max(0.2, float(args.get("seconds", 1.5))))
@@ -261,6 +259,8 @@ def load_manual_text(path: Path) -> str:
 
 
 def build_map_context(gs: dict[str, Any], map_path: Path) -> str:
+    if not gs.get("fresh") or not gs.get("leader_valid") or gs.get("yaw_deg") is None:
+        return "(position ou orientation du PJ indisponible)"
     if not map_path.exists():
         return "(carte sectorisée non chargée)"
     try:
@@ -269,11 +269,7 @@ def build_map_context(gs: dict[str, Any], map_path: Path) -> str:
         gs_mod = str(gs.get("module", "")).strip().lower()
         if gs_mod and amap.module and gs_mod != amap.module.lower():
             return f"(module changé : carte={amap.module} vs jeu={gs_mod})"
-        px = float(gs["x"]) if (gs.get("fresh") and gs.get("x") is not None) else None
-        py = float(gs["y"]) if (gs.get("fresh") and gs.get("y") is not None) else None
-        ox = float(gs["ox"]) if (gs.get("fresh") and gs.get("ox") is not None) else None
-        oy = float(gs["oy"]) if (gs.get("fresh") and gs.get("oy") is not None) else None
-        return amap.format_llm_briefing(px=px, py=py, ox=ox, oy=oy, max_pois=7)
+        return amap.format_llm_briefing(px=gs["x"], py=gs["y"], ox=gs["ox"], oy=gs["oy"], max_pois=7)
     except Exception as exc:
         return f"(erreur lecture carte sectorisée : {exc})"
 
@@ -302,6 +298,13 @@ def run_autonomous_loop(
     history: list[dict[str, Any]] = []
     accumulated_combat: list[str] = []
     accumulated_feedback: list[str] = []
+
+    def collect_pending_logs() -> None:
+        # Des messages peuvent arriver pendant une capture ou l'inférence.
+        pending = drv.diff_all_logs()
+        accumulated_combat.extend(pending["combat_log"].splitlines())
+        accumulated_feedback.extend(pending["feedback_log"].splitlines())
+
     prev_img: Image.Image | None = None
     last_screen_diff_pct: float | None = None
 
@@ -327,6 +330,7 @@ def run_autonomous_loop(
         prev_img = img_full
 
         gs = drv.read_game_state()
+        collect_pending_logs()
         gs_digest = drv.format_game_state_digest(gs)
         map_digest = build_map_context(gs, map_path)
 
@@ -353,9 +357,9 @@ def run_autonomous_loop(
             (not always_vision)
             and step_idx > 1
             and (step_idx % 3 != 0)
-            and bool(gs.get("fresh"))
+            and drv.control_issue(gs) is None
             and gs.get("combat") is True
-            and gs.get("hud_visible") is not False
+            and gs.get("screen") == "hud_ingame"
             and (last_screen_diff_pct is None or last_screen_diff_pct >= 0.9)
             and len(accumulated_combat) > 0
         )
@@ -440,18 +444,25 @@ def run_autonomous_loop(
 
         step_record["screen"] = decision.get("screen", "")
         step_record["thought"] = decision.get("thought", "")
-        step_record["action"] = "+".join(str(a.get("action", "")).strip().lower() for a in action_batch)
-        step_record["args"] = action_batch
+        step_record["args"] = []
 
         outcomes: list[str] = []
         should_stop = False
+        collect_pending_logs()
         for item in action_batch:
             act = str(item.get("action", "")).strip().lower()
             act_args = item.get("args") if isinstance(item.get("args"), dict) else {}
+            if act == "done" and outcomes:
+                break
+            step_record["args"].append(item)
 
             if act == "done":
+                status = str(act_args.get("status", "")).upper()
+                if status not in ("PASS", "FAIL") or not str(act_args.get("summary", "")).strip():
+                    outcomes.append("Résultat incomplet. Préciser le statut PASS ou FAIL et le constat.")
+                    break
                 outcomes.append("DONE")
-                final_result["status"] = str(act_args.get("status", "PASS")).upper()
+                final_result["status"] = status
                 final_result["summary"] = str(act_args.get("summary", ""))
                 print(f"[DONE] status={final_result['status']} | {final_result['summary']}", flush=True)
                 should_stop = True
@@ -477,13 +488,16 @@ def run_autonomous_loop(
                     out_str += f" | feedback_log +{len(f_lines)} lignes"
                 outcomes.append(out_str)
                 print(f"[EXEC] {out_str}", flush=True)
+                if act in ("navigate", "advance_scan", "combat_rounds", "step", "macro"):
+                    break  # Relire l'état après une auto-pause ou un changement d'écran.
             except Exception as exc:
                 err_str = f"ERREUR EXÉCUTION ({act}): {exc}"
                 outcomes.append(err_str)
                 print(f"[EXEC] {err_str}", flush=True)
                 break
 
-        step_record["outcome"] = " ; ".join(outcomes)
+        step_record["action"] = "+".join(str(a.get("action", "")).strip().lower() for a in step_record["args"])
+        step_record["outcome"] = " | ".join(outcomes)
         history.append(step_record)
         final_result["steps"].append(step_record)
 

@@ -1,11 +1,7 @@
-﻿# Handoff — Backup-LLM
+# Handoff — Backup-LLM
 
-## Session du 24/12/2026
+## Reprise du 24 décembre 2026
 
-- Demande de l'utilisateur : exporter deux conversations Trieste sur le bureau.
-  - `C:\Users\emman\Desktop\conv_Test_tri-2cdk238x.md` (`nests/Test`) ;
-  - `C:\Users\emman\Desktop\conv_Patch-Binaire_tri-fh3mbmqb.md` (`nests/Patch-Binaire`).
-- Contenu : messages reçus et réponses des agents en entier, un résumé d'une ligne par appel d'outil ; les blocs repliés (thinking, résultats d'outils) ne sont pas développés.
-- `read_conversation` a été utilisé à la demande explicite de l'utilisateur, bien que `intent.md` (règles de travail) l'exclue. Rien n'a été envoyé aux autres nids et aucun fichier de `Test` ou `Patch-Binaire` n'a été modifié.
-- Le tour 3 de `Test` était encore en cours à l'export (intégration de `telemetry_dev` dans `kotor2_driver.py` et `local_player.py`, puis validation en jeu).
-- Aucune décision ouverte, aucun travail repris dans un autre nid.
+- Conversations exportées de `Test` et `Patch-Binaire` recoupées avec `1bebd38`. Le patch était déjà installé sur l'autre PC. Validation croisée hors jeu et corrections du pilote, du clonage et de la boucle Basalt dans les nids concernés.
+- Le PC de secours ne dispose ni du poste de jeu sur D: ni de Basalt. [Reprise sur le poste Steam](../Test/documentation.md#reprise-de-la-phase-05) pour la validation en jeu et le retour à l'agent Test.
+- Commit local sur `main` explicitement autorisé. L'utilisateur garde le push et le pull. Aucun changement de binaire, de données personnelles, d’`intent.md` ou de `choices.md`.

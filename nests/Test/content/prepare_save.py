@@ -47,7 +47,8 @@ PRESETS: dict[str, str] = {
 
 def _assert_safe_target(path: Path) -> None:
     resolved = path.resolve()
-    expected = TARGET_DIR.resolve()
+    # Ne pas suivre une jonction du slot jetable vers une sauvegarde personnelle.
+    expected = CLOUDSAVES_DIR.resolve() / TARGET_SLOT_NAME
     if resolved != expected:
         raise RuntimeError(
             f"Refus d'écriture hors slot jetable autorisé : {resolved} != {expected}"
@@ -132,6 +133,9 @@ def patch_active_module_in_test_save(
                 size = int(am.acquire("AreaMapDataSize", 0))
                 if size > 0:
                     am.set_binary("AreaMapData", b"\xff" * size)
+                    # PyKotor peut réutiliser les octets d'origine si seule la
+                    # sous-structure est modifiée. Signaler le changement à la racine.
+                    git_gff.root.set_struct("AreaMap", am)
                     mod_replacements[(str(git_res.resref).lower(), git_res.restype)] = bytes_gff(git_gff)
                     summary["map_fog_revealed_bytes"] = size
                     summary["patched"] = True
@@ -156,6 +160,7 @@ def patch_active_module_in_test_save(
                         if norm > 1e-4:
                             pc.set_single("XOrientation", dx / norm)
                             pc.set_single("YOrientation", dy / norm)
+                    ifo_gff.root.set_list("Mod_PlayerList", plist)
                     mod_replacements[(str(ifo_res.resref).lower(), ifo_res.restype)] = bytes_gff(ifo_gff)
                     summary["teleported_to"] = [round(tx, 3), round(ty, 3)]
                     summary["patched"] = True
@@ -270,16 +275,25 @@ def cmd_clone(args: argparse.Namespace) -> int:
     # Ré-exporter la carte sectorisée finale (avec la nouvelle position PJ le cas échéant)
     map_out = Path(args.map_out)
     amap_final = sector_map.extract_area_map_from_save(TARGET_DIR, out_json=map_out)
+    if teleport_xy is not None:
+        pc = amap_final.pc_initial
+        if (math.hypot(pc["x"] - teleport_xy[0], pc["y"] - teleport_xy[1]) > 0.01
+                or (teleport_z is not None and abs(pc["z"] - teleport_z) > 0.01)):
+            raise RuntimeError("Les coordonnées relues dans le clone ne correspondent pas à la téléportation.")
 
     # Toucher les mtimes en tout dernier pour garantir la 1re ligne du menu Charger
     _touch_save_slot(TARGET_DIR)
 
     info = inspect_save(TARGET_DIR)
+    if args.solo and not info["solo_mode"]:
+        raise RuntimeError("Mode Solo absent du clone. Vérifier PARTYTABLE.res.")
+    if teleport_xy is not None and not patch_info.get("teleported_to"):
+        raise RuntimeError("Téléportation absente du clone. Vérifier Mod_PlayerList.")
     print(f"[OK] Clone pret : {TARGET_DIR}")
     print(f"     Source     : {src.name} (nom original: {old_name!r})")
     print(f"     Nom jeu    : {info['save_name']!r}")
     print(f"     Zone       : {area_name!r} ({info['last_module']}) | Secteur PJ: {amap_final.pc_initial.get('sector')}")
-    print(f"     Mode Solo  : {info['solo_mode']} | Brouillard carte révélé: {not args.keep_fog}")
+    print(f"     Mode Solo  : {info['solo_mode']} | Brouillard carte révélé: {bool(patch_info.get('map_fog_revealed_bytes'))}")
     if patch_info.get("teleported_to"):
         print(f"     Téléporté  : {patch_info['teleported_to']}")
     print(f"     Inventaire : {info['inventory_count']} piles d'objets")

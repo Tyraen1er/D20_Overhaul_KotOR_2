@@ -9,7 +9,7 @@ Fonctionnalités :
   - Injection clavier/souris DirectInput (`--backend scan`, `SendInput` Win32 avec scan codes matériels)
   - Suivi incrémental simultané de `combat_log.txt` ET `feedback_log.txt` + lecture temps réel de `game_state.txt`
   - Parité `Space` déterministe via `game_state.txt` (`paused=0|1`) dans `step`
-  - Navigation rapide 10 Hz sans LLM (`navigate` par secteur/POI/coordonnées + `advance-scan` anti-mur *whisker*)
+  - Navigation par impulsions sans LLM (`navigate` par secteur/POI/coordonnées + `advance-scan`)
   - Macros déterministes (`combat-rounds`, `equip-slot`, `toggle-solo`, `calibrate-map`, `quit-clean`)
   - Compatible à chaud avec une instance déjà active de `kotor2_driver_server.py` (`127.0.0.1:8081`)
 """
@@ -17,12 +17,10 @@ Fonctionnalités :
 from __future__ import annotations
 
 import argparse
-import base64
 import ctypes
 import io
 import json
 import math
-import os
 import subprocess
 import sys
 import tempfile
@@ -217,16 +215,20 @@ def send_key(key: str, duration: float = 0.08, backend: str = "scan") -> None:
     k = key.strip().lower()
     if backend == "pyautogui":
         pyautogui.keyDown(k)
-        time.sleep(duration)
-        pyautogui.keyUp(k)
+        try:
+            time.sleep(duration)
+        finally:
+            pyautogui.keyUp(k)
         return
 
     if k not in SCANCODES:
         raise ValueError(f"Touche inconnue pour backend scan: {key!r}. Connues: {sorted(SCANCODES)}")
     sc, ext = SCANCODES[k]
     _send_scan_key(sc, ext, key_up=False)
-    time.sleep(duration)
-    _send_scan_key(sc, ext, key_up=True)
+    try:
+        time.sleep(duration)
+    finally:
+        _send_scan_key(sc, ext, key_up=True)
 
 
 def _move_cursor_abs(screen_x: int, screen_y: int) -> None:
@@ -347,6 +349,8 @@ def focus_kotor2(win: dict[str, Any] | None = None) -> dict[str, Any]:
     hwnd = w["hwnd"]
     if win32gui.IsIconic(hwnd):
         win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+    if win32gui.GetForegroundWindow() == hwnd:
+        return w
     try:
         win32gui.SetForegroundWindow(hwnd)
     except Exception:
@@ -355,6 +359,8 @@ def focus_kotor2(win: dict[str, Any] | None = None) -> dict[str, Any]:
         time.sleep(0.05)
         win32gui.SetForegroundWindow(hwnd)
     time.sleep(0.12)
+    if win32gui.GetForegroundWindow() != hwnd:
+        raise RuntimeError("KotOR 2 n'a pas le focus. Entrée annulée.")
     return w
 
 
@@ -529,36 +535,80 @@ def _parse_pair_or_ints(
     return cur_v, max_v
 
 
+def _tick_ms() -> int:
+    # Même horloge que le patch, y compris au retour à zéro après 2**32 ms.
+    return ctypes.windll.kernel32.GetTickCount() & 0xFFFFFFFF
+
+
+def _snapshot_fields(raw: bytes) -> dict[str, str]:
+    """Rejette aussi les restes de la trame précédente entre WriteFile et SetEndOfFile."""
+    kv: dict[str, str] = {}
+    for line in raw.decode("cp1252", errors="replace").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        key, sep, value = line.partition("=")
+        key = key.strip().lower()
+        if not sep or not key or key in kv:
+            return {}
+        kv[key] = value.strip()
+    if "ingame" not in kv:
+        # Format historique à coordonnées flottantes, réservé à l'affichage.
+        return kv if "tick" not in kv else {}
+    if not raw.endswith(b"\n") or not kv.get("tick", "").isdecimal() or len(kv["tick"]) > 10:
+        return {}
+    if int(kv["tick"]) > 0xFFFFFFFF:
+        return {}
+    if any(kv.get(k) not in ("0", "1") for k in ("ingame", "leader_valid", "target_valid")):
+        return {}
+    if kv["ingame"] == "0":
+        return kv if len(kv) == 4 and kv["leader_valid"] == kv["target_valid"] == "0" else {}
+    if any(kv.get(k) not in ("0", "1") for k in ("paused", "solo", "hud_visible", "combat")):
+        return {}
+    expected = {"tick", "ingame", "paused", "pause_mask", "solo", "hud_visible", "gui_panels",
+                "module", "leader_valid", "combat", "target_valid"}
+    for prefix, fields in (
+        ("leader", ("x_mm", "y_mm", "z_mm", "ox_milli", "oy_milli", "hp", "hp_max", "fp", "fp_max")),
+        ("target", ("x_mm", "y_mm", "hp", "hp_max", "name")),
+    ):
+        if kv[prefix + "_valid"] == "1":
+            expected.update(prefix + "_" + field for field in fields)
+    if kv.keys() != expected:
+        return {}
+    try:
+        for key, value in kv.items():
+            if key not in ("module", "target_name"):
+                int(value)
+        mask = int(kv["pause_mask"])
+        if not 0 <= mask <= 255 or bool(mask & 2) != (kv["paused"] == "1"):
+            return {}
+    except ValueError:
+        return {}
+    return kv
+
+
 def read_game_state(max_age_s: float = 3.0) -> dict[str, Any]:
     """Lit et normalise `game_state.txt` (tolérant les écritures concurrentes et variantes de clés)."""
     if not GAME_STATE_FILE.exists():
         return {"available": False, "fresh": False}
 
-    text = ""
+    kv = {}
     mtime = 0.0
     for _ in range(3):
         try:
             mtime = GAME_STATE_FILE.stat().st_mtime
-            raw_bytes = GAME_STATE_FILE.read_bytes()
-            if raw_bytes.strip():
-                text = raw_bytes.decode("cp1252", errors="replace")
+            kv = _snapshot_fields(GAME_STATE_FILE.read_bytes())
+            if kv:
                 break
         except OSError:
             pass
         time.sleep(0.01)
 
-    if not text.strip():
+    if not kv:
         return {"available": True, "fresh": False, "raw": {}}
 
-    kv: dict[str, str] = {}
-    for ln in text.splitlines():
-        line = ln.strip()
-        if not line or "=" not in line or line.startswith("#"):
-            continue
-        k, v = line.split("=", 1)
-        kv[k.strip().lower()] = v.strip()
-
-    age_s = max(0.0, time.time() - mtime) if mtime > 0 else 999.0
+    # Le handle reste ouvert pendant la partie, la date NTFS peut rester figée.
+    tick = int(kv.get("tick", 0))
+    age_s = ((_tick_ms() - tick) & 0xFFFFFFFF) / 1000 if "tick" in kv else max(0.0, time.time() - mtime)
     x = _parse_float_or_scaled(kv, ("leader_x", "x", "pc_x"), ("leader_x_mm", "x_mm", "pc_x_mm"))
     y = _parse_float_or_scaled(kv, ("leader_y", "y", "pc_y"), ("leader_y_mm", "y_mm", "pc_y_mm"))
     z = _parse_float_or_scaled(kv, ("leader_z", "z", "pc_z"), ("leader_z_mm", "z_mm", "pc_z_mm"))
@@ -630,13 +680,6 @@ def read_game_state(max_age_s: float = 3.0) -> dict[str, Any]:
             screen = "hud_ingame"
         elif ingame is True:
             screen = f"gui_overlay(panels={gui_panels},hud={int(bool(hud_visible))})"
-
-    tick = 0
-    if "tick" in kv:
-        try:
-            tick = int(kv["tick"])
-        except ValueError:
-            tick = 0
 
     return {
         "available": True,
@@ -818,62 +861,154 @@ def do_capture(
 
 # --- Primitives haut niveau : Smart Step, Navigation Carte & Anti-blocage, Macros ---
 
+def control_issue(gs: dict[str, Any], module: str = "") -> str | None:
+    """Le bit 1 appartient au joueur. Les autres pauses ne se lèvent pas avec Space."""
+    if not gs.get("fresh") or gs.get("age_s", 0) > 0.8:
+        return "TELEMETRY_UNAVAILABLE"
+    if not gs.get("ingame") or not gs.get("leader_valid"):
+        return "NO_LEADER"
+    if not gs.get("module") or (module and module.casefold() != gs["module"].casefold()):
+        return "MODULE_CHANGED"
+    if gs.get("paused") is None or gs.get("pause_mask") is None:
+        return "PAUSE_UNKNOWN"
+    if gs["pause_mask"] & ~2:
+        return "ENGINE_PAUSE"
+    if not gs.get("hud_visible"):
+        return "HUD_HIDDEN"
+    return None
+
+
+def _set_pause(gs: dict[str, Any], paused: bool, backend: str, remote_url: str | None) -> dict[str, Any]:
+    """Un seul appui au maximum. Attendre la confirmation du moteur avant l'action suivante."""
+    issue = control_issue(gs)
+    if issue:
+        raise RuntimeError(issue)
+    if gs["paused"] == paused:
+        return gs
+    do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
+    deadline = time.monotonic() + 1.2
+    while time.monotonic() < deadline:
+        time.sleep(0.05)
+        new = read_game_state()
+        if new.get("tick") != gs["tick"] and not control_issue(new, gs["module"]) and new["paused"] == paused:
+            return new
+    raise RuntimeError(f"Pause non confirmée (paused={int(paused)}). Aucun second appui.")
+
+
 def smart_step(
     *,
     duration: float = 4.0,
     no_unpause: bool = False,
-    no_repause: bool = True,
+    no_repause: bool = False,
     want_paused_after: bool = True,
     backend: str = "scan",
     remote_url: str | None = None,
+    mark_logs: bool = True,
+    advance_logs: bool = True,
 ) -> dict[str, Any]:
-    """Pas pause-pas sécurisé par `game_state.txt` (élimine les inversions de parité `Space`)."""
-    mark_all_logs()
-    gs_before = read_game_state()
+    """Mesure le temps de jeu jusqu'à l'auto-pause. Ne bascule jamais Space à l'aveugle."""
+    if mark_logs:
+        mark_all_logs()
+    gs = read_game_state()
+    issue = control_issue(gs)
+    if issue:
+        raise RuntimeError(issue)
+    if not no_unpause:
+        gs = _set_pause(gs, False, backend, remote_url)
+    module = gs["module"]
+    t0 = time.monotonic()
+    while not gs["paused"]:
+        remaining = duration - (time.monotonic() - t0)
+        if remaining <= 0:
+            break
+        time.sleep(min(0.1, remaining))
+        gs = read_game_state()
+        issue = control_issue(gs, module)
+        if issue:
+            raise RuntimeError(issue)
 
-    if gs_before.get("fresh") and (gs_before.get("paused") is not None or gs_before.get("pause_mask") is not None):
-        if (gs_before.get("paused") is True or gs_before.get("pause_mask") is None) and not no_unpause:
-            if gs_before.get("paused") is True:
-                do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-    else:
-        if not no_unpause:
-            do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-
-    t0 = time.time()
-    auto_paused_mid_step = False
-    while time.time() - t0 < duration:
-        time.sleep(min(0.35, max(0.05, duration - (time.time() - t0))))
-        if time.time() - t0 >= 0.7:
-            gs_mid = read_game_state()
-            if gs_mid.get("fresh") and (gs_mid.get("paused") is True or (gs_mid.get("pause_mask") or 0) != 0):
-                auto_paused_mid_step = True
-                break
-
-    gs_after = read_game_state()
-    if gs_after.get("fresh") and (gs_after.get("paused") is not None or gs_after.get("pause_mask") is not None):
-        frozen_after = gs_after.get("paused") is True or (gs_after.get("pause_mask") or 0) != 0
-        if want_paused_after and not no_repause and not frozen_after:
-            do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-            time.sleep(0.15)
-            gs_after = read_game_state()
-    else:
-        if not no_repause:
-            do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-            time.sleep(0.15)
-
-    diffs = diff_all_logs(advance=True)
+    # L'auto-pause peut avoir eu lieu entre la dernière trame et la fin du pas.
+    # Attendre le prochain tick avant d'envoyer un éventuel Space de fin.
+    if want_paused_after and not no_repause and not gs["paused"]:
+        last_tick = gs["tick"]
+        deadline = time.monotonic() + 0.8
+        while gs["tick"] == last_tick:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("TELEMETRY_STALLED")
+            time.sleep(0.05)
+            gs = read_game_state()
+            issue = control_issue(gs, module)
+            if issue:
+                raise RuntimeError(issue)
+    elapsed = time.monotonic() - t0
+    auto_paused = gs["paused"]
+    if want_paused_after and not no_repause and not auto_paused:
+        gs = _set_pause(gs, True, backend, remote_url)
+    diffs = diff_all_logs(advance=advance_logs)
     return {
         "ok": True,
-        "elapsed_s": round(time.time() - t0, 2),
-        "auto_paused_mid_step": auto_paused_mid_step,
+        "elapsed_s": round(elapsed, 2),
+        "auto_paused_mid_step": auto_paused,
         "combat_log_diff": diffs["combat_log"],
         "feedback_log_diff": diffs["feedback_log"],
-        "game_state": gs_after,
+        "game_state": gs,
     }
+
+
+def heartbeat(seconds: float = 6.8, *, repause: bool = False, backend: str = "scan",
+              remote_url: str | None = None) -> dict[str, Any]:
+    """Un chargement ou changement d'équipement exige un tick entier hors pause."""
+    result = smart_step(duration=max(6.8, seconds), no_repause=not repause,
+                        backend=backend, remote_url=remote_url, mark_logs=False, advance_logs=False)
+    if result["auto_paused_mid_step"]:
+        raise RuntimeError(f"Heartbeat interrompu par une auto-pause après {result['elapsed_s']} s.")
+    return result
 
 
 def _angle_diff_rad(target_rad: float, current_rad: float) -> float:
     return (target_rad - current_rad + math.pi) % (2.0 * math.pi) - math.pi
+
+
+class _StopMotion(Exception):
+    """Arrêt contrôlé d'une série de touches (y compris au milieu d'un rebond)."""
+
+
+def _motion_state(module: str, stop_on_combat: bool = True, *, start: bool = False) -> dict[str, Any]:
+    gs = read_game_state()
+    issue = control_issue(gs, module)
+    if issue:
+        raise _StopMotion(issue)
+    if (not start and gs["paused"]) or (stop_on_combat and gs["combat"]):
+        raise _StopMotion("COMBAT_OR_AUTOPAUSE")
+    if gs.get("x") is None or gs.get("y") is None:
+        raise _StopMotion("NO_POSITION")
+    return gs
+
+
+def _motion_key(key: str, hold: float, *, module: str, backend: str, remote_url: str | None,
+                stop_on_combat: bool = True) -> dict[str, Any]:
+    _motion_state(module, stop_on_combat)
+    do_press(key, hold=hold, backend=backend, remote_url=remote_url)
+    # Une impulsion courte peut finir avant la mise à jour à 200 ms. Attendre
+    # la première mesure postérieure au relâchement avant d'évaluer le mouvement.
+    tick = _tick_ms()
+    deadline = time.monotonic() + 0.8
+    while time.monotonic() < deadline:
+        time.sleep(0.05)
+        gs = _motion_state(module, stop_on_combat)
+        if 0 < (gs["tick"] - tick) % (2**32) < 2**31:
+            return gs
+    raise _StopMotion("TELEMETRY_STALLED")
+
+
+def _bounce(count: int, interact: bool, **motion: Any) -> dict[str, Any]:
+    if interact:
+        selected = _motion_key("e", 0.06, **motion)
+        if selected["target_valid"]:
+            _motion_key("r", 0.08, **motion)
+            raise _StopMotion("INTERACTION")
+    _motion_key("s", 0.22, **motion)
+    return _motion_key("a" if count % 2 else "d", 0.34 if count <= 2 else 0.55, **motion)
 
 
 def advance_and_scan(
@@ -883,77 +1018,51 @@ def advance_and_scan(
     backend: str = "scan",
     remote_url: str | None = None,
 ) -> dict[str, Any]:
-    """Avance dans un couloir à 10 Hz sans LLM, détecte les murs (0 chute possible) et rebondit."""
+    """Avance par impulsions, avec repli visuel explicite sur un jeu sans fichier de télémétrie."""
     mark_all_logs()
-    gs0 = read_game_state()
-    if gs0.get("fresh") and gs0.get("paused") is True:
-        do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-        time.sleep(0.15)
-
-    t0 = time.time()
-    bounces = 0
-    steps_done = 0
+    gs = read_game_state()
+    use_state = gs["available"]
+    motion = dict(module=gs.get("module", ""), backend=backend, remote_url=remote_url)
+    t0 = time.monotonic()
+    bounces = steps_done = 0
     stop_reason = "TIME_REACHED"
-    prev_img = do_capture(grid=False, focus=True, remote_url=remote_url)
-    prev_gs = read_game_state()
-
-    while time.time() - t0 < max_seconds:
-        pulse = min(0.55, max(0.2, max_seconds - (time.time() - t0)))
-        do_press("w", hold=pulse, backend=backend, remote_url=remote_url)
-        steps_done += 1
-        time.sleep(0.08)
-
-        cur_gs = read_game_state()
-        c_diff = log_diff(advance=False)
-        if cur_gs.get("fresh") and (cur_gs.get("combat") is True or cur_gs.get("paused") is True):
-            stop_reason = "COMBAT_OR_AUTOPAUSE"
-            break
-        if c_diff.strip():
-            stop_reason = "COMBAT_LOG_ACTIVITY"
-            break
-
-        cur_img = do_capture(grid=False, focus=False, remote_url=remote_url)
-        center_diff = compute_screen_diff_pct(prev_img, cur_img, center_only=True)
-
-        stuck = False
-        if (
-            prev_gs.get("fresh")
-            and cur_gs.get("fresh")
-            and prev_gs.get("x") is not None
-            and cur_gs.get("x") is not None
-        ):
-            moved_m = math.hypot(
-                float(cur_gs["x"]) - float(prev_gs["x"]),
-                float(cur_gs["y"]) - float(prev_gs["y"]),
-            )
-            stuck = moved_m < 0.16
+    try:
+        if use_state:
+            gs = _motion_state(motion["module"], start=True)
+            gs = _set_pause(gs, False, backend, remote_url)
         else:
-            stuck = center_diff < 1.25
+            prev_img = do_capture(focus=True, remote_url=remote_url)
+        while time.monotonic() - t0 < max_seconds:
+            pulse = min(0.45, max_seconds - (time.monotonic() - t0))
+            if pulse < 0.1:
+                break
+            steps_done += 1
+            if use_state:
+                cur = _motion_key("w", pulse, **motion)
+                stuck = math.hypot(cur["x"] - gs["x"], cur["y"] - gs["y"]) < 0.16
+                gs = cur
+            else:
+                do_press("w", hold=pulse, backend=backend, remote_url=remote_url)
+                cur_img = do_capture(remote_url=remote_url)
+                stuck = compute_screen_diff_pct(prev_img, cur_img, center_only=True) < 1.25
+                prev_img = cur_img
+            if log_diff(advance=False).strip():
+                stop_reason = "COMBAT_LOG_ACTIVITY"
+                break
+            if stuck:
+                if not use_state:
+                    stop_reason = "SCREEN_UNCHANGED"
+                    break
+                bounces += 1
+                gs = _bounce(bounces, try_interact, **motion)
+    except _StopMotion as stop:
+        stop_reason = str(stop)
 
-        prev_img = cur_img
-        prev_gs = cur_gs
-
-        if stuck:
-            # Tester si une porte ou cible interactive est juste devant
-            do_press("e", hold=0.06, backend=backend, remote_url=remote_url)
-            time.sleep(0.1)
-            if try_interact:
-                do_press("r", hold=0.08, backend=backend, remote_url=remote_url)
-                time.sleep(0.35)
-            # Rebond angulaire sans risque (walkmesh Odyssey interdit toute chute)
-            bounces += 1
-            do_press("s", hold=0.22, backend=backend, remote_url=remote_url)
-            turn_key = "a" if (bounces % 2 == 1) else "d"
-            turn_hold = 0.34 if bounces <= 2 else 0.55
-            do_press(turn_key, hold=turn_hold, backend=backend, remote_url=remote_url)
-            prev_img = do_capture(grid=False, focus=False, remote_url=remote_url)
-            prev_gs = read_game_state()
-
-    diffs = diff_all_logs(advance=True)
+    diffs = diff_all_logs()
     return {
-        "ok": True,
+        "ok": stop_reason in ("TIME_REACHED", "COMBAT_OR_AUTOPAUSE", "COMBAT_LOG_ACTIVITY", "INTERACTION"),
         "stop_reason": stop_reason,
-        "elapsed_s": round(time.time() - t0, 2),
+        "elapsed_s": round(time.monotonic() - t0, 2),
         "pulses": steps_done,
         "wall_bounces": bounces,
         "combat_log_diff": diffs["combat_log"],
@@ -974,146 +1083,97 @@ def navigate_to(
     backend: str = "scan",
     remote_url: str | None = None,
 ) -> dict[str, Any]:
-    """Pilote le personnage jusqu'à un secteur, un POI ou (x, y) via la carte sectorisée + `game_state.txt`."""
-    gs = read_game_state()
-    if not (gs.get("fresh") and gs.get("leader_valid") and gs.get("x") is not None and gs.get("y") is not None):
-        # Fallback immédiat sans télémétrie positionnelle : progression couloir assistée
-        fallback = advance_and_scan(
-            max_seconds=min(7.0, max_seconds),
-            try_interact=True,
-            backend=backend,
-            remote_url=remote_url,
-        )
-        fallback["mode"] = "fallback_advance_scan (game_state positionnel absent)"
-        return fallback
-
+    """Rejoint une cible dans le module courant, avec contrôle du cap à chaque jalon."""
     amap = sector_map.AreaSectorMap.load(map_path) if map_path.exists() else None
-    start_xy = (float(gs["x"]), float(gs["y"]))
-
-    if amap is not None:
-        goal = amap.resolve_target(target, x=x, y=y, from_xy=start_xy)
-        waypoints = amap.plan_path(start_xy, (float(goal["x"]), float(goal["y"])))
-    else:
-        if x is None or y is None:
-            raise RuntimeError(f"Carte {map_path} absente : fournir des coordonnées x/y ou cloner via prepare_save.py.")
-        goal = {"label": f"({x:.1f}, {y:.1f})", "kind": "coords", "x": float(x), "y": float(y), "sector": "?"}
-        waypoints = [(float(x), float(y))]
-
     mark_all_logs()
-    if gs.get("paused") is True:
-        do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-        time.sleep(0.15)
-
-    # Auto-calibration du signe et de la vitesse de rotation (rad/s) au premier virage
-    turn_sign = 1.0  # +1 => 'a' augmente yaw (sens trigonométrique standard XY)
-    turn_rate_rad_s = 2.6
-    calibrated_turn = False
-
-    t0 = time.time()
-    wp_idx = 0
-    bounces = 0
+    t0 = time.monotonic()
+    wp_idx = bounces = 0
     stop_reason = "TIMEOUT"
+    goal: dict[str, Any] = {}
+    waypoints: list[tuple[float, float]] = []
+    try:
+        gs = _motion_state(amap.module if amap else "", stop_on_combat, start=True)
+        module = gs["module"]
+        motion = dict(module=module, backend=backend, remote_url=remote_url, stop_on_combat=stop_on_combat)
+        start_xy = (gs["x"], gs["y"])
+        if amap:
+            goal = amap.resolve_target(target, x=x, y=y, from_xy=start_xy)
+            waypoints = amap.plan_path(start_xy, (goal["x"], goal["y"]))
+        elif x is not None and y is not None:
+            goal = {"label": f"({x:.1f}, {y:.1f})", "kind": "coords", "x": x, "y": y}
+        else:
+            raise _StopMotion("MAP_MISSING")
+        gx, gy = goal["x"], goal["y"]
+        # La décimation A* / Dijkstra peut s'arrêter près de l'objectif.
+        if not waypoints or waypoints[-1] != (gx, gy):
+            waypoints.append((gx, gy))
 
-    while time.time() - t0 < max_seconds and wp_idx < len(waypoints):
-        gs = read_game_state()
-        if not gs.get("fresh") or gs.get("x") is None or gs.get("y") is None:
-            time.sleep(0.15)
-            continue
+        turn_sign = 1.0
+        turn_rate = 2.6
+        calibrated = False
+        if math.hypot(gx - gs["x"], gy - gs["y"]) > stop_dist:
+            gs = _set_pause(gs, False, backend, remote_url)
+        while time.monotonic() - t0 < max_seconds:
+            px, py = gs["x"], gs["y"]
+            if math.hypot(gx - px, gy - py) <= stop_dist:
+                stop_reason = "ARRIVED"
+                if goal["kind"] in ("workbench", "terminal", "door", "container") and not gs["paused"]:
+                    _motion_key("e", 0.07, **motion)
+                break
+            wx, wy = waypoints[wp_idx]
+            dist = math.hypot(wx - px, wy - py)
+            if wp_idx < len(waypoints) - 1 and dist <= max(1.0, stop_dist * 0.7):
+                wp_idx += 1
+                continue
+            if gs.get("yaw_deg") is None:
+                raise _StopMotion("NO_HEADING")
+            yaw = math.radians(gs["yaw_deg"])
+            err = _angle_diff_rad(math.atan2(wy - py, wx - px), yaw)
+            if abs(err) > math.radians(14):
+                key = "a" if err * turn_sign > 0 else "d"
+                hold = min(0.5, max(0.07, abs(err) / turn_rate))
+                gs = _motion_key(key, hold, **motion)
+                if not calibrated and hold >= 0.14 and gs.get("yaw_deg") is not None:
+                    delta = _angle_diff_rad(math.radians(gs["yaw_deg"]), yaw)
+                    if abs(delta) > math.radians(6):
+                        turn_rate = min(5.0, max(1.0, abs(delta) / hold))
+                        turn_sign = 1.0 if (key == "a") == (delta > 0) else -1.0
+                        calibrated = True
+                continue
 
-        if stop_on_combat and (
-            gs.get("combat") is True
-            or gs.get("paused") is True
-            or (gs.get("pause_mask") or 0) != 0
-        ):
-            stop_reason = "COMBAT_OR_AUTOPAUSE"
-            break
-
-        px, py = float(gs["x"]), float(gs["y"])
-        gx, gy = float(goal["x"]), float(goal["y"])
-        if math.hypot(gx - px, gy - py) <= stop_dist:
-            stop_reason = "ARRIVED"
-            break
-
-        wx, wy = waypoints[wp_idx]
-        dist_wp = math.hypot(wx - px, wy - py)
-        wp_tol = stop_dist if wp_idx == len(waypoints) - 1 else max(1.8, stop_dist * 0.85)
-        if dist_wp <= wp_tol:
-            wp_idx += 1
-            continue
-
-        # Orientation proportionnelle vers le jalon courant
-        if gs.get("ox") is not None and gs.get("oy") is not None:
-            cur_yaw = math.atan2(float(gs["oy"]), float(gs["ox"]))
-            des_yaw = math.atan2(wy - py, wx - px)
-            err = _angle_diff_rad(des_yaw, cur_yaw)
-            if abs(err) > math.radians(14.0):
-                want_positive = (err * turn_sign) > 0
-                t_key = "a" if want_positive else "d"
-                t_hold = min(0.65, max(0.07, abs(err) / max(0.8, turn_rate_rad_s)))
-                do_press(t_key, hold=t_hold, backend=backend, remote_url=remote_url)
-                time.sleep(0.12)
-                if not calibrated_turn and t_hold >= 0.14:
-                    gs_t = read_game_state()
-                    if gs_t.get("ox") is not None and gs_t.get("oy") is not None:
-                        new_yaw = math.atan2(float(gs_t["oy"]), float(gs_t["ox"]))
-                        delta_yaw = _angle_diff_rad(new_yaw, cur_yaw)
-                        if abs(delta_yaw) > math.radians(6.0):
-                            measured_rate = abs(delta_yaw) / t_hold
-                            turn_rate_rad_s = min(5.0, max(1.0, measured_rate))
-                            if t_key == "a" and delta_yaw < 0:
-                                turn_sign = -1.0
-                            elif t_key == "d" and delta_yaw > 0:
-                                turn_sign = -1.0
-                            calibrated_turn = True
-
-        # Pas d'avancée proportionnel à la distance restante
-        move_hold = min(0.60, max(0.18, dist_wp / 5.5))
-        do_press("w", hold=move_hold, backend=backend, remote_url=remote_url)
-        time.sleep(0.10)
-
-        gs_after = read_game_state()
-        if gs_after.get("x") is not None and gs_after.get("y") is not None:
-            moved = math.hypot(float(gs_after["x"]) - px, float(gs_after["y"]) - py)
-            if (
-                moved < 0.14
-                and move_hold >= 0.25
-                and not (gs_after.get("paused") is True or (gs_after.get("pause_mask") or 0) != 0)
-            ):
-                # Blocage local (porte fermée, angle de mur ou meuble) : ouverture porte + whisker
+            hold = min(0.45, max(0.1, dist / 5.5))
+            gs = _motion_key("w", hold, **motion)
+            if math.hypot(gs["x"] - px, gs["y"] - py) < 0.14:
                 bounces += 1
-                do_press("e", hold=0.06, backend=backend, remote_url=remote_url)
-                do_press("r", hold=0.06, backend=backend, remote_url=remote_url)
-                time.sleep(0.20)
-                do_press("s", hold=0.20, backend=backend, remote_url=remote_url)
-                escape_key = "a" if (bounces % 2 == 1) else "d"
-                do_press(escape_key, hold=0.38 if bounces <= 2 else 0.62, backend=backend, remote_url=remote_url)
-                do_press("w", hold=0.45, backend=backend, remote_url=remote_url)
+                # Ne pas interagir à l'aveugle avec un PNJ ou un établi.
+                near_door = amap and any(
+                    p["kind"] == "door" and not p.get("locked")
+                    and math.hypot(p["x"] - px, p["y"] - py) < 2.5 for p in amap.pois
+                )
+                gs = _bounce(bounces, bool(near_door), **motion)
+    except _StopMotion as stop:
+        stop_reason = str(stop)
 
-    # Si le but est un objet interactif proche (établi, terminal, porte), verrouiller dessus à l'arrivée
     gs_end = read_game_state()
-    if stop_reason == "ARRIVED" and goal.get("kind") in ("workbench", "terminal", "door", "container"):
-        do_press("e", hold=0.07, backend=backend, remote_url=remote_url)
-
-    diffs = diff_all_logs(advance=True)
+    diffs = diff_all_logs()
     end_xy = [gs_end.get("x"), gs_end.get("y")]
-    end_sec = (
-        amap.world_to_sector(float(gs_end["x"]), float(gs_end["y"]))
-        if (amap is not None and gs_end.get("x") is not None and gs_end.get("y") is not None)
-        else None
-    )
+    end_sec = None
+    if amap and not control_issue(gs_end, amap.module) and None not in end_xy:
+        end_sec = amap.world_to_sector(*end_xy)
     return {
-        "ok": stop_reason in ("ARRIVED", "COMBAT_OR_AUTOPAUSE"),
+        "ok": stop_reason in ("ARRIVED", "COMBAT_OR_AUTOPAUSE", "INTERACTION"),
         "mode": "telemetry_sector_nav",
         "stop_reason": stop_reason,
         "goal": goal,
         "waypoints_count": len(waypoints),
         "waypoint_reached_idx": wp_idx,
         "wall_bounces": bounces,
-        "elapsed_s": round(time.time() - t0, 2),
+        "elapsed_s": round(time.monotonic() - t0, 2),
         "end_pos": end_xy,
         "end_sector": end_sec,
         "combat_log_diff": diffs["combat_log"],
         "feedback_log_diff": diffs["feedback_log"],
+        "game_state": gs_end,
     }
 
 
@@ -1133,10 +1193,17 @@ def run_combat_rounds(
     idle_streak = 0
     rounds_run = 0
     stop_reason = "ROUNDS_COMPLETED"
+    mark_all_logs()
+    module = ""
 
     for r_idx in range(1, rounds + 1):
         gs = read_game_state()
-        if r_idx > 1 and gs.get("fresh") and gs.get("combat") is False:
+        issue = control_issue(gs, module)
+        if issue:
+            stop_reason = issue
+            break
+        module = gs["module"]
+        if r_idx > 1 and not gs["combat"]:
             stop_reason = "COMBAT_ENDED"
             break
 
@@ -1144,6 +1211,7 @@ def run_combat_rounds(
         time.sleep(0.18)
         st = smart_step(
             duration=step_duration,
+            mark_logs=False,
             no_unpause=False,
             no_repause=False,
             want_paused_after=True,
@@ -1170,7 +1238,7 @@ def run_combat_rounds(
             idle_streak = 0
 
     return {
-        "ok": True,
+        "ok": stop_reason in ("ROUNDS_COMPLETED", "COMBAT_ENDED"),
         "rounds_executed": rounds_run,
         "stop_reason": stop_reason,
         "combat_log_diff": "\n".join(combat_lines),
@@ -1186,9 +1254,20 @@ def run_ui_macro(
     backend: str = "scan",
     remote_url: str | None = None,
 ) -> dict[str, Any]:
-    """Exécute en 1–3 s une séquence UI calibrée 1024x768 (remplace 4 à 6 tours LLM)."""
+    """Les menus Charger et Quitter acceptent aussi la résolution de la phase 0."""
     a = args or {}
     m = macro.strip().lower()
+
+    def menu_click(x: int, y: int) -> None:
+        if a.get("client_size") == [1280, 720]:
+            # Repères observés en phase 0, autres positions proportionnelles.
+            x, y = {
+                (620, 390): (770, 365),
+                (280, 512): (350, 480),
+                (512, 384): (640, 360),
+                (620, 540): (770, 505),
+            }.get((x, y), (round(x * 1.25), round(y * 0.9375)))
+        do_click(x, y, backend=backend, remote_url=remote_url)
 
     if m == "toggle_solo":
         do_click(832, 740, backend=backend, remote_url=remote_url)
@@ -1200,7 +1279,6 @@ def run_ui_macro(
         if slot_key not in EQUIP_SLOTS_1024:
             raise ValueError(f"Slot inconnu {slot_key!r}. Valides: {sorted(EQUIP_SLOTS_1024)}")
         row = min(6, max(1, int(a.get("row", 2))))
-        run_hb = bool(a.get("heartbeat", True))
 
         sx, sy = EQUIP_SLOTS_1024[slot_key]
         ry = EQUIP_LIST_ROWS_Y_1024[row - 1]
@@ -1214,15 +1292,15 @@ def run_ui_macro(
         time.sleep(0.45)
         do_press("esc", hold=0.08, backend=backend, remote_url=remote_url)
         time.sleep(0.40)
-        if run_hb:
-            gs = read_game_state()
-            if gs.get("fresh") and gs.get("paused") is True:
-                do_press("space", hold=0.08, backend=backend, remote_url=remote_url)
-            time.sleep(6.8)
-        return {"ok": True, "macro": m, "slot": slot_key, "row": row, "heartbeat": run_hb}
+        heartbeat(backend=backend, remote_url=remote_url)
+        return {"ok": True, "macro": m, "slot": slot_key, "row": row, "heartbeat": True}
 
     if m == "calibrate_map":
         map_json = Path(a.get("map_json", str(sector_map.DEFAULT_MAP_JSON)))
+        amap = sector_map.AreaSectorMap.load(map_json)
+        issue = control_issue(read_game_state(), amap.module)
+        if issue:
+            raise RuntimeError(issue)
         do_press("m", hold=0.08, backend=backend, remote_url=remote_url)
         time.sleep(0.60)
         img = do_capture(grid=False, focus=False, remote_url=remote_url)
@@ -1230,7 +1308,6 @@ def run_ui_macro(
         img.save(tmp_png, format="PNG")
         do_press("esc", hold=0.08, backend=backend, remote_url=remote_url)
         time.sleep(0.35)
-        amap = sector_map.AreaSectorMap.load(map_json)
         fg = amap.calibrate_from_map_image(tmp_png)
         amap.save(map_json)
         return {"ok": True, "macro": m, "walkable_ratio": fg["walkable_ratio"]}
@@ -1240,33 +1317,38 @@ def run_ui_macro(
         if from_ingame:
             do_press("esc", hold=0.08, backend=backend, remote_url=remote_url)
             time.sleep(0.55)
-            do_click(280, 235, backend=backend, remote_url=remote_url)
+            menu_click(280, 235)
             time.sleep(0.65)
-            do_click(300, 195, backend=backend, remote_url=remote_url)
+            menu_click(300, 195)
             time.sleep(0.35)
-            do_click(340, 678, backend=backend, remote_url=remote_url)
+            menu_click(340, 678)
             time.sleep(0.45)
-            do_click(512, 384, backend=backend, remote_url=remote_url)
+            menu_click(512, 384)
         else:
-            do_click(620, 390, backend=backend, remote_url=remote_url)
+            menu_click(620, 390)
             time.sleep(0.75)
-            do_click(300, 195, backend=backend, remote_url=remote_url)
+            menu_click(300, 195)
             time.sleep(0.35)
-            do_click(340, 678, backend=backend, remote_url=remote_url)
+            menu_click(340, 678)
         time.sleep(float(a.get("wait_load_s", 7.5)))
         # Clic au centre en cas d'écran "Appuyez pour continuer" ou fondu
-        do_click(512, 384, backend=backend, remote_url=remote_url)
-        time.sleep(0.5)
-        return {"ok": True, "macro": m, "game_state": read_game_state()}
+        if not read_game_state().get("leader_valid"):
+            menu_click(512, 384)
+            time.sleep(0.5)
+        deadline = time.monotonic() + 15
+        while control_issue(read_game_state()) and time.monotonic() < deadline:
+            time.sleep(0.2)
+        state = heartbeat(backend=backend, remote_url=remote_url)["game_state"]
+        return {"ok": True, "macro": m, "game_state": state}
 
     if m == "quit_clean":
         do_press("esc", hold=0.08, backend=backend, remote_url=remote_url)
         time.sleep(0.55)
-        do_click(280, 512, backend=backend, remote_url=remote_url)
+        menu_click(280, 512)
         time.sleep(0.45)
-        do_click(512, 384, backend=backend, remote_url=remote_url)
+        menu_click(512, 384)
         time.sleep(1.5)
-        do_click(620, 540, backend=backend, remote_url=remote_url)
+        menu_click(620, 540)
         return {"ok": True, "macro": m}
 
     raise ValueError(f"Macro UI inconnue : {macro!r}")
@@ -1314,7 +1396,7 @@ def cmd_state(_args: argparse.Namespace) -> int:
     gs = read_game_state()
     print(format_game_state_digest(gs))
     print(json.dumps(gs, ensure_ascii=False, indent=2))
-    return 0 if gs.get("available") else 1
+    return 0 if gs.get("fresh") else 1
 
 
 def cmd_launch(args: argparse.Namespace) -> int:
@@ -1396,34 +1478,9 @@ def cmd_click(args: argparse.Namespace) -> int:
 
 
 def cmd_heartbeat(args: argparse.Namespace) -> int:
-    url = resolve_remote_url(args.remote)
-    gs = read_game_state()
-    unpause = args.unpause or (gs.get("fresh") and gs.get("paused") is True)
-    if url:
-        print(f"[INFO] Attente heartbeat Odyssey ({args.seconds}s non-pausé) via {url}...")
-        r = requests.post(
-            f"{url}/heartbeat",
-            json={
-                "seconds": args.seconds,
-                "unpause": bool(unpause),
-                "repause": args.repause,
-                "backend": args.backend,
-            },
-            timeout=args.seconds + 15.0,
-        )
-        r.raise_for_status()
-        print("[OK] Tick heartbeat écoulé.")
-        return 0
-
-    if unpause:
-        focus_kotor2()
-        send_key("space", duration=0.08, backend=args.backend)
-    print(f"[INFO] Attente heartbeat Odyssey ({args.seconds}s non-pausé)...")
-    time.sleep(args.seconds)
-    if args.repause:
-        focus_kotor2()
-        send_key("space", duration=0.08, backend=args.backend)
-    print("[OK] Tick heartbeat écoulé.")
+    result = heartbeat(args.seconds, repause=args.repause, backend=args.backend,
+                       remote_url=resolve_remote_url(args.remote))
+    print(f"[OK] Heartbeat Odyssey ({result['elapsed_s']} s hors pause).")
     return 0
 
 
@@ -1520,7 +1577,7 @@ def cmd_advance_scan(args: argparse.Namespace) -> int:
         remote_url=url,
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if res.get("ok") else 1
 
 
 def cmd_combat_rounds(args: argparse.Namespace) -> int:
@@ -1533,7 +1590,7 @@ def cmd_combat_rounds(args: argparse.Namespace) -> int:
         remote_url=url,
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if res.get("ok") else 1
 
 
 def cmd_macro(args: argparse.Namespace) -> int:
@@ -1591,7 +1648,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp_hb = sub.add_parser("heartbeat", help="Attend le tick heartbeat Odyssey (6,8 s)")
     sp_hb.add_argument("--seconds", type=float, default=6.8)
-    sp_hb.add_argument("--unpause", action="store_true", help="Appuie sur Space avant d'attendre")
+    sp_hb.add_argument("--unpause", action="store_true", help="Compatibilité, dé-pause déjà automatique")
     sp_hb.add_argument("--repause", action="store_true", help="Appuie sur Space après l'attente")
     sp_hb.set_defaults(func=cmd_heartbeat)
 

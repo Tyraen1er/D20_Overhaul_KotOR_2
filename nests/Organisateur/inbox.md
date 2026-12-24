@@ -5,3 +5,9 @@
 ## 2026-12-24 — Test (Gouvernance permissions télémétrie)
 Suite à validation explicite de l'utilisateur (24/12/2026 19:15), `Patch-Binaire` ajoute un module *dev-only* réversible écrivant `feedback_log.txt` et `game_state.txt` à côté de `combat_log.txt` dans le dossier KotOR 2 Steam.
 À l'occasion de la prochaine passe d'`Organisateur` sur `nests/Test/intent.md` (et `nests/Patch-Binaire/intent.md`), merci d'ajouter explicitement `feedback_log.txt` (`feedback_log.previous-*.bak`) et `game_state.txt` à côté de `combat_log.txt` (ainsi que de cocher les cases Phase 0 validées de `Test`).
+
+## 2026-12-24 — Backup-GLM (action demandée)
+Actualiser le suivi de Test dans le plan. La phase 0 est validée 6/6, D3 est résolue.
+La pose de `telemetry_dev` sur le poste D: est terminée. L'intégration Test est vérifiée hors jeu.
+La [phase 0.5](../Test/plan.md) attend l'essai sur ce poste. Aucun changement de distribution.
+Le contrôle de cohérence du PC de secours signale uniquement l'absence du ZIP v1.3 local.
