@@ -18,7 +18,7 @@ import sector_map
 
 HERE = Path(__file__).resolve().parent
 VENV = HERE.parents[2] / ".venv/Scripts/python.exe"
-EXPECTED_EXE = "22133E260E732C987355970CCAA99951B2B72F7785E9D65AF8B993A565FC67F3"
+EXPECTED_EXE = "23494378F3BC3C8B36261DD87A79F1BE54667F1805DFBB0D30750BC46F1A821E"
 CLIENT_SIZES = ((1024, 768), (1280, 720))
 
 
@@ -126,7 +126,17 @@ def run_live(remote, out):
         report["objectif"] = amap.resolve_target("ennemi", from_xy=xy)
         pid = launch(remote)
         report["fermeture"] = "à vérifier"
-        time.sleep(10)  # Délai d'affichage du menu principal sur le poste Steam.
+        report["client_size"] = check_window(remote, pid)
+        # Attendre que le menu principal soit réellement affiché (rejette noir et logos d'intro).
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            check_window(remote, pid)
+            img = drv.do_capture(focus=True, remote_url=remote)
+            if drv.is_main_menu_image(img):
+                time.sleep(1.2)
+                break
+            drv.do_press("enter", hold=0.08, remote_url=remote)
+            time.sleep(1.2)
         capture("01_menu")
         for path in (drv.GAME_STATE_FILE, drv.FEEDBACK_LOG, drv.COMBAT_LOG):
             if not path.is_file():
@@ -135,7 +145,6 @@ def run_live(remote, out):
         if any(report["octets_menu"].values()):
             raise RuntimeError("Journaux non vides au menu. Vérifier la réinitialisation.")
         drv.mark_all_logs()
-        report["client_size"] = check_window(remote, pid)
         start = drv.run_ui_macro("load_first_save", args={"client_size": report["client_size"]},
                                  remote_url=remote)["game_state"]
         report["chargement"] = start

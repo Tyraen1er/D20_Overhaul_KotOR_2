@@ -21,8 +21,7 @@
   - *(Déjà présents sur `main` : BUG-006 `baseitems.2da`, BUG-007 interfaces droïdes, BUG-008 résistance Force Foudre, BUG-009 règle générale robes Sith `build_enemies.py`, `1.3.5` `ov_scan_grant` dynamique.)*
 
 ### 3. Finalisation & tests de la refonte portable des critiques (déjà prototypée sur `main`)
-- [ ] **Validation en jeu du prototype NWScript** — `Mod-Moteur`
-  - Vérifier sur une copie de jeu : parité de `TouchAttackMelee`/`TouchAttackRanged` avec la confirmation native, attribution main droite/gauche sur frappes multiples (*Déluge* / deux armes), reprise des bonus de manœuvre et de Juyo, et fréquence réelle de *Coup critique III* aux poings nus.
+- [x] **Validation en jeu du prototype NWScript** — `Mod-Moteur` & `Test` *(validé `PASS` le 25/12/2026 après correctif `Ov_GetRealDamageDealt()` : 20/20 vagues exactes, résidu `0` sur 10/10 sans Critiques massifs, PV `422==422` et `454==454`, établi `ov1m_055` et descriptions FR sans `\r` vérifiés — [rapport](../Test/content/2026-12-25_critiques_portables/rapport.md))*
 - [ ] **Arbitrages & passe éditoriale FR → EN** — `Rédacteur-en-chef` → `Traducteur-EN`
   - Appliquer les choix `CRIT-1` (Feedback FR : `[D20-Overhaul] Critique non confirmé.` vs `Critique échoué.`) et `CRIT-2` (terminologie `Améliorations.csv`), mettre à jour les guides FR (`docs/*.md`) puis la parité EN (`docs/en/*.md`, `csv/en/` en CP1252 strict).
 - [ ] **Migration de sauvegarde (107 modèles / 109 propriétés Critiques massifs)** — `Utilitaire`
@@ -35,4 +34,9 @@
 ## Suivi — Mise en route des tests automatisés en jeu (`Patch-Binaire` → `Test`)
 
 - [x] **`Patch-Binaire`** : appliquer les patchs locaux de confort (`combat_log_all` + `ov_hudfontb.tpc`) sur `D:\SteamLibrary\steamapps\common\Knights of the Old Republic II\swkotor2.exe` (`6A522E71…`) puis notifier `Test`. *(Terminé le 24/12/2026 — `swkotor2.exe` SHA-256 `6749BED2…`, `ov_hudfontb.tpc` posé, émulation & selftest OK.)*
-- [ ] **`Test`** : exécuter la Phase 0 (socle prêt : `prepare_save.py`, `kotor2_driver.py`, `manuel_jeu_llm.md` v0.1, `combat_log.txt` vérifié au lancement ; mock-tests live bloqués par la décision `D3` d'isolation bureau Windows dans `nests/Test/choices.md`).
+- [x] **`Test` (Phase 0 / 0.5)** : socle complet validé en jeu (`kotor2_driver_server.py` `:8081`, télémétrie `telemetry_dev` v2, `validate_phase05.py --live` PASS en 52 s, `local_player.py` + Basalt Vision PASS, `manuel_jeu_llm.md` v1.5).
+- [x] **`Test` (Phase 1 — campagne initiale critiques portables)** : terminée (`PASS AVEC ANOMALIE MOTEUR MAJEURE`, 64/64 critiques + 9 échecs + migration + établi — rapport `nests/Test/content/2026-12-25_critiques_portables/rapport.md`).
+- [x] **Correction & re-test critiques portables (`Patch-Binaire` → `Mod-Moteur` → `Test`)** :
+  1. [x] `Patch-Binaire` : audit `GetTotalDamageDealt()` vs `GetDamageDealtByType()` terminé (`m_pLastDamageList[14] = GetTotalDamageDealt() - sum(GetDamageDealtByType(1<<i) for i=0..13)` ; `DAMAGE_TYPE_UNIVERSAL=8` contourne RD/boucliers et évite `acide` en FR).
+  2. [x] `Mod-Moteur` : `Ov_GetRealDamageDealt()` (`m_pLastDamageList[14]`), passage à `DAMAGE_TYPE_UNIVERSAL (8)` (`contondants`), suppression du doublon `Raffinement Gamorréen II` sur les 72 `ov1m_*.uti`, normalisation `\r` → `\n` (0 `\r` sur 789 `.uti`), `verify_overhaul.py` `332/332`, `verifier_critiques.py` `10/10`, redéployé sur Steam `D:`.
+  3. [x] `Test` : re-validation ciblée **PASS** (`20/20` vagues critiques exactes, résidu `0` sur `10/10` sans Critiques massifs, cosmétique établi OK ; `DAMAGE_TYPE_UNIVERSAL (8)` affiche toujours `acide` en FR sans impact sur les dégâts/PV).

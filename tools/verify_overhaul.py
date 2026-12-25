@@ -596,11 +596,16 @@ for per_rr in ("heavymininglaser", "advancedminingla", "guidonbeacon"):
           f"Peragus module 2M/D weapon {per_rr} present in Override/ and gamorrean_swap_map")
 gam2_fid = fids["MOD_GAMORREAN_2"]
 all_have_req_prop = all(
-    any(p.property_name == 57 and p.subtype == gam2_fid for p in read_uti(OVR / f"{e['res_1m']}.uti").properties)
+    not any(p.property_name == 57 and p.subtype == gam2_fid for p in read_uti(OVR / f"{e['res_1m']}.uti").properties)
     and bi_tbl.get_row(read_uti(OVR / f"{e['res_1m']}.uti").base_item).get_string("reqfeat0") == str(gam2_fid)
     for e in swap_map
 )
-check(all_have_req_prop, f"All 69 ov1m_*.uti double-gated with Use_Limitation_Feat(57, {gam2_fid}) AND baseitems reqfeat0={gam2_fid}")
+check(all_have_req_prop, f"All {len(swap_map)} ov1m_*.uti single-gated via baseitems reqfeat0={gam2_fid} (no duplicate prop 57)")
+utis_with_cr = [
+    p.name for p in OVR.glob("*.uti")
+    if any("\r" in txt for _, _, txt in (read_gff(p).root.get_locstring("DescIdentified") or []))
+]
+check(not utis_with_cr, f"Zero .uti files contain raw CR (\\r) in DescIdentified (found {len(utis_with_cr)})")
 hc_labels_v = {"Quarter_Staff", "Double_Bladed_Sword", "Vibro_Double_Blade", "Double_Bladed_Lightsaber", "Wookie_Warblade", "Repeating_Blaster", "Heavy_Repeating_Blaster"}
 hc_entries = [e for e in swap_map if e["baseitem_label"] in hc_labels_v]
 all_hc_have_note = all(

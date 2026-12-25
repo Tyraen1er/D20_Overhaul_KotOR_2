@@ -1,5 +1,11 @@
-# Handoff — Test
+# Passation — Test (`2026-12-25`, fin de re-validation)
 
-- Reprise par Backup-GLM (nid Backup-LLM), 24 décembre 2026. Les deux dernières éditions de la conversation interrompue figuraient dans `1bebd38`. La réponse de Patch-Binaire est traitée. Aucune attente Trieste.
-- Le pilote lit les sorties réelles du module émulé. Pause, navigation, clone PyKotor, passage vision → texte et lanceur de validation couverts hors jeu. Consulter le [rapport](content/2026-12-24_phase05/rapport.md).
-- Sur le PC Steam D: après le pull, jeu fermé, suivre la [reprise de phase 0.5](documentation.md#reprise-de-la-phase-05). La campagne en jeu et l'inférence réelle avec Basalt restent à faire. Ne pas modifier les sauvegardes sources ni réinstaller le patch. Le rapport 6/6 concernait la phase 0 en 1280×720.
+- **Statut** : Re-validation ciblée **Refonte portable des critiques** **TERMINÉE (`PASS`)**.
+- **Rapport mis à jour** : [`content/2026-12-25_critiques_portables/rapport.md`](content/2026-12-25_critiques_portables/rapport.md) (verdicts postés dans `nests/Mod-Moteur/inbox.md` et `nests/Organisateur/inbox.md` ; `nests/Test/inbox.md` vidé).
+- **Résultats de re-validation (`20/20` vagues, `.ncs` `AB71D5E8…` / `B661ACC6…` vérifiés)** :
+  - `Ov_GetRealDamageDealt()` exact : `reval_nomc` `[0,0,0,0,0]`, `reval_blaster` `[7,3,6,4,4]` (`PV 422==422`), `reval_shien ×3` `[12,2,12,8]`, `reval_dw_flurry` D `[0,0,0,0,0]` / G `[11]` (`PV 454==454`).
+  - Cosmétique établi `103per` : doublon `Raffinement Gamorréen II` supprimé (`ov1m_055`) et **0** glyphe `\r` (`u_m_cell_04`, `u_m_edge_01`, `u_m_edge_03`).
+  - Libellé FR : `DAMAGE_TYPE_UNIVERSAL (8)` continue d'afficher `acide` dans `combat_log.txt` FR (`20/20` vagues), sans impact sur les dégâts ni les PV.
+- **Outil adapté** : `content/run_crit_matrix.py` (détection `contondants|acide|acid`).
+- **État environnement** : `swkotor2.exe` fermé (`window: null`), `000099 - TEST_AUTO` réinitialisé (`avant-combat --solo`), `000000..000008` intactes, démons `:8080` et `:8081` actifs, aucun `git commit`.
+- **Suite** : éventuel arbitrage Ataru `D1`, `BUG-008`, `BUG-007` et reset `combat_log.txt`.

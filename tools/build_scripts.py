@@ -1691,7 +1691,27 @@ void Ov_ResolveWeaponCritical(object oVictim, object oWeapon, int nProfile, int 
     int nExtra = (nMultiplier - 1) * nDealt + Ov_RollMassiveCriticals(oWeapon);
     if (bCrystal) nExtra += d6(2);
     if (bGuaranteedCrit) ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_FORCE_PUSH), oVictim);
-    if (nExtra > 0) Ov_ApplyDamageFromHook(oVictim, nExtra, DAMAGE_TYPE_ACID);
+    if (nExtra > 0) Ov_ApplyDamageFromHook(oVictim, nExtra, DAMAGE_TYPE_UNIVERSAL);
+}}
+
+// Reconstruit exactement m_pLastDamageList[14] (perte de PV reelle du coup) sans double-compter
+// le de d'arme ni les degats elementaires stockes dans les slots 0..13 de swkotor2.exe.
+int Ov_GetRealDamageDealt()
+{{
+    int nTotal = GetTotalDamageDealt();
+    if (nTotal <= 0) return 0;
+    int nByType = 0;
+    int nMask = 1;
+    int i = 0;
+    while (i < 14)
+    {{
+        int nPart = GetDamageDealtByType(nMask);
+        if (nPart > 0) nByType += nPart;
+        nMask = nMask * 2;
+        i++;
+    }}
+    int nReal = nTotal - nByType;
+    return (nReal > 0) ? nReal : 0;
 }}
 
 void Ov_OnDamageHook(object oVictim)
@@ -1700,7 +1720,7 @@ void Ov_OnDamageHook(object oVictim)
     object oAtk = GetLastDamager();
     if (!GetIsObjectValid(oAtk)) return;
 
-    int nDealt = GetTotalDamageDealt();
+    int nDealt = Ov_GetRealDamageDealt();
     object oW = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON, oAtk);
     object oL = GetItemInSlot(INVENTORY_SLOT_LEFTWEAPON, oAtk);
     int bWeaponImpact = GetLocalBoolean(oVictim, OV_BOOL_WEAPON_IMPACT_TARGET)

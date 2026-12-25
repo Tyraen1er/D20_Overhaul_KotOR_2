@@ -50,17 +50,19 @@ VA_ADD_FEEDBACK_HOOK = 0x007BE139         # Dans CSWGuiManager::AddFeedbackMessa
 VA_ADD_FEEDBACK_RESUME = 0x007BE140
 VA_LOAD_FEEDBACK_RET = 0x005FCB8C         # Retour de CALL AddFeedbackMessage dans LoadCombatMsgList
 
-VA_SERVER_GET_GAME_OBJECT = 0x0051C0A0    # __thiscall CServerExoApp::GetGameObject(uint32 oid)
-VA_SERVER_GET_CREATURE = 0x0051C100       # __thiscall CServerExoApp::GetCreatureByGameObjectID(uint32 oid)
+VA_CLIENT_GET_PLAYER = 0x0073F450         # __thiscall CClientExoApp::GetPlayerCreature() -> CSWCCreature*
+VA_CLIENT_GET_OBJECT = 0x0073F4D0         # __thiscall CClientExoApp::GetObjectById(uint32 clientOid) -> CSWCObject*
+VA_CCREATURE_GET_SERVER = 0x0077D800      # __thiscall CSWCCreature::GetServerCreature() -> CSWSCreature*
+VA_COBJECT_GET_SERVER = 0x007F2540        # __thiscall CSWCObject::GetServerObject() -> CGameObject*
+VA_CGUIMGR_IS_PANEL_OPEN = 0x00410800     # __thiscall CGuiManager::IsPanelOpen(CGuiPanel*) -> int (0|1)
 VA_CREATURE_GET_MAX_FP = 0x0057ECA0       # __thiscall CSWSCreature::GetMaxForcePoints() -> int16
 
-OFF_CLIENTINT_OID_PLAYER = 0x20           # CClientExoAppInternal::m_oidPlayer
 OFF_SERVERINT_MODULE = 0x10004            # CServerExoAppInternal::m_pModule (+0x104 CExoString name)
 OFF_SERVERINT_PAUSE_BYTE = 0x10078        # CServerExoAppInternal::m_nPauseState (bit 1 = pause joueur)
 OFF_SERVERINT_SOLO = 0x1F2EC              # m_pPartyTable (0x1F0B4) + 0x238 = m_bSoloMode
-OFF_INGAME_FLAGS = 0x48                   # CSWGuiInGame flags (bit 1 = visible)
-OFF_INGAME_OID_TARGET = 0x68              # CSWGuiInGame::m_oidTarget
+OFF_INGAME_OID_TARGET = 0x68              # CSWGuiInGame::m_oidTarget (OID client)
 OFF_INGAME_TARGET_NAME_CSTR = 0x1824      # +0xCC (panel cible) + 0x1668 (LBL_NAME) + 0xF0 (CGuiText CExoString)
+OFF_INGAME_HUD_BAR_PANEL = 0xFFB8         # Sous-panneau HUD actif testé par CSWGuiInGame::Update (0x74C42C)
 
 OFF_OBJ_TYPE = 0x08                       # CGameObject::m_nObjectType (> 4 => CSWSObject)
 OFF_OBJ_POS_X = 0x94                      # CSWSObject::m_vPosition.{x, y, z} (3 floats)
@@ -376,9 +378,9 @@ def _install_game_state_hook(
 
     # Alloue toutes les clés ASCII "key=" une seule fois
     key_names = [
-        "tick", "ingame", "paused", "pause_mask", "solo", "hud_visible", "gui_panels",
-        "module", "leader_valid", "combat", "leader_x_mm", "leader_y_mm", "leader_z_mm",
-        "leader_ox_milli", "leader_oy_milli", "leader_hp", "leader_hp_max",
+        "tick", "ingame", "paused", "pause_mask", "solo", "hud_visible", "hud_bar_active",
+        "gui_panels", "module", "leader_valid", "combat", "leader_x_mm", "leader_y_mm",
+        "leader_z_mm", "leader_ox_milli", "leader_oy_milli", "leader_hp", "leader_hp_max",
         "leader_fp", "leader_fp_max", "target_valid", "target_x_mm", "target_y_mm",
         "target_hp", "target_hp_max", "target_name",
     ]
@@ -387,11 +389,11 @@ def _install_game_state_hook(
     }
 
     # fn_write_game_state(ebx = CSWGuiInGame*, eax = uint32 tick)
-    # Locals : -0x04 pInGame, -0x08 tick, -0x0C pClientInt, -0x10 pServerApp,
+    # Locals : -0x04 pInGame, -0x08 tick, -0x0C pClientApp, -0x10 pServerApp,
     #          -0x14 pServerInt, -0x18 pLeader, -0x1C pTarget, -0x20 written
     L_INGAME = -0x04
     L_TICK = -0x08
-    L_CLINT = -0x0C
+    L_CLAPP = -0x0C
     L_SRVAPP = -0x10
     L_SRVINT = -0x14
     L_LEADER = -0x18
@@ -413,9 +415,9 @@ def _install_game_state_hook(
     fn.emit(b"\x85\xC0").je("not_ingame")
     fn.emit(b"\x8B\x48\x04")                          # mov ecx, [eax+4] (CClientExoApp*)
     fn.emit(b"\x85\xC9").je("not_ingame")
+    _st_local(fn, "ecx", L_CLAPP)
     fn.emit(b"\x8B\x51\x04")                          # mov edx, [ecx+4] (CClientExoAppInternal*)
     fn.emit(b"\x85\xD2").je("not_ingame")
-    _st_local(fn, "edx", L_CLINT)
     fn.emit(b"\x8B\x48\x08")                          # mov ecx, [eax+8] (CServerExoApp*)
     fn.emit(b"\x85\xC9").je("not_ingame")
     _st_local(fn, "ecx", L_SRVAPP)
@@ -454,14 +456,29 @@ def _install_game_state_hook(
     _mov_r_imm(fn, "esi", keys["solo"])
     fn.call(helpers["kv_i32"])
 
-    # hud_visible = (dword [pInGame + 0x48] >> 1) & 1
+    # hud_visible = CGuiManager::IsPanelOpen(pInGame)
+    _mov_r_mem(fn, "ecx", VA_G_GUI_MANAGER)
     _ld_local(fn, "ebx", L_INGAME)
     fn.emit(b"\x31\xC0")
+    fn.emit(b"\x85\xC9").je("emit_hud_vis")
     fn.emit(b"\x85\xDB").je("emit_hud_vis")
-    fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_INGAME_FLAGS))
-    fn.emit(b"\xD1\xE8\x83\xE0\x01")
+    fn.emit(b"\x53")                                  # push pInGame
+    fn.call(VA_CGUIMGR_IS_PANEL_OPEN)
     fn.label("emit_hud_vis")
     _mov_r_imm(fn, "esi", keys["hud_visible"])
+    fn.call(helpers["kv_i32"])
+
+    # hud_bar_active = CGuiManager::IsPanelOpen(pInGame + 0xFFB8) (test exact de CSWGuiInGame::Update)
+    _mov_r_mem(fn, "ecx", VA_G_GUI_MANAGER)
+    _ld_local(fn, "ebx", L_INGAME)
+    fn.emit(b"\x31\xC0")
+    fn.emit(b"\x85\xC9").je("emit_hud_bar")
+    fn.emit(b"\x85\xDB").je("emit_hud_bar")
+    fn.emit(b"\x8D\x83" + struct.pack("<I", OFF_INGAME_HUD_BAR_PANEL))  # lea eax, [ebx+0xFFB8]
+    fn.emit(b"\x50")                                  # push pInGame+0xFFB8
+    fn.call(VA_CGUIMGR_IS_PANEL_OPEN)
+    fn.label("emit_hud_bar")
+    _mov_r_imm(fn, "esi", keys["hud_bar_active"])
     fn.call(helpers["kv_i32"])
 
     # gui_panels = [ [g_pGuiManager] + 0x8C ]
@@ -482,14 +499,12 @@ def _install_game_state_hook(
     _mov_r_imm(fn, "esi", keys["module"])
     fn.call(helpers["kv_str"])
 
-    # --- LEADER ---
-    _ld_local(fn, "eax", L_CLINT)
-    fn.emit(b"\x8B\x40" + struct.pack("<b", OFF_CLIENTINT_OID_PLAYER))  # oidLeader
+    # --- LEADER (chaîne native client -> serveur : GetPlayerCreature -> GetServerCreature) ---
+    _ld_local(fn, "ecx", L_CLAPP)
+    fn.call(VA_CLIENT_GET_PLAYER)                     # CSWCCreature*
     fn.emit(b"\x85\xC0").je("no_leader")
-    fn.emit(b"\x3D" + struct.pack("<I", OID_INVALID)).je("no_leader")
-    fn.emit(b"\x50")                                  # push oidLeader
-    _ld_local(fn, "ecx", L_SRVAPP)
-    fn.call(VA_SERVER_GET_CREATURE)
+    fn.emit(b"\x89\xC1")                              # mov ecx, eax
+    fn.call(VA_CCREATURE_GET_SERVER)                  # CSWSCreature*
     fn.emit(b"\x85\xC0").je("no_leader")
     _st_local(fn, "eax", L_LEADER)
     fn.emit(b"\x89\xC3")                              # ebx = pLeader
@@ -555,16 +570,19 @@ def _install_game_state_hook(
         fn.emit(b"\x31\xC0")
         fn.call(helpers["kv_i32"])
 
-    # --- TARGET ---
+    # --- TARGET (chaîne native client -> serveur : GetObjectById -> GetServerObject -> AsSWObject) ---
     fn.label("check_target")
     _ld_local(fn, "ebx", L_INGAME)
     fn.emit(b"\x85\xDB").je("no_target")
     fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_INGAME_OID_TARGET))
     fn.emit(b"\x85\xC0").je("no_target")
     fn.emit(b"\x3D" + struct.pack("<I", OID_INVALID)).je("no_target")
-    fn.emit(b"\x50")                                  # push oidTarget
-    _ld_local(fn, "ecx", L_SRVAPP)
-    fn.call(VA_SERVER_GET_GAME_OBJECT)
+    fn.emit(b"\x50")                                  # push oidTarget (client OID)
+    _ld_local(fn, "ecx", L_CLAPP)
+    fn.call(VA_CLIENT_GET_OBJECT)                     # CSWCObject*
+    fn.emit(b"\x85\xC0").je("no_target")
+    fn.emit(b"\x89\xC1")                              # mov ecx, eax
+    fn.call(VA_COBJECT_GET_SERVER)                    # CGameObject* (serveur)
     fn.emit(b"\x85\xC0").je("no_target")
     fn.emit(b"\x80\x78" + struct.pack("<b", OFF_OBJ_TYPE) + b"\x04").jbe("no_target")
     # pTarget = pObj->AsSWObject() (vtable[+0x10])
@@ -690,7 +708,7 @@ def _apply_telemetry_dev(
     return [
         f"Télémétrie dev : démarrage PE chaîné @ 0x{startup_va:08x} (`feedback_log.txt` + `game_state.txt`).",
         f"Export Feedback temps réel (`feedback_log.txt`, hors chargement save) @ 0x{fb_fn_va:08x} / hook 0x{fb_stub_va:08x}.",
-        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, 25 clés key=value) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
+        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, 26 clés key=value) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
     ]
 
 

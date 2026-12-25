@@ -1,20 +1,8 @@
-# Relève — prototype de critiques portables
+# Relève — correctifs critiques portables & cosmétique établi (2026-12-25)
 
-Première implémentation compilée dans `mods/overhaul` sur `main`, depuis `c02504b`. La suite `verify_overhaul.py` obtient 330 réussites et le [banc NWScript](content/verifier_critiques.py) passe 8 scénarios. Le [banc BUG-008](content/verifier_bug008.py) retrouve les 33 lancers et l’empreinte attendue de `k_sp1_generic.ncs`. Les essais en jeu sont à faire sur une copie de test autorisée.
-
-Le seul verdict du mod résout une menace après touche et une confirmation de contact silencieuse. Les gants et mains vraiment nues, les frappes multiples, l’appariement des événements, les manœuvres et la parité de confirmation restent les points de vérification. La forme Ataru 261 conserve provisoirement le verdict natif pour les sabres concernés. Le test de largeur non signée a été signalé à Équilibrage pour arbitrage. [Plan](plan.md#critiques-portables)
-
-Le manifeste Critiques massifs couvre 109 propriétés dans 107 modèles. La règle a été remise à Utilitaire pour la migration de la sauvegarde, et les ressources de Feedback ont été signalées à Distribution. Le manifeste est stable à la régénération. [Manifeste](../../mods/overhaul/critical_migration.json)
-
-Le second signalement identifie l’entraînement commandé par Kreia. Le wrapper `k_hen_damage01.ncs` installé dans `Override` masque celui de `003ebo.mod` qui valide la victoire de `VisasMarr` à 1 PV. Le banc a confirmé la branche TSLRCM et l’inspection retrouve son absence dans le ZIP 1.3 et le build courant. Diagnostic établi par les ressources, sans essai en jeu sur la sauvegarde signalée. Organisateur a reçu la synthèse dans son inbox. [Diagnostic Visas](documentation.md#combats-de-visas-sur-lebon-hawk)
-
-La vérification de Sérénité Ithorienne III a été conservée en réserve. Le générateur utilise `GetTotalDamageDealt()` dans `Ov_OnAttackedHook`. La documentation a été alignée sur cette implémentation.
-
-Le rappel du Rédacteur-en-chef a été traité. La ligne 125 `EVASION` du build local pointe vers le StrRef 136330, qui mentionne bien l’obtention automatique au niveau 6 pour Mira et Hanharr.
-
-Pour BUG-007, la [pose Steam 1.3.1 FR](content/installation_steam_1.3.1_2026-12-14.md) est le témoin d’installation. Pour BUG-008, le [bilan du correctif](content/correctif_bug008_2026-12-17.md) documente la compilation, les 33 lancers simulés et les 321 contrôles. Les essais interactifs restent à faire.
-
-
-## Correctif du CTD de Dxun
-
-Le correctif 1.3.4 est prêt sur le worktree isolé. Le passage de la cinématique reste à vérifier en jeu. [Passation à Organisateur](../Organisateur/inbox.md#2026-12-21--mod-moteur--correctif-du-ctd-de-dxun-pour-le-tag-134)
+1. **Déploiement initial** : `itempropdef.2da` (355 lignes) posé dans `D:\SteamLibrary\steamapps\common\Knights of the Old Republic II\override\` et conformité vérifiée à 100 %.
+2. **Correctifs suite à la campagne `Test` et au diagnostic `Patch-Binaire`** :
+   - `tools/build_scripts.py` : ajout de `Ov_GetRealDamageDealt()` (`GetTotalDamageDealt() - sum_{i=0..13} max(0, GetDamageDealtByType(1 << i))`, garde `> 0`) utilisé dans `Ov_OnDamageHook` (corrige le double comptage du dé d'arme et des élémentaires sur les critiques et le Dôme de Déflection T3 ; `Ov_OnAttackedHook` / Sérénité Ithorienne III conserve `GetTotalDamageDealt() == 0` pour distinguer un vrai raté d'une touche absorbée à 100 %) ; passage de la vague critique de `DAMAGE_TYPE_ACID` (`16`) à `DAMAGE_TYPE_UNIVERSAL` (`8`, contourne RD physique + boucliers, affiché `contondants` en FR).
+   - `tools/build_items.py` : suppression de la propriété redondante `Use_Limitation_Feat (57)` sur les 72 `ov1m_*.uti` (verrou unique via `baseitems.2da` `reqfeat0`, supprime le doublon `Raffinement Gamorréen II`) ; normalisation `\r\n` / `\r` → `\n` dans `set_uti_desc()` (0 `.uti` avec `\r` sur les 789 fichiers générés, incl. `u_m_cell_04` et `u_m_edge_03`) ; résolution auto `GAME_PATH` (`C:` puis `D:`).
+   - `tools/verify_overhaul.py` (`332 PASSED, 0 FAILED`) et `nests/Mod-Moteur/content/verifier_critiques.py` (`10 scenarios valides`) mis à jour et verts.
+3. **Redéploiement Steam `D:`** : 2 `.ncs` (`k_def_damage01.ncs`, `k_hen_damage01.ncs`) et 386 `.uti` déployés dans `override/` sans toucher `swkotor2.exe`, `dialog.tlk` ni `override/feat.2da`. Synthèse déposée dans `nests/Test/inbox.md`. Aucun `git commit`.

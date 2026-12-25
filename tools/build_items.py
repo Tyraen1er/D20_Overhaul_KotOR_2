@@ -47,7 +47,11 @@ from paths import (
 )
 from weapon_taxonomy import FAMILY_TEXT, WIELD_TEXT, build_taxonomy, classify
 
-GAME_PATH = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II")
+_GAME_PATH_CANDIDATES = (
+    Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II"),
+    Path(r"D:\SteamLibrary\steamapps\common\Knights of the Old Republic II"),
+)
+GAME_PATH = next((p for p in _GAME_PATH_CANDIDATES if p.exists()), _GAME_PATH_CANDIDATES[0])
 MIRROR_MAP_FILE = OUT_DIR / "baseitem_1m_map.json"
 FEAT_IDS_FILE = OUT_DIR / "feat_ids.json"
 SPELL_IDS_FILE = OUT_DIR / "spell_ids.json"
@@ -358,12 +362,14 @@ def norm(s: str) -> str:
 
 
 def set_uti_desc(uti, desc_txt: str, desc_en: str | None = None) -> None:
-    """Injecte une description VF (et EN si fournie) dans un UTI."""
+    """Injecte une description VF (et EN si fournie) dans un UTI, en normalisant CR/CRLF -> LF."""
     if not desc_txt:
         return
+    clean_fr = desc_txt.replace("\r\n", "\n").replace("\r", "\n")
+    clean_en = (desc_en if desc_en is not None else clean_fr).replace("\r\n", "\n").replace("\r", "\n")
     ls = LocalizedString.from_invalid()
-    ls.set_data(Language.FRENCH, Gender.MALE, desc_txt)
-    ls.set_data(Language.ENGLISH, Gender.MALE, desc_en if desc_en is not None else desc_txt)
+    ls.set_data(Language.FRENCH, Gender.MALE, clean_fr)
+    ls.set_data(Language.ENGLISH, Gender.MALE, clean_en)
     uti.description = ls
 
 
@@ -815,9 +821,8 @@ def build_gamorrean_1m_utis(inst: Installation) -> int:
             uti.name = ls_nm
 
         uti.base_item = src_to_1m_bi[bi_lbl]
-        # Double verrou : baseitems.2da reqfeat0=MOD_GAMORREAN_2 + Use_Limitation_Feat (prop 57) visible en fiche objet !
-        if not any(p.property_name == 57 and p.subtype == gam2_id for p in uti.properties):
-            uti.properties.append(make_prop(57, gam2_id, 0, 0))
+        # Verrou unique via baseitems.2da reqfeat0=MOD_GAMORREAN_2 (évite le doublon sous "Dons requis :" en fiche objet)
+        uti.properties = [p for p in uti.properties if not (p.property_name == 57 and p.subtype == gam2_id)]
 
         # Option B (Gamorréen II) : indiquer sur toutes les armes haute cadence (1M) que l'attaque bonus
         # n'est valide qu'en main principale (aucun bonus d'attaque en main gauche, sans malus de CA)

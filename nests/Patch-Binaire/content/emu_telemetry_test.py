@@ -151,15 +151,21 @@ class TelemetryHarness:
 
     def _wire_engine_mocks(self) -> None:
         # Mocks pour les fonctions moteur appelées par game_state
+        self.mock_client_leader_va = 0
         self.mock_leader_va = 0
+        self.mock_client_target_va = 0
         self.mock_target_va = 0
         self.mock_leader_hp = (85, 120)
         self.mock_leader_fp_max = 150
         self.mock_target_hp = (42, 60)
+        self.open_panels: set[int] = set()
 
         for va, name in (
-            (T.VA_SERVER_GET_CREATURE, "get_creature"),
-            (T.VA_SERVER_GET_GAME_OBJECT, "get_game_object"),
+            (T.VA_CLIENT_GET_PLAYER, "client_get_player"),
+            (T.VA_CCREATURE_GET_SERVER, "ccreature_get_server"),
+            (T.VA_CLIENT_GET_OBJECT, "client_get_object"),
+            (T.VA_COBJECT_GET_SERVER, "cobject_get_server"),
+            (T.VA_CGUIMGR_IS_PANEL_OPEN, "is_panel_open"),
             (T.VA_CREATURE_GET_MAX_FP, "get_max_fp"),
         ):
             self.engine_hooks[va] = name
@@ -202,12 +208,20 @@ class TelemetryHarness:
         if address in self.engine_hooks:
             kind = self.engine_hooks[address]
             esp = uc.reg_read(UC_X86_REG_ESP)
-            if kind == "get_creature":
+            if kind == "client_get_player":
+                self._ret_stdcall(uc, self.mock_client_leader_va, 0)
+            elif kind == "ccreature_get_server":
+                ecx = uc.reg_read(UC_X86_REG_ECX)
+                self._ret_stdcall(uc, self.mock_leader_va if ecx == self.mock_client_leader_va else 0, 0)
+            elif kind == "client_get_object":
                 oid = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
-                self._ret_stdcall(uc, self.mock_leader_va if oid == 0x00001001 else 0, 4)
-            elif kind == "get_game_object":
-                oid = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
-                self._ret_stdcall(uc, self.mock_target_va if oid == 0x00002002 else 0, 4)
+                self._ret_stdcall(uc, self.mock_client_target_va if oid == 0x80002002 else 0, 4)
+            elif kind == "cobject_get_server":
+                ecx = uc.reg_read(UC_X86_REG_ECX)
+                self._ret_stdcall(uc, self.mock_target_va if ecx == self.mock_client_target_va else 0, 0)
+            elif kind == "is_panel_open":
+                panel = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
+                self._ret_stdcall(uc, 1 if panel in self.open_panels else 0, 4)
             elif kind == "get_max_fp":
                 self._ret_stdcall(uc, self.mock_leader_fp_max, 0)
             elif kind == "leader_as_sw":
@@ -373,14 +387,14 @@ def build_fake_world(h: TelemetryHarness) -> int:
     uc.mem_write(T.VA_G_GUI_MANAGER, struct.pack("<I", p_cguimgr))
     uc.mem_write(p_cguimgr + 0x8C, struct.pack("<I", 2))
 
-    # CSWGuiInGame : visible (bit 1), oidTarget = 0x2002, target_name = "Droïde assassin\n(hostile)"
-    uc.mem_write(p_ingame + T.OFF_INGAME_FLAGS, struct.pack("<I", 2))
-    uc.mem_write(p_ingame + T.OFF_INGAME_OID_TARGET, struct.pack("<I", 0x00002002))
+    # CSWGuiInGame : panneaux actifs dans CGuiManager, oidTarget = 0x80002002 (OID client), target_name
+    h.open_panels = {p_ingame, p_ingame + T.OFF_INGAME_HUD_BAR_PANEL}
+    uc.mem_write(p_ingame + T.OFF_INGAME_OID_TARGET, struct.pack("<I", 0x80002002))
     uc.mem_write(p_tgt_name, "Droïde assassin\n(hostile)".encode("cp1252") + b"\x00")
     uc.mem_write(p_ingame + T.OFF_INGAME_TARGET_NAME_CSTR, struct.pack("<I", p_tgt_name))
 
-    # Leader : oid = 0x1001, combat = 1, pos = (-12.345, 45.678, -0.5), ori = (-0.707, 0.707)
-    uc.mem_write(p_clint + T.OFF_CLIENTINT_OID_PLAYER, struct.pack("<I", 0x00001001))
+    # Leader : CSWCCreature -> CSWSCreature, combat = 1, pos = (-12.345, 45.678, -0.5), ori = (-0.707, 0.707)
+    h.mock_client_leader_va = HEAP_BASE + 0x7100
     uc.mem_write(p_leader, struct.pack("<I", h.vt_leader))
     uc.mem_write(p_leader + T.OFF_OBJ_POS_X, struct.pack("<fff", -12.345, 45.678, -0.5))
     uc.mem_write(p_leader + T.OFF_OBJ_ORI_X, struct.pack("<ff", -0.707, 0.707))
@@ -389,7 +403,8 @@ def build_fake_world(h: TelemetryHarness) -> int:
     uc.mem_write(p_stats + T.OFF_STATS_CUR_FP, struct.pack("<hH", 95, 10))  # 105 FP
     h.mock_leader_va = p_leader
 
-    # Target : type = 5 (CSWSCreature > 4), pos = (3.25, -8.5)
+    # Target : CSWCObject -> CSWSObject, type = 5 (CSWSCreature > 4), pos = (3.25, -8.5)
+    h.mock_client_target_va = HEAP_BASE + 0x9300
     uc.mem_write(p_target, struct.pack("<I", h.vt_target))
     uc.mem_write(p_target + T.OFF_OBJ_TYPE, b"\x05")
     uc.mem_write(p_target + T.OFF_OBJ_POS_X, struct.pack("<ff", 3.25, -8.5))
@@ -450,6 +465,7 @@ def run_suite(orig_exe: Path) -> None:
                 "pause_mask": "3",
                 "solo": "1",
                 "hud_visible": "1",
+                "hud_bar_active": "1",
                 "gui_panels": "2",
                 "module": "005EBO",
                 "leader_valid": "1",
@@ -472,7 +488,8 @@ def run_suite(orig_exe: Path) -> None:
             }
             assert kv_full == expected, f"Mismatch:\ngot={kv_full}\nexp={expected}"
 
-            # Réécriture plus courte (sans cible ni leader) -> pas de résidu en fin de fichier
+            # Réécriture plus courte (sous-écran U/M ouvert, sans cible ni leader) -> pas de résidu
+            h.open_panels = set()
             h.mock_leader_va = 0
             h.mock_target_va = 0
             h.tick = 5500
@@ -480,6 +497,7 @@ def run_suite(orig_exe: Path) -> None:
             raw_short = (gdir / "game_state.txt").read_bytes().decode("cp1252")
             kv_short = parse_kv(raw_short)
             assert kv_short["tick"] == "5500"
+            assert kv_short["hud_visible"] == "0" and kv_short["hud_bar_active"] == "0"
             assert kv_short["leader_valid"] == "0" and kv_short["combat"] == "0"
             assert kv_short["target_valid"] == "0"
             assert "target_name" not in kv_short, "Résidu d'ancien snapshot après SetEndOfFile !"

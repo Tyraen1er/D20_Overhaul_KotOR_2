@@ -17,16 +17,23 @@ WEAPON, VICTIM = 16, 10
 
 
 class Encounter:
-    def __init__(self, *, roll=2, contact=True, immune=False, weapon_properties=(), mode=0):
+    def __init__(self, *, roll=2, contact=True, immune=False, weapon_properties=(), mode=0,
+                 total_dealt=30, by_type=None):
         self.roll = roll
         self.contact = contact
         self.immune = immune
         self.properties = set(weapon_properties)
         self.mode = mode
+        self.total_dealt = total_dealt
+        self.by_type = dict(by_type or {})
         self.trace = []
         self.flags = {}
 
     def action(self, name, args):
+        if name == "GetTotalDamageDealt":
+            return self.total_dealt
+        if name == "GetDamageDealtByType":
+            return self.by_type.get(args[0], -1)
         if name == "GetScriptParameter":
             return self.mode
         if name == "GetFirstPC":
@@ -94,6 +101,14 @@ void main() {
         Ov_OnDamageHook(oVictim);
         return;
     }
+    if (nCase == 5) {
+        int nReal = Ov_GetRealDamageDealt();
+        if (nReal > 0) {
+            object oW = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON);
+            Ov_ResolveWeaponCritical(oVictim, oW, 302, 8, nReal, 5, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, 18);
+        }
+        return;
+    }
     object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON);
     Ov_ResolveWeaponCritical(oVictim, oWeapon, 302, 8, 24, 5,
         nCase != 1 && nCase != 4, nCase == 1, FALSE, nCase == 2, nCase == 2, FALSE, 18);
@@ -112,11 +127,13 @@ void main() {
         (Encounter(roll=6), [("threat", 6)]),
         (Encounter(contact=False), [("threat", 2), ranged, negative]),
         (Encounter(immune=True), [("threat", 2), negative]),
-        (Encounter(weapon_properties=(78,)), [("threat", 2), ranged, positive, ("EffectDamage", 29, 16, 0)]),
-        (Encounter(mode=1, contact=False), [positive, ("EffectDamage", 24, 16, 0)]),
-        (Encounter(mode=2, weapon_properties=(78, 93)), [("threat", 2), ranged, positive, ("EffectDamage", 90, 16, 0)]),
+        (Encounter(weapon_properties=(78,)), [("threat", 2), ranged, positive, ("EffectDamage", 29, 8, 0)]),
+        (Encounter(mode=1, contact=False), [positive, ("EffectDamage", 24, 8, 0)]),
+        (Encounter(mode=2, weapon_properties=(78, 93)), [("threat", 2), ranged, positive, ("EffectDamage", 90, 8, 0)]),
         (Encounter(mode=3), []),
-        (Encounter(mode=4), [("threat", 2), ("confirmation", "TouchAttackMelee"), positive, ("EffectDamage", 24, 16, 0)]),
+        (Encounter(mode=4), [("threat", 2), ("confirmation", "TouchAttackMelee"), positive, ("EffectDamage", 24, 8, 0)]),
+        (Encounter(mode=5, total_dealt=34, by_type={4: 6, 128: 4}), [positive, ("EffectDamage", 24, 8, 0)]),
+        (Encounter(mode=5, total_dealt=6, by_type={4: 6}), []),
     )
     for encounter, expected in cases:
         assert run_ncs(instructions, encounter) == expected, (encounter.trace, expected)

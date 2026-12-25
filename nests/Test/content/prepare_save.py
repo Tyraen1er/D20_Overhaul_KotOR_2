@@ -71,7 +71,7 @@ def resolve_source(preset_or_folder: str) -> tuple[str, Path]:
     return label, src
 
 
-def set_save_name(save_dir: Path, new_name: str) -> tuple[str, str, str]:
+def set_save_name(save_dir: Path, new_name: str, *, save_number: int = 99) -> tuple[str, str, str]:
     _assert_safe_target(save_dir)
     nfo_path = save_dir / "savenfo.res"
     gff = read_gff(nfo_path)
@@ -79,6 +79,13 @@ def set_save_name(save_dir: Path, new_name: str) -> tuple[str, str, str]:
     area_name = str(gff.root.acquire("AREANAME", ""))
     last_module = str(gff.root.acquire("LASTMODULE", ""))
     gff.root.set_string("SAVEGAMENAME", new_name)
+    # Mettre à jour TIMESTAMP (FILETIME Windows, 100 ns depuis 1601) et SAVENUMBER
+    # afin que TEST_AUTO apparaisse toujours en 1re ligne du menu CHARGER (au-dessus des saves perso).
+    if gff.root.exists("TIMESTAMP"):
+        filetime_now = int((time.time() + 11644473600) * 10_000_000)
+        gff.root.set_uint64("TIMESTAMP", filetime_now)
+    if gff.root.exists("SAVENUMBER"):
+        gff.root.set_uint32("SAVENUMBER", int(save_number))
     write_gff(gff, nfo_path)
     return old_name, area_name, last_module
 

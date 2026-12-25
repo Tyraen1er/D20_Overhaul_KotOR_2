@@ -339,7 +339,7 @@ class TelemetryTests(unittest.TestCase):
         h.call_frame(world)
         gs = drv.read_game_state()
         self.assertTrue(gs["fresh"])
-        self.assertEqual(len(gs["raw"]), 25)
+        self.assertEqual(len(gs["raw"]), 26)
         self.assertEqual((gs["x"], gs["y"], gs["yaw_deg"]), (-12.345, 45.678, 135))
         self.assertIn("Droïde assassin (hostile)", drv.format_game_state_digest(gs))
         self.assertEqual(drv.control_issue(gs), "ENGINE_PAUSE")

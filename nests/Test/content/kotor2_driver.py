@@ -387,6 +387,27 @@ def capture_client(win: dict[str, Any], grid: bool = False) -> Image.Image:
     return img
 
 
+def is_main_menu_image(img: Image.Image) -> bool:
+    """Détecte le menu principal KotOR 2 (rejette noir, logos d'intro et écran Charger)."""
+    rgb = img.convert("RGB")
+    w, h = rgb.size
+    if w < 320 or h < 240:
+        return False
+    px = rgb.load()
+    if sum(px[int(w * 0.05), int(h * 0.05)]) >= 35:
+        return False
+    x = int(w * 0.605)
+    bands = ((0.48, 0.52), (0.53, 0.57), (0.58, 0.62), (0.63, 0.67), (0.68, 0.73))
+    hits = 0
+    for b0, b1 in bands:
+        for y in range(int(h * b0), int(h * b1) + 1):
+            r, g, b = px[x, y]
+            if 15 <= r <= 95 and g >= 95 and b >= 75 and g > r * 1.7 and b > r * 1.3:
+                hits += 1
+                break
+    return hits >= 4
+
+
 def compute_screen_diff_pct(
     img_a: Image.Image,
     img_b: Image.Image,
@@ -566,6 +587,10 @@ def _snapshot_fields(raw: bytes) -> dict[str, str]:
         return {}
     expected = {"tick", "ingame", "paused", "pause_mask", "solo", "hud_visible", "gui_panels",
                 "module", "leader_valid", "combat", "target_valid"}
+    if "hud_bar_active" in kv:
+        if kv["hud_bar_active"] not in ("0", "1"):
+            return {}
+        expected.add("hud_bar_active")
     for prefix, fields in (
         ("leader", ("x_mm", "y_mm", "z_mm", "ox_milli", "oy_milli", "hp", "hp_max", "fp", "fp_max")),
         ("target", ("x_mm", "y_mm", "hp", "hp_max", "name")),
@@ -652,6 +677,7 @@ def read_game_state(max_age_s: float = 3.0) -> dict[str, Any]:
         except ValueError:
             pause_mask = None
     hud_visible = _parse_bool_val(kv.get("hud_visible"))
+    hud_bar_active = _parse_bool_val(kv.get("hud_bar_active"))
     gui_panels: int | None = None
     if "gui_panels" in kv and kv["gui_panels"] != "":
         try:
@@ -676,10 +702,10 @@ def read_game_state(max_age_s: float = 3.0) -> dict[str, Any]:
     if not screen:
         if ingame is False:
             screen = "menu_or_loading"
-        elif ingame is True and hud_visible is not False and (gui_panels or 0) <= 1:
+        elif ingame is True and hud_visible is not False and (gui_panels or 0) <= 3:
             screen = "hud_ingame"
         elif ingame is True:
-            screen = f"gui_overlay(panels={gui_panels},hud={int(bool(hud_visible))})"
+            screen = f"gui_overlay(panels={gui_panels},hud={int(bool(hud_visible))},bar={int(hud_bar_active is not False)})"
 
     return {
         "available": True,
@@ -690,6 +716,7 @@ def read_game_state(max_age_s: float = 3.0) -> dict[str, Any]:
         "module": kv.get("module", ""),
         "screen": screen,
         "hud_visible": hud_visible,
+        "hud_bar_active": hud_bar_active,
         "gui_panels": gui_panels,
         "paused": paused,
         "pause_mask": pause_mask,
@@ -973,12 +1000,24 @@ class _StopMotion(Exception):
     """Arrêt contrôlé d'une série de touches (y compris au milieu d'un rebond)."""
 
 
-def _motion_state(module: str, stop_on_combat: bool = True, *, start: bool = False) -> dict[str, Any]:
+def _motion_state(
+    module: str,
+    stop_on_combat: bool = True,
+    *,
+    start: bool = False,
+    ignore_existing_combat: bool = False,
+) -> dict[str, Any]:
     gs = read_game_state()
     issue = control_issue(gs, module)
     if issue:
         raise _StopMotion(issue)
-    if (not start and gs["paused"]) or (stop_on_combat and gs["combat"]):
+    combat_stop = False
+    if stop_on_combat:
+        if ignore_existing_combat:
+            combat_stop = bool(gs.get("target_valid"))
+        else:
+            combat_stop = bool(gs["combat"])
+    if (not start and gs["paused"]) or combat_stop:
         raise _StopMotion("COMBAT_OR_AUTOPAUSE")
     if gs.get("x") is None or gs.get("y") is None:
         raise _StopMotion("NO_POSITION")
@@ -986,8 +1025,8 @@ def _motion_state(module: str, stop_on_combat: bool = True, *, start: bool = Fal
 
 
 def _motion_key(key: str, hold: float, *, module: str, backend: str, remote_url: str | None,
-                stop_on_combat: bool = True) -> dict[str, Any]:
-    _motion_state(module, stop_on_combat)
+                stop_on_combat: bool = True, ignore_existing_combat: bool = False) -> dict[str, Any]:
+    _motion_state(module, stop_on_combat, ignore_existing_combat=ignore_existing_combat)
     do_press(key, hold=hold, backend=backend, remote_url=remote_url)
     # Une impulsion courte peut finir avant la mise à jour à 200 ms. Attendre
     # la première mesure postérieure au relâchement avant d'évaluer le mouvement.
@@ -995,7 +1034,7 @@ def _motion_key(key: str, hold: float, *, module: str, backend: str, remote_url:
     deadline = time.monotonic() + 0.8
     while time.monotonic() < deadline:
         time.sleep(0.05)
-        gs = _motion_state(module, stop_on_combat)
+        gs = _motion_state(module, stop_on_combat, ignore_existing_combat=ignore_existing_combat)
         if 0 < (gs["tick"] - tick) % (2**32) < 2**31:
             return gs
     raise _StopMotion("TELEMETRY_STALLED")
@@ -1092,9 +1131,24 @@ def navigate_to(
     goal: dict[str, Any] = {}
     waypoints: list[tuple[float, float]] = []
     try:
-        gs = _motion_state(amap.module if amap else "", stop_on_combat, start=True)
+        gs_probe = read_game_state()
+        ignore_existing = bool(
+            stop_on_combat and gs_probe.get("combat") and not gs_probe.get("target_valid")
+        )
+        gs = _motion_state(
+            amap.module if amap else "",
+            stop_on_combat,
+            start=True,
+            ignore_existing_combat=ignore_existing,
+        )
         module = gs["module"]
-        motion = dict(module=module, backend=backend, remote_url=remote_url, stop_on_combat=stop_on_combat)
+        motion = dict(
+            module=module,
+            backend=backend,
+            remote_url=remote_url,
+            stop_on_combat=stop_on_combat,
+            ignore_existing_combat=ignore_existing,
+        )
         start_xy = (gs["x"], gs["y"])
         if amap:
             goal = amap.resolve_target(target, x=x, y=y, from_xy=start_xy)
@@ -1129,16 +1183,27 @@ def navigate_to(
                 raise _StopMotion("NO_HEADING")
             yaw = math.radians(gs["yaw_deg"])
             err = _angle_diff_rad(math.atan2(wy - py, wx - px), yaw)
-            if abs(err) > math.radians(14):
+            if abs(err) > math.radians(22):
                 key = "a" if err * turn_sign > 0 else "d"
                 hold = min(0.5, max(0.07, abs(err) / turn_rate))
                 gs = _motion_key(key, hold, **motion)
-                if not calibrated and hold >= 0.14 and gs.get("yaw_deg") is not None:
+                # Dans KotOR 2, A/D tourne la caméra sans changer immédiatement leader_ox/oy :
+                # une brève avancée W aligne le personnage sur le cap et permet la mesure.
+                prev_px, prev_py = gs["x"], gs["y"]
+                gs = _motion_key("w", min(0.32, max(0.18, dist / 6.0)), **motion)
+                if not calibrated and hold >= 0.10 and gs.get("yaw_deg") is not None:
                     delta = _angle_diff_rad(math.radians(gs["yaw_deg"]), yaw)
                     if abs(delta) > math.radians(6):
-                        turn_rate = min(5.0, max(1.0, abs(delta) / hold))
+                        turn_rate = min(5.5, max(1.0, abs(delta) / hold))
                         turn_sign = 1.0 if (key == "a") == (delta > 0) else -1.0
                         calibrated = True
+                if math.hypot(gs["x"] - prev_px, gs["y"] - prev_py) < 0.14:
+                    bounces += 1
+                    near_door = amap and any(
+                        p["kind"] == "door" and not p.get("locked")
+                        and math.hypot(p["x"] - prev_px, p["y"] - prev_py) < 2.5 for p in amap.pois
+                    )
+                    gs = _bounce(bounces, bool(near_door), **motion)
                 continue
 
             hold = min(0.45, max(0.1, dist / 5.5))
@@ -1342,13 +1407,21 @@ def run_ui_macro(
         return {"ok": True, "macro": m, "game_state": state}
 
     if m == "quit_clean":
-        do_press("esc", hold=0.08, backend=backend, remote_url=remote_url)
-        time.sleep(0.55)
-        menu_click(280, 512)
-        time.sleep(0.45)
-        menu_click(512, 384)
-        time.sleep(1.5)
-        menu_click(620, 540)
+        gs = read_game_state()
+        if gs.get("fresh") and gs.get("ingame") is True:
+            do_press("esc", hold=0.08, backend=backend, remote_url=remote_url)
+            time.sleep(0.55)
+            menu_click(280, 512)
+            time.sleep(0.45)
+            menu_click(512, 384)
+            time.sleep(1.8)
+            menu_click(620, 540)
+        else:
+            # Hors partie (menu principal ou sous-menu Charger) : ne jamais cliquer (512, 384)
+            # qui tombe sur le bouton CHARGER UNE PARTIE du menu principal.
+            menu_click(170, 678)
+            time.sleep(0.7)
+            menu_click(620, 540)
         return {"ok": True, "macro": m}
 
     raise ValueError(f"Macro UI inconnue : {macro!r}")

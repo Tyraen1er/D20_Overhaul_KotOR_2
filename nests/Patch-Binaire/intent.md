@@ -24,7 +24,7 @@ Analyser et éditer le binaire swkotor2.exe (reverse engineering, patchs ciblés
 - **Refus par défaut** : l'agent n'a aucun droit d'accès (ni lecture, ni recherche, ni écriture) aux fichiers non couverts par `EDIT` ou `READ-ONLY` ci-dessous. Pour tout besoin hors liste, passer par `inbox.md`. Le verrou `READ-ONLY` sur `nests/*/intent.md` prime toujours.
 - **EDIT** :
   - `nests/Patch-Binaire/**` (sauf `intent.md`), `nests/*/inbox.md` (ajout de message uniquement).
-  - Hors dépôt, uniquement sur validation de l'utilisateur avec backup préalable : `<Steam>/Knights of the Old Republic II/{swkotor2.exe, swkotor2.exe.orig, swkotor2.exe.bak.*, combat_log.txt, combat_log.previous-*.bak}` et sous-dossiers d'auto-test `%TEMP%/k2_injector_test_*` et `%TEMP%/k2-log-export-test-*`.
+  - Hors dépôt, uniquement sur validation de l'utilisateur avec backup préalable : `<Steam>/Knights of the Old Republic II/{swkotor2.exe, swkotor2.exe.orig, swkotor2.exe.bak.*, combat_log.txt, combat_log.previous-*.bak, feedback_log.txt, feedback_log.previous-*.bak, game_state.txt, Override/ov_hudfontb.tpc}` et sous-dossiers d'auto-test `%TEMP%/k2_injector_test_*` et `%TEMP%/k2-log-export-test-*`.
 - **READ-ONLY** :
   - `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Organisateur/documentation.md`, `nests/*/intent.md`, `nests/Mod-Moteur/documentation.md`, `nests/Mod-Moteur/documentation/**`, `nests/Mod-Moteur/content/*.md`, `nests/Retours-Utilisateurs/content/bugs.md`.
   - `README.md`, `.gitignore`, `tools/paths.py`, `_reference/**`, `mods/overhaul/**`, `_binaries/**` (strictement ignoré par Git, aucun commit de binaire).

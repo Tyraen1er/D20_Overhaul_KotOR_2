@@ -277,7 +277,7 @@ class AreaSectorMap:
         *,
         fine_cols: int = 96,
         fine_rows: int = 48,
-        viewport_box_1024: tuple[int, int, int, int] = (118, 134, 906, 530),
+        viewport_box_1024: tuple[int, int, int, int] = (136, 213, 888, 589),
     ) -> dict[str, Any]:
         """Extrait une grille d'occupation praticable depuis une capture de l'écran Carte (`M`).
 
