@@ -1,5 +1,9 @@
 # Handoff — Retours-Utilisateurs
 
-- Inbox traité et vidé : **BUG-006** passé en `Déployé` (`v1.3.3`) et **BUG-009** (CTD Dxun `411dxn` / robes Sith) consigné en `Déployé` (`v1.3.4`) dans [content/bugs.md](content/bugs.md).
-- Deux nouveaux bugs consignés dans [content/bugs.md](content/bugs.md) : **BUG-010** (*Techniques Echanis III* / plafond DEX armures) et **BUG-011** (*Ambidextrie* malus main gauche `-10` + mod. FOR négatif avec *Techniques Echanis*).
-- **`Organisateur`** a créé le worktree isolé `.git/k2d20-release-1.3.7` (depuis `1.3.6`, laissant `main` et la refonte des critiques intactes) et lancé `Mod-Moteur` sur BUG-010 et BUG-011 ; `Distribution` empaquettera ensuite `KotOR2_D20_Overhaul_v1.3.7.zip` avant création du tag `1.3.7`.
+- Synchronisation complète au 2026-12-25 :
+  - **Ataru C** implémenté, validé en jeu (reste test changement de forme HUD niv. 11+), documenté FR/EN, packagé (`dist/KotOR2_D20_Overhaul_v1.3.zip`) et poussé sur `main`.
+  - **BUG-010** (*Techniques Echanis III*) passé en `Corrigé (non déployé)` dans [content/bugs.md](content/bugs.md) : comportement confirmé par `Test` (plafond moteur natif `+10` du poste dons/effets), descriptions et guides FR/EN + PDF mis à jour sur `main`.
+  - **BUG-011** (*Ambidextrie II* + *Techniques Echanis*) reste `En cours` (aucun tag `1.3.7` livré à date).
+  - **BUG-007** & **BUG-008** restent `Corrigé (non déployé)` (en attente de vérifications en jeu / publication).
+  - **Retours équilibrage Dantooine / Ondéron / Korriban** : audit complet produit par `Equilibrage` ([audit_retours_joueur_2026-12-20.md](../Equilibrage/content/audit_retours_joueur_2026-12-20.md)), pistes en réserve dans `Equilibrage/choices.md`.
+- En attente : choix utilisateur sur les réponses communauté à rédiger et sur la reprise/finalisation de BUG-011.

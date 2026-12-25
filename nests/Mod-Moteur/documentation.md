@@ -17,6 +17,8 @@ Pour les robes Sith ajoutées par `build_enemies.py`, le `BodyVar` de `baseitems
 
 L’octroi du Scanner tactique passe par `ov_scan_grant.ncs` pour utiliser l’index réel de `FORCE_POWER_TACTICAL_SCAN` dans `spells.2da`. Le build de travail compile avec son index local. Le paquet compile `ov_scan_grant_tsl.nss` après fusion des tables en lui passant le jeton `2DAMEMORY` de cette ligne. Si un autre installateur remplace ensuite la table et déplace la ligne, réappliquer le patch D20 recalcule l’index du script.
 
+Le build compile aussi `ov_scan_use_en.ncs` à partir de la logique FR. À la pose EN, cette variante doit prendre le nom `ov_scan_use.ncs` pour correspondre à l’entrée de `spells.2da`.
+
 La 1.3.1 des interfaces tactiques a été construite sur le ZIP GitHub 1.3 du tag `84f07a4`. Le prototype de critiques portables est dans le build de travail de `main`. [Restauration et delta BUG-007](content/retrait_critiques_bug007_2026-12-14.md)
 
 Le build d’usage rétablit la résistance à la Force par cible pour Choc, Foudre et Tempête. Le [rapport BUG-008](content/correctif_bug008_2026-12-17.md) décrit le correctif compilé et les essais en jeu. L’[audit de la 1.3.1](content/audit_force_droides_2026-12-16.md) documente aussi l’attribution d’un impact, les quotas au niveau 8 et la sélection native de la RD.
@@ -39,7 +41,7 @@ Le recrutement sur `003EBO` utilise `VisasCut`, dont `ScriptDamaged` est `k_visa
 
 L’entraînement de Kreia utilise `VisasMarr`. `a_vissparr` active la protection à 1 PV. À la réception de dégâts dans `003EBO`, le `k_hen_damage01.ncs` de TSLRCM reconnaît Visas à 1 PV ou moins, fixe `003_Visas_Trn_Won = 1` et lance `k_trainend` avec le paramètre 200. Ce dernier arrête le combat et ouvre `vissparrpc`. Le banc sur le bytecode du module confirme la victoire à 1 PV et le passage au gestionnaire générique à 2 PV, pour une autre créature ou hors du module.
 
-Le ZIP 1.3 pose aussi un `k_hen_damage01.ncs` dans `Override`. Il prend la place du script homonyme de `003ebo.mod` et exécute seulement `Ov_OnDamageHook` puis `k_ai_master` avec l’événement 2006. La branche de victoire manque dans ce ZIP, dans l’Override Steam lu localement et dans le build courant. Le modèle `p_visas.utc` garde le même tag et le même hook que le modèle stock. La protection à 1 PV reste active et la fin de l’entraînement ne se déclenche pas. [Générateur du wrapper](../../tools/build_scripts.py#L2062) · [Entrée de pose FR](../../dist/KotOR2_D20_Overhaul/tslpatchdata/changes_fr.ini#L1045)
+Le ZIP 1.3 pose un `k_hen_damage01.ncs` dans `Override` qui masque le script de `003ebo.mod` et laisse le duel bloqué à 1 PV. Le générateur courant reprend la branche de victoire de la 1.3.2. Pour les autres événements de dégâts, le wrapper appelle `Ov_OnDamageHook` puis `k_ai_master` avec l’événement 2006. [Générateur du wrapper](../../tools/build_scripts.py#L2262)
 
 ## Références techniques essentielles (`documentation/`)
 

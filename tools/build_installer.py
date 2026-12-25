@@ -60,6 +60,8 @@ MOD_TLK = OUT_MOD / "dialog.tlk"
 SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
 OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
 OV_SCAN_GRANT_TSL_NSS = OUT_MOD / "src" / "ov_scan_grant_tsl.nss"
+SCAN_USE_NCS = "ov_scan_use.ncs"
+SCAN_USE_EN_NCS = "ov_scan_use_en.ncs"
 OV_CRIT_MSG_TSL_NSS = OUT_MOD / "src" / "ov_crit_msg_tsl.nss"
 OV_CRIT_FAIL_TSL_NSS = OUT_MOD / "src" / "ov_crit_fail_tsl.nss"
 
@@ -759,19 +761,22 @@ def _generate_changes_ini(
         "[install_folder0]",
     ])
 
+    redirect_scan_use = lang_code == "en" and SCAN_USE_NCS in loose_files
     rep_idx = 0
     for fname in loose_files:
-        ini_lines.append(f"Replace{rep_idx}={fname}")
+        source_name = SCAN_USE_EN_NCS if redirect_scan_use and fname == SCAN_USE_NCS else fname
+        ini_lines.append(f"Replace{rep_idx}={source_name}")
         rep_idx += 1
     for src_dlg_name, _ in localized_dlgs:
         ini_lines.append(f"Replace{rep_idx}={src_dlg_name}")
         rep_idx += 1
 
-    # Redirection !SaveAs pour les dialogues localisés
-    for src_dlg_name, save_as_name in localized_dlgs:
+    # Les ressources localisées gardent le même resref dans Override.
+    save_as_files = localized_dlgs + ([(SCAN_USE_EN_NCS, SCAN_USE_NCS)] if redirect_scan_use else [])
+    for source_name, save_as_name in save_as_files:
         ini_lines.extend([
             "",
-            f"[{src_dlg_name}]",
+            f"[{source_name}]",
             f"!SaveAs={save_as_name}",
         ])
 
@@ -1015,7 +1020,7 @@ def build_installer() -> None:
     for f in sorted(OVR_DIR.iterdir()):
         if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".utm", ".ncs", ".dlg", ".utp", ".tga"}:
             continue
-        if f.name.lower() in compiled_ncs_excluded:
+        if f.name.lower() in compiled_ncs_excluded or f.name.lower() == SCAN_USE_EN_NCS:
             continue
         ext = f.suffix.lower()
         if ext == ".dlg":
@@ -1108,6 +1113,10 @@ def build_installer() -> None:
             shutil.copy2(f, dst_path)
 
         loose_files.append(f.name)
+
+    if SCAN_USE_NCS not in loose_files:
+        raise FileNotFoundError(OVR_DIR / SCAN_USE_NCS)
+    shutil.copy2(OVR_DIR / SCAN_USE_EN_NCS, TSL_DATA_DIR / SCAN_USE_EN_NCS)
 
     print(
         f"[OK] {len(loose_files)} fichiers communs + {len(localized_dlgs_en)} dialogues localisés "
@@ -1246,6 +1255,14 @@ def _validate_installer(
         assert (TSL_DATA_DIR / fname).exists(), f"{ini_filename}: fichier manquant : {fname}"
         assert not (fname.lower().endswith(".ncs") and Path(fname).stem.lower() in compiled_stems), (
             f"{ini_filename}: {fname} ne doit pas être dans install_folder0 (déjà dans [CompileList])"
+        )
+    expected_scan_source = SCAN_USE_EN_NCS if ini_filename == "changes_en.ini" else SCAN_USE_NCS
+    assert installed_names & {SCAN_USE_NCS, SCAN_USE_EN_NCS} == {expected_scan_source}, (
+        f"{ini_filename}: source attendue pour le Scanner tactique : {expected_scan_source}"
+    )
+    if expected_scan_source == SCAN_USE_EN_NCS:
+        assert cfg.get(SCAN_USE_EN_NCS, "!SaveAs", fallback=None) == SCAN_USE_NCS, (
+            f"{ini_filename}: {SCAN_USE_EN_NCS} doit être installé sous {SCAN_USE_NCS}"
         )
     ataru_ncs_required = (
         "ov_ataru_use.ncs",

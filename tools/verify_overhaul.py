@@ -243,6 +243,43 @@ pow_txt = (SRC / "ov_inc_powers.nss").read_text(encoding="latin1")
 sp1_txt = (SRC / "k_sp1_generic.nss").read_text(encoding="latin1")
 gr_txt = (SRC / "k_sup_grenade.nss").read_text(encoding="latin1")
 
+passives_src = core_txt.partition("void Ov_RefreshPassives(object oTarget)\n{")[2].partition("\n}")[0]
+check(
+    re.search(
+        r"if \(GetIsObjectValid\(oRight\) && GetIsObjectValid\(oLeft\)\)\s*\{\s*(?://[^\n]*\n\s*)?"
+        r"if \(GetHasFeat\(OV_AMB_3, oTarget\)\) nAmbidexterityRank = 3;\s*"
+        r"else if \(GetHasFeat\(OV_AMB_2, oTarget\)\) nAmbidexterityRank = 2;\s*"
+        r"else if \(GetHasFeat\(OV_AMB_1, oTarget\)\) nAmbidexterityRank = 1;\s*"
+        r"nTotalAC \+= 2 \* nAmbidexterityRank;",
+        passives_src,
+    ) is not None
+    and all(line in passives_src for line in (
+        "EffectAttackIncrease(2 * (nAmbidexterityRank - 1), ATTACK_BONUS_ONHAND)",
+        "EffectAttackIncrease(2 * (nAmbidexterityRank + 1), ATTACK_BONUS_OFFHAND)",
+        "EffectAttackIncrease(nTotalAtk)", "nTotalAtk += (nDex - nStr);",
+    )),
+    "BUG-011a: Ambidexterity I-III grant 0/4, 2/6 and 4/8 attack by hand and retain shared attack and AC bonuses",
+)
+
+hen_damage_src = (SRC / "k_hen_damage01.nss").read_text(encoding="latin1")
+hen_damage_ncs = OVR / "k_hen_damage01.ncs"
+check(
+    re.search(
+        r'if \(GetModuleName\(\) == "003EBO"\s+&& OBJECT_SELF == GetObjectByTag\("VisasMarr"\)'
+        r'\s+&& GetCurrentHitPoints\(OBJECT_SELF\) <= 1\)\s*\{\s*'
+        r'SetGlobalNumber\("003_Visas_Trn_Won", 1\);\s*'
+        r'ExecuteScript\("k_trainend", GetArea\(GetFirstPC\(\)\), 200\);\s*return;\s*\}\s*'
+        r'Ov_OnDamageHook\(OBJECT_SELF\);\s*'
+        r'ExecuteScript\("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_DAMAGE\);',
+        hen_damage_src,
+    ) is not None
+    and hen_damage_ncs.is_file()
+    and {"003EBO", "VisasMarr", "003_Visas_Trn_Won", "k_trainend", "k_ai_master"} <= {
+        op.args[0] for op in read_ncs(hen_damage_ncs).instructions if op.ins_type.name == "CONSTS"
+    },
+    "Visas 003EBO: compiled training victory at 1 HP and standard damage/AI path for all other cases",
+)
+
 check("LocalNumber(oAtk, 29)" not in core_txt and ", 29)" not in core_txt, "No invalid LocalNumber 29 in ov_inc_core")
 check("Ov_PartyTick6s" in core_txt and "GetTimeSecond()" in core_txt and "SetLocalNumber(oPC, 16, nSlot)" in core_txt, "1x/6s clock-based party tick gate active (save/load safe)")
 check("Ov_HasPersonalCrystal" in core_txt and "GetItemHasItemProperty(oR, 62)" in core_txt, "Personal crystal checks prop 62 mounted")
@@ -738,6 +775,20 @@ check(scan_msg_ncs.exists() and scan_msg_ncs.stat().st_size > 20
 check(all(k in scan_src for k in ("GetAC(", "GetCurrentHitPoints(", "GetMaxHitPoints(", "FEAT_EVASION",
                                   "Ov_BestBossRD(", "Ov_BestBeastRD(", "GetIsImmune(")),
       "ov_scan_use: reports PV, CA, esquive, RD and immunities")
+scan_en_ncs = OVR / "ov_scan_use_en.ncs"
+scan_en_ops = read_ncs(scan_en_ncs).instructions if scan_en_ncs.is_file() else []
+scan_fr_ops = read_ncs(scan_ncs).instructions if scan_ncs.is_file() else []
+scan_en_strings = {op.args[0] for op in scan_en_ops if op.ins_type.name == "CONSTS"}
+check(
+    {"No target within scanner range.", " (Lv. ", ") - HP ", " - AC ", "Dodge: ", "DR: ",
+     "Resistances / Immunities: ", "Total Evasion", "Equipment DR (see the guide)",
+     "none", "Critical Hits", "ov_scan_msg"} <= scan_en_strings
+    and not {"Aucune cible a portee du scanner.", ") - PV ", " - CA ", "Esquive : ",
+             "RD : ", "Resist. / immunites : ", "aucune"} & scan_en_strings
+    and [(op.ins_type, op.args) for op in scan_en_ops if op.ins_type.name != "CONSTS"]
+    == [(op.ins_type, op.args) for op in scan_fr_ops if op.ins_type.name != "CONSTS"],
+    "Tactical Scan EN: compiled English result strings with the same actions and operands as the FR script",
+)
 check('if (oTarget == oPC) ExecuteScript("ov_scan_grant", oPC);' in core_txt and "OV_SP_SCAN" not in core_txt,
       "ov_inc_core: tactical scan grant delegates to the installer-compiled script for the PC")
 scan_grant_tsl = (SRC / "ov_scan_grant_tsl.nss").read_text(encoding="ascii")

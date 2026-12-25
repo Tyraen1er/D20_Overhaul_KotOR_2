@@ -11,18 +11,14 @@
   - **Terminé le 25/12/2026** : retrait des traces `[D20-Ataru]` (`Mod-Moteur`, `verify_overhaul.py` `333/333`), textes FR définitifs et guides FR (`Rédacteur-en-chef`), parité EN (`Traducteur-EN`), synchro TLK FR `136748`/`111626` (`Mod-Moteur`), intégration TSLPatcher (6 `.ncs`, `spells.2da` 261/300, `TLK_ATARU_DESC` FR/EN) et régénération des 4 PDF + `dist/` (`Distribution`).
   - **Seul reste à faire** : recette finale sur une sauvegarde niv. 11+ par `Test` (retrait de la marque au changement de forme via le sélecteur HUD).
 
-### 2. Correctifs à regrouper sur `main` dans le même tag
-- [ ] **BUG-011a — *Ambidextrie* (malus main gauche `-10` / écart main droite–gauche)** — `Mod-Moteur`
-  - Appliquer des bonus d'attaque distincts par main (`ATTACK_BONUS_ONHAND` / `ATTACK_BONUS_OFFHAND`) dans `Ov_RefreshPassives` (`tools/build_scripts.py`), ex. `+2` droite / `+6` gauche au rang II pour retrouver `-4 / -4` avant le bonus `+2` d'arme équilibrée à droite (vérifier les rangs I, II et III). *(Note : BUG-011b FOR négative est déjà correct dans le bytecode.)*
-- [ ] **Reporter sur `main` les 2 hotfixes de la lignée `1.3.x` absents de `main`** — `Mod-Moteur` & `Distribution`
-  - **`1.3.2` (`c1def06`)** : branche TSLRCM du duel d'entraînement de Visas sur l'Ebon Hawk (`003EBO`, `003_Visas_Trn_Won = 1` + `k_trainend(200)`) dans `k_hen_damage01` (`tools/build_scripts.py`).
-  - **`1.3.6` (`af15688`)** : localisation EN du résultat de *Tactical Scan* (`ov_scan_use_en.ncs` dans `tools/build_scripts.py` + `!SaveAs=ov_scan_use.ncs` dans `tools/build_installer.py`).
-  - *(Déjà présents sur `main` : BUG-006 `baseitems.2da`, BUG-007 interfaces droïdes, BUG-008 résistance Force Foudre, BUG-009 règle générale robes Sith `build_enemies.py`, `1.3.5` `ov_scan_grant` dynamique.)*
+### 2. Correctifs regroupés sur `main` pour la prochaine release
+- [x] **BUG-011a — *Ambidextrie I–III* (malus main gauche `-10` / écart main droite–gauche)** — `Mod-Moteur` *(implémenté le 25/12/2026 : compensations droite/gauche `+0/+4`, `+2/+6`, `+4/+8`, cumul validé en émulation Odyssey avec Techniques Echanis et FOR négative ; `verify_overhaul.py` `336/336`)*
+- [x] **Reports sur `main` des 2 hotfixes de la lignée `1.3.x`** — `Mod-Moteur` & `Distribution` *(intégrés le 25/12/2026 : `1.3.2` Visas `003EBO` dans `k_hen_damage01`, `1.3.6` `ov_scan_use_en.ncs` avec `!SaveAs=ov_scan_use.ncs` en EN dans `tools/build_installer.py`, 4 PDF + `dist/` régénérés, `verify_overhaul.py` `336/336`, `verify_coherence.py` `53/53`)*
 
 ### 3. Finalisation & tests de la refonte portable des critiques (déjà prototypée sur `main`)
 - [x] **Validation en jeu du prototype NWScript** — `Mod-Moteur` & `Test` *(validé `PASS` le 25/12/2026 après correctif `Ov_GetRealDamageDealt()` : 20/20 vagues exactes, résidu `0` sur 10/10 sans Critiques massifs, PV `422==422` et `454==454`, établi `ov1m_055` et descriptions FR sans `\r` vérifiés — [rapport](../Test/content/2026-12-25_critiques_portables/rapport.md))*
 - [ ] **Arbitrages & passe éditoriale FR → EN** — `Rédacteur-en-chef` → `Traducteur-EN`
-  - Appliquer les choix `CRIT-1` (Feedback FR : `[D20-Overhaul] Critique non confirmé.` vs `Critique échoué.`) et `CRIT-2` (terminologie `Améliorations.csv`), mettre à jour les guides FR (`docs/*.md`) puis la parité EN (`docs/en/*.md`, `csv/en/` en CP1252 strict).
+  - **Arbitrages validés le 25/12/2026** : `CRIT-1` Option A (`[D20-Overhaul] Critique non confirmé.`) et `CRIT-2` Option A (conserver `Coups critiques plus importants` dans `Améliorations.csv`, utiliser `Critiques massifs` dans les guides et fiches d'armes). Relais déposés dans `Rédacteur-en-chef`, `Mod-Moteur` et `Distribution`. Reste à appliquer dans les guides FR (`docs/*.md`), la parité EN (`docs/en/*.md`) et le TLK FR.
 - [ ] **Migration de sauvegarde (107 modèles / 109 propriétés Critiques massifs)** — `Utilitaire`
   - Exécuter `tools/utilitaire/kotor2_utilitaire/saves/massive_criticals.py` sur la sauvegarde la plus récente (`000004 - Game3`, avec backup horodaté) une fois la refonte figée.
 

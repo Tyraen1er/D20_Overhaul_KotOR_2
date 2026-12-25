@@ -1,10 +1,9 @@
-# Handoff — Implémentation, documentation et préparation release d'Ataru C (2026-12-25)
+# Handoff — Arbitrages CRIT-1/CRIT-2 validés et 6 campagnes de tests déposées dans Test/inbox.md
 
-- **Boucle complète exécutée sur autorisation utilisateur** :
-  1. `Equilibrage` : contrôle CSV FR terminé (aucun CSV ne mentionne Ataru), audit des chaînes vanilla transmis à `Rédacteur-en-chef`.
-  2. `Mod-Moteur` : traces `[D20-Ataru]` supprimées des 6 scripts Ataru (`tools/build_scripts.py`), garde de non-régression ajoutée dans `tools/verify_overhaul.py`, texte FR définitif (`678` o CP1252) appliqué sur `TLK_ATARU_DESC` (`136748`) et `111626` (`tools/build_overhaul.py`) ; `verify_overhaul.py` **`333 PASSED, 0 FAILED`**, `verifier_critiques.py` `10 scenarios valides`.
-  3. `Rédacteur-en-chef` & `Traducteur-EN` : infobulle FR/EN définitive (CP1252) et guides FR/EN mis à jour (`docs/README.md`, `docs/02_dons_postures_et_specialisations.md`, `docs/MEMENTO_BUILDS.md` et leurs équivalents `docs/en/`).
-  4. `Distribution` : intégration dans `tools/build_installer.py` des 6 `.ncs` Ataru C, de `spells.2da` (`ChangeRow` 261 + `AddRow` 300 `OV_FORM_SABER_IV_ATARU`), de `TLK_ATARU_DESC` FR/EN (427 chaînes TLK, 0 fallback), ainsi que de `ov_scan_grant.nss`, `ov_crit_msg.nss`, `ov_crit_fail.nss` ; 4 PDF régénérés (Mémentos FR/EN toujours 6 pages A4) et `dist/KotOR2_D20_Overhaul_v1.3.zip` reconstruit.
-- **Seul point restant sur Ataru C** : vérification en jeu sur sauvegarde niv. 11+ du retrait de la marque au changement de forme via le sélecteur HUD (`Test`).
-- **Point d'attention préexistant** : `verify_coherence.py` remonte 1 lien cassé dans `nests/Utilitaire/documentation.md` (`Kotor2_Save_Editor.exe`, absent sur disque — déjà signalé dans `nests/Utilitaire/inbox.md`).
-- **Git** : commit & push effectués sur `main` à la demande explicite de l'utilisateur.
+- **Correctifs `main` terminés (25/12/2026)** : BUG-011a (*Ambidextrie I–III* `+0/+4`, `+2/+6`, `+4/+8`), report `1.3.2` (Visas `003EBO`), report `1.3.6` (`ov_scan_use_en.ncs`), raccord `Distribution` + 4 PDF + `dist/` (`verify_overhaul.py` `336/336`, `verify_coherence.py` `53/53`).
+- **Arbitrages utilisateur validés (25/12/2026)** :
+  - `CRIT-1` → Option A : `[D20-Overhaul] Critique non confirmé.`
+  - `CRIT-2` → Option A : conserver `Coups critiques plus importants` dans `Améliorations.csv` (zéro diff CSV) et utiliser `Critiques massifs` dans les guides et fiches d'armes.
+  - Relais déposés dans `Rédacteur-en-chef/inbox.md`, `Mod-Moteur/inbox.md` et `Distribution/inbox.md`.
+- **6 campagnes de tests en jeu déposées dans `nests/Test/inbox.md`** (prêtes à être lancées ultérieurement par l'utilisateur) : Ataru C HUD niv. 11+, BUG-011a Ambidextrie, Critiques portables (cas fins), BUG-008 Foudre, BUG-007 Console Tactique droïdes, reset `combat_log.txt`.
+- **En attente** : commit/push sur `origin/main` à la demande de l'utilisateur.

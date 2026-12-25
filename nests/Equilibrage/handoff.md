@@ -1,9 +1,5 @@
 # Relais — Équilibrage
 
-- **Ataru C (10 rounds / cible unique) retenue par l’utilisateur le 25/12/2026.** [D1] est close et reportée dans `intent.md` (tâche ponctuelle) et `documentation.md`. [Rapport de Test](../Test/content/2026-12-25_ataru_c/rapport.md).
-- **Coordination de la release confiée à `Organisateur`** (tri-msg-309527e6edb855e0, 25/12/2026). Il a réparti le travail dans les `inbox.md` : debug et liste des `.ncs` → `Mod-Moteur` ; description FR et guides → `Rédacteur-en-chef` ; parité EN → `Traducteur-EN` ; TSLPatcher et TLK → `Distribution`. Aucun de ces nids n’a été réveillé par `Equilibrage`.
-- **Reste à ce nid** ([plan.md](plan.md), étape 2) :
-  1. ~~Contrôle du CSV FR~~ fait le 25/12 : aucun CSV ne mentionne Ataru ; l’infobulle FR 136748 est correcte ; les chaînes vanilla de l’ancienne Ataru restent à traiter par les nids texte. `Rédacteur-en-chef` est prévenu dans son `inbox.md`. Reste à relire les valeurs dans ses textes définitifs et ceux de `Traducteur-EN`.
-  2. Écrire à `Test` pour le retrait de la marque au changement de forme via le sélecteur HUD sur une sauvegarde niv. 11+, puis au rechargement. L’utilisateur n’a pas encore dit si `Test` doit être réveillé ou seulement écrit via `inbox.md`.
-- BUG-010. Test confirme l’application du rang III et le plafond du poste de CA dons et effets en combat. Recommandation consignée dans `choices.md` pour garder la mécanique et préciser la limite.
-- Le Rédacteur-en-chef a livré la description FR de Techniques Echanis III et aligné les guides FR. Le relais EN est transmis. La colonne mécanique conserve son ancien résumé.
+- Ataru C est actée et D1 est déjà close. La coordination de sa livraison relève d’Organisateur. Les contrôles restants du nid figurent dans [le plan](plan.md).
+- Pour la confirmation des critiques portables, l’utilisateur demande la fidélité au jeu de base. Le jet de contact actuel ignore la CA naturelle en jeu. Une demande dans l’inbox de Mod-Moteur précise le jet natif, les données à vérifier à l’impact et les cas de référence. [Plan](plan.md) · [Mesures et sensibilités](content/rapport_critiques_portables_2026-12-17.md).
+- BUG-011 reste en cours. Pour BUG-010, la description FR d’Échani III est livrée et le relais EN transmis. La colonne mécanique conserve son ancien résumé. [Inventaire](../Retours-Utilisateurs/content/bugs.md) · [Pistes en réserve](choices.md#projects-on-hold).

@@ -971,6 +971,7 @@ void Ov_RefreshPassives(object oTarget)
     int nWillBonus = 0;
     int nRefBonus = 0;
     int nTotalAtk = 0;
+    int nAmbidexterityRank = 0;
     int nTotalDmg = 0;
     int nExtraAttacks = 0;
     int nForceRes = 0;
@@ -1067,10 +1068,11 @@ void Ov_RefreshPassives(object oTarget)
     // 3a. 4 Postures de combat + Scaling Distance DEX (0% natif moteur) & 2M
     if (GetIsObjectValid(oRight) && GetIsObjectValid(oLeft))
     {{
-        // Ambidextrie (2 armes)
-        if (GetHasFeat(OV_AMB_3, oTarget)) {{ nTotalAC += 6; nTotalAtk += 6; }}
-        else if (GetHasFeat(OV_AMB_2, oTarget)) {{ nTotalAC += 4; nTotalAtk += 4; }}
-        else if (GetHasFeat(OV_AMB_1, oTarget)) {{ nTotalAC += 2; nTotalAtk += 2; }}
+        // Ambidextrie : les deux mains partent de malus moteur differents (-6/-10).
+        if (GetHasFeat(OV_AMB_3, oTarget)) nAmbidexterityRank = 3;
+        else if (GetHasFeat(OV_AMB_2, oTarget)) nAmbidexterityRank = 2;
+        else if (GetHasFeat(OV_AMB_1, oTarget)) nAmbidexterityRank = 1;
+        nTotalAC += 2 * nAmbidexterityRank;
         if (bRanged && nRngStat > 0) nTotalDmg += nRngStat; // +100% DEX/INT distance
     }}
     else if (GetIsObjectValid(oRight) && Ov_IsDoubleBaseItem(nBI) && !bIsMirror1M)
@@ -1493,6 +1495,18 @@ void Ov_RefreshPassives(object oTarget)
     {{
         effect eAt = EffectAttackIncrease(nTotalAtk);
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eAt); else eBundle = eAt;
+        bHasAny = TRUE;
+    }}
+    if (nAmbidexterityRank > 1)
+    {{
+        effect eMain = EffectAttackIncrease(2 * (nAmbidexterityRank - 1), ATTACK_BONUS_ONHAND);
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eMain); else eBundle = eMain;
+        bHasAny = TRUE;
+    }}
+    if (nAmbidexterityRank > 0)
+    {{
+        effect eOff = EffectAttackIncrease(2 * (nAmbidexterityRank + 1), ATTACK_BONUS_OFFHAND);
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eOff); else eBundle = eOff;
         bHasAny = TRUE;
     }}
     if (nTotalDmg > 0)
@@ -2245,7 +2259,23 @@ void Ov_SithDrainForceCheck()
     wrappers = {
         "k_hen_heartbt01": '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_PartyTick6s();\n    Ov_RefreshPassives(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_HEARTBEAT);\n}\n',
         "k_def_heartbt01": '#include "k_inc_switch"\n#include "ov_inc_core"\n' + drain_hook + '\nvoid main() {\n    Ov_PartyTick6s();\n    Ov_RefreshPassives(OBJECT_SELF);\n    Ov_SithDrainForceCheck();\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_DEFAULT_EVENT_ON_HEARTBEAT);\n}\n',
-        "k_hen_damage01":  '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_OnDamageHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_DAMAGE);\n}\n',
+        "k_hen_damage01": '''#include "k_inc_switch"
+#include "ov_inc_core"
+void main() {
+    // 003EBO has a module-local TSLRCM handler shadowed by this Override script.
+    if (GetModuleName() == "003EBO"
+        && OBJECT_SELF == GetObjectByTag("VisasMarr")
+        && GetCurrentHitPoints(OBJECT_SELF) <= 1)
+    {
+        SetGlobalNumber("003_Visas_Trn_Won", 1);
+        ExecuteScript("k_trainend", GetArea(GetFirstPC()), 200);
+        return;
+    }
+
+    Ov_OnDamageHook(OBJECT_SELF);
+    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_DAMAGE);
+}
+''',
         "k_def_damage01":  '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_OnDamageHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_DEFAULT_EVENT_ON_DAMAGE);\n}\n',
         "k_hen_attacked01": '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_OnAttackedHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_HENCH_EVENT_ON_ATTACKED);\n}\n',
         "k_def_attacked01": '#include "k_inc_switch"\n#include "ov_inc_core"\nvoid main() {\n    Ov_PollStealth();\n    Ov_OnAttackedHook(OBJECT_SELF);\n    ExecuteScript("k_ai_master", OBJECT_SELF, KOTOR_DEFAULT_EVENT_ON_ATTACKED);\n}\n',
@@ -4614,11 +4644,17 @@ void main()
     if (!Ov_ScanIsTarget(oT))
     {
         int i = 1;
-        while (i <= 15)
+        int bSearching = TRUE;
+        // Sortir par la condition garde la pile NCS equilibree dans les deux branches.
+        while (i <= 15 && bSearching)
         {
             object oN = GetNearestCreature(CREATURE_TYPE_IS_ALIVE, TRUE, oPC, i);
-            if (!GetIsObjectValid(oN)) break;
-            if (GetIsEnemy(oN, oPC) && GetObjectSeen(oN, oPC) && !GetIsDead(oN)) { oT = oN; break; }
+            bSearching = GetIsObjectValid(oN);
+            if (bSearching && GetIsEnemy(oN, oPC) && GetObjectSeen(oN, oPC) && !GetIsDead(oN))
+            {
+                oT = oN;
+                bSearching = FALSE;
+            }
             i += 1;
         }
     }
@@ -4683,6 +4719,40 @@ void main()
 }
 '''
     compile_script("ov_scan_use", scan_code)
+
+    # L'installateur EN pose cette variante sous le même resref ov_scan_use.
+    scan_text_en = {
+        "Aucune cible a portee du scanner.": "No target within scanner range.",
+        " (Niv ": " (Lv. ",
+        ") - PV ": ") - HP ",
+        " - CA ": " - AC ",
+        "Esquive totale": "Total Evasion",
+        "aucune": "none",
+        "/- (tous degats)": "/- (all damage)",
+        "/- (physique)": "/- (physical)",
+        "RD d'equipement (montant dans le guide)": "Equipment DR (see the guide)",
+        "Energie/Feu ": "Energy/Fire ",
+        "resist. d'equipement": "Equipment resistance",
+        "Esquive : ": "Dodge: ",
+        "RD : ": "DR: ",
+        "Resist. / immunites : ": "Resistances / Immunities: ",
+        "Esprit": "Mind-affecting",
+        "Maladie": "Disease",
+        "Peur": "Fear",
+        "Paralysie": "Paralysis",
+        "Etourdissement": "Stun",
+        "Renversement": "Knockdown",
+        "Attaque sournoise": "Sneak Attack",
+        "Coup critique": "Critical Hits",
+        "Mort": "Death",
+    }
+    scan_code_en = scan_code
+    for french, english in scan_text_en.items():
+        literal = json.dumps(french)
+        if literal not in scan_code_en:
+            raise ValueError(f"Scanner tactique : traduction orpheline pour {french!r}")
+        scan_code_en = scan_code_en.replace(literal, json.dumps(english))
+    compile_script("ov_scan_use_en", scan_code_en)
 
     sids: dict[str, int] = json.loads(SPELL_IDS_FILE.read_text(encoding="utf-8"))
     grant_code = """void main()

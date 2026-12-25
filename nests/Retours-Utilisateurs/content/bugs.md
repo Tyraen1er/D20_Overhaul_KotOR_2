@@ -145,15 +145,17 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
 
 ### BUG-010 — Techniques Echanis III (Echani Precision 3) : plafond de DEX des armures non supprimé
 - **Date de signalement** : 2026-12-24
-- **Statut** : `En cours`
+- **Statut** : `Corrigé (non déployé)`
 - **Configuration joueur** : PJ avec modificateur de DEX `+12` et *Techniques Echanis III*.
 - **Citation joueur** :
   > "echani precision 3 doesn't seem to be working as intended. Have +12 dex bonus and any light armor gives me higher defense. Also tried with 2 different medium armors one with 9 defense 5 max dex, one with 10 def 4 max dex both give same defense."
 - **Symptômes** :
   1. Avec `+12` de modificateur de DEX et *Techniques Echanis III*, les armures légères donnent toujours plus de Défense que les armures intermédiaires.
   2. Deux armures intermédiaires (`CA 9 / DEX max +5` vs `CA 10 / DEX max +4`) donnent exactement la même Défense finale (`14`), ce qui prouve que le plafond de DEX de l'armure reste appliqué au lieu d'être supprimé.
-- **Nids concernés** : `Organisateur` (orchestration), `Mod-Moteur` (diagnostic + fix), `Distribution` (empaquetage).
-- **Version du correctif** : en cours (prochain tag après `1.3.5`).
+- **Diagnostic (`Test` & `Equilibrage`, 2026-12-25)** : la compensation fonctionne en jeu (`a_medium_07` et `a_medium_08` passent de 28 à 36 CA), mais elle passe par le poste « dons et effets » qui est plafonné nativement à **+10** par le moteur Odyssey. Avec `+12/+13` DEX (et d'autres bonus d'armure/dons), les deux armures atteignent ce plafond de `+10`, d'où la CA finale identique.
+- **Correctif** : mécanique conservée ; description en jeu (`MOD_ECHANI_3`), guides FR/EN et 4 PDF mis à jour sur `main` pour expliquer la compensation dans la limite du plafond moteur de `+10` partagé par les dons et effets. *(Reste à aligner la colonne mécanique du CSV FR côté `Equilibrage`.)*
+- **Nids concernés** : `Test` (reproduction), `Equilibrage` (audit), `Rédacteur-en-chef` & `Traducteur-EN` (descriptions/guides), `Distribution` (PDF/installateur).
+- **Version du correctif** : sur `main` (en attente de tag / publication).
 
 ### BUG-011 — Ambidextrie + Techniques Echanis : malus main gauche `-10` conservé et modificateur de FOR négatif encore appliqué
 - **Date de signalement** : 2026-12-24
