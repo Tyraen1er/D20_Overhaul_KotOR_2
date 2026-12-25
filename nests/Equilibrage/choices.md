@@ -2,7 +2,7 @@
 
 ### D1 · Quelle identité donner à Ataru ?
 
-Mod-Moteur a confirmé que la forme 261 associe sa CA monocible à une menace critique native qui subsiste avec la table à zéro. L’Ataru actuelle donne au total +3 CA contre l’adversaire ciblé et −2 contre les autres. Le premier build garde cette forme provisoirement.
+La forme 261 associe sa CA monocible à une menace critique native. Les essais du 25 décembre retrouvent une menace sur 20 avec la largeur de menace à zéro. L’Ataru actuelle donne au total +3 CA contre l’adversaire ciblé et −2 contre les autres. Le prototype garde provisoirement cette forme. La refonte doit fonctionner avec les binaires d’origine. [Essais et variantes](content/rapport_critiques_portables_2026-12-17.md#ataru) · [Règle d’architecture](../Organisateur/intent.md#working-rules).
 
 - **A · Mobilité** — +15 % de déplacement, +2 Attaque au sabre, +1 face de menace scriptée et −2 CA générale. Au N26, **97,1 DPR** sur l’étalon et **86,9** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
 - **B · Assaut** — +2 dégâts de base au sabre, +2 faces de menace scriptée et −3 CA générale. Au N26, **106,5 DPR** sur l’étalon et **84,1** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
@@ -56,7 +56,7 @@ L’[audit de la Foudre](content/audit_foudre_2026-12-16.md) compare les 38 fami
 
 ### Ajustements suggérés par les deux retours joueur
 
-Vérifier en priorité la CA totale d’Échani III, les paquets de Puissance III et le lieu du premier duel échani. [Repères et protocoles](content/audit_retours_joueur_2026-12-20.md).
+Pour [BUG-010](../Retours-Utilisateurs/content/bugs.md#bug-010--techniques-echanis-iii-echani-precision-3--plafond-de-dex-des-armures-non-supprimé), je propose de vérifier d’abord la CA mesurée en combat à DEX identique entre Échani II et III, sans autre bonus de CA scriptée puis avec ces bonus. Si la compensation fonctionne dans sa marge, préciser sa limite dans le texte du don. Si l’effet disparaît avec de la marge, rechercher la cause de ce cas. Une refonte du rang III a un intérêt si elle apporte un bénéfice qui ne dépend plus de cette limite. Pour les autres signalements, vérifier les paquets de Puissance III et le lieu du premier duel échani. [Repères et protocoles](content/audit_retours_joueur_2026-12-20.md).
 
 - **Rencontres et Force.** Comparer trois rencontres à l’entrée précoce et tardive. Tester ensuite la valeur d’un contrôle armuré dont un effet bref subsiste sur sauvegarde réussie. Kreia et la Foudre servent de témoins au pilote.
 - **Compagnons.** Essayer des choix initiaux plus cohérents pour Bao-Dur, Atton et Visas. Pour Mandalore, vérifier le tireur FOR après implémentation de l’inné Haute Cadence de la fiche existante.
