@@ -57,8 +57,9 @@
 - **[`content/basalt_vision.py`](content/basalt_vision.py)** : client HTTP local Basalt Vision.
 - **[`content/prepare_crit_scenario.py`](content/prepare_crit_scenario.py)** *(exécuter avec `.venv\Scripts\python.exe`)* : constructeur de scénarios déterministes (stats, dons, formes `CurrentForm` `UInt32`, objets `.uti` + modificateurs `+keen`/`+mc:prop:cost`, inventaire épuré, PNJ/CA/HP) strictement cantonné à `000099 - TEST_AUTO` via `_assert_safe_target`.
 - **[`content/run_crit_matrix.py`](content/run_crit_matrix.py)** *(exécuter avec `python`)* : orchestrateur batch multi-lots pour campagnes critiques (`005ebo` / `103per`).
+- **[`content/run_bug010_echani.py`](content/run_bug010_echani.py)** *(exécuter avec `python`)* : matrice déterministe CA/DEX pour Techniques Échanis II/III et Armure Tactique III (patch `SWVarTable.ByteArray[22] = 0`).
 - **[`documentation/manuel_jeu_llm.md`](documentation/manuel_jeu_llm.md)** : manuel **v1.6 (`1024x768`)** incluant les coordonnées calibrées de l'écran d'amélioration établi (`upgrade_p`) et des sous-onglets `MESSAGES` (`FEEDBACK`, `COMBAT`).
-- **Rapports** : [Phase 0 (6/6)](content/2026-12-24_phase0_mock_tests/rapport.md) · [Phase 0.5 (20/20 hors-jeu + PASS complet en jeu)](content/2026-12-24_phase05/rapport.md) · [Refonte portable des critiques (64 critiques confirmés, anomalie `GetTotalDamageDealt()`)](content/2026-12-25_critiques_portables/rapport.md).
+- **Rapports** : [Phase 0 (6/6)](content/2026-12-24_phase0_mock_tests/rapport.md) · [Phase 0.5 (20/20 hors-jeu + PASS complet en jeu)](content/2026-12-24_phase05/rapport.md) · [Refonte portable des critiques (64 critiques confirmés, re-validation `PASS`)](content/2026-12-25_critiques_portables/rapport.md) · [BUG-010 Techniques Échanis III (8/8 variantes, écrêtage `+10` prouvé)](content/2026-12-25_bug010_echani3/rapport.md).
 
 ## 4. Protocole inter-nids
 
@@ -77,3 +78,5 @@
 - **Recalcul PV PJ au chargement** : Odyssey recalcule `MaxHitPoints` du PJ depuis `LvlStatList` + `Con` + dons (les valeurs `HitPoints`/`MaxHitPoints` brutes écrites dans `Mod_PlayerList[0]` sont écrasées). Pour des mannequins joueurs résistants, modifier `LvlStatHitDie` (`UInt8`) et `Con`.
 - **Libellé FR `DAMAGE_TYPE_ACID (16)` & `GetTotalDamageDealt()`** : dans le jeu FR, le type `16` est journalisé `acide` (et non *Inarrêtable*), et `GetTotalDamageDealt()` double-compte le dé d'arme de base (constaté sur 64/64 critiques portables).
 - **Sous-préfixe `[CRIT]` de `combat_log_all`** : déclenché sur la sous-chaîne « critique » (ex. `Coup critique utilise.`) — toujours se fier à `Décomposition du critique possible` / `Critique : x` et à `feedback_log.txt`.
+- **Arbre actif D20-Overhaul (`SWVarTable.ByteArray[22]`)** : sur `000007 - Game6`, le don `297` (`MOD_GAMORREAN_1`) est présent et `SWVarTable.ByteArray[22]` vaut `1` (Gamorréen). Pour tester un autre arbre de combat sur `000099 - TEST_AUTO`, retirer les arbres concurrents **et** remettre `ByteArray[22]` à `0`.
+- **Plafond `+10` sur `modificateur de dons et d'effets`** : les propriétés CA des armures (ex. `+2` sur `a_medium_07`/`a_medium_08`) s'additionnent dans ce poste avec les bonus CA scriptés (*Armure Tactique III* `+3`, compensation *Techniques Échanis III*) et le moteur écrête silencieusement la somme à `+10`.
