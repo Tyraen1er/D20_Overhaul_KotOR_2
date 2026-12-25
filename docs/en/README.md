@@ -44,7 +44,7 @@ This guide is written specifically for **regular KotOR 2 players**: it contains 
 | Area | Vanilla Game | With D20 Overhaul |
 | :--- | :--- | :--- |
 | **Classes (Lvl 30)** | Martial classes get nearly as many powers as Consulars | Clear inverse symmetry: **22 feats / 12 powers** (Guardian), **18 / 16** (Sentinel), **15 / 24** (Consular) |
-| **Combat Styles** | *Dueling* and *Two-Weapon Fighting* dominate everything | Old feats replaced by **4 stances** (*Dueling*, *Ambidexterity*, *Heavy Weapon*, *High-Rate Weapon*) |
+| **Combat Styles** | *Dueling* and *Two-Weapon Fighting* dominate everything | Old feats replaced by **4 stances** (*Dueling*, *Ambidexterity*, *Heavy Weapon*, *High-Rate Weapon*); **Form IV (Ataru)** overhauled |
 | **Weapon Specializations** | Flat +1 Attack / +2 Damage | **8 families** with unique tactical effects (Knockdown, Armor Break, Rattle, Stun…) |
 | **Ranged Weapons** | DEX adds zero damage | **DEX adds to ranged damage** (just like STR in melee) |
 | **Attributes** | Few ways to leverage CON, INT, or CHA in combat | **6 mutually exclusive trees** (one per attribute) for unique archetypes |

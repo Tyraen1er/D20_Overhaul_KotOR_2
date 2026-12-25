@@ -29,6 +29,13 @@ Chaque posture comporte **3 rangs** (accessibles aux **niveaux 1, 4 et 8**). Ell
 | **Maniement d'Arme Lourde** | Arme à **deux mains (`2M`)** *(mêlée ou distance)* | Dégâts : **200 % FOR** (mêlée) ou **150 % DEX** (distance) | `+1` Attaque<br>Mêlée **215 % FOR**<br>Distance **165 % DEX** | `+2` Attaque<br>Mêlée **235 % FOR**<br>Distance **185 % DEX** | `+3` Attaque<br>Mêlée **250 % FOR**<br>Distance **200 % DEX** *(sauf classes de Force)* |
 | **Maniement d'Arme haute cadence** | Armes **haute cadence (`HC`)** *(armes doubles en mêlée et blasters à répétition à distance)* | Dégâts : **150 % / 50 %** FOR (mêlée) ou DEX (distance)<br>Toutes équilibrées ; malus natif de **`-5 CA`** *(plus de malus d'attaque à 2 armes)* | Dégâts **`+1 / +1`**<br>Malus réduit à **`-3 CA`** | Dégâts **`+2 / +2`**<br>Malus réduit à **`-2 CA`** | Dégâts **`+3 / +3`**<br>Malus réduit à **`-1 CA`** *(sauf classes de Force)* |
 
+### Forme de sabre laser révisée : Ataru (Forme IV)
+
+Les formes de sabre laser du jeu de base sont conservées, à l'exception de la **Forme IV — Agressivité (Ataru)**, qui a été refondue pour préserver son identité de duel acrobatique :
+- **Malus défensifs :** **`-2` CA générale** et **`-4` en parade de tirs de blaster**.
+- **Offense :** **`+1` à la plage de critique** au sabre laser.
+- **Duel acharné (`-5` Attaque) :** applique un malus de **`-5` en Attaque** sans jet de sauvegarde à votre cible pendant **10 rounds (`60 s`)**. Une **seule cible active à la fois** peut porter cette marque **tous porteurs d'Ataru confondus** (elle reste active même si la cible attaque un allié). La marque est **transférée** dès qu'une nouvelle cible est engagée et **retirée immédiatement** si vous changez de forme ou rangez votre sabre laser *(le premier tir d'un adversaire à distance qui ouvre le combat n'est pas affecté)*.
+
 ---
 
 ## Les 8 Familles de Spécialisations d'armes

@@ -1,15 +1,5 @@
 ## Open decisions
 
-### D1 · Quelle identité donner à Ataru ?
-
-La forme 261 associe sa CA monocible à une menace critique native. Les essais du 25 décembre retrouvent une menace sur 20 avec la largeur de menace à zéro. L’Ataru actuelle donne au total +3 CA contre l’adversaire ciblé et −2 contre les autres. Le prototype garde provisoirement cette forme. La refonte doit fonctionner avec les binaires d’origine. [Essais et variantes](content/rapport_critiques_portables_2026-12-17.md#ataru) · [Règle d’architecture](../Organisateur/intent.md#working-rules).
-
-- **A · Mobilité** — +15 % de déplacement, +2 Attaque au sabre, +1 face de menace scriptée et −2 CA générale. Au N26, **97,1 DPR** sur l’étalon et **86,9** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
-- **B · Assaut** — +2 dégâts de base au sabre, +2 faces de menace scriptée et −3 CA générale. Au N26, **106,5 DPR** sur l’étalon et **84,1** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
-- **C · Duelliste** — Proposition de l’utilisateur. **−2 CA générale, −4 en parade de tirs et −5 Attaque à l’adversaire engagé**, sans sauvegarde. Avec le malus actif, un jet d’attaque de l’adversaire contre le porteur a le même seuil qu’avec les +3 CA nets natifs. Le malus protège aussi les alliés contre cette cible.
-
-Je recommande **C** pour préserver le duel. Mod-Moteur confirme la faisabilité sur les binaires d’origine, y compris le +1 de menace scriptée. Le premier jet adverse peut précéder le malus. Contre un tireur marqué, le −5 Attaque améliore aussi la marge de parade de 5 points par rapport à Ataru native, même en conservant le −4 en parade. Le protocole transmis à Test vise seulement la pose, le renouvellement et le retrait du malus. **A** correspond à un changement de rôle vers la mobilité. [Comparaison et limites](content/rapport_critiques_portables_2026-12-17.md#ataru).
-
 ## Projects on hold
 
 ### Grande Bête d’Orage

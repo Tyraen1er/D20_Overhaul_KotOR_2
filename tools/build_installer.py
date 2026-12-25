@@ -59,6 +59,9 @@ from paths import (
 MOD_TLK = OUT_MOD / "dialog.tlk"
 SPELL_IDS_JSON = OUT_MOD / "spell_ids.json"
 OV_SCAN_MSG_TSL_NSS = OUT_MOD / "src" / "ov_scan_msg_tsl.nss"
+OV_SCAN_GRANT_TSL_NSS = OUT_MOD / "src" / "ov_scan_grant_tsl.nss"
+OV_CRIT_MSG_TSL_NSS = OUT_MOD / "src" / "ov_crit_msg_tsl.nss"
+OV_CRIT_FAIL_TSL_NSS = OUT_MOD / "src" / "ov_crit_fail_tsl.nss"
 
 TSL_DATA_DIR = INSTALLER_DIR / "tslpatchdata"
 RELEASE_ZIP_NAME = f"KotOR2_D20_Overhaul_v{MOD_VERSION}.zip"
@@ -261,6 +264,31 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
         "a screen of opaque aerosols and thermal chaff that blinds sensors and eyes alike. In a split second, "
         "the user vanishes from the battlefield to break contact or line up a decisive strike."
     ),
+    # === Ataru C (OV_FORM_SABER_IV_ATARU, TLK_ATARU_DESC) ===
+    (
+        "La manœuvre d'Agressivité (Ataru, Forme IV) est une escrime acrobatique redoutable en duel, "
+        "mais vulnérable face aux tirs de blaster et aux ennemis en surnombre. Ses effets sont les suivants :\n\n"
+        "Défense : -2\n"
+        "Parade de tirs de blaster : -4\n"
+        "Plage de critique : +1\n"
+        "Duel acharné : votre cible subit -5 en Attaque pendant 10 rounds (60 s), sans jet de sauvegarde.\n\n"
+        "(Une seule cible active à la fois, tous porteurs d'Ataru confondus, y compris lorsqu'elle attaque un allié. "
+        "La marque est transférée sur tout changement de cible et disparaît aussitôt si vous changez de forme ou "
+        "rangez votre sabre laser. Le premier tir d'un adversaire qui ouvre le combat à distance n'est pas affecté.)"
+    ): (
+        "Aggression (Ataru, Form IV) is an acrobatic fencing style formidable in a duel, yet vulnerable to "
+        "blaster fire and outnumbered fights. Its effects are as follows:\n"
+        "Defense: -2\n"
+        "Blaster Bolt Deflection: -4\n"
+        "Critical Threat Range: +1\n"
+        "Relentless Duel: your target suffers -5 Attack for 10 rounds (60 s), with no saving throw.\n"
+        "(Only one active target at a time across all Ataru bearers, including when it attacks an ally. "
+        "The mark is transferred on any target switch and disappears immediately if you change forms or "
+        "unequip your lightsaber. The first shot from a ranged opponent opening combat is not affected.)"
+    ),
+    # === Refonte portable des critiques (feedback TLK_CRIT_HIT / TLK_CRIT_FAILED) ===
+    "[D20-Overhaul] Critique !": "[D20-Overhaul] Critical hit!",
+    "[D20-Overhaul] Critique échoué.": "[D20-Overhaul] Critical confirmation failed.",
 }
 
 # Traductions EN exactes des dialogues ajoutés (kreia.dlg & ov_gam_conv.dlg)
@@ -967,7 +995,15 @@ def build_installer() -> None:
     # 7. Copier les fichiers Override dans tslpatchdata/
     #    - Les .dlg sont dupliqués en *_fr.dlg et *_en.dlg (traduits) avec !SaveAs
     #    - Les .uti reçoivent leur description EN dans Language.ENGLISH (tout en gardant FR dans Language.FRENCH)
-    #    - ov_scan_msg.ncs est exclu de la copie statique : il est compilé dynamiquement via [CompileList]
+    #    - Les .ncs compilés dynamiquement via [CompileList] sont exclus de la copie statique
+    compiled_ncs_excluded: set[str] = {"ov_scan_msg.ncs"}
+    if OV_SCAN_GRANT_TSL_NSS.exists():
+        compiled_ncs_excluded.add("ov_scan_grant.ncs")
+    if OV_CRIT_MSG_TSL_NSS.exists():
+        compiled_ncs_excluded.add("ov_crit_msg.ncs")
+    if OV_CRIT_FAIL_TSL_NSS.exists():
+        compiled_ncs_excluded.add("ov_crit_fail.ncs")
+
     en_uti_descs = _load_english_uti_descriptions()
     bilingual_utis = 0
     loose_files: list[str] = []
@@ -979,7 +1015,7 @@ def build_installer() -> None:
     for f in sorted(OVR_DIR.iterdir()):
         if not f.is_file() or f.suffix.lower() not in {".uti", ".utc", ".utm", ".ncs", ".dlg", ".utp", ".tga"}:
             continue
-        if f.name.lower() == "ov_scan_msg.ncs":
+        if f.name.lower() in compiled_ncs_excluded:
             continue
         ext = f.suffix.lower()
         if ext == ".dlg":
@@ -1078,7 +1114,7 @@ def build_installer() -> None:
         f"+ {len(gff_patches)} ressources [GFFList] copiés ({bilingual_utis} .uti bilingues EN+FR)"
     )
 
-    # 7b. Préparer [CompileList] : ov_scan_msg.nss (avec jeton #StrRefN# global de [TLKList]) + nwnnsscomp.exe + nwscript.nss
+    # 7b. Préparer [CompileList] : scripts dynamiques (#StrRefN# / #2DAMEMORYN#) + nwnnsscomp.exe + nwscript.nss
     compile_scripts: list[str] = []
     if OV_SCAN_MSG_TSL_NSS.exists() and SPELL_IDS_JSON.exists():
         spell_ids = json.loads(SPELL_IDS_JSON.read_text(encoding="utf-8"))
@@ -1090,12 +1126,52 @@ def build_installer() -> None:
         nss_out = nss_src.replace("#StrRef0#", f"#{scan_msg_token}#")
         assert f"#{scan_msg_token}#" in nss_out, f"Jeton #{scan_msg_token}# absent après substitution dans ov_scan_msg.nss"
         (TSL_DATA_DIR / "ov_scan_msg.nss").write_text(nss_out, encoding="ascii")
+        compile_scripts.append("ov_scan_msg.nss")
+
+        if OV_SCAN_GRANT_TSL_NSS.exists():
+            scan_spell_id = int(spell_ids["FORCE_POWER_TACTICAL_SCAN"])
+            if scan_spell_id not in spell_row_to_mem:
+                raise KeyError(f"FORCE_POWER_TACTICAL_SCAN ({scan_spell_id}) absent de spell_row_to_mem")
+            scan_mem_token = f"2DAMEMORY{spell_row_to_mem[scan_spell_id]}"
+            grant_src = OV_SCAN_GRANT_TSL_NSS.read_text(encoding="ascii")
+            grant_out = grant_src.replace("#2DAMEMORY0#", f"#{scan_mem_token}#")
+            assert f"#{scan_mem_token}#" in grant_out, (
+                f"Jeton #{scan_mem_token}# absent après substitution dans ov_scan_grant.nss"
+            )
+            (TSL_DATA_DIR / "ov_scan_grant.nss").write_text(grant_out, encoding="ascii")
+            compile_scripts.append("ov_scan_grant.nss")
+
+        if OV_CRIT_MSG_TSL_NSS.exists() and "TLK_CRIT_HIT" in spell_ids:
+            crit_hit_id = int(spell_ids["TLK_CRIT_HIT"])
+            if crit_hit_id not in strref_map:
+                raise KeyError(f"TLK_CRIT_HIT ({crit_hit_id}) absent de strref_map")
+            crit_hit_token = strref_map[crit_hit_id]
+            cmsg_src = OV_CRIT_MSG_TSL_NSS.read_text(encoding="ascii")
+            cmsg_out = cmsg_src.replace("#StrRef0#", f"#{crit_hit_token}#")
+            assert f"#{crit_hit_token}#" in cmsg_out, (
+                f"Jeton #{crit_hit_token}# absent après substitution dans ov_crit_msg.nss"
+            )
+            (TSL_DATA_DIR / "ov_crit_msg.nss").write_text(cmsg_out, encoding="ascii")
+            compile_scripts.append("ov_crit_msg.nss")
+
+        if OV_CRIT_FAIL_TSL_NSS.exists() and "TLK_CRIT_FAILED" in spell_ids:
+            crit_fail_id = int(spell_ids["TLK_CRIT_FAILED"])
+            if crit_fail_id not in strref_map:
+                raise KeyError(f"TLK_CRIT_FAILED ({crit_fail_id}) absent de strref_map")
+            crit_fail_token = strref_map[crit_fail_id]
+            cfail_src = OV_CRIT_FAIL_TSL_NSS.read_text(encoding="ascii")
+            cfail_out = cfail_src.replace("#StrRef1#", f"#{crit_fail_token}#")
+            assert f"#{crit_fail_token}#" in cfail_out, (
+                f"Jeton #{crit_fail_token}# absent après substitution dans ov_crit_fail.nss"
+            )
+            (TSL_DATA_DIR / "ov_crit_fail.nss").write_text(cfail_out, encoding="ascii")
+            compile_scripts.append("ov_crit_fail.nss")
+
         if not SOURCE_NWNNSSCOMP.exists() or not SOURCE_NWSCRIPT.exists():
             raise FileNotFoundError(f"Compilateur TSLPatcher manquant dans {REF_TSLPATCHDATA}")
         shutil.copy2(SOURCE_NWNNSSCOMP, TSL_DATA_DIR / "nwnnsscomp.exe")
         shutil.copy2(SOURCE_NWSCRIPT, TSL_DATA_DIR / "nwscript.nss")
-        compile_scripts.append("ov_scan_msg.nss")
-        print(f"[OK] [CompileList] ov_scan_msg.nss (#{scan_msg_token}#) + nwnnsscomp.exe + nwscript.nss copiés")
+        print(f"[OK] [CompileList] {', '.join(compile_scripts)} + nwnnsscomp.exe + nwscript.nss copiés")
     else:
         raise FileNotFoundError(f"Sources [CompileList] manquantes : {OV_SCAN_MSG_TSL_NSS} / {SPELL_IDS_JSON}")
 
@@ -1164,9 +1240,23 @@ def _validate_installer(
     assert len(inst_folder) == expected_install_count, (
         f"{ini_filename}: install_folder0 ({len(inst_folder)}) != {expected_install_count}"
     )
+    compiled_stems = {Path(sname).stem.lower() for _, sname in cfg["CompileList"].items()}
+    installed_names = {fname.lower() for _, fname in inst_folder.items()}
     for _, fname in inst_folder.items():
         assert (TSL_DATA_DIR / fname).exists(), f"{ini_filename}: fichier manquant : {fname}"
-        assert fname.lower() != "ov_scan_msg.ncs", f"{ini_filename}: ov_scan_msg.ncs ne doit pas être dans install_folder0"
+        assert not (fname.lower().endswith(".ncs") and Path(fname).stem.lower() in compiled_stems), (
+            f"{ini_filename}: {fname} ne doit pas être dans install_folder0 (déjà dans [CompileList])"
+        )
+    ataru_ncs_required = (
+        "ov_ataru_use.ncs",
+        "a_give_form.ncs",
+        "a_set_form.ncs",
+        "c_chkform.ncs",
+        "c_chkform_next.ncs",
+        "c_pc_form.ncs",
+    )
+    missing_ataru = [n for n in ataru_ncs_required if n not in installed_names]
+    assert not missing_ataru, f"{ini_filename}: scripts Ataru C manquants dans install_folder0 : {missing_ataru}"
 
     compile_list = cfg["CompileList"]
     assert len(compile_list) >= 1, f"{ini_filename}: [CompileList] vide"
@@ -1198,6 +1288,36 @@ def _validate_installer(
                 total_changes += 1
             elif k.startswith("addrow"):
                 total_adds += 1
+
+    # Vérification dédiée Ataru C dans spells.2da (masquage 261 + ajout OV_FORM_SABER_IV_ATARU)
+    spells_sec = cfg["spells.2da"]
+    row261_sec = next(
+        (sec for k, sec in spells_sec.items() if k.startswith("changerow") and cfg[sec].get("rowindex") == "261"),
+        None,
+    )
+    assert row261_sec is not None, f"{ini_filename}: ChangeRow ligne 261 absent de [spells.2da]"
+    assert cfg[row261_sec].get("usertype") == "0", f"{ini_filename}: ligne 261 usertype != 0"
+    assert cfg[row261_sec].get("formmask") == "****", f"{ini_filename}: ligne 261 formmask != ****"
+    assert cfg[row261_sec].get("forcefriendly") == "****", f"{ini_filename}: ligne 261 forcefriendly != ****"
+
+    ataru_add_sec = next(
+        (
+            sec for k, sec in spells_sec.items()
+            if k.startswith("addrow") and cfg[sec].get("label") == "OV_FORM_SABER_IV_ATARU"
+        ),
+        None,
+    )
+    assert ataru_add_sec is not None, f"{ini_filename}: AddRow OV_FORM_SABER_IV_ATARU absent de [spells.2da]"
+    assert cfg[ataru_add_sec].get("name") == "111615", f"{ini_filename}: OV_FORM_SABER_IV_ATARU name != 111615"
+    assert cfg[ataru_add_sec].get("usertype") == "6", f"{ini_filename}: OV_FORM_SABER_IV_ATARU usertype != 6"
+    assert cfg[ataru_add_sec].get("formmask") == "0x40", f"{ini_filename}: OV_FORM_SABER_IV_ATARU formmask != 0x40"
+    assert cfg[ataru_add_sec].get("impactscript") == "ov_ataru_use", (
+        f"{ini_filename}: OV_FORM_SABER_IV_ATARU impactscript != ov_ataru_use"
+    )
+    ataru_desc_ref = cfg[ataru_add_sec].get("spelldesc", "")
+    assert ataru_desc_ref.lower() in tlk_entries, (
+        f"{ini_filename}: OV_FORM_SABER_IV_ATARU spelldesc ({ataru_desc_ref}) absent de [TLKList]"
+    )
 
     print(
         f"[OK] Validation {ini_filename} : {len(tables)} tables "

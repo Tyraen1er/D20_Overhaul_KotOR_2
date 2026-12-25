@@ -43,6 +43,8 @@
 | **Heavy Weapon** | `2H` weapons | `200%` STR / `150%` DEX | `+1` Atk, `215%` / `165%` | `+2` Atk, `235%` / `185%` | `+3` Atk, `250%` / `200%` *(non-Force)* |
 | **High-Rate** | Double / Repeating (`HR`) | `150/50%`, `-5 AC` | `+1/+1` Dmg, `-3 AC` | `+2/+2` Dmg, `-2 AC` | `+3/+3` Dmg, `-1 AC` *(non-Force)* |
 
+> **Overhauled Saber Form — Ataru (Form IV):** **`-2` AC**, **`-4` bolt deflection**, **crit range `+1`**, and **`-5` Atk** *(no save, `10 rds / 60 s`)* on **1 active target only** across all bearers *(transferred on target switch, removed on form change or lightsaber unequip; opening shot from a ranged attacker unaffected)*.
+
 ## The 8 Weapon Specialization Families (`Lvl 1 / 8 / 15`)
 
 > **Tier I (all families):** **`+2` Attack and `+2` Damage**. **DC:** `10 + Lvl + Attr` (on crit threat range) or `5 + Lvl + Attr` (per hit).

@@ -1487,6 +1487,34 @@ for rr, bi_exp, sp_k, ncs_n, guard_feat in (
         break
 check(util_assets_ok, "Utility R2 infinite items: ov_u_shield/gren/stim (.uti + spells.2da + .ncs) compiled with 0 cr, Unlimited_Use & GetHasFeat guard")
 
+# Ataru C (remplacement portable de la forme 261 : ligne 300 OV_FORM_SABER_IV_ATARU + 6 NCS + marque -5 Atq 60s)
+ataru_idx = sids.get("OV_FORM_SABER_IV_ATARU")
+ataru_row_ok = (
+    isinstance(ataru_idx, int)
+    and ataru_idx >= 300
+    and ataru_idx < len(sp)
+    and sp.get_row(ataru_idx).get_string("label") == "OV_FORM_SABER_IV_ATARU"
+    and sp.get_row(ataru_idx).get_string("usertype") == "6"
+    and sp.get_row(ataru_idx).get_string("formmask") == "0x40"
+    and sp.get_row(ataru_idx).get_string("impactscript") == "ov_ataru_use"
+    and sp.get_row(261).get_string("usertype") == "0"
+    and sp.get_row(261).get_string("formmask") == ""
+)
+ataru_ncs_ok = all(
+    (OVR / f"{nm}.ncs").exists() and (OVR / f"{nm}.ncs").stat().st_size > 100
+    for nm in ("ov_ataru_use", "a_give_form", "a_set_form", "c_chkform", "c_chkform_next", "c_pc_form")
+)
+core_src = (SRC / "ov_inc_core.nss").read_text(encoding="latin1") if (SRC / "ov_inc_core.nss").exists() else ""
+ataru_code_ok = (
+    "Ov_IsAtaruActive(" in core_src
+    and "EffectBlasterDeflectionDecrease(4)" in core_src
+    and "EffectAttackDecrease(5)" in core_src
+    and "IMMUNITY_TYPE_ATTACK_DECREASE" in core_src
+    and "[D20-Ataru]" not in core_src
+)
+check(ataru_row_ok and ataru_ncs_ok and ataru_code_ok,
+      f"Ataru C portable (spells.2da row {ataru_idx}, row 261 masked, 6 NCS compiled, -2 AC / -4 defl / -5 Atq 60s single mark)")
+
 print(f"\n=== VERIFICATION SUMMARY: {len(passed)} PASSED, {len(errors)} FAILED ===")
 if errors:
     print("FAILURES:")

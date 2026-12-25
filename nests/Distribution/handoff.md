@@ -1,5 +1,11 @@
 # Handoff — Distribution
 
-- Les trois scripts de distribution utilisent la nouvelle disposition de `dist/`. Les quatre PDF et l’installateur FR/EN ont été régénérés dans `dist/KotOR2_D20_Overhaul/`, puis archivés dans le ZIP courant `KotOR2_D20_Overhaul_v1.3.zip` (1 255 fichiers). Le ZIP est issu des artefacts de travail. [Procédure](documentation.md#chaîne-de-fabrication)
-- `verify_overhaul.py` a validé 321 contrôles et `verify_coherence.py` en a validé 53, avec zéro échec. La comparaison entre le dossier et le ZIP porte sur chaque fichier livrable. Le candidat BUG-007 `KotOR2_D20_Overhaul_v1.3.1.zip` conserve son SHA-256 `520e611a01739c9969cdeee2cd3c92a2a5b1348e53e51da52907d5bca359bfc8`.
-- `intent.md` est en lecture seule et cite encore `docs/*.pdf` et `installer/`. L’architecture validée figure dans la documentation du nid. L’essai en jeu de BUG-007 et la prochaine publication de contenu restent en réserve. [Projets en réserve](choices.md#projects-on-hold)
+- **Ataru C + mises à jour récentes de `main` (dont BUG-010, `ov_scan_grant.nss`, feedback critiques)** intégrés dans `tools/build_installer.py` :
+  - `EN_TLK_FALLBACK_MAP` complété avec `TLK_ATARU_DESC` (EN définitif CP1252 strict) et `TLK_CRIT_HIT` / `TLK_CRIT_FAILED` (`0` fallback FR dans `append_en.tlk`, 427 chaînes EN/FR).
+  - `[CompileList]` étendu à `ov_scan_msg.nss`, `ov_scan_grant.nss` (`#2DAMEMORY...#`), `ov_crit_msg.nss` et `ov_crit_fail.nss` (leurs `.ncs` statiques exclus de `[install_folder0]`).
+  - `_validate_installer` vérifie explicitement les 6 `.ncs` d’Ataru C (`ov_ataru_use.ncs`, `a_give_form.ncs`, `a_set_form.ncs`, `c_chkform.ncs`, `c_chkform_next.ncs`, `c_pc_form.ncs`) ainsi que `spells.2da` (`ChangeRow` ligne `261` et `AddRow` `OV_FORM_SABER_IV_ATARU` ligne `300`).
+- **4 PDF régénérés** dans `dist/KotOR2_D20_Overhaul/` (guides complets FR 36 p. / EN 34 p., mémentos FR 6 p. / EN 6 p., passages Ataru C et BUG-010 vérifiés) et **installateur + archive** `dist/KotOR2_D20_Overhaul_v1.3.zip` reconstruits (5,52 Mo, 1 272 fichiers ; `Kotor2_D20_Overhaul_Utilitaire.exe` absent de `tools/utilitaire/dist/`).
+- **Contrôles** :
+  - `verify_overhaul.py` : `333 PASSED, 0 FAILED`.
+  - `verify_coherence.py` : `52 PASSED, 1 FAILED` — unique échec hors périmètre `Distribution` : lien Markdown cassé `nests/Utilitaire/documentation.md -> ../../tools/utilitaire/dist/Kotor2_Save_Editor.exe`. Nid `Utilitaire` notifié via `nests/Utilitaire/inbox.md`.
+- `inbox.md` nettoyé des 7 messages traités (seul le chantier en cours `2026-06-22` critiques portables / `itempropdef.2da` reste). Aucun `git commit`, `git tag` ni `git push` effectué.

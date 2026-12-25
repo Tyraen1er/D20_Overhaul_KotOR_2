@@ -29,6 +29,13 @@ Each stance has **3 tiers** (available at **Levels 1, 4, and 8**) and enhances h
 | **Heavy Weapon Handling** | **Two-handed (`2H`)** weapon *(melee or ranged)* | Damage: **200% STR** (melee) or **150% DEX** (ranged) | `+1` Attack<br>Melee **215% STR**<br>Ranged **165% DEX** | `+2` Attack<br>Melee **235% STR**<br>Ranged **185% DEX** | `+3` Attack<br>Melee **250% STR**<br>Ranged **200% DEX** *(except Force classes)* |
 | **High-Rate Weapon Handling** | **High-Rate (`HR`)** weapons *(double-bladed melee & repeating blasters)* | Damage: **150% / 50%** STR (melee) or DEX (ranged)<br>All balanced; native **`-5 AC`** penalty *(no two-weapon attack penalty)* | Damage **`+1 / +1`**<br>AC penalty **`-3`** | Damage **`+2 / +2`**<br>AC penalty **`-2`** | Damage **`+3 / +3`**<br>AC penalty **`-1`** *(except Force classes)* |
 
+### Overhauled Lightsaber Form: Ataru (Form IV)
+
+Vanilla lightsaber forms are kept, except **Form IV — Aggression (Ataru)**, which has been overhauled to preserve its acrobatic dueling identity:
+- **Defensive penalties:** **`-2` overall AC** and **`-4` Blaster Bolt Deflection**.
+- **Offense:** **`+1` critical threat range** with a lightsaber.
+- **Relentless Duel (`-5` Attack):** inflicts a **`-5` Attack** penalty with no saving throw on your target for **10 rounds (`60 s`)**. Only **one active target at a time** can bear this mark **across all Ataru bearers** (it remains active even when the target attacks an ally). The mark is **transferred** as soon as a new target is engaged and **removed immediately** if you switch forms or unequip your lightsaber *(the opening shot from a ranged attacker initiating combat is unaffected)*.
+
 ---
 
 ## The 8 Weapon Specialization Families

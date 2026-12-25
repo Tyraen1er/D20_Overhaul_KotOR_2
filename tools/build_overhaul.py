@@ -1908,6 +1908,39 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
     missing_fam = {n for n, _ in POWER_FAMILY_SPELLS} - matched_families
     assert not missing_fam, f"Familles Spé Pouvoirs non matchées : {missing_fam}"
 
+    # Ataru C (remplacement portable de la forme native 261) :
+    # nouvelle ligne 300 OV_FORM_SABER_IV_ATARU (usertype=6, formmask=0x40, impactscript=ov_ataru_use)
+    # et masquage de la ligne native 261 (conservee pour compatibilite/migration des sauvegardes).
+    ataru_desc_fr = sanitize_tlk(
+        "La manœuvre d'Agressivité (Ataru, Forme IV) est une escrime acrobatique redoutable en duel, "
+        "mais vulnérable face aux tirs de blaster et aux ennemis en surnombre. Ses effets sont les suivants :\n\n"
+        "Défense : -2\n"
+        "Parade de tirs de blaster : -4\n"
+        "Plage de critique : +1\n"
+        "Duel acharné : votre cible subit -5 en Attaque pendant 10 rounds (60 s), sans jet de sauvegarde.\n\n"
+        "(Une seule cible active à la fois, tous porteurs d'Ataru confondus, y compris lorsqu'elle attaque un allié. "
+        "La marque est transférée sur tout changement de cible et disparaît aussitôt si vous changez de forme "
+        "ou rangez votre sabre laser. Le premier tir d'un adversaire qui ouvre le combat à distance n'est pas affecté.)"
+    )
+    ataru_desc_ref = len(tlk)
+    tlk.add(ataru_desc_fr)
+    if len(tlk) > 111626:
+        tlk.replace(111626, ataru_desc_fr)
+    spell_ids["TLK_ATARU_DESC"] = ataru_desc_ref
+    src_261 = sp.get_row(261)
+    ataru_cells = {h: src_261.get_string(h) for h in headers}
+    ataru_cells["label"] = "OV_FORM_SABER_IV_ATARU"
+    ataru_cells["spelldesc"] = str(ataru_desc_ref)
+    ataru_cells["usertype"] = "6"
+    ataru_cells["formmask"] = "0x40"
+    ataru_cells["impactscript"] = "ov_ataru_use"
+    ataru_idx = len(sp)
+    sp.add_row(str(ataru_idx), ataru_cells)
+    spell_ids["OV_FORM_SABER_IV_ATARU"] = ataru_idx
+    src_261.set_string("usertype", "0")
+    src_261.set_string("formmask", "")
+    src_261.set_string("forcefriendly", "")
+
     for key, text in (
         ("TLK_CRIT_HIT", "[D20-Overhaul] Critique !"),
         ("TLK_CRIT_FAILED", "[D20-Overhaul] Critique échoué."),

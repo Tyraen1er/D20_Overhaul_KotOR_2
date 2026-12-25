@@ -3,7 +3,11 @@ from pathlib import Path
 from pykotor.resource.formats.twoda import read_2da
 from pykotor.resource.generics.uti import read_uti
 
-GAME_DIR = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II")
+_GAME_CANDIDATES = (
+    Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II"),
+    Path(r"D:\SteamLibrary\steamapps\common\Knights of the Old Republic II"),
+)
+GAME_DIR = next((p for p in _GAME_CANDIDATES if p.exists()), _GAME_CANDIDATES[0])
 GAME_OVR = GAME_DIR / "Override"
 MOD_DIR = Path(__file__).resolve().parent.parent / "mods" / "overhaul"
 MOD_OVR = MOD_DIR / "Override"

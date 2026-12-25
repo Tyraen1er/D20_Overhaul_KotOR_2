@@ -227,6 +227,7 @@ int OV_SP_DEATH_FEAST = {sids["FORCE_POWER_DEATH_FEAST"]};
 int OV_SP_SCAR_1      = {sids["FORCE_POWER_FORCE_SCAR_I"]};
 int OV_SP_SCAR_2      = {sids["FORCE_POWER_FORCE_SCAR_II"]};
 int OV_SP_SCAR_3      = {sids["FORCE_POWER_FORCE_SCAR_III"]};
+int OV_FORM_ATARU     = {sids["OV_FORM_SABER_IV_ATARU"]};
 // Refonte Droides : 3x3 Dons uniques (T3-M4, G0-T0, HK-47)
 int OV_T3_U1   = {fids["MOD_T3_UNIQUE_1"]};
 int OV_T3_U2   = {fids["MOD_T3_UNIQUE_2"]};
@@ -448,6 +449,124 @@ const int OV_BOOL_DRD_CONSOLES_GIVEN = 29;
 const int OV_BOOL_INFIL_CD  = 30;
 const int OV_BOOL_SAPPER_CD = 31;
 const int OV_BOOL_EMISS_CD  = 32;
+// Ataru C (marque unique -5 Atq 60s tous porteurs confondus)
+const int OV_BOOL_ATARU_MARKED = 36;
+const int OV_BOOL_ATARU_ACTIVE = 37;
+
+void Ov_RefreshPassives(object oTarget);
+
+int Ov_IsAtaruActive(object oCreature)
+{{
+    if (!GetIsObjectValid(oCreature) || GetIsDead(oCreature)) return FALSE;
+    if (!IsFormActive(oCreature, OV_FORM_ATARU)) return FALSE;
+    object oMain = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON, oCreature);
+    if (!GetIsObjectValid(oMain)) return FALSE;
+    return Ov_GetWeaponFamily(GetBaseItemType(oMain)) == 4;
+}}
+
+object Ov_AtaruGetMarkCreator(object oTarget)
+{{
+    if (!GetIsObjectValid(oTarget)) return OBJECT_INVALID;
+    effect e = GetFirstEffect(oTarget);
+    while (GetIsEffectValid(e))
+    {{
+        if (GetEffectSubType(e) == SUBTYPE_SUPERNATURAL && GetEffectType(e) == EFFECT_TYPE_ATTACK_DECREASE)
+            return GetEffectCreator(e);
+        e = GetNextEffect(oTarget);
+    }}
+    return OBJECT_INVALID;
+}}
+
+int Ov_AtaruHasMarkEffect(object oTarget)
+{{
+    return GetIsObjectValid(Ov_AtaruGetMarkCreator(oTarget));
+}}
+
+void Ov_AtaruRemoveMark(object oTarget)
+{{
+    if (!GetIsObjectValid(oTarget)) return;
+    effect e = GetFirstEffect(oTarget);
+    while (GetIsEffectValid(e))
+    {{
+        if (GetEffectSubType(e) == SUBTYPE_SUPERNATURAL && GetEffectType(e) == EFFECT_TYPE_ATTACK_DECREASE)
+        {{
+            RemoveEffect(oTarget, e);
+        }}
+        e = GetNextEffect(oTarget);
+    }}
+    if (GetLocalBoolean(oTarget, OV_BOOL_ATARU_MARKED)) SetLocalBoolean(oTarget, OV_BOOL_ATARU_MARKED, FALSE);
+}}
+
+object Ov_AtaruFindMarkedEnemy(object oArea)
+{{
+    if (!GetIsObjectValid(oArea)) return OBJECT_INVALID;
+    object oCre = GetFirstObjectInArea(oArea, OBJECT_TYPE_CREATURE);
+    while (GetIsObjectValid(oCre))
+    {{
+        if (!Ov_IsPartyMember(oCre) && (GetLocalBoolean(oCre, OV_BOOL_ATARU_MARKED) || Ov_AtaruHasMarkEffect(oCre)))
+            return oCre;
+        oCre = GetNextObjectInArea(oArea, OBJECT_TYPE_CREATURE);
+    }}
+    return OBJECT_INVALID;
+}}
+
+void Ov_AtaruSync()
+{{
+    object oPC = GetFirstPC();
+    if (!GetIsObjectValid(oPC)) return;
+    object oArea = GetArea(oPC);
+    if (!GetIsObjectValid(oArea)) return;
+    object oCre = GetFirstObjectInArea(oArea, OBJECT_TYPE_CREATURE);
+    while (GetIsObjectValid(oCre))
+    {{
+        if (!Ov_IsPartyMember(oCre))
+        {{
+            int bFlag = GetLocalBoolean(oCre, OV_BOOL_ATARU_MARKED);
+            object oCreator = Ov_AtaruGetMarkCreator(oCre);
+            if (GetIsObjectValid(oCreator))
+            {{
+                if (!Ov_IsAtaruActive(oCreator) || GetIsDead(oCre))
+                    Ov_AtaruRemoveMark(oCre);
+            }}
+            else if (bFlag)
+            {{
+                SetLocalBoolean(oCre, OV_BOOL_ATARU_MARKED, FALSE);
+            }}
+        }}
+        oCre = GetNextObjectInArea(oArea, OBJECT_TYPE_CREATURE);
+    }}
+}}
+
+void Ov_AtaruApplyNow(object oCandidate)
+{{
+    object oBearer = OBJECT_SELF;
+    if (!Ov_IsAtaruActive(oBearer)) return;
+    if (!GetIsObjectValid(oCandidate) || GetIsDead(oCandidate)) return;
+    if (Ov_IsPartyMember(oCandidate) || !GetIsEnemy(oCandidate, oBearer)) return;
+    if (Ov_AtaruHasMarkEffect(oCandidate))
+    {{
+        SetLocalBoolean(oCandidate, OV_BOOL_ATARU_MARKED, TRUE);
+        return;
+    }}
+    if (GetIsImmune(oCandidate, IMMUNITY_TYPE_ATTACK_DECREASE)) return;
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, SupernaturalEffect(EffectAttackDecrease(5)), oCandidate, 60.0);
+    if (!Ov_AtaruHasMarkEffect(oCandidate)) return;
+    object oArea = GetArea(oBearer);
+    if (GetIsObjectValid(oArea))
+    {{
+        object oOther = GetFirstObjectInArea(oArea, OBJECT_TYPE_CREATURE);
+        while (GetIsObjectValid(oOther))
+        {{
+            if (oOther != oCandidate && !Ov_IsPartyMember(oOther)
+                && (GetLocalBoolean(oOther, OV_BOOL_ATARU_MARKED) || Ov_AtaruHasMarkEffect(oOther)))
+            {{
+                Ov_AtaruRemoveMark(oOther);
+            }}
+            oOther = GetNextObjectInArea(oArea, OBJECT_TYPE_CREATURE);
+        }}
+    }}
+    SetLocalBoolean(oCandidate, OV_BOOL_ATARU_MARKED, TRUE);
+}}
 
 void Ov_ClearSmokeCD(object oTarget)
 {{
@@ -520,6 +639,11 @@ void Ov_EnsureDroidConsoles(object oPC)
 
 void Ov_PollStealth()
 {{
+    Ov_AtaruSync();
+    object oPCAtaru = GetFirstPC();
+    object oCurMarked = GetIsObjectValid(oPCAtaru) ? Ov_AtaruFindMarkedEnemy(GetArea(oPCAtaru)) : OBJECT_INVALID;
+    object oCurOwner = GetIsObjectValid(oCurMarked) ? Ov_AtaruGetMarkCreator(oCurMarked) : OBJECT_INVALID;
+
     int i = 0;
     while (i < 3)
     {{
@@ -529,6 +653,24 @@ void Ov_PollStealth()
             if (IsStealthed(oPM))
             {{
                 Ov_ApplyStealthAmbush(oPM);
+            }}
+            int bAtaruNow = Ov_IsAtaruActive(oPM);
+            if (bAtaruNow != GetLocalBoolean(oPM, OV_BOOL_ATARU_ACTIVE))
+            {{
+                SetLocalBoolean(oPM, OV_BOOL_ATARU_ACTIVE, bAtaruNow);
+                Ov_RefreshPassives(oPM);
+                if (!bAtaruNow) Ov_AtaruSync();
+            }}
+            if (bAtaruNow)
+            {{
+                object oATgt = GetAttackTarget(oPM);
+                if (GetIsObjectValid(oATgt) && !GetIsDead(oATgt) && !Ov_IsPartyMember(oATgt) && GetIsEnemy(oATgt, oPM))
+                {{
+                    if (!Ov_AtaruHasMarkEffect(oATgt) && (!GetIsObjectValid(oCurMarked) || oCurOwner == oPM))
+                    {{
+                        AssignCommand(oPM, Ov_AtaruApplyNow(oATgt));
+                    }}
+                }}
             }}
             // Don QoL (196) : coupe instantanement le boost vitesse en combat ou sous Vitesse de Force
             if (GetHasFeat(196, oPM))
@@ -565,6 +707,11 @@ void Ov_EnsureAutoGrants(object oTarget)
     object oPC = GetFirstPC();
 
     // 1. Exceptions compagnons Kreia / Visas Niv. 15+
+    if (GetSpellAcquired(261, oTarget))
+    {{
+        if (!GetSpellAcquired(OV_FORM_ATARU, oTarget)) GrantSpell(OV_FORM_ATARU, oTarget);
+        if (IsFormActive(oTarget, 261)) SetCurrentForm(oTarget, OV_FORM_ATARU);
+    }}
     if (oTarget != oPC && nHD >= 15)
     {{
         string sTag = GetStringLowerCase(GetTag(oTarget));
@@ -1117,6 +1264,11 @@ void Ov_RefreshPassives(object oTarget)
     //    - Controle de la respiration (+4 Fortitude vs Poison permanent)
     if (GetHasSpell(270, oTarget)) bBreathPass = TRUE;
 
+    //    - Forme IV : Ataru C (-2 CA generale, -4 parade de tirs, sabre en main directrice)
+    int bAtaruActive = Ov_IsAtaruActive(oTarget);
+    if (bAtaruActive) nTotalAC -= 2;
+    if (Ov_IsPartyMember(oTarget)) SetLocalBoolean(oTarget, OV_BOOL_ATARU_ACTIVE, bAtaruActive);
+
     // 7. Cristal personnel de l'Exile (uniquement si monte dans le sabre tenu en main -> prop 62)
     if (oTarget == oPC && nFam == 4 && Ov_HasPersonalCrystal(oPC))
     {{
@@ -1329,6 +1481,12 @@ void Ov_RefreshPassives(object oTarget)
     {{
         effect eBp = EffectSavingThrowIncrease(SAVING_THROW_FORT, 4, SAVING_THROW_TYPE_POISON);
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eBp); else eBundle = eBp;
+        bHasAny = TRUE;
+    }}
+    if (bAtaruActive)
+    {{
+        effect eAtDef = EffectBlasterDeflectionDecrease(4);
+        if (bHasAny) eBundle = EffectLinkEffects(eBundle, eAtDef); else eBundle = eAtDef;
         bHasAny = TRUE;
     }}
     if (nTotalAtk > 0)
@@ -1789,6 +1947,10 @@ void Ov_OnDamageHook(object oVictim)
     int nMainBase = GetIsObjectValid(oW) ? GetBaseItemType(oW) : -1;
     int bNativeSaber = nMainBase == 8 || nMainBase == 9 || nMainBase == 10;
     int bNativeAtaru = bNativeSaber && IsFormActive(oAtk, FORM_SABER_IV_ATARU);
+    if (Ov_IsAtaruActive(oAtk)) nThreat++;
+    if (Ov_IsPartyMember(oAtk) && Ov_IsAtaruActive(oAtk) && !Ov_IsPartyMember(oVictim)
+        && GetIsEnemy(oVictim, oAtk) && !Ov_AtaruHasMarkEffect(oVictim))
+        AssignCommand(oAtk, Ov_AtaruApplyNow(oVictim));
     if (bNativeSaber && nThreat > 1 && IsFormActive(oAtk, FORM_SABER_III_SORESU)) nThreat--;
     int bShien = bNativeSaber && IsFormActive(oAtk, FORM_SABER_V_SHIEN);
 
@@ -2006,6 +2168,7 @@ void Ov_OnDeathHook(object oDead)
             Ov_DroidApplyBalise(oRef, oNext, 3);
         }}
     }}
+    if (GetLocalBoolean(oDead, OV_BOOL_ATARU_MARKED)) SetLocalBoolean(oDead, OV_BOOL_ATARU_MARKED, FALSE);
     if (!GetIsObjectValid(oKiller) || GetIsDead(oKiller)) return;
     // Spectre de la Force III : chaque kill donne prochaine attaque = critique confirme + +25% esquive 12s
     if (GetHasSpell(158, oKiller))
@@ -2031,6 +2194,14 @@ void Ov_OnAttackedHook(object oDefender)
         SetLocalBoolean(oAtkQoL, OV_BOOL_WEAPON_IMPACT_ATTACKER, TRUE);
         DelayCommand(0.1, SetLocalBoolean(oDefender, OV_BOOL_WEAPON_IMPACT_TARGET, FALSE));
         AssignCommand(oAtkQoL, DelayCommand(0.1, SetLocalBoolean(oAtkQoL, OV_BOOL_WEAPON_IMPACT_ATTACKER, FALSE)));
+        if (Ov_IsPartyMember(oAtkQoL) && Ov_IsAtaruActive(oAtkQoL) && !Ov_IsPartyMember(oDefender) && !Ov_AtaruHasMarkEffect(oDefender))
+            AssignCommand(oAtkQoL, Ov_AtaruApplyNow(oDefender));
+        else if (Ov_IsPartyMember(oDefender) && Ov_IsAtaruActive(oDefender) && !Ov_IsPartyMember(oAtkQoL) && !GetIsDead(oAtkQoL))
+        {{
+            object oDefTgt = GetAttackTarget(oDefender);
+            if ((!GetIsObjectValid(oDefTgt) || oDefTgt == oAtkQoL) && !Ov_AtaruHasMarkEffect(oAtkQoL))
+                AssignCommand(oDefender, Ov_AtaruApplyNow(oAtkQoL));
+        }}
     }}
     if (GetIsObjectValid(oAtkQoL) && GetHasFeat(196, oAtkQoL) && Ov_HasQoLSpeedEffect(oAtkQoL)) Ov_RefreshPassives(oAtkQoL);
     // Matukai III : riposte mod. SAG en degats directs si l'attaquant rate son coup
@@ -4814,6 +4985,41 @@ def build_critical_feedback(sids: dict[str, int]) -> None:
         )
 
 
+def build_ataru_scripts(sids: dict[str, int]) -> None:
+    """Compile ov_ataru_use et les 5 scripts vanilla d'apprentissage/dialogue pour OV_FORM_SABER_IV_ATARU."""
+    ataru_id = sids["OV_FORM_SABER_IV_ATARU"]
+    compile_script(
+        "ov_ataru_use",
+        '#include "ov_inc_core"\n'
+        "void main() {\n"
+        "    SetCurrentForm(OBJECT_SELF, OV_FORM_ATARU);\n"
+        "    Ov_RefreshPassives(OBJECT_SELF);\n"
+        "    Ov_AtaruSync();\n"
+        "}\n",
+    )
+    for name in ("a_give_form", "a_set_form", "c_chkform_next"):
+        src = (REF_SCRIPTS / f"{name}.nss").read_text(encoding="latin1")
+        updated = re.sub(r"\b261\b", str(ataru_id), src)
+        assert updated != src, f"261 not replaced in {name}.nss"
+        compile_script(name, updated)
+    # c_chkform et c_pc_form acceptent 261 ou ataru_id (compatibilite sauvegardes avant migration)
+    chk = (REF_SCRIPTS / "c_chkform.nss").read_text(encoding="latin1")
+    chk = chk.replace(
+        "return (GetSpellAcquired(nFormToCheck, GetFirstPC()));",
+        f"if (nFormToCheck == 261) return (GetSpellAcquired({ataru_id}, GetFirstPC()) || GetSpellAcquired(261, GetFirstPC()));\n"
+        "return (GetSpellAcquired(nFormToCheck, GetFirstPC()));",
+        1,
+    )
+    compile_script("c_chkform", chk)
+    pcf = (REF_SCRIPTS / "c_pc_form.nss").read_text(encoding="latin1")
+    pcf = pcf.replace(
+        "if ( GetSpellAcquired ( 261, GetFirstPC () ) ) return TRUE;",
+        f"if ( GetSpellAcquired ( {ataru_id}, GetFirstPC () ) || GetSpellAcquired ( 261, GetFirstPC () ) ) return TRUE;",
+        1,
+    )
+    compile_script("c_pc_form", pcf)
+
+
 def main() -> None:
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     OVR_DIR.mkdir(parents=True, exist_ok=True)
@@ -4829,6 +5035,7 @@ def main() -> None:
     build_gamorrean_swap_scripts(fids)
     build_scan_script()
     build_critical_feedback(sids)
+    build_ataru_scripts(sids)
     build_smoke_grenade_script()
     build_utility_r2_scripts()
     print("=== Jalon 3 BUILD OK (tous les scripts compiles sans erreur) ===")

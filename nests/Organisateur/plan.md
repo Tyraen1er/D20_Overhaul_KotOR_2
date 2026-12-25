@@ -5,12 +5,11 @@
 > **Règle impérative (« Pas touche au binaire »)** : 100 % portable (`.2da`, objets, NWScript). Aucun patch binaire requis pour le mod. Tout ce qui suit est à intégrer sur `main` dans le même futur tag de release.
 
 ### 1. Redesigns requis face aux limites moteur Odyssey
-- [ ] **Redesign de *Techniques Echanis III* (BUG-010)** — `Equilibrage` → `Mod-Moteur` → `Rédacteur-en-chef` / `Traducteur-EN`
-  - **Pourquoi** : sur Odyssey, le total des bonus de Défense d'effets (`AC_DODGE_BONUS`) est plafonné en dur à `+10`, rendant impossible la promesse actuelle « supprime le plafond de DEX des armures » dès que d'autres effets de CA se cumulent. De plus, les retours joueurs (`Vischi`) signalent que l'arbre Échani domine déjà les autres spécialisations de mêlée.
-  - **À faire** : concevoir un nouvel effet martial de rang III 100 % natif/NWScript qui ne dépend pas d'un dépassement du plafond `+10` de CA Dodge, l'implémenter dans `tools/build_scripts.py`, puis mettre à jour les descriptions CSV FR/EN et les guides.
-- [ ] **Redesign d'*Ataru* (forme de sabre 261)** — `Equilibrage` ([choix `D1`](../Equilibrage/choices.md)) → `Mod-Moteur` → `Rédacteur-en-chef` / `Traducteur-EN`
-  - **Pourquoi** : la forme 261 vanilla force le seuil de menace natif à `20` même avec `critthreat = 0`, et son `+5 CA` uniquement contre l'adversaire actuel n'est pas isolable en NWScript.
-  - **À faire** : trancher/implémenter le redesign portable (options simulées dans `Equilibrage/choices.md` : **Mobilité** recommandée `+15 %` déplacement / `+2` Attaque / `+1` face de menace / `−2` CA, ou **Assaut** `+2` dégâts / `+2` faces de menace / `−3` CA), retirer la garde provisoire Ataru de `Ov_OnDamageHook`, et synchroniser descriptions/guides FR & EN.
+- [x] **Redesign de *Techniques Echanis III* (BUG-010)** — `Equilibrage` → `Mod-Moteur` → `Rédacteur-en-chef` / `Traducteur-EN` → `Test` *(implémenté, validé en jeu le 25/12/2026 et synchro CSV/guides FR+EN terminée ; reste la régénération PDF/paquet par `Distribution` à l'étape 4)*
+- [ ] **Finalisation d'*Ataru C* (`OV_FORM_SABER_IV_ATARU`, ligne `300` remplaçant la forme `261`)** — **Décision utilisateur actée le 25/12/2026**
+  - **Valeurs retenues** : `−2` CA générale, `−4` en parade de tirs, `+1` menace scriptée, `−5` Attaque sur **une seule cible active** tous porteurs confondus, **10 rounds (60 s)**. Prototype validé en jeu ([rapport](../Test/content/2026-12-25_ataru_c/rapport.md)).
+  - **Terminé le 25/12/2026** : retrait des traces `[D20-Ataru]` (`Mod-Moteur`, `verify_overhaul.py` `333/333`), textes FR définitifs et guides FR (`Rédacteur-en-chef`), parité EN (`Traducteur-EN`), synchro TLK FR `136748`/`111626` (`Mod-Moteur`), intégration TSLPatcher (6 `.ncs`, `spells.2da` 261/300, `TLK_ATARU_DESC` FR/EN) et régénération des 4 PDF + `dist/` (`Distribution`).
+  - **Seul reste à faire** : recette finale sur une sauvegarde niv. 11+ par `Test` (retrait de la marque au changement de forme via le sélecteur HUD).
 
 ### 2. Correctifs à regrouper sur `main` dans le même tag
 - [ ] **BUG-011a — *Ambidextrie* (malus main gauche `-10` / écart main droite–gauche)** — `Mod-Moteur`

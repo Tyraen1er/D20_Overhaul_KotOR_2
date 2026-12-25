@@ -1,8 +1,13 @@
-# Relève — correctifs critiques portables & cosmétique établi (2026-12-25)
+# Relève — Ataru C implémenté, validé en jeu et transmis à Équilibrage (2026-12-25)
 
-1. **Déploiement initial** : `itempropdef.2da` (355 lignes) posé dans `D:\SteamLibrary\steamapps\common\Knights of the Old Republic II\override\` et conformité vérifiée à 100 %.
-2. **Correctifs suite à la campagne `Test` et au diagnostic `Patch-Binaire`** :
-   - `tools/build_scripts.py` : ajout de `Ov_GetRealDamageDealt()` (`GetTotalDamageDealt() - sum_{i=0..13} max(0, GetDamageDealtByType(1 << i))`, garde `> 0`) utilisé dans `Ov_OnDamageHook` (corrige le double comptage du dé d'arme et des élémentaires sur les critiques et le Dôme de Déflection T3 ; `Ov_OnAttackedHook` / Sérénité Ithorienne III conserve `GetTotalDamageDealt() == 0` pour distinguer un vrai raté d'une touche absorbée à 100 %) ; passage de la vague critique de `DAMAGE_TYPE_ACID` (`16`) à `DAMAGE_TYPE_UNIVERSAL` (`8`, contourne RD physique + boucliers, affiché `contondants` en FR).
-   - `tools/build_items.py` : suppression de la propriété redondante `Use_Limitation_Feat (57)` sur les 72 `ov1m_*.uti` (verrou unique via `baseitems.2da` `reqfeat0`, supprime le doublon `Raffinement Gamorréen II`) ; normalisation `\r\n` / `\r` → `\n` dans `set_uti_desc()` (0 `.uti` avec `\r` sur les 789 fichiers générés, incl. `u_m_cell_04` et `u_m_edge_03`) ; résolution auto `GAME_PATH` (`C:` puis `D:`).
-   - `tools/verify_overhaul.py` (`332 PASSED, 0 FAILED`) et `nests/Mod-Moteur/content/verifier_critiques.py` (`10 scenarios valides`) mis à jour et verts.
-3. **Redéploiement Steam `D:`** : 2 `.ncs` (`k_def_damage01.ncs`, `k_hen_damage01.ncs`) et 386 `.uti` déployés dans `override/` sans toucher `swkotor2.exe`, `dialog.tlk` ni `override/feat.2da`. Synthèse déposée dans `nests/Test/inbox.md`. Aucun `git commit`.
+1. **Implémentation & déploiement Steam `D:`** :
+   - **Ataru C** implémenté (`tools/build_overhaul.py` ligne `300` `OV_FORM_SABER_IV_ATARU` / ligne `261` masquée + migration auto ; `tools/build_scripts.py` passifs `-2 CA` / `-4` parade / `+1` menace scriptée, marque unique `-5 Attaque` 60 s tous porteurs confondus, 6 `.ncs` de forme + traces `[D20-Ataru]` ; `tools/verify_overhaul.py` `333 PASSED, 0 FAILED` ; `verifier_critiques.py` `10 scenarios valides`).
+   - Déployé dans `D:\SteamLibrary\steamapps\common\Knights of the Old Republic II\Override` + `dialog.tlk` FR (incl. BUG-010 `MOD_ECHANI_3`) via `tools/install_to_game.py` (auto-détection `C:`/`D:`), vérifié octet pour octet.
+2. **Campagne `Test` (`tri-zw4edem3`) — verdict fonctionnel positif** :
+   - Axe 1 : `-5` absent au 1er tir si le tireur ouvre (ordre moteur attendu), posé aussitôt et actif dès le tir suivant ; unicité `A ↔ B` respectée.
+   - Axe 2 (`PASS`) : conservation du `-5` sur A quand A attaque un allié ; transfert A → B propre avec 1 puis 2 porteurs.
+   - Axe 3 (`PASS` moteur) : durée ~60 s vérifiée en 1v1 isolé ; retrait immédiat du `-5` et retour de CA `16 → 18` au retrait du sabre. Changement de forme via UI non testé uniquement faute de sélecteur HUD sur la save niv. 7 (même chemin de code `!Ov_IsAtaruActive(oCreator)` ; à contrôler sur save niv. 11+ en recette finale).
+3. **Préparation release Ataru C (demande `Organisateur`)** :
+   - Toutes les traces de debug `[D20-Ataru]` retirées de `tools/build_scripts.py` (garde `"[D20-Ataru]" not in core_src` ajoutée dans `tools/verify_overhaul.py`), scripts recompilés et validés (`verify_overhaul.py` 0 FAILED + `verifier_critiques.py`).
+   - Infobulle FR définitive Ataru C (`Rédacteur-en-chef`, 100 % CP1252) appliquée dans `tools/build_overhaul.py` sur `TLK_ATARU_DESC` (`136748`) et `111626`, `build_overhaul.py` + `verify_overhaul.py` relancés et verts.
+   - Spécification technique TSLPatcher déposée dans `nests/Distribution/inbox.md` (6 `.ncs` dans `[InstallList]`, `ChangeRow` 261 + `AddRow` 300 `OV_FORM_SABER_IV_ATARU`, zéro `_tsl.nss` requis). `inbox.md` nettoyé. Aucun `git commit`.

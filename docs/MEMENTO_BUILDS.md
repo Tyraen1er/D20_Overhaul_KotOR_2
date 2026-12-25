@@ -43,6 +43,8 @@
 | **Arme Lourde** | Armes `2M` | `200 %` FOR / `150 %` DEX | `+1` Atq, `215 %` / `165 %` | `+2` Atq, `235 %` / `185 %` | `+3` Atq, `250 %` / `200 %` *(hors Force)* |
 | **Haute Cadence** | Doubles / Répétition (`HC`) | `150/50 %`, `-5 CA` | `+1/+1` Dég, `-3 CA` | `+2/+2` Dég, `-2 CA` | `+3/+3` Dég, `-1 CA` *(hors Force)* |
 
+> **Forme de sabre révisée — Ataru (Forme IV) :** **`-2` CA**, **`-4` parade tirs**, **plage crit. `+1`**, et **`-5` Atq** *(sans sauvegarde, `10 rds / 60 s`)* sur **1 seule cible active** tous porteurs confondus *(transférée au changement de cible, retirée si changement de forme ou retrait du sabre ; 1er tir d'un tireur qui ouvre non affecté)*.
+
 ## Les 8 Familles de Spécialisations d'armes (`Niv. 1 / 8 / 15`)
 
 > **Rang I (toutes familles) :** **`+2` Attaque et `+2` Dégâts**. **DD :** `10 + Niv + Carac` (sur plage de critique) ou `5 + Niv + Carac` (par coup).

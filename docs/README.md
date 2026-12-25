@@ -45,7 +45,7 @@ Si vous n'avez pas joué depuis longtemps, voici les abréviations que vous croi
 | Domaine | Dans le jeu de base | Avec D20 Overhaul |
 | :--- | :--- | :--- |
 | **Classes (Niv. 30)** | Les combattants ont presque autant de pouvoirs que les Consulaires | Symétrie claire : **22 dons / 12 pouvoirs** (Gardien), **18 / 16** (Sentinelle), **15 / 24** (Consulaire) |
-| **Styles de combat** | *Duel* et *Combat à 2 armes* dominent tout | Anciens dons remplacés par **4 postures** (*Duel*, *Ambidextrie*, *Arme Lourde*, *Haute cadence*) |
+| **Styles de combat** | *Duel* et *Combat à 2 armes* dominent tout | Anciens dons remplacés par **4 postures** (*Duel*, *Ambidextrie*, *Arme Lourde*, *Haute cadence*) ; **Forme IV (Ataru)** refondue |
 | **Spécialisations d'armes** | Simple +1 Attaque / +2 Dégâts | **8 familles** avec effets tactiques uniques (Renversement, Bris d'armure, Ébranlement, Étourdissement…) |
 | **Armes à distance** | La DEX n'ajoute aucun dégât | La **DEX ajoute aux dégâts à distance** (comme la FOR en mêlée) |
 | **Caractéristiques** | Peu de façons de valoriser CON, INT ou CHA en combat | **6 arbres exclusifs** (un par caractéristique) pour créer des archétypes uniques |

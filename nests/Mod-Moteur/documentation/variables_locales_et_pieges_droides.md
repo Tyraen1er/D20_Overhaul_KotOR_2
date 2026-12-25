@@ -58,10 +58,12 @@ Légende : **C** = cœur (`ov_inc_core`), **D** = refonte droïdes (`ov_inc_droi
 | 33 | `OV_BOOL_WEAPON_IMPACT_TARGET` | victime | notification d’attaque en attente de dégâts, expirée après 0,1 s |
 | 34 | `OV_BOOL_WEAPON_IMPACT_ATTACKER` | attaquant | autre extrémité de la notification, expirée après 0,1 s |
 | 35 | `OV_BOOL_DAMAGE_FROM_HOOK` | victime | garde de réentrée pendant l’application des dégâts produits par le hook |
+| 36 | `OV_BOOL_ATARU_MARKED` | ennemi | marque unique Ataru C (−5 Attaque, 60 s, tous porteurs confondus) |
+| 37 | `OV_BOOL_ATARU_ACTIVE` | membre groupe | cache état actif Ataru C (forme 300 + sabre main directrice) pour rafraîchissement instantané |
 
 ## 4. Slots libres connus
 
-- **Droïde** : `LocalNumber` tous occupés (`12–16, 21, 23, 24, 26` droïdes ; `17, 18, 22` cœur ; `19, 20, 25, 27, 28` victime). Utiliser `LocalBoolean 25, 36–63`.
-- **PJ** : `LocalNumber 19, 20, 25, 26, 27, 28` ; `LocalBoolean 20, 22–27, 36–63`.
-- **Ennemi** : `LocalNumber 12, 13, 14, 16, 21, 23, 24` ; `LocalBoolean 25, 28–29, 36–63`.
+- **Droïde** : `LocalNumber` tous occupés (`12–16, 21, 23, 24, 26` droïdes ; `17, 18, 22` cœur ; `19, 20, 25, 27, 28` victime). Utiliser `LocalBoolean 25, 38–63`.
+- **PJ** : `LocalNumber 19, 20, 25, 26, 27, 28` ; `LocalBoolean 20, 22–27, 38–63`.
+- **Ennemi** : `LocalNumber 12, 13, 14, 16, 21, 23, 24` ; `LocalBoolean 25, 28–29, 38–63`.
 - Toute nouvelle variable **doit être ajoutée à ce registre** dans la même session.

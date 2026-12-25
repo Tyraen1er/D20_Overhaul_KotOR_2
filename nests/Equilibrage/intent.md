@@ -32,3 +32,5 @@ Gérer les scripts de test de builds, la viabilité des changements d'équilibra
 - **Exécution boîte noire** : exécution via `.venv` de ses outils de simulation et d'audit listés en `EDIT` (sans inspecter d'autres fichiers hors liste).
 
 ## One-off tasks
+
+- Livrer Ataru C dans la prochaine release : **−2 CA, −4 en parade de tirs, +1 menace scriptée, −5 Attaque sur une seule cible active tous porteurs confondus, pour 10 rounds (60 s)**. La forme remplace la native (`261`). Le choix de cette version a été exprimé par l'utilisateur le 2026-12-25 après les essais en jeu.
