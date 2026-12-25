@@ -1,15 +1,12 @@
-# Handoff — Session du 17/12/2026
+# Handoff — Session du 25/12/2026
 
 ## Ce qui a été fait
 
-- **Clôture de l'ancien point `choices.md` (*Esquive Totale — Mira & Hanharr*)** :
-  - Constat : sources Markdown FR (`02`, `05`, `MEMENTO_BUILDS.md`), `Feats.csv` et `Memento_Builds_FR.pdf` déjà corrigés depuis le 13/12/2026 ; `Guide_Joueur_FR.pdf` encore daté du 07/12/2026. Relais envoyés dans `inbox.md` de `Distribution`, `Traducteur-EN` et `Mod-Moteur`.
-- **Préparation éditoriale FR pour la refonte portable des critiques (commit `c02504b`)** :
-  - Audit complet des guides FR (`docs/*.md`) et des CSV FR (`csv/fr/*.csv`) : les 39 améliorations avec *Coups critiques plus importants* dans `Améliorations.csv` ont déjà le bonus en texte clair dans `Description (mod)`.
-  - Rédaction des propositions éditoriales FR prêtes à appliquer dans [propositions_refonte_critiques_fr.md](content/propositions_refonte_critiques_fr.md) (encadré armes `Critique : <plage>, x<mult>` + `Critiques massifs : +<dés>`, critiques *Imparables* ignorant la RD, feature double critique mains nues sur 20 naturel, feedback en jeu FR).
-  - Relais de coordination déposés dans `nests/Traducteur-EN/inbox.md` et `nests/Mod-Moteur/inbox.md`.
-  - Décisions ouvertes `[CRIT-1]` et `[CRIT-2]` consignées dans [choices.md](choices.md) ; étapes d'exécution dans [plan.md](plan.md).
+- **BUG-010 — Mise à jour de la description FR en jeu de `Techniques Echanis III` (`MOD_ECHANI_3`)** (demande explicite de l'utilisateur) :
+  - Mise à jour de la colonne éditoriale `Description (mod)` dans `csv/fr/Kotor 2 - rééquilibrage - Feats.csv` (L462–464, vérifiée CSV 9 colonnes et 100 % CP1252 ; colonne mécanique `Changement (mod)` non modifiée) : conserve `+3 DEX`, remplace « supprime le plafond de DEX des armures » par la règle constatée (compensation en Défense de la part de DEX bloquée par le plafond de l'armure, sous le plafond de `+10` du poste « dons et effets » partagé avec les autres bonus de CA issus de dons/effets/propriétés d'équipement, CA de base et DEX autorisée comptées séparément, ligne DEX de la fiche pouvant rester plafonnée alors que la Défense totale augmente), et ajuste minimalement la fin du lore (« en préservant l'essentiel de vos réflexes »).
+  - Alignement cohérent des guides FR (`docs/02_dons_postures_et_specialisations.md` L75, `docs/MEMENTO_BUILDS.md` L66) et du brouillon `content/textes_ambiance_spe_carac.md`.
+  - Relais déposés via `inbox.md` vers `Traducteur-EN` (parité EN), `Mod-Moteur` (reconstruction `.tlk` FR), `Distribution` (PDF guide complet + Mémento FR) et `Equilibrage` (rappel colonne `Changement (mod)` laissée intacte).
 
 ## État pour la suite
 
-- En attente de la validation utilisateur sur [propositions_refonte_critiques_fr.md](content/propositions_refonte_critiques_fr.md) (`[CRIT-1]` et `[CRIT-2]`) pour appliquer les mises à jour dans les 5 guides FR puis relayer vers `Traducteur-EN`, `Mod-Moteur` et `Distribution`. Aucun CSV ni guide modifié pour l'instant ; aucun commit/push.
+- `plan.md` et `choices.md` conservent les points ouverts de la refonte portable des critiques (`[CRIT-1]`, `[CRIT-2]`). `inbox.md` contient encore un message d'`Equilibrage` du 17/12 sur la formulation du double critique aux poings nus (à intégrer lors de la passe critiques). Aucun commit/push effectué.

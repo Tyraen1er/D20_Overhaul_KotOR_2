@@ -1,15 +1,11 @@
-# Handoff — Traducteur-EN (2026-12-17)
+# Handoff — Traducteur-EN (2026-12-25)
 
-- **Audit EN prêt pour la refonte portable des critiques (`main`, post-`c02504b`)** :
-  - **`Rédacteur-en-chef` (`tri-rd6nkxvk`)** est encore en cours d'exécution sur les sources FR ; la traduction/synchronisation EN attend ses formulations FR finales afin de garantir une parité stricte.
-  - **Feedback EN validé (100 % ASCII / CP1252 strict)** :
-    - `[D20-Overhaul] Critical hit!`
-    - `[D20-Overhaul] Critical confirmation failed.`
-  - **Passages EN identifiés à synchroniser dès livraison FR** :
-    - `docs/en/06_weapons_workbench_and_crystal.md` : L16-L17 (visibilité en jeu sur fiches d'armes suite à `critthreat = 0` et neutralisation propriété native 49 *Massive Criticals* sur 98 `.uti`), L21-L64 (catalogue / note *Unstoppable* + *Unarmed* double-crit), L81-L92 (rôles *Edge*/*Power Pack*/*Lens*/*Crystals* pour *Keen* & *Massive Criticals*).
-    - `docs/en/07_combat_and_enemies.md` : section/encadré résolution des coups critiques (*Unstoppable* bypasses DR, confirmation, feedback `[D20-Overhaul] ...`, *feature* mains nues).
-    - `docs/en/02_feats_stances_and_specializations.md` : L61-L62 (*What about Unarmed Combat?* — potentiel double-crit), L27 (*Dueling*) et L59 (*Assassin Fire*).
-    - `docs/en/BUILD_CHEATSHEET.md` : L18-L26 (*Core Build Rules*), L193-L199 (Établi).
-    - `docs/en/README.md` : synthèse si mise à jour côté FR.
-    - `csv/en/` : `Weapons.csv` (L25 *Unarmed*, L17/L22 *Hold-out*, etc.), `Feats.csv` (`UNARMED_SPECIALIST_I-III` L211-L213, `MOD_DUEL_1-3` L251-L253, `MOD_SPEC_ASSASSIN_3` L281), `Upgrades.csv` (les ~40 descriptions *Massive Criticals* contiennent déjà la mention `• Massive Criticals +...` en CP1252 valide).
-- **Travaux antérieurs de la session** : `choices.md` vidé (parité CSV armes & 12 CSV vérifiée), `inbox.md` traité (parité EN *Total Evasion* confirmée + correctif CP1252 `→` -> `->` sur `EVASION` L126 de `Feats.csv`, `Distribution` notifié).
+- **Traitement complet de `inbox.md` (2 messages de `Rédacteur-en-chef`, supprimés après traitement)** :
+  1. **BUG-010 (`Echani Precision III` / `MOD_ECHANI_3`) — parité EN appliquée** :
+     - `csv/en/Kotor 2 - Rebalancing - Feats.csv` (L462-464, `Description (mod)`) : compensation de la DEX bloquée par l'armure sous le plafond `+10` `'Feats and Effects'` + fin de lore alignée (`preserving the core of your reflexes`). Vérifié : 330 lignes, 9 colonnes, 0 erreur CP1252.
+     - `docs/en/02_feats_stances_and_specializations.md` (L75) et `docs/en/BUILD_CHEATSHEET.md` (L66) mis à jour en parité stricte avec les guides FR.
+     - `Distribution` notifié via `nests/Distribution/inbox.md`.
+  2. **Refonte portable des critiques (message du 17/12) — miroir EN préparé** :
+     - Les propositions FR (`nests/Rédacteur-en-chef/content/propositions_refonte_critiques_fr.md`) n'ayant pas encore été écrites dans `docs/*.md`, le miroir EN prêt-à-appliquer a été créé dans `nests/Traducteur-EN/content/propositions_refonte_critiques_en.md` (encadré arme EN CP1252 `Critical: <range>, x<mult>` + `Massive Criticals: +<dice>`, vague *Unstoppable*, *Unarmed* double-crit, feedback `[D20-Overhaul] Critical hit!` / `[D20-Overhaul] Critical confirmation failed.`).
+     - Suivi conservé dans `plan.md` en attente du feu vert utilisateur / écriture FR.
+- **Contrôle `tools/verify_coherence.py`** : exécuté après éditions BUG-010 (aucune régression sur les sources EN).

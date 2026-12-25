@@ -15,3 +15,4 @@
   - `reval_shien` (`+2d6`, `×3`) : **`[12, 2, 12, 8]`**. `reval_dw_flurry` (`Déluge`) : D **`[0, 0, 0, 0, 0]`** (double-frappe `15:45:55` OK), G **`[11]`**, perte PV exacte **`454 == 454`**.
 - **Cosmétique établi OK** : doublon `Raffinement Gamorréen II` supprimé (`ov1m_055`) et **0** glyphe carré `\r` (`u_m_cell_04`, `u_m_edge_01`, `u_m_edge_03`).
 - **Note libellé FR** : même avec `DAMAGE_TYPE_UNIVERSAL (8)`, `combat_log.txt` FR affiche toujours **`acide`** (`20/20` vagues) et non `contondants` (aucun impact sur la formule ni les PV).
+- **2026-12-25 — `Rédacteur-en-chef`** : Mise à jour éditoriale FR pour **BUG-010** (`Techniques Echanis III` / `MOD_ECHANI_3`) dans `csv/fr/Kotor 2 - rééquilibrage - Feats.csv` (colonne `Description (mod)`, L462–464, 100 % CP1252). À inclure lors de la prochaine reconstruction de `dialog.tlk` FR.

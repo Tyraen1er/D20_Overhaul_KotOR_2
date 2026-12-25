@@ -63,7 +63,7 @@
 | Tree (Attr.) | Tier I (Lvl 1+) | Tier II (Lvl 8+) | Tier III (Lvl 15+) |
 | :--- | :--- | :--- | :--- |
 | **Gamorrean Refinement** *(STR)* | `+1 STR` · `+1/2 STR mod` to **all skills** | `+2 STR` · **Gamorrean Adapter** *(portable workbench + converts 2H/HR ↔ 1H)* | `+3 STR` · **Immunity to Mind-Affecting** |
-| **Echani Techniques** *(DEX)* | `+1 DEX` · **DEX replaces STR** for melee attack | `+2 DEX` · **DEX replaces STR** for melee damage | `+3 DEX` · **Removes Max DEX cap** on armor |
+| **Echani Techniques** *(DEX)* | `+1 DEX` · **DEX replaces STR** for melee attack | `+2 DEX` · **DEX replaces STR** for melee damage | `+3 DEX` · **Compensates DEX blocked by armor** *(`+10` "Feats & Effects" cap)* |
 | **Zabrak Resilience** *(CON)* | `+1 CON` · **`DR +1/2 CON mod`** *(rounded up)* | `+2 CON` · **Transfusion** (`5% VP → 5% FP` / 6 s if FP < 50%, stops at 75% VP) | `+3 CON` · **`+CON mod` to all saving throws** |
 | **Gand Findsman** *(INT)* | `+1 INT` · Grenade/mine dmg **`+5%`/Demo rank** | `+2 INT` · **INT replaces DEX** for ranged attack & damage | `+3 INT` · Grenades **6 m radius**, pierces *Total Evasion*, **50% non-consume** |
 | **Ithorian Serenity** *(WIS)* | `+1 WIS` · **Adds `WIS mod`** to attack *(on top)* | `+2 WIS` · Saves **`+1/2 WIS mod`** · save success = `WIS mod` dmg to attacker | `+3 WIS` · **WIS replaces DEX** for AC · enemy miss = `WIS mod` dmg |

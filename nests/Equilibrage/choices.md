@@ -6,8 +6,9 @@ La forme 261 associe sa CA monocible à une menace critique native. Les essais d
 
 - **A · Mobilité** — +15 % de déplacement, +2 Attaque au sabre, +1 face de menace scriptée et −2 CA générale. Au N26, **97,1 DPR** sur l’étalon et **86,9** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
 - **B · Assaut** — +2 dégâts de base au sabre, +2 faces de menace scriptée et −3 CA générale. Au N26, **106,5 DPR** sur l’étalon et **84,1** contre CA 64, avec **11,16 rounds** de survie sur l’étalon.
+- **C · Duelliste** — Proposition de l’utilisateur. **−2 CA générale, −4 en parade de tirs et −5 Attaque à l’adversaire engagé**, sans sauvegarde. Avec le malus actif, un jet d’attaque de l’adversaire contre le porteur a le même seuil qu’avec les +3 CA nets natifs. Le malus protège aussi les alliés contre cette cible.
 
-Je propose **A**. Elle donne à Ataru un rôle de déplacement et de précision. Son DPR reste celui de l’Ataru vanilla sur les cibles que le build touche déjà à 95 %. [Comparaison N16 et N26 et essais en jeu](content/rapport_critiques_portables_2026-12-17.md#ataru).
+Je recommande **C** pour préserver le duel. Mod-Moteur confirme la faisabilité sur les binaires d’origine, y compris le +1 de menace scriptée. Le premier jet adverse peut précéder le malus. Contre un tireur marqué, le −5 Attaque améliore aussi la marge de parade de 5 points par rapport à Ataru native, même en conservant le −4 en parade. Le protocole transmis à Test vise seulement la pose, le renouvellement et le retrait du malus. **A** correspond à un changement de rôle vers la mobilité. [Comparaison et limites](content/rapport_critiques_portables_2026-12-17.md#ataru).
 
 ## Projects on hold
 
@@ -56,7 +57,7 @@ L’[audit de la Foudre](content/audit_foudre_2026-12-16.md) compare les 38 fami
 
 ### Ajustements suggérés par les deux retours joueur
 
-Pour [BUG-010](../Retours-Utilisateurs/content/bugs.md#bug-010--techniques-echanis-iii-echani-precision-3--plafond-de-dex-des-armures-non-supprimé), je propose de vérifier d’abord la CA mesurée en combat à DEX identique entre Échani II et III, sans autre bonus de CA scriptée puis avec ces bonus. Si la compensation fonctionne dans sa marge, préciser sa limite dans le texte du don. Si l’effet disparaît avec de la marge, rechercher la cause de ce cas. Une refonte du rang III a un intérêt si elle apporte un bénéfice qui ne dépend plus de cette limite. Pour les autres signalements, vérifier les paquets de Puissance III et le lieu du premier duel échani. [Repères et protocoles](content/audit_retours_joueur_2026-12-20.md).
+Les essais de BUG-010 confirment la compensation d’Échani III jusqu’au plafond de CA des dons et effets. La description française et les guides FR expliquent désormais la limite. Le Rédacteur-en-chef a transmis le texte à Traducteur-EN. La formulation de référence dans la colonne `Changement (mod)` indique encore une suppression du plafond de DEX et reste à aligner. Pour les autres signalements, vérifier les paquets de Puissance III et le lieu du premier duel échani. [Résultats du test](content/audit_retours_joueur_2026-12-20.md#6-techniques-echanis-iii--vérifier-la-ca-totale).
 
 - **Rencontres et Force.** Comparer trois rencontres à l’entrée précoce et tardive. Tester ensuite la valeur d’un contrôle armuré dont un effet bref subsiste sur sauvegarde réussie. Kreia et la Foudre servent de témoins au pilote.
 - **Compagnons.** Essayer des choix initiaux plus cohérents pour Bao-Dur, Atton et Visas. Pour Mandalore, vérifier le tireur FOR après implémentation de l’inné Haute Cadence de la fiche existante.

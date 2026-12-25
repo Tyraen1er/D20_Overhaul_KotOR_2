@@ -63,7 +63,7 @@
 | Arbre (Carac.) | Rang I (Niv. 1+) | Rang II (Niv. 8+) | Rang III (Niv. 15+) |
 | :--- | :--- | :--- | :--- |
 | **Raffinement Gamorréen** *(FOR)* | `+1 FOR` · `+1/2 mod. FOR` à **toutes les compétences** | `+2 FOR` · **Adaptateur Gamorréen** *(établi portatif + convertit 2M/HC ↔ 1M)* | `+3 FOR` · **Immunité effets mentaux** |
-| **Techniques Echanis** *(DEX)* | `+1 DEX` · **DEX remplace FOR** à l'attaque mêlée | `+2 DEX` · **DEX remplace FOR** aux dégâts mêlée | `+3 DEX` · **Supprime le plafond DEX** des armures |
+| **Techniques Echanis** *(DEX)* | `+1 DEX` · **DEX remplace FOR** à l'attaque mêlée | `+2 DEX` · **DEX remplace FOR** aux dégâts mêlée | `+3 DEX` · **Compense la DEX bloquée par l'armure** *(plafond `+10` « dons & effets »)* |
 | **Résilience Zabrak** *(CON)* | `+1 CON` · **`RD +1/2 mod. CON`** *(arrondi sup.)* | `+2 CON` · **Transfusion** (`5 % PV → 5 % PF` / 6 s si PF < 50 %, stop à 75 % PV) | `+3 CON` · **`+mod. CON` à toutes les sauvegardes** |
 | **Chasseur de prime Gand** *(INT)* | `+1 INT` · Dégâts grenades/mines **`+5 %`/rang Démo** | `+2 INT` · **INT remplace DEX** en attaque & dégâts distance | `+3 INT` · Grenades **rayon 6 m**, perce *Esquive Totale*, **50 % non-conso** |
 | **Sérénité Ithorienne** *(SAG)* | `+1 SAG` · **Ajoute `mod. SAG`** à l'attaque *(en plus)* | `+2 SAG` · Saves **`+1/2 mod. SAG`** · save réussie = `mod. SAG` dégâts à l'attaquant | `+3 SAG` · **SAG remplace DEX** pour la CA · raté subi = `mod. SAG` dégâts |

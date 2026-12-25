@@ -73,6 +73,24 @@ Le gain atteint **environ 9,8 %** sur le sabre simple optimisé critique, soit *
 
 ## Ataru
 
+### Repères des sept formes au sabre
+
+L’archive locale 1.3.6 contient les sept lignes natives 258 à 264. La CA ci-dessous est nette par adversaire. Une forme native requiert un sabre en main directrice. [Règles des formes](https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Forms#Lightsaber_forms).
+
+| Forme | Attaque et dégâts | CA cible actuelle / autres | Parade de tirs | Protection contre la Force |
+|---|---|---:|---:|---:|
+| I · Shii-Cho | +1 Attaque | 0 / +3 | 0 | 0 |
+| II · Makashi | +3 Attaque contre un porteur de sabre. +3 dégâts | 0 / 0 | −5 | +2 |
+| III · Soresu | −1 face de menace | +2 / 0 | +4 | 0 |
+| IV · Ataru | +1 face de menace | +3 / −2 | −4 | 0 |
+| V · Shien | +2 Attaque. +1 au multiplicateur critique | −5 / 0 | +2 | 0 |
+| VI · Niman | +1 Attaque | +1 / +1 | +1 | +1 |
+| VII · Juyo | +1 attaque par round. +4 au jet de confirmation critique | −2 / −4 | 0 | −4 |
+
+La protection contre la Force modifie le DD des pouvoirs reçus dans le sens inverse du chiffre indiqué. Le prototype retire une face de menace scriptée à Soresu quand elle en a au moins deux, et ajoute le point de multiplicateur de Shien au critique scripté. La confirmation propre à Juyo reste à raccorder. [Calcul des formes dans le prototype](../../../tools/build_scripts.py#L1789) · [Plan de Mod-Moteur](../../Mod-Moteur/plan.md).
+
+### Options pour Ataru
+
 Mod-Moteur a confirmé que la forme native 261 applique encore son +1 de menace avec `critthreat = 0`. La largeur de menace est lue comme non signée, donc une valeur négative dans la table ne compense pas ce décalage. Le premier build garde Ataru native et exclut provisoirement les frappes au sabre sous cette forme du verdict du mod. La forme vanilla donne au total +3 CA contre l’adversaire actuel et −2 contre les autres, avec −4 en parade de tirs et +1 face de menace. [Plan de Mod-Moteur](../../Mod-Moteur/plan.md) · [Effets vanilla](https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Forms#Aggression_.28Ataru.29)
 
 Le compte rendu transmis par Organisateur le 25 décembre confirme une menace native sur 20 (`21 − 1`) sous Ataru 261 et le malus de **−2 CA**. Sur les essais de confirmation par contact, les cibles à CA naturelle élevée ont donné **6/6** touches à CA 32 dont 18 naturelle et **10/10** à CA 28 dont 14 naturelle. La cible à DEX 42 et CA 30 a donné **3/8** touches. Le même compte rendu rapporte un double critique natif et scripté à mains nues sur un 20 sans gants (69 dégâts, environ ×4,3), puis aucun critique natif en 21 attaques avec `a_gloves_01`, y compris sur 20. [Rapport de Test](../../Test/content/2026-12-25_critiques_portables/rapport.md).
@@ -90,3 +108,15 @@ Chaque version remplace la défense monocible et le malus de parade natifs par s
 | B · Assaut | 103,8 / 6,49 | 106,5 / 11,16 | 75 % / 84,1 |
 
 **Préférence proposée pour A.** Elle garde le rendement de l’Ataru de référence sur les étalons, augmente de **10 points** la précision à CA 64 et se distingue par le temps d’approche. B réduit le temps d’attaque sur 650 PV de 6,69 à 6,10 rounds par rapport à Ataru vanilla et renforce un profil déjà en dessous du repère de 10 rounds. Avec l’une ou l’autre version, vérifier le changement de forme et le retrait du sabre, la persistance après chargement et l’attribution des bonus à la bonne main. Pour A, mesurer le temps de contact avec et sans Vitesse. Pour B, mesurer l’interaction avec Coup critique III, Acéré et les Critiques massifs.
+
+### C · Malus d’Attaque monocible
+
+Proposition de l’utilisateur. Conserver **−2 CA générale** et **−4 en parade de tirs**. Appliquer **−5 Attaque** à l’adversaire engagé, sans sauvegarde, pendant un ou deux rounds. Pour un jet d’attaque de cette cible contre le porteur, la forme native donne `Attaque − (CA + 3)` et la variante `(Attaque − 5) − (CA − 2)`. Les marges sont égales tant que le malus s’applique intégralement. Conserver **+1 face de menace scriptée** pour retrouver la composante offensive de la forme.
+
+L’essai en mémoire avec `dpr_check.py` et les profils de `dpr_review.py` retrouve exactement les mêmes dégâts reçus et la même survie pour le Gardien en duel aux N16 et N26, à effet actif en continu. Ces deux profils sous Coup critique sont déjà touchés à **95 %** sur les étalons. Un cas dans la plage sensible avec **Attaque adverse +39 et CA de départ 44** donne **65 % de touches** dans les deux formes. Un ennemi non marqué touche le porteur à **90 %** dans les deux formes. Contre un allié à CA 44, l’adversaire marqué passe de **80 % à 55 %**. Ce sont des jets d’attaque simulés, hors parade de tirs et autres modificateurs.
+
+**Recommandation.** Tester d’abord **un round renouvelable**, avec une seule cible par porteur et un seul malus Ataru par cible. L’ennemi peut emporter le malus en attaquant un allié pendant la fenêtre. Quand le porteur engage une nouvelle cible, celle-ci remplace l’ancienne. Retirer le malus au changement de forme ou au retrait du sabre pour éviter de conserver le bénéfice après disparition de ses contreparties. Deux rounds servent de variante si le renouvellement laisse des trous trop fréquents contre la même cible.
+
+**Avis de faisabilité de Mod-Moteur.** Le prototype archivé montre comment remplacer la forme 261 et activer sa remplaçante avec `SetCurrentForm`. La migration doit couvrir une sauvegarde chargée avec 261 active et sans sabre équipé. Les canaux `EffectACDecrease(2, AC_NATURAL_BONUS)` et `EffectBlasterDeflectionDecrease(4)` sont distincts. Le −5 Attaque réduit aussi le jet du tireur marqué auquel s’oppose la parade. À jet égal, le porteur a donc **5 points de marge de parade de plus** contre ce tireur qu’avec Ataru native. Le −5 s’applique sans sauvegarde et reste soumis à l’immunité native aux baisses d’Attaque. Sur Aspyr, les malus génériques venant de pouvoirs différents s’additionnent, tandis qu’un même ID de pouvoir valide retient le plus fort. La marque doit avoir une identité propre et rester active tant qu’au moins un porteur entretient cette cible. [Prototype archivé](../../Mod-Moteur/content/deploiement_fr_2026-12-14.md) · [API de parade](../../../_reference/scripts/nwscript.nss#L4284) · [API du malus d’Attaque](../../../_reference/scripts/nwscript.nss#L4188).
+
+`GetAttackTarget` permet un suivi plus fréquent que le heartbeat de six secondes. `OnAttacked` arrive après le calcul de la frappe, et `OnDamaged` arrive ensuite. Le code confirme que le premier jet adverse peut précéder le malus. Mod-Moteur a transmis un essai limité à cette fenêtre, au renouvellement et au retrait de la marque. La variante reste à implémenter après arbitrage. [API de ciblage](../../../_reference/scripts/nwscript.nss#L3631) · [Protocole transmis à Test](../../Test/inbox.md).

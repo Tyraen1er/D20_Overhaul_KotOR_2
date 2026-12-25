@@ -19,8 +19,8 @@
 - **Rang II** *(validé)* :
   > Les Echanis utilisent le combat comme un véritable moyen de dialoguer : si vos premiers pas vous ont permis d'en saisir la syntaxe, vous maîtrisez désormais la portée de chaque geste. Tel un philosophe du duel, vous frappez avec suffisamment de justesse pour briser la garde et abattre votre adversaire sans jamais forcer.
 
-- **Rang III** *(validé)* :
-  > Si les duels rituels d'Eshan se mènent sans armure, les forges echanies produisent pourtant certains des blindages les plus prisés de la galaxie, conçus pour accompagner le geste plutôt que le brider. En faisant vôtre ce paradoxe, votre équilibre et votre souffle sont si parfaitement maîtrisés que même l'armure la plus lourde prolonge votre corps comme une seconde peau, sans jamais entraver vos réflexes.
+- **Rang III** *(validé — ajusté BUG-010)* :
+  > Si les duels rituels d'Eshan se mènent sans armure, les forges echanies produisent pourtant certains des blindages les plus prisés de la galaxie, conçus pour accompagner le geste plutôt que le brider. En faisant vôtre ce paradoxe, votre équilibre et votre souffle sont si maîtrisés que même une armure lourde accompagne votre corps comme une seconde peau, en préservant l'essentiel de vos réflexes.
 
 ## 3. Résilience Zabrak (CON)
 
