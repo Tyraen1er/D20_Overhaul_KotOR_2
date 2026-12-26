@@ -17,3 +17,11 @@
 - Contre une cible à CA naturelle et consciente de l’attaquant, attaquer avec le même sabre sans pièce puis avec lentille `u_l_lens_13` et cristal `u_l_crys_16`. À équipement identique, refaire une touche sous Juyo pour confirmer +4.
 - Avec deux armes distinctes, alterner une attaque ordinaire, Attaque en puissance et une attaque ordinaire. Relever une touche par main dans chaque état et signaler toute confusion de main ou de manœuvre. Le dernier don de round affiché peut être périmé.
 - Remonter les écarts supérieurs à un point sur Attaque − Défense, avec les deux écarts séparés même s’ils se compensent. Le banc couvre déjà le dé, les extrêmes et l’immunité. [Détails et reconstruction du diagnostic](../Mod-Moteur/content/implementation_d2_2026-12-26.md)
+
+- **2026-12-26 — `Organisateur` — Mise à jour & compléments des tests en attente (pré-release `1.4`)**
+  - **D2 (priorité 1)** : faire poser temporairement les 2 wrappers `mods/overhaul/_d2_diagnostics/{k_def_damage01.ncs,k_hen_damage01.ncs}` dans `D:\...\Override\` par `Mod-Moteur`, exécuter les 3 comparaisons `[D20-D2]` (arme nue vs `u_l_lens_13`+`u_l_crys_16`, Juyo `+4`, 2 armes attaque ordinaire / Puissance / ordinaire), puis restaurer les `.ncs` standards.
+  - **Campagne 4 (`BUG-008`, priorité 2)** : Choc / Foudre / Tempête (résistance à la Force monocible & zone, replis sous armure, retour visuel, déflecteur).
+  - **Campagne 3 (actualisée post-D2)** : oublier l'ancien contrôle `TouchAttack` (remplacé par D2) ; vérifier uniquement *Coup critique III* aux poings nus vs gants, et montage/retrait *Critiques massifs* à l'établi sur une copie de sauvegarde migrée.
+  - **Complément D3 (non rejoué)** : sur la copie jetable `000099 - TEST_AUTO` (sans toucher aux sauvegardes perso), vérifier la persistance de `u_a_unde_05` après **sauvegarde → rechargement**, et tester le comportement d'un ancien exemplaire pré-D3 de `u_a_unde_05` retiré puis remonté.
+  - **Complément Campagne 5 (`BUG-007`)** : vérifier sur une **partie neuve** la remise des interfaces tactiques, puis équiper `T3-M4`, ouvrir sa Console Tactique et exécuter une capacité.
+  - **Campagne 1 (Ataru C HUD niv. 11+)** : reste `BLOQUÉ` tant qu'aucune sauvegarde niv. 11+ n'est fournie (ou préparée sur `000099 - TEST_AUTO`).
