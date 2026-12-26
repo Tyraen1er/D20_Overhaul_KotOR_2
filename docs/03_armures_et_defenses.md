@@ -31,6 +31,8 @@ Le mod redéfinit **chaque type d'armure** autour d'un rôle précis, avec une *
 
 > **Armures de base fabricables dès le niveau 1 :** pour ne jamais dépendre du hasard du butin en début de partie, **4 armures de base sobres** (une par catégorie : *Bure d'exilé sobre*, *Combinaison légère de série*, *Armure intermédiaire de série*, *Armure lourde de série*) sont fabricables à l'établi dès le **niveau 1** (*Réparation 2 à 5*, `60` à `160` cr). Elles possèdent `-1 CA` par rapport aux modèles standards (la bure restant à `CA 0`) tout en conservant la RD native et tous les emplacements d'amélioration de leur catégorie.
 
+> **Plafond partagé de CA d'esquive (`+10`) :** sur la fiche de personnage, la **CA de base de l'armure** et la **DEX admise** par son plafond effectif *(ajustements intrinsèques et sous-couches compris)* sont comptées séparément. En revanche, les bonus de **CA d'esquive** issus des dons, effets et propriétés d'équipement *(notamment Ambidextrie, Techniques Echanis III, les arbres d'armure, les propriétés de CA sur armure et les émetteurs de sabre défensifs)* s'additionnent dans le poste « dons et effets », **plafonné à `+10` au total**. Une fois ce plafond atteint, privilégiez d'autres effets (attaque, critique, contrôle) sur vos emplacements d'armes ou d'armure.
+
 ---
 
 ## Pourquoi les armures intermédiaires ont-elles des améliorations exclusives ?

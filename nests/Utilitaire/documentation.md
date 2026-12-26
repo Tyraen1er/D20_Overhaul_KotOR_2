@@ -24,7 +24,7 @@ Ce nid couvre tous les outils compagnons hors-jeu destinés aux joueurs ou au mo
 
 ## Éditeur de sauvegardes autonome
 
-Le [second exécutable](../../tools/utilitaire/dist/Kotor2_Save_Editor.exe) réunit l’assistant de respec et l’édition directe de l’Exilé, des compagnons, des ressources du groupe, de l’inventaire et de l’équipement. L’onglet « Journal et variables » couvre l’ajout, la modification et le retrait des entrées du journal et l’édition des globales numériques et booléennes. La liste de fonctions KotOR II a été relevée dans la [notice de KSE](https://deadlystream.com/files/file/503-kotor-savegame-editor/).
+Le second exécutable `tools/utilitaire/dist/Kotor2_Save_Editor.exe` réunit l’assistant de respec et l’édition directe de l’Exilé, des compagnons, des ressources du groupe, de l’inventaire et de l’équipement. L’onglet « Journal et variables » couvre l’ajout, la modification et le retrait des entrées du journal et l’édition des globales numériques et booléennes. La liste de fonctions KotOR II a été relevée dans la [notice de KSE](https://deadlystream.com/files/file/503-kotor-savegame-editor/).
 
 - Depuis la racine, lancer `.venv\Scripts\python.exe -B tools\utilitaire\run_save_editor.py`. Construire avec `.venv\Scripts\python.exe -B tools\utilitaire\build_exe.py --save-editor`. Le build sans option produit l’utilitaire Conversion & Respec d’origine.
 - Le catalogue `editor/catalog.py` privilégie le dossier de mod explicitement choisi, puis `Override` et `chitin.key` de l’installation. Il lit `dialog.tlk` pour les noms localisés, `global.jrl` pour les quêtes, `baseitems.2da` pour les emplacements et les tables de personnages pour l’éditeur et le respec. Les `.uti` du dossier de mod et de ses sous-dossiers sont proposés avec ceux du jeu. Si un mod Workshop possède son propre `Override`, sélectionner son dossier dans l’éditeur.
@@ -48,11 +48,17 @@ Depuis la racine du dépôt, le script fonctionne en diagnostic par défaut. Pas
 
 ### Migrer les critiques massifs sérialisés
 
-Depuis la racine, `.venv\Scripts\python.exe -B tools\utilitaire\migrate_massive_criticals.py` diagnostique la sauvegarde la plus récente de l'installation détectée. Un dossier de sauvegarde passé en argument fixe la cible du diagnostic. Le script donne le chemin de chaque instance sérialisée, sa pile et ses lignes `PropertyName=49`. Les copies du personnage présentes dans plusieurs ressources peuvent apparaître plusieurs fois.
+Depuis la racine, utiliser le build généré qui correspond à la refonte installée. Les deux commandes suivantes travaillent en lecture seule. Sans `--overhaul-dir`, le script donne l’inventaire brut des propriétés 49.
 
-- `saves/massive_criticals.py` couvre `inventory.res`, `pc.utc`, `availnpc*.utc` et `Mod_PlayerList` dans les IFO des modules visités. Il relève séparément `TemplateResRef` et `Tag` et fournit les champs de la propriété et les slots d'amélioration à la règle de migration. La règle doit résoudre la provenance d'une éventuelle propriété reportée par une amélioration montée selon la spécification de Mod-Moteur.
-- Le point d'entrée de commande est en lecture seule. L'API exige une règle explicite pour préparer une transformation. Elle sait retirer une ligne ou mettre à jour ses champs `UInt8` et `UInt16` existants. Les tests exercent ces opérations avec des règles synthétiques. Le parcours partagé avec la réparation des descriptions conserve les offsets ERF et GFF. La relecture valide la structure attendue avant de passer au mécanisme de sauvegarde complète horodatée et de remplacement atomique de `SAVEGAME.sav`.
-- Les tests sont dans `tools/utilitaire/tests/test_massive_criticals.py`. L'[inventaire de la sauvegarde du 14 décembre](content/inventaire_critiques_massifs_2026-12-17.md) donne les occurrences observées avant la migration.
+```powershell
+.venv\Scripts\python.exe -B tools\utilitaire\migrate_massive_criticals.py --overhaul-dir mods/overhaul --verify-build
+.venv\Scripts\python.exe -B tools\utilitaire\migrate_massive_criticals.py "C:\Temp\Copie de sauvegarde" --overhaul-dir mods/overhaul
+```
+
+- `saves/portable_criticals.py` contrôle les marqueurs d’`itempropdef.2da`, la règle et le manifeste dans le build. Le manifeste actuel correspond à 109 lignes sur 107 `.uti`. La migration se fonde sur le GFF vivant, où l’index de la propriété peut différer du modèle. La formule est `70 + 15 × groupe + CostValue`. Le groupe vaut `0` pour l’effet intrinsèque d’une arme, `1 + UpgradeType` pour un emplacement physique `0–5` et `7 + upgradetype` pour une amélioration autonome reconnue dans `upgrade.2da` par `TemplateResRef` ou, s’il est vide, par `Tag`.
+- Le parcours couvre `inventory.res`, `pc.utc`, `availnpc*.utc` et `Mod_PlayerList` dans les IFO visités. Le remplacement modifie uniquement le WORD `PropertyName=49` de chaque ligne retenue. L’ordre, les paramètres, les slots et les références d’amélioration sont conservés. Une anomalie de type, de coût, de provenance ou un marqueur réutilisé sur le même objet bloque toute écriture et donne un code de sortie `1`.
+- L’option `--apply` exige une sauvegarde désignée et `--overhaul-dir`. Elle crée une copie complète horodatée avant le remplacement atomique de `SAVEGAME.sav`. Attendre que la refonte soit figée avant de l’utiliser sur une sauvegarde du joueur. Un second passage ne déclenche aucune écriture ni copie de sécurité quand toutes les propriétés ont déjà été migrées.
+- Les tests sont dans `tools/utilitaire/tests/test_massive_criticals.py`. L'[inventaire de la sauvegarde du 14 décembre](content/inventaire_critiques_massifs_2026-12-17.md) donne les occurrences relevées avant migration.
 
 ### Ce que `pykotor` 2.3.12 apporte, et n'apporte pas
 

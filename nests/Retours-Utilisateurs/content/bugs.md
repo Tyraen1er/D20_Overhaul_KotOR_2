@@ -153,13 +153,13 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
   1. Avec `+12` de modificateur de DEX et *Techniques Echanis III*, les armures légères donnent toujours plus de Défense que les armures intermédiaires.
   2. Deux armures intermédiaires (`CA 9 / DEX max +5` vs `CA 10 / DEX max +4`) donnent exactement la même Défense finale (`14`), ce qui prouve que le plafond de DEX de l'armure reste appliqué au lieu d'être supprimé.
 - **Diagnostic (`Test` & `Equilibrage`, 2026-12-25)** : la compensation fonctionne en jeu (`a_medium_07` et `a_medium_08` passent de 28 à 36 CA), mais elle passe par le poste « dons et effets » qui est plafonné nativement à **+10** par le moteur Odyssey. Avec `+12/+13` DEX (et d'autres bonus d'armure/dons), les deux armures atteignent ce plafond de `+10`, d'où la CA finale identique.
-- **Correctif** : mécanique conservée ; description en jeu (`MOD_ECHANI_3`), guides FR/EN et 4 PDF mis à jour sur `main` pour expliquer la compensation dans la limite du plafond moteur de `+10` partagé par les dons et effets. *(Reste à aligner la colonne mécanique du CSV FR côté `Equilibrage`.)*
-- **Nids concernés** : `Test` (reproduction), `Equilibrage` (audit), `Rédacteur-en-chef` & `Traducteur-EN` (descriptions/guides), `Distribution` (PDF/installateur).
-- **Version du correctif** : sur `main` (en attente de tag / publication).
+- **Correctif** : mécanique conservée ; description en jeu (`MOD_ECHANI_3`), guides FR/EN et 4 PDF mis à jour sur `main` pour expliquer la compensation dans la limite du plafond moteur de `+10` partagé par les dons et effets. Le lot **D3** (plafond effectif propriété 68 intrinsèque + sous-couche + plafond partagé `+10` documenté) est implémenté et assemblé localement sur `main` le 2026-12-26.
+- **Nids concernés** : `Test` (reproduction), `Equilibrage` (audit), `Mod-Moteur` (lot D3), `Rédacteur-en-chef` & `Traducteur-EN` (descriptions/guides), `Distribution` (PDF/installateur).
+- **Version du correctif** : sur `main` (assemblé localement le 2026-12-26, en attente de tag / publication).
 
 ### BUG-011 — Ambidextrie + Techniques Echanis : malus main gauche `-10` conservé et modificateur de FOR négatif encore appliqué
 - **Date de signalement** : 2026-12-24
-- **Statut** : `En cours`
+- **Statut** : `Corrigé (non déployé)`
 - **Configuration joueur** : *Ambidextrie II* + *Techniques Echanis* (FOR avec modificateur `-1`), 2 vibrolames identiques.
 - **Citation joueur** :
   > "I have noticed that dual wielding is seemingly not working properly with echani techniques. I have the second dual wielding feat (ambidexterity) I'm using two vibroblades. I am *listed* as having a +13 to hit with my offhand, but nevertheless, this is what the log shows:
@@ -176,5 +176,20 @@ Suivi des bugs signalés par les joueurs jusqu'au déploiement du correctif.
 - **Symptômes** :
   1. **Malus main gauche `-10` non réduit** : avec *Ambidextrie II* et deux vibrolames, le journal de combat affiche encore `dual wield penalty -10` sur la main gauche et un écart de **6 points** entre main droite et main gauche (au lieu de `-4 / -4` attendu).
   2. **Modificateur de FOR négatif non compensé par *Techniques Echanis*** : le journal applique `strength mod -1` et le delta apporté par *Techniques Echanis* correspond à `+DEX` au lieu de `+(DEX - FOR)` (il manque `+1` lorsque `mod. FOR = -1`).
-- **Nids concernés** : `Organisateur` (orchestration), `Mod-Moteur` (diagnostic + fix), `Distribution` (empaquetage).
-- **Version du correctif** : en cours (prochain tag après `1.3.5`).
+- **Correctif (`main`, 2026-12-25)** : **BUG-011a** implémenté et validé par `Mod-Moteur` — *Ambidextrie I–III* applique désormais un bonus d'attaque par main droite/gauche de **`+0/+4`, `+2/+6`, `+4/+8`** (cumul validé en émulation Odyssey avec *Techniques Echanis* et FOR négative). Également reportés sur `main` : `1.3.2` (Visas `003EBO`) et `1.3.6` (`ov_scan_use_en.ncs`). `Distribution` a raccordé `ov_scan_use_en.ncs` dans `tools/build_installer.py` et régénéré les 4 PDF + `dist/` (`verify_overhaul.py` `336/336`, `verify_coherence.py` `53/53`).
+- **Nids concernés** : `Organisateur` (orchestration), `Mod-Moteur` (correctif + émulation), `Distribution` (PDF/installateur).
+- **Version du correctif** : sur `main` (en attente de tag / publication).
+
+### BUG-012 — Ambidextrie III : le bonus de Défense (`+6 CA`) ne se cumule pas avec les bonus de Défense des armes/améliorations
+- **Date de signalement** : 2026-12-26
+- **Statut** : `Ouvert`
+- **Configuration joueur** : *Ambidextrie III* (`+6 CA`) avec différentes paires d'armes (dont deux sabres laser donnant `+4` Défense chacun via améliorations). Tests faits en retirant/remettant les dons via KSE.
+- **Citation joueur** :
+  > "Defense bonuses from things like weapon upgrades don't appear to stack with the bonus from ambidexterity. I've tested by removing and readding the feats with KSE and switching weapons, and no matter what weapons I wield, if I have ambidexterity at max, I get +6 to defense (even when wielding lightsabers that give +4 each though I think the offhand doesn't give the full bonus intentionally since when I don't have ambidexterity they give me a +6 but other weapons don't). This seems possibly unintended, or like something that should be noted in the manual, that ambidexterity bonus doesn't stack with weapon defense bonuses"
+- **Symptômes** :
+  1. Sans *Ambidextrie*, deux sabres laser à `+4` Défense donnent `+6` Défense au total.
+  2. Avec *Ambidextrie III* (`+6 CA`), la Défense bonus reste bloquée à **`+6`** quelle que soit l'arme (pas de cumul avec les `+4` des sabres).
+- **Diagnostic (`Mod-Moteur`, 2026-12-26)** : **le cumul fonctionne dans le mod**, dans la limite du **plafond moteur commun de `+10`** du compteur d'esquive (même limite que BUG-010). L'émulation (dans les deux ordres et après changement d'arme) donne : deux sabres avec émetteur `+4` chacun → `+8` sans *Ambidextrie* et **`+10`** avec *Ambidextrie III* ; armes à `+6` total → `+6` sans et **`+10`** avec *Ambidextrie III*. Le **`+6` fixe** rapporté par le joueur n'est pas reproduit et nécessiterait sa sauvegarde + la liste exacte de ses améliorations/dons pour être expliqué. Règle consignée dans [pieges_pykotor_et_odyssey.md](../../Mod-Moteur/documentation/pieges_pykotor_et_odyssey.md#L161) pour documentation dans le manuel.
+- **Diagnostic provisoire (`Equilibrage`, 2026-12-26)** : si le joueur rapporte un **gain** sur une base qui consomme déjà `+4` d'esquive, les deux `+4` seuls, *Ambidextrie III* seule et l'ensemble donnent tous `+6` de gain et `+10` au total — à distinguer d'un **total affiché** de `+6`. Si un relevé devient disponible, conserver la CA totale de référence avec deux armes neutres sans don et les autres effets inchangés. ([Comparaisons et variantes](../../Equilibrage/content/arbitrages_2026-12-26.md).)
+- **Nids concernés** : `Mod-Moteur` (diagnostiqué), `Equilibrage` (diagnostic provisoire), `Rédacteur-en-chef` / `Traducteur-EN` (mention du plafond `+10` dans le manuel si souhaitée).
+- **Version du correctif** : aucun correctif code requis (limitation moteur `+10` ; en attente de sauvegarde/relevé si le `+6` fixe persiste).

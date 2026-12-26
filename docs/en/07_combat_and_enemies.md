@@ -11,6 +11,7 @@
 Global combat balance follows one golden rule: **a boss fight should feel like a real duel, not a 2-round formality.**
 - **Target boss duration:** **5 to 10 rounds** (and **10 to 15 rounds** for major finale duels like Darth Sion or Darth Traya).
 - **Passive Boss & Sub-Boss Damage Reduction (DR):** scales continuously with your level as **`1 + 0.25 × Level`** *(capped at **`DR 8`** — e.g., `DR 2` at Lvl 5, `DR 5` at Lvl 16, `DR 8` at Lvl 28+)*.
+- **Critical Hits vs. DR:** because confirmed critical bonus damage is **Unstoppable** (bypasses DR), critical-oriented builds (*Dueling*, *Assassin Fire*, *Keen*, *Massive Criticals*) remain fully effective against high-DR bosses and beasts.
 - **Boss Vitality** is modestly boosted to match your growing toolkit.
 - **Boss damage output is moderated** so that well-built characters (in robes, light, medium, or heavy armor) can also survive 5–10 rounds without getting one-shot.
 - **Full TSLRCM compatibility:** no artificial scripted boss phases were added, keeping all vanilla and restored-content encounters completely intact.

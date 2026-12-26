@@ -11,6 +11,7 @@
 L'équilibrage global des combats a été pensé autour d'une règle simple : **un combat contre un boss doit être un vrai duel, pas une formalité de 2 rounds.**
 - **Durée cible des boss :** **5 à 10 rounds** (et **10 à 15 rounds** pour les grands affrontements finaux comme Dark Sion ou Dark Traya).
 - **Réduction de Dégâts (RD) passive des sous-boss et boss :** évolue en continu avec votre niveau selon **`1 + 0,25 × Niveau`** *(plafonné à **`RD 8`** — ex. `RD 2` au Niv. 5, `RD 5` au Niv. 16, `RD 8` au Niv. 28+)*.
+- **Coups critiques vs RD :** les dégâts bonus d'un coup critique confirmé étant **Imparables** (ils ignorent la RD), les builds orientés critiques (*Duel*, *Tir Assassin*, *Acéré*, *Critiques massifs*) restent pleinement efficaces face aux boss et aux bêtes à forte RD.
 - **PV des boss** légèrement rehaussés pour accompagner votre montée en puissance.
 - **Dégâts des boss modérés** afin qu'un personnage bien préparé (en bure, légère, intermédiaire ou lourde) puisse lui aussi tenir 5 à 10 rounds sans se faire éliminer en un coup.
 - **Compatibilité garantie :** aucune mécanique de phase artificielle n'a été rajoutée aux boss pour rester 100 % fidèle aux événements du jeu et de TSLRCM.

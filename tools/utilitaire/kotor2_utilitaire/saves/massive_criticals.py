@@ -25,6 +25,7 @@ _REWRITABLE_TYPES = {
 class CriticalProperty:
     index: int
     fields: tuple[tuple[str, int], ...]
+    name_type: GFFFieldType
 
     def get(self, label: str) -> int | None:
         return dict(self.fields).get(label)
@@ -39,6 +40,7 @@ class CriticalItem:
     stack_size: int
     upgrade_slots: tuple[int, ...]
     properties: tuple[CriticalProperty, ...]
+    property_ids: tuple[int, ...]
 
     @property
     def resref(self) -> str:
@@ -60,6 +62,10 @@ class CriticalPropertyEdit:
 CriticalRule = Callable[[CriticalItem, CriticalProperty], CriticalPropertyEdit | None]
 
 
+class CriticalRuleError(ValueError):
+    """Une propriété sérialisée ne peut pas être migrée sans ambiguïté."""
+
+
 @dataclass(frozen=True)
 class CriticalChange:
     location: str
@@ -68,10 +74,18 @@ class CriticalChange:
 
 
 @dataclass(frozen=True)
+class CriticalIssue:
+    location: str
+    property_index: int
+    reason: str
+
+
+@dataclass(frozen=True)
 class CriticalMigration:
     items: tuple[CriticalItem, ...]
     changes: tuple[CriticalChange, ...]
     backup: Path | None
+    issues: tuple[CriticalIssue, ...]
 
 
 class _ItemReader(GFFBinaryReader):
@@ -94,9 +108,11 @@ def _acquired_items(root: GFFStruct, location: str) -> Iterator[tuple[GFFStruct,
 
 
 def _report_item(item: GFFStruct, location: str) -> CriticalItem | None:
+    rows = item.get_list("PropertiesList")
     properties = tuple(
-        CriticalProperty(index, tuple((label, value) for label, _, value in prop if isinstance(value, int)))
-        for index, prop in enumerate(item.get_list("PropertiesList"))
+        CriticalProperty(index, tuple((label, value) for label, _, value in prop if isinstance(value, int)),
+                         prop.what_type("PropertyName"))
+        for index, prop in enumerate(rows)
         if prop.acquire("PropertyName", -1) == _PROPERTY_ID
     )
     if not properties:
@@ -109,6 +125,7 @@ def _report_item(item: GFFStruct, location: str) -> CriticalItem | None:
         stack_size=item.acquire("StackSize", 1),
         upgrade_slots=tuple(item.acquire(f"UpgradeSlot{index}", -1) for index in range(6)),
         properties=properties,
+        property_ids=tuple(prop.acquire("PropertyName", -1) for prop in rows),
     )
 
 
@@ -162,7 +179,7 @@ def _apply_item_edits(
 
 def _edit_gff(
     data: bytes, location: str, rule: CriticalRule | None,
-    items: list[CriticalItem], changes: list[CriticalChange],
+    items: list[CriticalItem], changes: list[CriticalChange], issues: list[CriticalIssue],
 ) -> bytes:
     reader = _ItemReader(data)
     gff = reader.load()
@@ -177,7 +194,11 @@ def _edit_gff(
             continue
         edits = []
         for prop in report.properties:
-            edit = rule(report, prop)
+            try:
+                edit = rule(report, prop)
+            except CriticalRuleError as exc:
+                issues.append(CriticalIssue(path, prop.index, str(exc)))
+                continue
             if edit is not None and (edit.remove or any(prop.get(key) != value for key, value in edit.values)):
                 edits.append(CriticalChange(path, prop.index, edit))
         if edits:
@@ -207,6 +228,7 @@ def migrate_massive_criticals(
     original = (save_dir / "SAVEGAME.sav").read_bytes()
     items: list[CriticalItem] = []
     changes: list[CriticalChange] = []
-    updated = map_item_resources(original, lambda data, path: _edit_gff(data, path, rule, items, changes))
-    backup = _replace_savegame(save_dir, original, updated) if apply and changes else None
-    return CriticalMigration(tuple(items), tuple(changes), backup)
+    issues: list[CriticalIssue] = []
+    updated = map_item_resources(original, lambda data, path: _edit_gff(data, path, rule, items, changes, issues))
+    backup = _replace_savegame(save_dir, original, updated) if apply and changes and not issues else None
+    return CriticalMigration(tuple(items), tuple(changes), backup, tuple(issues))

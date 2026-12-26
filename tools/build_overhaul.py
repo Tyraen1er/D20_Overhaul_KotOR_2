@@ -1943,7 +1943,7 @@ def build_spells() -> tuple[TwoDA, dict[str, int]]:
 
     for key, text in (
         ("TLK_CRIT_HIT", "[D20-Overhaul] Critique !"),
-        ("TLK_CRIT_FAILED", "[D20-Overhaul] Critique échoué."),
+        ("TLK_CRIT_FAILED", "[D20-Overhaul] Critique non confirmé."),
     ):
         spell_ids[key] = len(tlk)
         tlk.add(text)

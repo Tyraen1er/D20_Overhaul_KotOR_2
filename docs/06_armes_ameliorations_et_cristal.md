@@ -13,8 +13,10 @@
    - Certaines armes lourdes (ex. *Vibro-épée*, *Hache gamorréenne*, *Pique de Force*, *Fusils blaster*, *Arbalète wookiee*, *Fusil disrupteur*…) se tiennent désormais à deux mains : elles n'offrent pas d'attaque supplémentaire comme les armes doubles, mais infligent de base **`200 % FOR`** en mêlée ou **`150 % DEX`** à distance (extensible jusqu'à `250 % FOR` / `200 % DEX` avec la posture *Maniement d'Arme Lourde*).
 3. **Armes haute cadence (`HC` — armes doubles et blasters à répétition)**
    - Toutes les armes doubles et blasters à répétition sont désormais **équilibrés** et ne subissent plus l'ancien malus d'attaque à deux armes (`-6/-10`). À la place, ils appliquent un **malus natif de `-5 CA`**, réductible jusqu'à `-1 CA` avec la posture *Maniement d'Arme haute cadence*.
-4. **Chaque arme indique ses catégories et son maniement en jeu**
-   - La description de toute arme (y compris les sabres laser, les outils de combat comme la *Balise de guidage* et les variantes 1M de l'*Adaptateur Gamorréen*) conserve son texte d'origine suivi d'un encadré récapitulatif indiquant sa **famille** (`Famille : …`) et son **maniement avec éventuel malus** (`Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (2M, -5 CA)`, ou variante 1M).
+4. **Chaque arme indique ses catégories, son maniement et son profil critique en jeu**
+   - La description de toute arme (y compris les sabres laser, les outils de combat comme la *Balise de guidage* et les variantes 1M de l'*Adaptateur Gamorréen*) conserve son texte d'origine suivi d'un encadré récapitulatif indiquant sa **famille** (`Famille : …`), son **maniement avec éventuel malus** (`Une main (1M)`, `Arme Lourde (2M)`, `Haute Cadence (2M, -5 CA)`, ou variante 1M), son **profil critique** (`Critique : 19-20, x2`, etc.) et, le cas échéant, son bonus de **Critiques massifs** (`Critiques massifs : +1d8`).
+5. **Coups critiques Imparables (ignorent la RD)**
+   - Lorsqu'un coup critique est confirmé, la vague de dégâts critiques bonus est infligée en dégâts **Imparables** : elle **ignore totalement la Réduction de Dégâts (RD)** de la cible afin de préserver tout l'impact des builds critiques contre les boss, les bêtes et les porteurs d'armures lourdes. En jeu, le journal confirme l'issue par `[D20-Overhaul] Critique !` ou `[D20-Overhaul] Critique non confirmé.`.
 
 ---
 
@@ -26,7 +28,7 @@
 
 | Arme | Famille | Maniement | Dégâts | Critique | Emplacements d'amélioration |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **Mains nues** | Impact | 1M | Physique `1d6` *(+Spé mains nues I–III : `+1d4/+2d4/+3d4` aux Niv. 4/12/19 ou Prestige 4)* | `19-20, ×2` | Aucun *(compte comme 1M pour Duel)* |
+| **Mains nues** | Impact | 1M | Physique `1d6` *(+Spé mains nues I–III : `+1d4/+2d4/+3d4` aux Niv. 4/12/19 ou Prestige 4)* | `19-20, ×2` *(double critique possible aux poings nus)* | Aucun *(compte comme 1M pour Duel)* |
 | **Matraque paralysante** | Impact | 1M *(équil.)* | Contondant `1d8` | `18-20, ×2` | Poignée |
 | **Torche à plasma** | Impact | 1M *(équil.)* | Contondant `1d1` + Feu `1d6` *(dégâts vanilla)* | `20, ×2` | Aucun *(outil Péragus)* |
 | **Bâton** | Impact | **HC** *(équil.)* | Contondant `1d8` | `19-20, ×2` | Poignée |

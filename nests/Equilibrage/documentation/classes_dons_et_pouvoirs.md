@@ -56,7 +56,7 @@ Ordre canonique : `FOR, DEX, CON, INT, SAG, CHA`. Le **premier Rang I acquis** f
 | Arbre | Rang I | Rang II | Rang III |
 | :--- | :--- | :--- | :--- |
 | **Raffinement Gamorréen** (`FOR`) | `+1 FOR` ; `+½ mod. FOR` toutes compétences | `+2 FOR` ; **Adaptateur Gamorréen** (établi portatif + bascule `2M/HC ↔ 1M`, mêlée & distance) ; arme `HC 1M` en main droite = `+1 atq/rd` (`0` CA, rien en main gauche) ; **n'interdit plus** les postures `2M`/`HC` | `+3 FOR` ; immunité au mental |
-| **Techniques Echanis** (`DEX`) | `+1 DEX` ; Atq mêlée `FOR/DEX` | `+2 DEX` ; Dég mêlée `FOR/DEX` | `+3 DEX` ; supprime le plafond DEX des armures |
+| **Techniques Echanis** (`DEX`) | `+1 DEX` ; Atq mêlée `FOR/DEX` | `+2 DEX` ; Dég mêlée `FOR/DEX` | `+3 DEX` et [compensation en esquive de la DEX bloquée](equipement_etabli_et_armures.md#plafond-desquive) dans la marge du +10 |
 | **Résilience Zabrak** (`CON`) | `+1 CON` ; `RD +½ mod. CON` (sup.) | `+2 CON` ; transfusion : toutes les `6 s`, `5 % PV max → 5 % PF max` si `PF < 50 %` (jamais sous `75 % PV`, rituel complet `25 % ↔ 25 %`) | `+3 CON` ; toutes saves `+mod. CON` |
 | **Chasseur de prime Gand** (`INT`) | `+1 INT` ; grenades & mines `+5 %` dég / rang total Démolition | `+2 INT` ; Atq & Dég distance `DEX/INT` | `+3 INT` ; rayon grenades `4 → 6 m`, perce *Esquive Totale*, `50 %` non-consommation |
 | **Sérénité Ithorienne** (`SAG`) | `+1 SAG` ; **ajoute** `mod. SAG` à l'attaque | `+2 SAG` ; saves `+½ SAG` ; réussir une save inflige `SAG` dégâts à l'attaquant | `+3 SAG` ; `SAG` remplace `DEX` pour la CA ; ennemi qui rate subit `SAG` dégâts (contournent RD, pas de crit) |

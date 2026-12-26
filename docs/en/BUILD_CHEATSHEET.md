@@ -16,10 +16,11 @@
 ## Core Build Rules (Active from Lvl 1)
 
 - **Weapon Handling & Damage Multipliers (without feats):**
-  - **Single 1H / Unarmed:** `150% STR` (melee) or `150% DEX` (ranged) — compatible with *Dueling*.
+  - **Single 1H / Unarmed:** `150% STR` (melee) or `150% DEX` (ranged) — compatible with *Dueling*; **bare fists (no weapon or gloves)**: confirmed natural critical can stack with a mod critical on the same strike.
   - **Dual-Wield (1H + 1H):** `100% / 50%` STR (melee) or DEX (ranged), `-6 / -10` penalty (`-4 / -10` if balanced).
   - **Heavy Weapon (`2H`):** `200% STR` (melee) or `150% DEX` (ranged), 1 base attack.
   - **High-Rate (`HR` — double-bladed & repeating blasters):** `150% / 50%` STR or DEX, **native `-5 AC` penalty** (no two-weapon attack penalty).
+- **Critical Hits:** bonus damage is **Unstoppable** *(bypasses DR)*; threat range, multiplier, and *Massive Criticals* are shown in each weapon's in-game summary block.
 - **No Armor Proficiency Cascade:** unlocking any other category costs **1 single feat** (all organic classes). All **3 armor feat trees** are open to **all organic classes**.
 - **Stealth & Ambush:** 1st attack within **6 s** of leaving stealth = **`+50` Atk** + **guaranteed confirmed critical** (total damage doubled, including Sneak Attack). Mid-combat: ***Tactical Smoke Canister*** (Lab, *Demolitions 8*, `300 cr`, `30 s` cd) → `6 s` invisibility + aggro drop, and re-triggers Ambush with a stealth field generator or *Force Wraith*.
 - **Scaling DCs:** Grenades `10 + Lvl + INT` · Darts/Rockets `12 + Lvl + INT` · **Placed Mines** `16–20 + Lvl + INT` *(Minor→Devastating; pre-placed vanilla)* · Weapon on-hit effects `3/5/7/9 + Lvl + Attr`.
@@ -39,9 +40,11 @@
 | Stance | Weapons | Base (no feat) | Tier I (Lvl 1) | Tier II (Lvl 4) | Tier III (Lvl 8) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Dueling** | Single 1H / Unarmed | `150%` STR / DEX | `+2` Atk, Crit `+1` | `+4` Atk, Crit `+2` | `+6` Atk, Crit `+3` *(all)* |
-| **Ambidexterity** | 2 weapons (1H+1H) | `100/50%`, `-6/-10` | `-6/-6`, `+2 AC` | `-4/-4`, `+4 AC` | `-2/-2`, `+6 AC` *(non-Force)* |
+| **Ambidexterity** | 2 weapons (1H+1H) | `100/50%`, `-6/-10` | `-6/-6`, `+2 dodge AC` | `-4/-4`, `+4 dodge AC` | `-2/-2`, `+6 dodge AC` *(non-Force)* |
 | **Heavy Weapon** | `2H` weapons | `200%` STR / `150%` DEX | `+1` Atk, `215%` / `165%` | `+2` Atk, `235%` / `185%` | `+3` Atk, `250%` / `200%` *(non-Force)* |
 | **High-Rate** | Double / Repeating (`HR`) | `150/50%`, `-5 AC` | `+1/+1` Dmg, `-3 AC` | `+2/+2` Dmg, `-2 AC` | `+3/+3` Dmg, `-1 AC` *(non-Force)* |
+
+> **Dodge AC capped at `+10`:** dodge bonuses (*Ambidexterity*, *Echani Techniques III*, defensive emitters, armor AC properties…) share a **`+10`** max pool; base armor AC and allowed DEX remain counted separately.
 
 > **Overhauled Saber Form — Ataru (Form IV):** **`-2` AC**, **`-4` bolt deflection**, **crit range `+1`**, and **`-5` Atk** *(no save, `10 rds / 60 s`)* on **1 active target only** across all bearers *(transferred on target switch, removed on form change or lightsaber unequip; opening shot from a ranged attacker unaffected)*.
 
@@ -65,7 +68,7 @@
 | Tree (Attr.) | Tier I (Lvl 1+) | Tier II (Lvl 8+) | Tier III (Lvl 15+) |
 | :--- | :--- | :--- | :--- |
 | **Gamorrean Refinement** *(STR)* | `+1 STR` · `+1/2 STR mod` to **all skills** | `+2 STR` · **Gamorrean Adapter** *(portable workbench + converts 2H/HR ↔ 1H)* | `+3 STR` · **Immunity to Mind-Affecting** |
-| **Echani Techniques** *(DEX)* | `+1 DEX` · **DEX replaces STR** for melee attack | `+2 DEX` · **DEX replaces STR** for melee damage | `+3 DEX` · **Compensates DEX blocked by armor** *(`+10` "Feats & Effects" cap)* |
+| **Echani Techniques** *(DEX)* | `+1 DEX` · **DEX replaces STR** for melee attack | `+2 DEX` · **DEX replaces STR** for melee damage | `+3 DEX` · **Compensates blocked DEX** *(effective armor/underlay cap, dodge AC under `+10`)* |
 | **Zabrak Resilience** *(CON)* | `+1 CON` · **`DR +1/2 CON mod`** *(rounded up)* | `+2 CON` · **Transfusion** (`5% VP → 5% FP` / 6 s if FP < 50%, stops at 75% VP) | `+3 CON` · **`+CON mod` to all saving throws** |
 | **Gand Findsman** *(INT)* | `+1 INT` · Grenade/mine dmg **`+5%`/Demo rank** | `+2 INT` · **INT replaces DEX** for ranged attack & damage | `+3 INT` · Grenades **6 m radius**, pierces *Total Evasion*, **50% non-consume** |
 | **Ithorian Serenity** *(WIS)* | `+1 WIS` · **Adds `WIS mod`** to attack *(on top)* | `+2 WIS` · Saves **`+1/2 WIS mod`** · save success = `WIS mod` dmg to attacker | `+3 WIS` · **WIS replaces DEX** for AC · enemy miss = `WIS mod` dmg |

@@ -2,6 +2,10 @@
 
 ## Projects on hold
 
+### Atton et ouvertures des combats Sith
+
+Commencer par le solo d’Atton contre les [Soleils Jumeaux](content/arbitrages_2026-12-26.md#les-soleils-jumeaux). Distinguer dé et bonus fixe, puis vérifier Attaque conjuguée et l’activation des boucliers. Si les deux sœurs touchent déjà au plafond, décaler leur offensive. Pour [Dxun et Korriban](content/arbitrages_2026-12-26.md#tombeau-de-freedon-nadd-et-korriban), examiner une ouverture de contrôle sur un officiant et le premier ordre du Sion de l’Académie. La modification de l’IA globale reste en réserve.
+
 ### Grande Bête d’Orage
 
 Le boss `c_stormbeast004` de `902mal` est Set 5. À N29, la sensibilité du build Duel à deux coups de 181 dégâts physiques par round donne environ **4,37 rounds sans soin**. Une reprise pourra examiner la cadence, les dégâts et le cri. [Audit du bestiaire](content/audit_bestiaire_2026-12-13.md#diagnostic-et-ordre-de-vérification).
@@ -47,7 +51,7 @@ L’[audit de la Foudre](content/audit_foudre_2026-12-16.md) compare les 38 fami
 
 ### Ajustements suggérés par les deux retours joueur
 
-Les essais de BUG-010 confirment la compensation d’Échani III jusqu’au plafond de CA des dons et effets. La description française et les guides FR expliquent désormais la limite. Le Rédacteur-en-chef a transmis le texte à Traducteur-EN. La formulation de référence dans la colonne `Changement (mod)` indique encore une suppression du plafond de DEX et reste à aligner. Pour les autres signalements, vérifier les paquets de Puissance III et le lieu du premier duel échani. [Résultats du test](content/audit_retours_joueur_2026-12-20.md#6-techniques-echanis-iii--vérifier-la-ca-totale).
+Pour les autres signalements, vérifier les paquets de Puissance III et le lieu du premier duel échani. [Audit des deux messages](content/audit_retours_joueur_2026-12-20.md).
 
 - **Rencontres et Force.** Comparer trois rencontres à l’entrée précoce et tardive. Tester ensuite la valeur d’un contrôle armuré dont un effet bref subsiste sur sauvegarde réussie. Kreia et la Foudre servent de témoins au pilote.
 - **Compagnons.** Essayer des choix initiaux plus cohérents pour Bao-Dur, Atton et Visas. Pour Mandalore, vérifier le tireur FOR après implémentation de l’inné Haute Cadence de la fiche existante.

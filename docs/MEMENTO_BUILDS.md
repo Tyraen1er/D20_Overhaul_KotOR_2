@@ -16,10 +16,11 @@
 ## Règles clés de build (actives dès le Niv. 1)
 
 - **Maniement & Modificateurs de dégâts (sans don) :**
-  - **1M seule / Mains nues :** `150 % FOR` (mêlée) ou `150 % DEX` (distance) — compatible *Duel*.
+  - **1M seule / Mains nues :** `150 % FOR` (mêlée) ou `150 % DEX` (distance) — compatible *Duel* ; **poings nus** : cumul critique naturel + critique du mod possible sur la même frappe.
   - **2 armes (1M + 1M) :** `100 % / 50 %` FOR (mêlée) ou DEX (distance), malus `-6 / -10` (`-4 / -10` si équilibrée).
   - **Arme Lourde (`2M`) :** `200 % FOR` (mêlée) ou `150 % DEX` (distance), 1 attaque de base.
   - **Haute Cadence (`HC` — armes doubles & blasters à répétition) :** `150 % / 50 %` FOR ou DEX, **malus natif `-5 CA`** (aucun malus d'attaque à 2 armes).
+- **Coups critiques :** dégâts bonus **Imparables** *(ignorent la RD)* ; plage, multiplicateur et *Critiques massifs* indiqués dans l'encadré de chaque arme.
 - **Ports d'armure sans cascade :** débloquer n'importe quelle autre catégorie coûte **1 seul don** (toutes classes organiques). Les **3 arbres d'armures** sont ouverts à **toutes les classes organiques**.
 - **Furtivité & Embuscade :** 1re attaque dans les **6 s** après sortie de furtivité = **`+50` Atq** + **critique confirmé garanti** (dégâts totaux doublés, Attaque sournoise comprise). En combat : ***Capsule fumigène tactique*** (Labo, *Démolition 8*, `300 cr`, recharge `30 s`) → `6 s` invisibilité + drop d'aggro, et redéclenche l'Embuscade si générateur de furtivité ou *Spectre de la Force*.
 - **DD évolutifs :** Grenades `10 + Niv + INT` · Fléchettes/Roquettes `12 + Niv + INT` · **Mines posées** `16–20 + Niv + INT` *(Faible→Dévastatrice ; pré-placées vanilla)* · Effets sur coup armes `3/5/7/9 + Niv + Carac`.
@@ -39,9 +40,11 @@
 | Posture | Armes | Base (sans don) | Rang I (Niv. 1) | Rang II (Niv. 4) | Rang III (Niv. 8) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Duel** | 1M seule / Mains nues | `150 %` FOR / DEX | `+2` Atq, Crit `+1` | `+4` Atq, Crit `+2` | `+6` Atq, Crit `+3` *(tous)* |
-| **Ambidextrie** | 2 armes (1M+1M) | `100/50 %`, `-6/-10` | `-6/-6`, `+2 CA` | `-4/-4`, `+4 CA` | `-2/-2`, `+6 CA` *(hors Force)* |
+| **Ambidextrie** | 2 armes (1M+1M) | `100/50 %`, `-6/-10` | `-6/-6`, `+2 CA esq.` | `-4/-4`, `+4 CA esq.` | `-2/-2`, `+6 CA esq.` *(hors Force)* |
 | **Arme Lourde** | Armes `2M` | `200 %` FOR / `150 %` DEX | `+1` Atq, `215 %` / `165 %` | `+2` Atq, `235 %` / `185 %` | `+3` Atq, `250 %` / `200 %` *(hors Force)* |
 | **Haute Cadence** | Doubles / Répétition (`HC`) | `150/50 %`, `-5 CA` | `+1/+1` Dég, `-3 CA` | `+2/+2` Dég, `-2 CA` | `+3/+3` Dég, `-1 CA` *(hors Force)* |
+
+> **CA d'esquive plafonnée à `+10` :** les bonus d'esquive (*Ambidextrie*, *Techniques Echanis III*, émetteurs défensifs, propriétés d'armure…) partagent un solde max de **`+10`** ; la CA de base de l'armure et la DEX admise restent comptées séparément.
 
 > **Forme de sabre révisée — Ataru (Forme IV) :** **`-2` CA**, **`-4` parade tirs**, **plage crit. `+1`**, et **`-5` Atq** *(sans sauvegarde, `10 rds / 60 s`)* sur **1 seule cible active** tous porteurs confondus *(transférée au changement de cible, retirée si changement de forme ou retrait du sabre ; 1er tir d'un tireur qui ouvre non affecté)*.
 
@@ -65,7 +68,7 @@
 | Arbre (Carac.) | Rang I (Niv. 1+) | Rang II (Niv. 8+) | Rang III (Niv. 15+) |
 | :--- | :--- | :--- | :--- |
 | **Raffinement Gamorréen** *(FOR)* | `+1 FOR` · `+1/2 mod. FOR` à **toutes les compétences** | `+2 FOR` · **Adaptateur Gamorréen** *(établi portatif + convertit 2M/HC ↔ 1M)* | `+3 FOR` · **Immunité effets mentaux** |
-| **Techniques Echanis** *(DEX)* | `+1 DEX` · **DEX remplace FOR** à l'attaque mêlée | `+2 DEX` · **DEX remplace FOR** aux dégâts mêlée | `+3 DEX` · **Compense la DEX bloquée par l'armure** *(plafond `+10` « dons & effets »)* |
+| **Techniques Echanis** *(DEX)* | `+1 DEX` · **DEX remplace FOR** à l'attaque mêlée | `+2 DEX` · **DEX remplace FOR** aux dégâts mêlée | `+3 DEX` · **Compense la DEX bloquée** *(plafond effectif armure/sous-couche, CA esq. sous `+10`)* |
 | **Résilience Zabrak** *(CON)* | `+1 CON` · **`RD +1/2 mod. CON`** *(arrondi sup.)* | `+2 CON` · **Transfusion** (`5 % PV → 5 % PF` / 6 s si PF < 50 %, stop à 75 % PV) | `+3 CON` · **`+mod. CON` à toutes les sauvegardes** |
 | **Chasseur de prime Gand** *(INT)* | `+1 INT` · Dégâts grenades/mines **`+5 %`/rang Démo** | `+2 INT` · **INT remplace DEX** en attaque & dégâts distance | `+3 INT` · Grenades **rayon 6 m**, perce *Esquive Totale*, **50 % non-conso** |
 | **Sérénité Ithorienne** *(SAG)* | `+1 SAG` · **Ajoute `mod. SAG`** à l'attaque *(en plus)* | `+2 SAG` · Saves **`+1/2 mod. SAG`** · save réussie = `mod. SAG` dégâts à l'attaquant | `+3 SAG` · **SAG remplace DEX** pour la CA · raté subi = `mod. SAG` dégâts |

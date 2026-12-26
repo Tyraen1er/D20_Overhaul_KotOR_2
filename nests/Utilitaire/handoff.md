@@ -1,5 +1,5 @@
 # Handoff — Utilitaire
 
-- À la demande de l’utilisateur, l’éditeur de sauvegardes KotOR II forme un second programme. Le build dédié est `build_exe.py --save-editor`. L’architecture, le chargement des mods et les vérifications figurent dans [documentation.md](documentation.md#éditeur-de-sauvegardes-autonome).
-- La migration des critiques massifs reste au [plan](plan.md). L’[inventaire initial](content/inventaire_critiques_massifs_2026-12-17.md) est disponible. L’inbox contient une proposition marquée « prototype `main` » à conserver jusqu’à validation de la spécification finale. Les sauvegardes du joueur ont été utilisées en lecture seule.
-- Les copies de préparation du correctif de descriptions du 14 décembre et leurs secours sont dans `C:\Users\emman\Documents\KotOR2-D20-Overhaul-Sauvegardes-reparees-2026-12-14`.
+- `build_exe.py` a recompilé l’utilitaire Conversion & Respec sur `main`. Le binaire de 47 Mo est disponible dans `tools/utilitaire/dist/Kotor2_D20_Overhaul_Utilitaire.exe`. Le chemin du second programme est en code inline dans la documentation, car cet artefact dépend d’un build séparé.
+- Le script de migration est prêt pour le manifeste actuel. Les 18 tests passent. L’essai de bout en bout sur un inventaire synthétique construit à partir des 107 modèles générés a migré les 109 propriétés malgré l’inversion de leur ordre. La relecture, la copie complète et l’idempotence sont vérifiées. Voir le [plan](plan.md) pour le passage aux sauvegardes joueur, une fois la refonte figée.
+- Les copies préparées pour le correctif des descriptions et leurs secours sont dans `C:\Users\emman\Documents\KotOR2-D20-Overhaul-Sauvegardes-reparees-2026-12-14`.

@@ -31,6 +31,8 @@ In vanilla KotOR 2, wearing armor as a Jedi was almost always a trap: it blocked
 
 > **Level-1 Craftable Base Armors:** so you never have to rely on early-game loot RNG, **4 plain base armors** (one per category: *Simple Exile Robe*, *Standard Light Suit*, *Standard Medium Armor*, *Standard Heavy Armor*) are craftable at the workbench from **Level 1** (*Repair 2–5*, `60`–`160` cr). The three armored pieces have `-1 AC` compared to standard models (the robe remains `AC 0`) while keeping the native DR and full upgrade slots of their category.
 
+> **Shared Dodge AC Cap (`+10`):** on the character sheet, **base armor AC** and **allowed DEX** under its effective Max DEX cap *(including intrinsic adjustments and underlays)* are counted separately. However, **dodge AC** bonuses from feats, effects, and equipment properties *(including Ambidexterity, Echani Techniques III, armor feat trees, armor AC properties, and defensive lightsaber emitters)* stack in the "Feats and Effects" bucket, **capped at `+10` total**. Once you hit this cap, favor other effects (Attack, criticals, crowd control) on your weapon or armor slots.
+
 ---
 
 ## Why Does Medium Armor Have Exclusive Upgrades?

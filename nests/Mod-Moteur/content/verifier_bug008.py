@@ -113,7 +113,7 @@ def run_ncs(instructions, cast):
         "DIVII": lambda a, b: int(a / b), "MODII": operator.mod, "LTII": operator.lt, "LTFF": operator.lt,
         "LEQII": operator.le, "LEQFF": operator.le, "GEQII": operator.ge,
         "GTII": operator.gt, "GTFF": operator.gt, "EQUALII": operator.eq,
-        "EQUALOO": operator.eq, "NEQUALII": operator.ne, "NEQUALOO": operator.ne,
+        "EQUALOO": operator.eq, "EQUALSS": operator.eq, "NEQUALII": operator.ne, "NEQUALOO": operator.ne,
         "LOGANDII": lambda a, b: bool(a and b), "LOGORII": lambda a, b: bool(a or b),
     }
     for _ in range(25_000):

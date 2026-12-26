@@ -25,9 +25,11 @@ Each stance has **3 tiers** (available at **Levels 1, 4, and 8**) and enhances h
 | Stance | Eligible Weapons | Base Rule *(without feats)* | Tier I (Lvl 1+) | Tier II (Lvl 4+) | Tier III (Lvl 8+) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Dueling** | 1 one-handed weapon *(off-hand empty)* **or unarmed** | Damage: **150% STR** (melee) or **150% DEX** (ranged) | `+2` Attack<br>Crit threat **+1** | `+4` Attack<br>Crit threat **+2** | `+6` Attack<br>Crit threat **+3** *(all classes)* |
-| **Ambidexterity** | 2 weapons *(one in each hand)* | Damage: **100% / 50%** STR (melee) or DEX (ranged)<br>Attack penalty `-6 / -10` *(or `-4 / -10` with balanced off-hand)* | Penalty reduced to **`-6 / -6`**<br>**+2 AC** | Penalty reduced to **`-4 / -4`**<br>**+4 AC** | Penalty reduced to **`-2 / -2`**<br>**+6 AC** *(except Force classes)* |
+| **Ambidexterity** | 2 weapons *(one in each hand)* | Damage: **100% / 50%** STR (melee) or DEX (ranged)<br>Attack penalty `-6 / -10` *(or `-4 / -10` with balanced off-hand)* | Penalty reduced to **`-6 / -6`**<br>**+2 dodge AC** | Penalty reduced to **`-4 / -4`**<br>**+4 dodge AC** | Penalty reduced to **`-2 / -2`**<br>**+6 dodge AC** *(except Force classes)* |
 | **Heavy Weapon Handling** | **Two-handed (`2H`)** weapon *(melee or ranged)* | Damage: **200% STR** (melee) or **150% DEX** (ranged) | `+1` Attack<br>Melee **215% STR**<br>Ranged **165% DEX** | `+2` Attack<br>Melee **235% STR**<br>Ranged **185% DEX** | `+3` Attack<br>Melee **250% STR**<br>Ranged **200% DEX** *(except Force classes)* |
 | **High-Rate Weapon Handling** | **High-Rate (`HR`)** weapons *(double-bladed melee & repeating blasters)* | Damage: **150% / 50%** STR (melee) or DEX (ranged)<br>All balanced; native **`-5 AC`** penalty *(no two-weapon attack penalty)* | Damage **`+1 / +1`**<br>AC penalty **`-3`** | Damage **`+2 / +2`**<br>AC penalty **`-2`** | Damage **`+3 / +3`**<br>AC penalty **`-1`** *(except Force classes)* |
+
+> **Shared Dodge AC Cap (`+10`):** *Ambidexterity*'s dodge AC bonuses (`+2/+4/+6`) stack with other dodge AC sources (feats, effects, and equipment properties, including defensive lightsaber emitters) within a shared **`+10`** cap; base armor AC and allowed DEX are counted separately.
 
 ### Overhauled Lightsaber Form: Ataru (Form IV)
 
@@ -67,6 +69,7 @@ Every weapon in the game now belongs to one of **8 families** (4 melee, 4 ranged
 
 > **What about Unarmed Combat?**
 > Unarmed strikes belong to the **Impact Weapons** family (gaining access to *Impact Weapon Specialization I–III* and Knockdown). Unarmed builds also use the **Dueling** stance (fists count as 1H), the automatic **Unarmed Specialist I–III** progression (`+1d4 / +2d4 / +3d4` at Levels 4 / 12 / 19 or Prestige 4), unarmed gloves, and optionally the **Ithorian Serenity** attribute tree.
+> **Martial quirk:** With no weapon or gloves equipped, a confirmed natural critical can stack with a mod critical on the same strike, rewarding bare-handed martial artists with explosive damage spikes.
 
 ---
 
@@ -79,7 +82,7 @@ The mod adds **6 specialization trees** — one for each attribute (**STR, DEX, 
 | Tree (Attribute) | Tier I (Lvl 1+) | Tier II (Lvl 8+) | Tier III (Lvl 15+) |
 | :--- | :--- | :--- | :--- |
 | **Gamorrean Refinement** *(STR)* | **+1 STR**<br>Adds **1/2 STR mod** as bonus ranks to **all skills** | **+2 STR**<br>Grants the **Gamorrean Adapter** *(unlimited-use item, usable out of combat)*: lets you use a **workbench at any time** and convert any **2H** or **HR** weapon (melee and ranged) between **one-handed (1H)** and 2H/HR handling *(an HR weapon converted to 1H keeps +1 attack/round in the main hand only, with no AC penalty; converted 1H weapons require Gamorrean Refinement II to equip; it may take a few seconds after equipping a weapon for it to be detected by the adapter)* | **+3 STR**<br>**Immunity to Mind-Affecting effects** |
-| **Echani Techniques** *(DEX)* | **+1 DEX**<br>Uses **DEX instead of STR** for **melee attack rolls** *(if DEX > STR)* | **+2 DEX**<br>Uses **DEX instead of STR** for **melee damage** *(if DEX > STR)* | **+3 DEX**<br>**Compensates in Defense** for the portion of DEX blocked by armor's Max DEX cap *(within the `+10` "Feats and Effects" cap; the sheet's DEX line may remain capped)* |
+| **Echani Techniques** *(DEX)* | **+1 DEX**<br>Uses **DEX instead of STR** for **melee attack rolls** *(if DEX > STR)* | **+2 DEX**<br>Uses **DEX instead of STR** for **melee damage** *(if DEX > STR)* | **+3 DEX**<br>**Compensates in dodge AC** for the portion of DEX blocked by armor's effective Max DEX cap *(including intrinsic adjustments and underlays, within the shared `+10` "Feats and Effects" cap; the sheet's DEX line may remain capped)* |
 | **Zabrak Resilience** *(CON)* | **+1 CON**<br>**DR `+ 1/2 CON mod`** *(rounded up)* | **+2 CON**<br>**Transfusion**: every 6 s, converts **5% max VP into 5% max FP** if FP < 50% *(stops if VP drops to 75%)* | **+3 CON**<br>Adds **CON mod to all saving throws** |
 | **Gand Findsman** *(INT)* | **+1 INT**<br>**Grenades and mines deal `+5%` damage per total Demolitions rank** | **+2 INT**<br>Uses **INT instead of DEX** for **ranged attack & damage** *(if INT > DEX)* | **+3 INT**<br>**Master Sapper**: grenade radius **4 m → 6 m**, pierces *Total Evasion* (min half damage), **50% chance** not to consume the grenade |
 | **Ithorian Serenity** *(WIS)* | **+1 WIS**<br>**Adds** WIS mod to **attack rolls** *(on top of your primary weapon attribute)* | **+2 WIS**<br>Saves **`+ 1/2 WIS mod`**; **succeeding on a saving throw** deals your WIS mod as direct damage to the attacker | **+3 WIS**<br>**WIS replaces DEX for AC**; any enemy that **misses you** takes your WIS mod as direct damage |

@@ -13,8 +13,10 @@
    - Heavy weapons (e.g., *Vibrosword*, *Gamorrean Battleaxe*, *Force Pike*, *Blaster Rifles*, *Bowcaster*, *Disruptor Rifle*…) are now true Two-Handed weapons: no extra off-hand attack, but base damage scales at **`200% STR`** in melee or **`150% DEX`** at range (up to `250% STR` / `200% DEX` with *Heavy Weapon Handling*).
 3. **High-Rate Weapons (`HR` — Double-Bladed Weapons & Repeating Blasters)**
    - All double-bladed weapons and repeating blasters are now **balanced** and no longer suffer the vanilla `-6/-10` two-weapon attack penalty. Instead, they carry a **native `-5 AC` penalty**, reducible down to `-1 AC` via *High-Rate Weapon Handling*.
-4. **Every weapon shows its categories and wielding rules in game**
-   - The description of every weapon (including lightsabers, combat tools such as the *Guidon Beacon*, and the 1H variants from the *Gamorrean Adapter*) preserves its vanilla text followed by a summary block stating its **family** (`Family: …`) and its **wielding style and any penalty** (`One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (2H, -5 AC)`, or 1H variant).
+4. **Every weapon shows its categories, wielding rules, and critical profile in game**
+   - The description of every weapon (including lightsabers, combat tools such as the *Guidon Beacon*, and the 1H variants from the *Gamorrean Adapter*) preserves its vanilla text followed by a summary block stating its **family** (`Family: …`), its **wielding style and any penalty** (`One-Handed (1H)`, `Heavy Weapon (2H)`, `High-Rate (2H, -5 AC)`, or 1H variant), its **critical profile** (`Critical: 19-20, x2`, etc.), and, when applicable, its **Massive Criticals** bonus (`Massive Criticals: +1d8`).
+5. **Unstoppable Critical Hits (Bypass DR)**
+   - When a critical hit is confirmed, the bonus critical damage wave is dealt as **Unstoppable** damage: it **completely bypasses the target's Damage Reduction (DR)** so critical-focused builds retain their full impact against bosses, beasts, and heavy-armor foes. In game, the combat log confirms the outcome with `[D20-Overhaul] Critical hit!` or `[D20-Overhaul] Critical confirmation failed.`.
 
 ---
 
@@ -26,7 +28,7 @@
 
 | Weapon | Family | Wielding | Damage | Critical | Upgrade Slots |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **Unarmed** | Impact | 1H | Physical `1d6` *(+Unarmed Specialist I–III: `+1d4/+2d4/+3d4` at Lvl 4/12/19 or Prestige 4)* | `19-20, ×2` | None *(counts as 1H for Dueling)* |
+| **Unarmed** | Impact | 1H | Physical `1d6` *(+Unarmed Specialist I–III: `+1d4/+2d4/+3d4` at Lvl 4/12/19 or Prestige 4)* | `19-20, ×2` *(double-crit possible with bare fists)* | None *(counts as 1H for Dueling)* |
 | **Stun Baton** | Impact | 1H *(bal.)* | Bludgeoning `1d8` | `18-20, ×2` | Grip |
 | **Plasma Torch** | Impact | 1H *(bal.)* | Bludgeoning `1d1` + Fire `1d6` *(vanilla damage)* | `20, ×2` | None *(Peragus tool)* |
 | **Quarterstaff** | Impact | **HR** *(bal.)* | Bludgeoning `1d8` | `19-20, ×2` | Grip |

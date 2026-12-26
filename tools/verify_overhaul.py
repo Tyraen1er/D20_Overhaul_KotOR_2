@@ -1,8 +1,10 @@
 """Comprehensive verification suite for Passes 1, 2, and 3 of KotOR 2 D20 Overhaul."""
 import configparser
+import csv
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from pykotor.common.language import Gender, Language
 from pykotor.resource.formats.gff import read_gff
@@ -14,7 +16,7 @@ from pykotor.resource.formats.twoda import read_2da
 from pykotor.resource.generics.utc import read_utc
 from pykotor.resource.generics.uti import read_uti
 
-from paths import BASE_TLK, INSTALLER_DIR, OUT_MOD as MOD, OVR_DIR as OVR, ROOT
+from paths import BASE_TLK, CSV_UPGRADES, INSTALLER_DIR, OUT_MOD as MOD, OVR_DIR as OVR, ROOT
 
 SRC = MOD / "src"
 TSL = INSTALLER_DIR / "tslpatchdata"
@@ -247,17 +249,17 @@ passives_src = core_txt.partition("void Ov_RefreshPassives(object oTarget)\n{")[
 check(
     re.search(
         r"if \(GetIsObjectValid\(oRight\) && GetIsObjectValid\(oLeft\)\)\s*\{\s*(?://[^\n]*\n\s*)?"
-        r"if \(GetHasFeat\(OV_AMB_3, oTarget\)\) nAmbidexterityRank = 3;\s*"
-        r"else if \(GetHasFeat\(OV_AMB_2, oTarget\)\) nAmbidexterityRank = 2;\s*"
-        r"else if \(GetHasFeat\(OV_AMB_1, oTarget\)\) nAmbidexterityRank = 1;\s*"
+        r"nAmbidexterityRank = Ov_GetAmbidexterityRank\(oTarget\);\s*"
         r"nTotalAC \+= 2 \* nAmbidexterityRank;",
         passives_src,
     ) is not None
     and all(line in passives_src for line in (
-        "EffectAttackIncrease(2 * (nAmbidexterityRank - 1), ATTACK_BONUS_ONHAND)",
-        "EffectAttackIncrease(2 * (nAmbidexterityRank + 1), ATTACK_BONUS_OFFHAND)",
-        "EffectAttackIncrease(nTotalAtk)", "nTotalAtk += (nDex - nStr);",
-    )),
+        "EffectAttackIncrease(Ov_GetAmbidexterityHandBonus(nAmbidexterityRank, FALSE), ATTACK_BONUS_ONHAND)",
+        "EffectAttackIncrease(Ov_GetAmbidexterityHandBonus(nAmbidexterityRank, TRUE), ATTACK_BONUS_OFFHAND)",
+        "EffectAttackIncrease(nTotalAtk)", "nTotalAtk = Ov_GetPassiveAttackBonus(",
+    ))
+    and "return bOffHand ? 2 * (nRank + 1) : 2 * (nRank - 1);" in core_txt
+    and "if (nTree == 2 && !bRanged && nDex > nStr) nAttack += nDex - nStr;" in core_txt,
     "BUG-011a: Ambidexterity I-III grant 0/4, 2/6 and 4/8 attack by hand and retain shared attack and AC bonuses",
 )
 
@@ -357,12 +359,12 @@ check("24 nouvelles" not in info_fr and "60 am" in info_fr and "60 armor upgrade
 tlk_en_app = read_tlk(TSL / "append_en.tlk")
 tlk_fr_app = read_tlk(TSL / "append_fr.tlk")
 check(len(tlk_en_app) == len(tlk_fr_app), f"append_en.tlk ({len(tlk_en_app)}) == append_fr.tlk ({len(tlk_fr_app)})")
-en_amb_ok = (
-    any("+2 AC" in tlk_en_app.get(i).text and "Atk -6/-6" in tlk_en_app.get(i).text for i in range(len(tlk_en_app)))
-    and any("+4 AC" in tlk_en_app.get(i).text and "Atk -4/-4" in tlk_en_app.get(i).text for i in range(len(tlk_en_app)))
-    and any("+6 AC" in tlk_en_app.get(i).text and "Atk -2/-2" in tlk_en_app.get(i).text for i in range(len(tlk_en_app)))
+en_amb_ok = all(
+    any(f"Atk {penalty}, +{bonus} dodge AC" in entry.text and "shared +10 cap" in entry.text
+        for _, entry in tlk_en_app)
+    for penalty, bonus in (("-6/-6", 2), ("-4/-4", 4), ("-2/-2", 6))
 )
-check(en_amb_ok, "append_en.tlk Ambidexterity I-III synced to +2/+4/+6 AC")
+check(en_amb_ok, "append_en.tlk Ambidexterity I-III synced to +2/+4/+6 dodge AC with the shared +10 cap")
 gam_en_dlg = read_dlg(TSL / "ov_gam_conv_en.dlg")
 gam_en_fr_leaks = [
     r.text.get(Language.ENGLISH, Gender.MALE)
@@ -515,16 +517,31 @@ check(not bad_cp1252_q, f"Zero CP1252 '?' corruption in added TLK strings (bad={
 check('sHide == "ov_hide_mando_m"' in core_txt and 'sHide == "ov_hide_assn"' in core_txt and 'sHide == "ov_hide_beast_l"' in core_txt,
       "Enemy runtime traits in ov_inc_core match creature hides (mando/assn/beast_l) cleanly")
 bad_gff_tokens = []
+crystal_source_tlks = {Language.FRENCH: tlk}
 for ext in ("*.uti", "*.dlg", "*.utp"):
     for pf in sorted(OVR.glob(ext)):
         raw = pf.read_bytes()
         if b"<" in raw and b">" in raw:
             gg = read_gff(raw)
             def _scan_tok(st):
-                for _l, _t, v in st:
+                for label, _t, v in st:
                     if hasattr(v, "_substrings"):
-                        for txt in v._substrings.values():
-                            if isinstance(txt, str) and re.search(r"<[^>]*>", txt):
+                        for language, _, txt in v:
+                            # The nine stock quest crystals already carried <FullName>
+                            # by StrRef. Allow it only in the exact inherited description.
+                            if ("<FullName>" in txt and label == "DescIdentified"
+                                    and re.fullmatch(r"qcrystal_[1-9]_0\.uti", pf.name)
+                                    and language in (Language.FRENCH, Language.ENGLISH)):
+                                if language not in crystal_source_tlks:
+                                    crystal_source_tlks[language] = read_tlk(
+                                        ROOT / "_reference" / "autres_mods" / "Ultimate Balancing Mod" / "dialog.tlk"
+                                    )
+                                source_tlk = crystal_source_tlks[language]
+                                if 0 <= v.stringref < len(source_tlk):
+                                    original = source_tlk.get(v.stringref).text.rstrip("\n")
+                                    if original and txt.startswith(original + "\n\n"):
+                                        txt = txt.replace("<FullName>", "", original.count("<FullName>"))
+                            if re.search(r"<[^>]*>", txt):
                                 bad_gff_tokens.append(f"{pf.name}:{txt[:40]}")
                     elif hasattr(v, "_structs"):
                         for sub in v._structs:
@@ -586,8 +603,10 @@ for path in OVR.glob("*.uti"):
                                  255 if prop.upgrade_type is None else prop.upgrade_type))
 critical_expected = {(record["resref"], record["index"], record["property_name"],
                       record["cost_value"], record["upgrade_type"]) for record in critical_records}
+armor_dex_data = json.loads((MOD / "armor_dex_caps.json").read_text(encoding="utf-8"))
+armor_dex_markers = {int(bonus): prop_id for bonus, prop_id in armor_dex_data["markers"].items()}
 check(not critical_native and len(critical_expected) >= 98 and critical_actual == critical_expected
-      and len(critical_defs) == critical_limit
+      and len(critical_defs) == critical_limit + len(armor_dex_markers)
       and all(critical_defs.get_row(prop_id).get_string("label") ==
               f"OV_Massive_Criticals_{(prop_id - critical_first) // critical_stride}_{(prop_id - critical_first) % critical_stride}"
               for prop_id in range(critical_first, critical_limit)),
@@ -598,9 +617,94 @@ check(critical_layout["costs"][4] == {"dice": 0, "sides": 0, "flat": 4}
       and critical_layout["costs"][13] == {"dice": 2, "sides": 10, "flat": 0},
       "Massive Criticals preserves flat and dice outcomes from iprp_damagecost")
 
+with CSV_UPGRADES.open(encoding="utf-8-sig", newline="") as stream:
+    critical_csv_resrefs = {row["ResRef"].strip().lower() for row in csv.DictReader(stream)}
+label_slots: dict[str, dict[int, set[int]]] = {}
+for entry in critical_records:
+    if entry["resref"] not in critical_csv_resrefs:
+        label_slots.setdefault(entry["resref"], {}).setdefault(entry["upgrade_type"], set()).add(entry["cost_value"])
+
+critical_label_errors = []
+for resref, slots in label_slots.items():
+    description = read_uti(OVR / f"{resref}.uti").description
+    expected_by_label = Counter()
+    for slot, ids in slots.items():
+        counts = Counter()
+        for cost in ids:
+            effect = critical_layout["costs"][cost]
+            counts[effect["sides"]] += effect["dice"] or effect["flat"]
+        expected_by_label[slot != 255, tuple(sorted((sides, count) for sides, count in counts.items() if count))] += 1
+    for language, prefix, condition in (
+        (Language.FRENCH, "Critiques massifs : ", " (si composant monté)"),
+        (Language.ENGLISH, "Massive Criticals: ", " (with component installed)"),
+    ):
+        text = description.get(language, Gender.MALE) or ""
+        actual_by_label = Counter()
+        for line in text.splitlines():
+            if not line.startswith(prefix):
+                continue
+            conditional = line.endswith(condition)
+            amount = line.removeprefix(prefix)
+            if conditional:
+                amount = amount.removesuffix(condition)
+            if not re.fullmatch(r"\+\d+(?:d\d+)?(?: \+\d+(?:d\d+)?)*", amount):
+                critical_label_errors.append((resref, language.name, line))
+                continue
+            counts = Counter()
+            for count, sides in re.findall(r"\+(\d+)(?:d(\d+))?", amount):
+                counts[int(sides or 0)] += int(count)
+            actual_by_label[conditional, tuple(sorted((sides, count) for sides, count in counts.items() if count))] += 1
+        if actual_by_label != expected_by_label:
+            critical_label_errors.append((resref, language.name, "wrong or missing damage label"))
+check(len(label_slots) == 74 and not critical_label_errors,
+      f"Massive Criticals: {len(label_slots)} non-CSV items have accurate bilingual labels ({critical_label_errors})")
+
+check(set(armor_dex_markers.values()) == set(range(critical_limit, len(critical_defs)))
+      and all(critical_defs.get_row(prop_id).get_string("label") == f"OV_ArmorDexUnderlay_{bonus}"
+              and not critical_defs.get_row(prop_id).get_string("name")
+              and critical_defs.get_row(prop_id).get_string("cost") == "0"
+              for bonus, prop_id in armor_dex_markers.items()),
+      "D3: non-stat underlay markers follow the existing item property IDs")
+for resref, bonus in armor_dex_data["underlays"].items():
+    props = read_uti(OVR / f"{resref}.uti").properties
+    check(sum(p.cost_value for p in props if p.property_name == 68) == bonus
+          and [(p.property_name, p.cost_value, p.upgrade_type) for p in props
+               if p.property_name in armor_dex_markers.values()] == [(armor_dex_markers[bonus], 0, None)],
+          f"D3: {resref} keeps native DEX cap +{bonus} and exactly one mountable marker")
+
+def intrinsic_armor_dex_bonus(resref):
+    armor = read_uti(OVR / f"{resref}.uti")
+    return sum(p.cost_value for p in armor.properties if p.property_name == 68)
+
+check(bi_tbl.get_row(40).get_string("dexbonus") == "5"
+      and intrinsic_armor_dex_bonus("a_medium_07") == 0
+      and intrinsic_armor_dex_bonus("a_medium_05") == 4
+      and all(intrinsic_armor_dex_bonus(entry["tag"]) == entry["bonus"]
+              for entry in armor_dex_data["intrinsic"])
+      and {"base_item": 40, "tag": "a_medium_05", "bonus": 4} in armor_dex_data["intrinsic"],
+      "D3: ordinary armor has no intrinsic increase; a_medium_05 admits 5 + 4 DEX")
+check(all(text in core_txt for text in ("nTotalAC += Ov_GetEchaniDexCompensation(oTarget, nDex);",
+                                       "nTotalAC += 2 * nAmbidexterityRank;",
+                                       "EffectACIncrease(nTotalAC, AC_DODGE_BONUS)")),
+      "D3: Echani III and Ambidexterity still share the native dodge cap")
+
+crit_resolver = core_txt.partition("void Ov_ResolveWeaponCritical(")[2].partition("\n}")[0]
+crit_actions = [
+    {op.args[0] for op in read_ncs(OVR / name).instructions if op.ins_type.name == "ACTION"}
+    for name in ("k_hen_damage01.ncs", "k_def_damage01.ncs")
+]
+check("return nRoll + nAttack + nJuyo >= nDefense;" in core_txt
+      and "const int OV_TRACE_CONFIRMATION = FALSE;" in core_txt
+      and "return IsFormActive(oAtk, FORM_SABER_VII_JUYO) ? 4 : 0;" in core_txt
+      and "Ov_ConfirmWeaponThreat(d20(), Ov_EstimateWeaponAttack(oAtk, oWeapon)," in crit_resolver
+      and "Ov_GetJuyoConfirmationBonus(oAtk), GetAC(oVictim))" in crit_resolver
+      and "TouchAttack" not in crit_resolver
+      and all({102, 116} <= actions and not {146, 147} & actions for actions in crit_actions),
+      "D2: both damage hooks use an ordinary confirmation d20, GetAC and the Juyo bonus")
+
 for index, (name, key, fr, en) in enumerate((
     ("ov_crit_msg", "TLK_CRIT_HIT", "Critique !", "Critical hit!"),
-    ("ov_crit_fail", "TLK_CRIT_FAILED", "Critique échoué.", "Critical confirmation failed."),
+    ("ov_crit_fail", "TLK_CRIT_FAILED", "Critique non confirmé.", "Critical confirmation failed."),
 )):
     ncs = read_ncs(OVR / f"{name}.ncs")
     template = (SRC / f"{name}_tsl.nss").read_text(encoding="latin1")

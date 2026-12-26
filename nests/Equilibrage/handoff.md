@@ -1,5 +1,5 @@
 # Relais — Équilibrage
 
-- Ataru C est actée et D1 est déjà close. La coordination de sa livraison relève d’Organisateur. Les contrôles restants du nid figurent dans [le plan](plan.md).
-- Pour la confirmation des critiques portables, l’utilisateur demande la fidélité au jeu de base. Le jet de contact actuel ignore la CA naturelle en jeu. Une demande dans l’inbox de Mod-Moteur précise le jet natif, les données à vérifier à l’impact et les cas de référence. [Plan](plan.md) · [Mesures et sensibilités](content/rapport_critiques_portables_2026-12-17.md).
-- BUG-011 reste en cours. Pour BUG-010, la description FR d’Échani III est livrée et le relais EN transmis. La colonne mécanique conserve son ancien résumé. [Inventaire](../Retours-Utilisateurs/content/bugs.md) · [Pistes en réserve](choices.md#projects-on-hold).
+- D3 est validée. Les quatre cellules mécaniques FR sont alignées. Organisateur a lancé en parallèle le correctif d’Échani III chez Mod-Moteur et les descriptions FR chez Rédacteur-en-chef. Il suit ensuite la traduction EN, la mise à jour des textes en jeu et l’assemblage par Distribution, avec Test si le montage ou le retrait de la sous-couche reste à vérifier. Le lot est en cours de préparation. Réponse Trieste `tri-msg-56e83df5439c0e59`. [Décision et contrôles](content/arbitrages_2026-12-26.md#défense).
+- D2 est validée et le prototype au second d20 a été demandé à Mod-Moteur. Comparer les résultats au journal dès réception. [Décision et contrôles](content/arbitrages_2026-12-26.md#confirmation-des-critiques).
+- Le cumul aux poings nus est observé. Vérifier les manœuvres dans le build. Ataru C est actée. Atton, Dxun et Korriban restent en réserve. [Plan](plan.md).

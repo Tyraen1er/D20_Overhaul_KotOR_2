@@ -32,6 +32,14 @@
 | **Intermédiaire** | **`7–8`** | **`+4` à `+5`** | **`RD 2/-`** | **`ulvl 6`** (2 slots : 30 Sous-couches + **30 Sur-couches exclusives renforcées**) |
 | **Lourde** | **`10–11`** | **`+0` à `+1`** | **`RD 4/-`** | **`ulvl 2`** (1 slot : 30 Sous-couches complètes) |
 
+### Plafond d’esquive
+
+La CA de base de l’armure et la DEX admise sont comptées séparément. Les bonus d’esquive de l’équipement, d’Ambidextrie, d’Armure Tactique et de la compensation d’Échani III s’additionnent dans un solde plafonné à +10 après malus. Deux émetteurs de +4 peuvent donc ne laisser que +2 à Ambidextrie III. La déflexion est une catégorie distincte qui conserve le plus fort effet positif et reste active contre un attaquant non perçu. [Diagnostic moteur](../../Mod-Moteur/documentation/pieges_pykotor_et_odyssey.md#L161).
+
+La colonne mécanique FR d’Échani III décrit la compensation sous le plafond partagé. Le calcul doit employer le plafond effectif de l’armure en intégrant la propriété 68. Le calcul fondé sur la seule base de l’armure peut surcompenser. [Cas chiffrés et vérifications](../content/arbitrages_2026-12-26.md#plafond-réel-de-dex).
+
+### Hiérarchie et spécialisations
+
 - **Hiérarchie CA** : *Nue* = Légère (`14–15`) > Intermédiaire (`12`) > Lourde (`11`) · *Survie sans Barrière* = Bure < Légère < Intermédiaire + bouclier < Lourde · *TTK* = Bure (`+2` atq Vitesse L3) < Légère (`+1` atq Vitesse L2) < Intermédiaire ≈ Lourde.
 - **Exception *Tenue de danse* (`Slave_Outfit` / `g_danceroutfit`, ID `100`)** : classée Sans armure (`0` CA, `0` RD, `0` slot, tous pouvoirs), utilise **`max(CHA, DEX)`** pour son bonus de carac à la CA.
 - **Trois arbres d'armures (3 rangs — calibrage C3)** :

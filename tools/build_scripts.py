@@ -21,6 +21,7 @@ import subprocess
 from pathlib import Path
 
 from pykotor.resource.formats.twoda import read_2da
+from pykotor.resource.generics.uti import read_uti
 
 from weapon_taxonomy import build_taxonomy
 from build_droid_scripts import build_droid_scripts
@@ -75,7 +76,7 @@ def compile_script(name: str, code: str) -> int:
 
 def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str]:
     """Construit dynamiquement depuis `baseitems.2da` et `baseitem_1m_map.json` :
-      1. `Ov_GetArmorDexCap`
+      1. `Ov_GetArmorBaseDexCap`
       2. `Ov_GetWeaponFamily`
       3. `Ov_IsHeavy2HBaseItem`
       4. `Ov_IsMirror1MBaseItem`
@@ -132,6 +133,44 @@ def _build_dynamic_baseitem_helpers() -> tuple[str, str, str, str, str]:
 
 def build_ov_inc_core(fids: dict[str, int], sids: dict[str, int]) -> str:
     dex_cap_body, fam_body, heavy_2h_cond, mirror_1m_cond, double_1m_cond, sonic_cond = _build_dynamic_baseitem_helpers()
+    baseitems = read_2da(OVR_DIR / "baseitems.2da")
+    attack_base_rows = []
+    for index, row in enumerate(baseitems):
+        size = row.get_string("weaponsize")
+        focus = row.get_string("focfeat")
+        if size.isdigit() or focus.isdigit():
+            attack_base_rows.append((index, int(size) if size.isdigit() else 0,
+                                     int(focus) if focus.isdigit() else -1))
+    weapon_size_body = "\n".join(f"    if (nBase == {base}) return {size};"
+                                 for base, size, _ in attack_base_rows if size)
+    weapon_focus_body = "\n".join(f"    if (nBase == {base}) return {focus};"
+                                  for base, _, focus in attack_base_rows if focus > 0)
+    intrinsic_attack = {}
+    for path in sorted(OVR_DIR.glob("*.uti")):
+        uti = read_uti(path)
+        tag = uti.tag.lower()
+        if not re.fullmatch(r"[a-z0-9_]+", tag):
+            continue
+        props = [p for p in uti.properties if p.property_name == 38 and p.upgrade_type in (None, 255)]
+        if (len(props) == 1 and props[0].cost_table == 2 and props[0].subtype == 0
+                and props[0].chance_appear == 100):
+            key = uti.base_item, tag
+            bonus = props[0].cost_value
+            if intrinsic_attack.setdefault(key, bonus) != bonus:
+                raise ValueError(f"{path.stem}: conflicting intrinsic attack bonus for {key}")
+    intrinsic_attack_body = "\n".join(
+        f'    if (nBase == {base} && sTag == "{tag}") return {bonus};'
+        for (base, tag), bonus in sorted(intrinsic_attack.items())
+    )
+    dex_caps = json.loads((OUT_DIR / "armor_dex_caps.json").read_text(encoding="utf-8"))
+    intrinsic_dex_body = "\n".join(
+        f'    if (nBase == {entry["base_item"]} && sTag == "{entry["tag"]}") return {entry["bonus"]};'
+        for entry in dex_caps["intrinsic"]
+    )
+    underlay_dex_body = "\n".join(
+        f"    if (GetItemHasItemProperty(oArmor, {property_id})) return {bonus};"
+        for bonus, property_id in sorted(dex_caps["markers"].items(), key=lambda entry: int(entry[0]), reverse=True)
+    )
     profiles = json.loads((OUT_DIR / "critical_profiles.json").read_text(encoding="utf-8"))
     profile_code = "\n".join(
         f"    if (nBI == {base}) return {value['threat'] * 100 + value['multiplier']};"
@@ -261,13 +300,42 @@ int Ov_GetArmorTier(object oTarget)
     return 0;
 }}
 
+int Ov_GetArmorBaseDexCap(int nBase)
+{{
+{dex_cap_body}
+    return -1;
+}}
+
+int Ov_GetIntrinsicArmorDexBonus(object oArmor, int nBase)
+{{
+    // The tagged amount also covers armor instances saved before D3.
+    string sTag = GetStringLowerCase(GetTag(oArmor));
+{intrinsic_dex_body}
+    return 0;
+}}
+
+int Ov_GetMountedUnderlayDexBonus(object oArmor)
+{{
+    // A single underlay slot. Its marker is copied and removed with property 68.
+{underlay_dex_body}
+    return 0;
+}}
+
 int Ov_GetArmorDexCap(object oTarget)
 {{
     object oArmor = GetItemInSlot(INVENTORY_SLOT_BODY, oTarget);
     if (!GetIsObjectValid(oArmor)) return -1;
     int nBase = GetBaseItemType(oArmor);
-{dex_cap_body}
-    return -1;
+    int nCap = Ov_GetArmorBaseDexCap(nBase);
+    if (nCap < 0 || !GetItemHasItemProperty(oArmor, 68)) return nCap;
+    return nCap + Ov_GetIntrinsicArmorDexBonus(oArmor, nBase) + Ov_GetMountedUnderlayDexBonus(oArmor);
+}}
+
+int Ov_GetEchaniDexCompensation(object oTarget, int nDex)
+{{
+    int nCap = Ov_GetArmorDexCap(oTarget);
+    if (nCap < 0 || nDex <= nCap) return 0;
+    return nDex - nCap;
 }}
 
 int Ov_GetWeaponFamily(int nBI)
@@ -944,6 +1012,82 @@ int Ov_BestBeastRD(int nPcLvl)
     return n;
 }}
 
+int Ov_GetAmbidexterityRank(object oTarget)
+{{
+    if (GetHasFeat(OV_AMB_3, oTarget)) return 3;
+    if (GetHasFeat(OV_AMB_2, oTarget)) return 2;
+    if (GetHasFeat(OV_AMB_1, oTarget)) return 1;
+    return 0;
+}}
+
+int Ov_GetAmbidexterityHandBonus(int nRank, int bOffHand)
+{{
+    if (nRank <= 0) return 0;
+    return bOffHand ? 2 * (nRank + 1) : 2 * (nRank - 1);
+}}
+
+int Ov_GetUnboundSkillCap(object oTarget)
+{{
+    return GetHasFeat(OV_UNB_3, oTarget) ? 7 : (GetHasFeat(OV_UNB_2, oTarget) ? 5 : 3);
+}}
+
+// The same contribution is applied by the passive bundle and read by D2.
+int Ov_GetPassiveAttackBonus(object oTarget, int nBase, int bLeft, int nTree,
+                             int nStr, int nDex, int nInt, int nWis)
+{{
+    int nFam = Ov_GetWeaponFamily(nBase);
+    int bRanged = Ov_IsRangedBaseItem(nBase);
+    int bMirror = Ov_IsMirror1MBaseItem(nBase);
+    int nAttack = 0;
+    if (!bLeft)
+    {{
+        if (nBase >= 0 && Ov_IsDoubleBaseItem(nBase) && !bMirror)
+        {{
+            if (!bRanged) nAttack += 6;
+        }}
+        else if (nBase >= 0 && Ov_IsHeavy2HBaseItem(nBase) && !bMirror)
+        {{
+            if (GetHasFeat(OV_HVY_3, oTarget)) nAttack += 3;
+            else if (GetHasFeat(OV_HVY_2, oTarget)) nAttack += 2;
+            else if (GetHasFeat(OV_HVY_1, oTarget)) nAttack += 1;
+        }}
+        else
+        {{
+            if (GetHasFeat(OV_DUE_3, oTarget)) nAttack += 6;
+            else if (GetHasFeat(OV_DUE_2, oTarget)) nAttack += 4;
+            else if (GetHasFeat(OV_DUE_1, oTarget)) nAttack += 2;
+        }}
+    }}
+    if ((nFam == 1 && GetHasFeat(OV_SP_BLUNT_1, oTarget))
+        || (nFam == 2 && GetHasFeat(OV_SP_PRIM_1, oTarget))
+        || (nFam == 3 && GetHasFeat(OV_SP_VIBRO_1, oTarget))
+        || (nFam == 4 && GetHasFeat(OV_SP_LASER_1, oTarget))
+        || (nFam == 5 && GetHasFeat(OV_SP_ASSAULT_1, oTarget))
+        || (nFam == 6 && GetHasFeat(OV_SP_HEAVY_1, oTarget))
+        || (nFam == 7 && GetHasFeat(OV_SP_TAC_1, oTarget))
+        || (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_1, oTarget))) nAttack += 2;
+    if (nTree == 2 && !bRanged && nDex > nStr) nAttack += nDex - nStr;
+    else if (nTree == 4 && bRanged && nInt > nDex && GetHasFeat(OV_GAN_2, oTarget)) nAttack += nInt - nDex;
+    else if (nTree == 5 && nWis > 0) nAttack += nWis;
+    if (GetHasFeat(OV_UNB_1, oTarget))
+    {{
+        int nCap = Ov_GetUnboundSkillCap(oTarget);
+        int nSkills = (GetSkillRank(SKILL_COMPUTER_USE, oTarget) + GetSkillRank(SKILL_SECURITY, oTarget)) / 8;
+        nAttack += (nSkills > nCap) ? nCap : nSkills;
+    }}
+    if (nFam == 4 && oTarget == GetFirstPC() && Ov_HasPersonalCrystal(oTarget))
+    {{
+        if (GetLevelByClass(CLASS_TYPE_JEDIGUARDIAN, oTarget) > 0
+            || GetLevelByClass(CLASS_TYPE_JEDISENTINEL, oTarget) > 0) nAttack += 1;
+        if (GetLevelByClass(CLASS_TYPE_JEDIWEAPONMASTER, oTarget) > 0)
+        {{
+            int nStacks = GetLocalNumber(oTarget, 24);
+            nAttack += (nStacks > 5) ? 5 : nStacks;
+        }}
+    }}
+    return nAttack;
+}}
+
 void Ov_RefreshPassives(object oTarget)
 {{
     if (!GetIsObjectValid(oTarget) || GetIsDead(oTarget)) return;
@@ -970,7 +1114,6 @@ void Ov_RefreshPassives(object oTarget)
     int nFortBonus = 0;
     int nWillBonus = 0;
     int nRefBonus = 0;
-    int nTotalAtk = 0;
     int nAmbidexterityRank = 0;
     int nTotalDmg = 0;
     int nExtraAttacks = 0;
@@ -994,7 +1137,7 @@ void Ov_RefreshPassives(object oTarget)
     {{
         int nIntG = GetAbilityModifier(ABILITY_INTELLIGENCE, oTarget);
         int nDexG = GetAbilityModifier(ABILITY_DEXTERITY, oTarget);
-        int nCapG = Ov_GetArmorDexCap(oTarget);
+        int nCapG = Ov_GetArmorBaseDexCap(nBodyBI);
         if (nCapG < 0) nCapG = 99;
         int nEffInt = (nIntG > nCapG) ? nCapG : nIntG;
         int nEffDex = (nDexG > nCapG) ? nCapG : nDexG;
@@ -1049,6 +1192,7 @@ void Ov_RefreshPassives(object oTarget)
     int nInt = GetAbilityModifier(ABILITY_INTELLIGENCE, oTarget);
     int nWis = GetAbilityModifier(ABILITY_WISDOM, oTarget);
     int nCha = GetAbilityModifier(ABILITY_CHARISMA, oTarget);
+    int nTotalAtk = Ov_GetPassiveAttackBonus(oTarget, nBI, GetIsObjectValid(oLeft), nTree, nStr, nDex, nInt, nWis);
 
     // Modificateur de degats effectif a distance (DEX ou INT via Gand II) et melee (FOR ou DEX via Echani II)
     int nRngStat = nDex;
@@ -1069,9 +1213,7 @@ void Ov_RefreshPassives(object oTarget)
     if (GetIsObjectValid(oRight) && GetIsObjectValid(oLeft))
     {{
         // Ambidextrie : les deux mains partent de malus moteur differents (-6/-10).
-        if (GetHasFeat(OV_AMB_3, oTarget)) nAmbidexterityRank = 3;
-        else if (GetHasFeat(OV_AMB_2, oTarget)) nAmbidexterityRank = 2;
-        else if (GetHasFeat(OV_AMB_1, oTarget)) nAmbidexterityRank = 1;
+        nAmbidexterityRank = Ov_GetAmbidexterityRank(oTarget);
         nTotalAC += 2 * nAmbidexterityRank;
         if (bRanged && nRngStat > 0) nTotalDmg += nRngStat; // +100% DEX/INT distance
     }}
@@ -1089,11 +1231,6 @@ void Ov_RefreshPassives(object oTarget)
             nExtraAttacks += 1;
             if (nRngStat > 0) nTotalDmg += (nRngStat * 150) / 100;
         }}
-        else
-        {{
-            // Armes doubles de melee : compense le malus d'attaque TWF vanilla (-6)
-            nTotalAtk += 6;
-        }}
     }}
     else if (GetIsObjectValid(oRight) && Ov_IsHeavy2HBaseItem(nBI) && !bIsMirror1M)
     {{
@@ -1101,18 +1238,15 @@ void Ov_RefreshPassives(object oTarget)
         // Base 2M sans don = 200% FOR melee (+100% au-dessus du 100% moteur) / 150% DEX distance
         // R1/R2/R3 ajoutent +1/+2/+3 Atq et +15%/+35%/+50% supplementaires
         int nPct2H = bRanged ? 150 : 100;
-        if (GetHasFeat(OV_HVY_3, oTarget)) {{ nTotalAtk += 3; nPct2H += 50; }}
-        else if (GetHasFeat(OV_HVY_2, oTarget)) {{ nTotalAtk += 2; nPct2H += 35; }}
-        else if (GetHasFeat(OV_HVY_1, oTarget)) {{ nTotalAtk += 1; nPct2H += 15; }}
+        if (GetHasFeat(OV_HVY_3, oTarget)) nPct2H += 50;
+        else if (GetHasFeat(OV_HVY_2, oTarget)) nPct2H += 35;
+        else if (GetHasFeat(OV_HVY_1, oTarget)) nPct2H += 15;
         int nStat2H = bRanged ? nRngStat : nMelStat;
         if (nStat2H > 0) nTotalDmg += (nStat2H * nPct2H) / 100;
     }}
     else if (!GetIsObjectValid(oLeft))
     {{
-        // Duel (1M ou mains nues) : +2/+4/+6 Atq (et +1/+2/+3 critique gere dans Ov_OnDamageHook)
-        if (GetHasFeat(OV_DUE_3, oTarget)) {{ nTotalAtk += 6; }}
-        else if (GetHasFeat(OV_DUE_2, oTarget)) {{ nTotalAtk += 4; }}
-        else if (GetHasFeat(OV_DUE_1, oTarget)) {{ nTotalAtk += 2; }}
+        // Duel (1M ou mains nues) : scaling distance.
         if (bRanged && nRngStat > 0) nTotalDmg += (nRngStat * 150) / 100; // +150% DEX/INT 1M Duel
     }}
 
@@ -1124,13 +1258,13 @@ void Ov_RefreshPassives(object oTarget)
     }}
 
     // 3b. 8 Specialisations d'arme
-    if (nFam == 1 && GetHasFeat(OV_SP_BLUNT_1, oTarget)) {{ nTotalAtk += 2; nTotalDmg += 2; }}
-    else if (nFam == 2 && GetHasFeat(OV_SP_PRIM_1, oTarget)) {{ nTotalAtk += 2; nTotalDmg += 2; }}
-    else if (nFam == 3 && GetHasFeat(OV_SP_VIBRO_1, oTarget)) {{ nTotalAtk += 2; nTotalDmg += 2; }}
-    else if (nFam == 4 && GetHasFeat(OV_SP_LASER_1, oTarget)) {{ nTotalAtk += 2; nTotalDmg += 2; }}
+    if (nFam == 1 && GetHasFeat(OV_SP_BLUNT_1, oTarget)) nTotalDmg += 2;
+    else if (nFam == 2 && GetHasFeat(OV_SP_PRIM_1, oTarget)) nTotalDmg += 2;
+    else if (nFam == 3 && GetHasFeat(OV_SP_VIBRO_1, oTarget)) nTotalDmg += 2;
+    else if (nFam == 4 && GetHasFeat(OV_SP_LASER_1, oTarget)) nTotalDmg += 2;
     else if (nFam == 5 && GetHasFeat(OV_SP_ASSAULT_1, oTarget))
     {{
-        nTotalAtk += 2; nTotalDmg += 2;
+        nTotalDmg += 2;
         if (GetHasFeat(OV_SP_ASSAULT_2, oTarget))
         {{
             // Neutralise le malus de defense en melee (-10) quand un ennemi est au contact (<= 3.5m)
@@ -1144,11 +1278,11 @@ void Ov_RefreshPassives(object oTarget)
     }}
     else if (nFam == 6 && GetHasFeat(OV_SP_HEAVY_1, oTarget))
     {{
-        nTotalAtk += 2; nTotalDmg += 2;
+        nTotalDmg += 2;
         if (GetHasFeat(OV_SP_HEAVY_3, oTarget)) nTotalDmg += 5;
     }}
-    else if (nFam == 7 && GetHasFeat(OV_SP_TAC_1, oTarget)) {{ nTotalAtk += 2; nTotalDmg += 2; }}
-    else if (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_1, oTarget)) {{ nTotalAtk += 2; nTotalDmg += 2; }}
+    else if (nFam == 7 && GetHasFeat(OV_SP_TAC_1, oTarget)) nTotalDmg += 2;
+    else if (nFam == 8 && GetHasFeat(OV_SP_ASSASSIN_1, oTarget)) nTotalDmg += 2;
 
     // 4. Specialisations de Caracteristique (mutuellement exclusives via nTree)
     int nTreeAbil = -1;
@@ -1160,19 +1294,17 @@ void Ov_RefreshPassives(object oTarget)
         if (nStr > 0) nSkillAll += (nStr / 2);
         if (GetHasFeat(OV_GAM_3, oTarget)) bMindImm = TRUE;
     }}
-    else if (nTree == 2) // Echani (DEX : +1/+2/+3 ; I: DEX Atq melee ; II: DEX Dmg melee ; III: leve plafond DEX)
+    else if (nTree == 2) // Echani (DEX : +1/+2/+3 ; I: DEX Atq melee ; II: DEX Dmg melee ; III: compense la DEX bloquee)
     {{
         nTreeAbil = ABILITY_DEXTERITY;
         nTreeBonus = GetHasFeat(OV_ECH_3, oTarget) ? 3 : (GetHasFeat(OV_ECH_2, oTarget) ? 2 : 1);
         if (!bRanged && nDex > nStr)
         {{
-            nTotalAtk += (nDex - nStr);
             if (GetHasFeat(OV_ECH_2, oTarget)) nTotalDmg += (nDex - nStr);
         }}
         if (GetHasFeat(OV_ECH_3, oTarget))
         {{
-            int nCap = Ov_GetArmorDexCap(oTarget);
-            if (nCap >= 0 && nDex > nCap) nTotalAC += (nDex - nCap);
+            nTotalAC += Ov_GetEchaniDexCompensation(oTarget, nDex);
         }}
     }}
     else if (nTree == 3) // Kraith (CON : +1/+2/+3 ; I: +1/2 CON arrondi sup. RD ; II: transfusion 1x/6s ; III: +CON saves)
@@ -1186,16 +1318,11 @@ void Ov_RefreshPassives(object oTarget)
     {{
         nTreeAbil = ABILITY_INTELLIGENCE;
         nTreeBonus = GetHasFeat(OV_GAN_3, oTarget) ? 3 : (GetHasFeat(OV_GAN_2, oTarget) ? 2 : 1);
-        if (bRanged && GetHasFeat(OV_GAN_2, oTarget) && nInt > nDex)
-        {{
-            nTotalAtk += (nInt - nDex); // Degats deja calcules via nRngStat ci-dessus !
-        }}
     }}
     else if (nTree == 5) // Serenite Ithorienne (SAG : +1/+2/+3 ; I: +SAG Atq ; II: +1/2 SAG saves + punition ; III: SAG->CA + riposte)
     {{
         nTreeAbil = ABILITY_WISDOM;
         nTreeBonus = GetHasFeat(OV_MAT_3, oTarget) ? 3 : (GetHasFeat(OV_MAT_2, oTarget) ? 2 : 1);
-        if (nWis > 0) nTotalAtk += nWis;
         if (GetHasFeat(OV_MAT_2, oTarget) && nWis > 0) nTotalSaves += (nWis / 2);
     }}
     else if (nTree == 6) // Grace twi'lek (CHA : +1/+2/+3 ; I: XP 100% ; II: +CHA saves groupe ; III: +CHA CA)
@@ -1227,16 +1354,13 @@ void Ov_RefreshPassives(object oTarget)
     // 5. Affranchi de la Force I-III (4 paires / 8, cap +3/+5/+7 + RF 15+Niv au rang III)
     if (GetHasFeat(OV_UNB_1, oTarget))
     {{
-        int nCap = GetHasFeat(OV_UNB_3, oTarget) ? 7 : (GetHasFeat(OV_UNB_2, oTarget) ? 5 : 3);
-        int bAtk = (GetSkillRank(SKILL_COMPUTER_USE, oTarget) + GetSkillRank(SKILL_SECURITY, oTarget)) / 8;
+        int nCap = Ov_GetUnboundSkillCap(oTarget);
         int bDmg = (GetSkillRank(SKILL_DEMOLITIONS, oTarget) + GetSkillRank(SKILL_REPAIR, oTarget)) / 8;
         int bAC  = (GetSkillRank(SKILL_AWARENESS, oTarget) + GetSkillRank(SKILL_STEALTH, oTarget)) / 8;
         int bSav = (GetSkillRank(SKILL_PERSUADE, oTarget) + GetSkillRank(SKILL_TREAT_INJURY, oTarget)) / 8;
-        if (bAtk > nCap) bAtk = nCap;
         if (bDmg > nCap) bDmg = nCap;
         if (bAC  > nCap) bAC  = nCap;
         if (bSav > nCap) bSav = nCap;
-        nTotalAtk += bAtk;
         nTotalDmg += bDmg;
         nTotalAC  += bAC;
         nTotalSaves += bSav;
@@ -1274,13 +1398,10 @@ void Ov_RefreshPassives(object oTarget)
     // 7. Cristal personnel de l'Exile (uniquement si monte dans le sabre tenu en main -> prop 62)
     if (oTarget == oPC && nFam == 4 && Ov_HasPersonalCrystal(oPC))
     {{
-        if (GetLevelByClass(CLASS_TYPE_JEDIGUARDIAN, oPC) > 0)
+        if (GetLevelByClass(CLASS_TYPE_JEDIGUARDIAN, oPC) == 0
+            && GetLevelByClass(CLASS_TYPE_JEDISENTINEL, oPC) > 0)
         {{
-            nTotalAtk += 1;
-        }}
-        else if (GetLevelByClass(CLASS_TYPE_JEDISENTINEL, oPC) > 0)
-        {{
-            nTotalAtk += 1; nTotalAC += 1; nTotalSaves += 1;
+            nTotalAC += 1; nTotalSaves += 1;
         }}
         if (GetLevelByClass(CLASS_TYPE_JEDIWATCHMAN, oPC) > 0)
         {{
@@ -1291,7 +1412,7 @@ void Ov_RefreshPassives(object oTarget)
         {{
             int nWM = GetLocalNumber(oPC, 24);
             if (nWM > 5) nWM = 5;
-            if (nWM > 0) {{ nTotalAtk += nWM; nTotalAC += nWM; }}
+            if (nWM > 0) nTotalAC += nWM;
         }}
     }}
 
@@ -1499,13 +1620,13 @@ void Ov_RefreshPassives(object oTarget)
     }}
     if (nAmbidexterityRank > 1)
     {{
-        effect eMain = EffectAttackIncrease(2 * (nAmbidexterityRank - 1), ATTACK_BONUS_ONHAND);
+        effect eMain = EffectAttackIncrease(Ov_GetAmbidexterityHandBonus(nAmbidexterityRank, FALSE), ATTACK_BONUS_ONHAND);
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eMain); else eBundle = eMain;
         bHasAny = TRUE;
     }}
     if (nAmbidexterityRank > 0)
     {{
-        effect eOff = EffectAttackIncrease(2 * (nAmbidexterityRank + 1), ATTACK_BONUS_OFFHAND);
+        effect eOff = EffectAttackIncrease(Ov_GetAmbidexterityHandBonus(nAmbidexterityRank, TRUE), ATTACK_BONUS_OFFHAND);
         if (bHasAny) eBundle = EffectLinkEffects(eBundle, eOff); else eBundle = eOff;
         bHasAny = TRUE;
     }}
@@ -1796,8 +1917,127 @@ void Ov_ApplyDamageFromHook(object oVictim, int nDamage, int nType)
     SetLocalBoolean(oVictim, OV_BOOL_DAMAGE_FROM_HOOK, bPrevious);
 }}
 
+int Ov_GetWeaponSize(int nBase)
+{{
+{weapon_size_body}
+    return 0;
+}}
+
+int Ov_GetWeaponFocusFeat(int nBase)
+{{
+{weapon_focus_body}
+    return -1;
+}}
+
+int Ov_GetIntrinsicAttackBonus(object oItem)
+{{
+    if (!GetIsObjectValid(oItem) || !GetItemHasItemProperty(oItem, ITEM_PROPERTY_ATTACK_BONUS)) return 0;
+    int nBase = GetBaseItemType(oItem);
+    string sTag = GetStringLowerCase(GetTag(oItem));
+{intrinsic_attack_body}
+    return 0;
+}}
+
+int Ov_IsNativeSaberBase(int nBase)
+{{
+    return nBase == 8 || nBase == 9 || nBase == 10;
+}}
+
+int Ov_GetJuyoConfirmationBonus(object oAtk)
+{{
+    object oMain = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON, oAtk);
+    if (!GetIsObjectValid(oMain) || !Ov_IsNativeSaberBase(GetBaseItemType(oMain))) return 0;
+    return IsFormActive(oAtk, FORM_SABER_VII_JUYO) ? 4 : 0;
+}}
+
+int Ov_GetNativeTwoWeaponAttack(object oAtk, int bOff, int bBalanced)
+{{
+    int nAttack = bOff ? -10 : (bBalanced ? -4 : -6);
+    if (GetHasFeat(85, oAtk)) nAttack += bOff ? 8 : 4;
+    else if (GetHasFeat(9, oAtk)) nAttack += bOff ? 6 : 2;
+    else if (bOff && GetHasFeat(3, oAtk)) nAttack += 4;
+    if (GetHasFeat(FEAT_SUPERIOR_WEAPON_FOCUS_TWO_WEAPON_3, oAtk)) nAttack += bOff ? 1 : 2;
+    else if (!bOff && GetHasFeat(FEAT_SUPERIOR_WEAPON_FOCUS_TWO_WEAPON_2, oAtk)) nAttack += 2;
+    else if (!bOff && GetHasFeat(FEAT_SUPERIOR_WEAPON_FOCUS_TWO_WEAPON_1, oAtk)) nAttack += 1;
+    return nAttack;
+}}
+
+int Ov_EstimateWeaponAttack(object oAtk, object oWeapon)
+{{
+    object oMain = GetItemInSlot(INVENTORY_SLOT_RIGHTWEAPON, oAtk);
+    object oOff = GetItemInSlot(INVENTORY_SLOT_LEFTWEAPON, oAtk);
+    object oGloves = GetItemInSlot(INVENTORY_SLOT_HANDS, oAtk);
+    int nMain = GetIsObjectValid(oMain) ? GetBaseItemType(oMain) : -1;
+    int bHasOff = GetIsObjectValid(oOff);
+    int bOff = bHasOff && oWeapon == oOff;
+    int nStrike = GetIsObjectValid(oWeapon) && oWeapon != oGloves ? GetBaseItemType(oWeapon) : -1;
+    int nStr = GetAbilityModifier(ABILITY_STRENGTH, oAtk);
+    int nDex = GetAbilityModifier(ABILITY_DEXTERITY, oAtk);
+    int nInt = GetAbilityModifier(ABILITY_INTELLIGENCE, oAtk);
+    int nWis = GetAbilityModifier(ABILITY_WISDOM, oAtk);
+    // All supported classes use CLS_ATK_1. NPCs without a class breakdown use hit dice.
+    int nAttack = GetLevelByPosition(1, oAtk) + GetLevelByPosition(2, oAtk) + GetLevelByPosition(3, oAtk);
+    if (nAttack < 1) nAttack = GetHitDice(oAtk);
+    if (Ov_IsRangedBaseItem(nStrike)
+        || (nStrike >= 0 && nDex > nStr && (GetHasFeat(194, oAtk)
+            || (Ov_IsNativeSaberBase(nStrike) && GetHasFeat(193, oAtk))))) nAttack += nDex;
+    else nAttack += nStr;
+
+    int nPassive = Ov_GetPassiveAttackBonus(oAtk, nMain, bHasOff, Ov_GetActiveCaracTree(oAtk), nStr, nDex, nInt, nWis);
+    if (nPassive > 0) nAttack += nPassive;
+    if (bHasOff && nMain >= 0)
+    {{
+        int nOffBase = GetBaseItemType(oOff);
+        int bBalanced = Ov_GetWeaponSize(nOffBase) == GetCreatureSize(oAtk) - 1;
+        if (Ov_IsDoubleBaseItem(nOffBase) && !Ov_IsRangedBaseItem(nOffBase)) bBalanced = TRUE;
+        nAttack += Ov_GetNativeTwoWeaponAttack(oAtk, bOff, bBalanced);
+        nAttack += Ov_GetAmbidexterityHandBonus(Ov_GetAmbidexterityRank(oAtk), bOff);
+    }}
+    else if (Ov_IsDoubleBaseItem(nMain) && !Ov_IsRangedBaseItem(nMain) && !Ov_IsMirror1MBaseItem(nMain))
+    {{
+        // A double weapon reports the same object on both swings. Use the main strike estimate.
+        nAttack += Ov_GetNativeTwoWeaponAttack(oAtk, FALSE, TRUE);
+    }}
+    int nFocus = Ov_GetWeaponFocusFeat(nStrike);
+    if (nFocus >= 0 && GetHasFeat(nFocus, oAtk)) nAttack++;
+    if (Ov_IsNativeSaberBase(nMain) && IsFormActive(oAtk, FORM_SABER_VI_NIMAN)) nAttack++;
+    if (!Ov_IsPartyMember(oAtk) && GetLocalBoolean(oAtk, OV_BOOL_ATARU_MARKED)
+        && Ov_AtaruHasMarkEffect(oAtk)) nAttack -= 5;
+
+    // Property 38 is per hand for weapons, generic for other slots.
+    if (nStrike >= 0) nAttack += Ov_GetIntrinsicAttackBonus(oWeapon);
+    nAttack += Ov_GetIntrinsicAttackBonus(oGloves);
+    nAttack += Ov_GetIntrinsicAttackBonus(GetItemInSlot(INVENTORY_SLOT_HEAD, oAtk));
+    nAttack += Ov_GetIntrinsicAttackBonus(GetItemInSlot(INVENTORY_SLOT_BODY, oAtk));
+    nAttack += Ov_GetIntrinsicAttackBonus(GetItemInSlot(INVENTORY_SLOT_IMPLANT, oAtk));
+    nAttack += Ov_GetIntrinsicAttackBonus(GetItemInSlot(INVENTORY_SLOT_BELT, oAtk));
+    nAttack += Ov_GetIntrinsicAttackBonus(GetItemInSlot(INVENTORY_SLOT_LEFTARM, oAtk));
+    nAttack += Ov_GetIntrinsicAttackBonus(GetItemInSlot(INVENTORY_SLOT_RIGHTARM, oAtk));
+    return nAttack;
+}}
+
+int Ov_ConfirmWeaponThreat(int nRoll, int nAttack, int nJuyo, int nDefense)
+{{
+    return nRoll + nAttack + nJuyo >= nDefense;
+}}
+
+const int OV_TRACE_CONFIRMATION = FALSE; // Test builds can enable one line per eligible hit.
+
+void Ov_TraceConfirmation(object oAtk, object oVictim, object oWeapon)
+{{
+    string sHand = "main";
+    if (!GetIsObjectValid(oWeapon) || oWeapon == GetItemInSlot(INVENTORY_SLOT_HANDS, oAtk)) sHand = "unarmed";
+    else if (oWeapon == GetItemInSlot(INVENTORY_SLOT_LEFTWEAPON, oAtk)) sHand = "off";
+    else if (Ov_IsDoubleBaseItem(GetBaseItemType(oWeapon))) sHand = "double ?";
+    string sWeapon = GetIsObjectValid(oWeapon) ? GetTag(oWeapon) : "-";
+    SendMessageToPC(GetFirstPC(), "[D20-D2] " + GetTag(oAtk) + " > " + GetTag(oVictim)
+        + " | " + sWeapon + " | " + sHand + " | Atk " + IntToString(Ov_EstimateWeaponAttack(oAtk, oWeapon))
+        + " | AC " + IntToString(GetAC(oVictim)) + " | Juyo " + IntToString(Ov_GetJuyoConfirmationBonus(oAtk))
+        + " | last feat " + IntToString(GetLastCombatFeatUsed(oAtk)));
+}}
+
 void Ov_ResolveWeaponCritical(object oVictim, object oWeapon, int nProfile, int nFam, int nDealt,
-                              int nThreat, int bRanged, int bAmbush, int bSpectre, int bCrystal,
+                              int nThreat, int bAmbush, int bSpectre, int bCrystal,
                               int bShien, int bDroidHook, int nDC)
 {{
     object oAtk = OBJECT_SELF;
@@ -1805,12 +2045,11 @@ void Ov_ResolveWeaponCritical(object oVictim, object oWeapon, int nProfile, int 
     int bGuaranteedCrit = bAmbush || bSpectre;
     if (!bGuaranteedCrit && d20() > nThreat) return;
 
-    // The original weapon d20 is unavailable here. A silent touch attack supplies confirmation.
     int bCritical = !GetIsImmune(oVictim, IMMUNITY_TYPE_CRITICAL_HIT);
     if (bCritical && !bGuaranteedCrit)
     {{
-        if (bRanged) bCritical = TouchAttackRanged(oVictim, FALSE) > 0;
-        else bCritical = TouchAttackMelee(oVictim, FALSE) > 0;
+        bCritical = Ov_ConfirmWeaponThreat(d20(), Ov_EstimateWeaponAttack(oAtk, oWeapon),
+                                           Ov_GetJuyoConfirmationBonus(oAtk), GetAC(oVictim));
     }}
     object oPlayer = GetFirstPC();
     if (Ov_IsPartyMember(oAtk) || Ov_IsPartyMember(oVictim))
@@ -1959,7 +2198,9 @@ void Ov_OnDamageHook(object oVictim)
     if (bSithAssnCrystal) nThreat++;
 
     int nMainBase = GetIsObjectValid(oW) ? GetBaseItemType(oW) : -1;
-    int bNativeSaber = nMainBase == 8 || nMainBase == 9 || nMainBase == 10;
+    int bNativeSaber = Ov_IsNativeSaberBase(nMainBase);
+    if (OV_TRACE_CONFIRMATION && bWeaponImpact && nProfile > 0 && nDealt > 0)
+        Ov_TraceConfirmation(oAtk, oVictim, oImpactWeapon);
     int bNativeAtaru = bNativeSaber && IsFormActive(oAtk, FORM_SABER_IV_ATARU);
     if (Ov_IsAtaruActive(oAtk)) nThreat++;
     if (Ov_IsPartyMember(oAtk) && Ov_IsAtaruActive(oAtk) && !Ov_IsPartyMember(oVictim)
@@ -2051,7 +2292,7 @@ void Ov_OnDamageHook(object oVictim)
     // Keep its native resolution until a portable replacement preserves its targeted AC.
     if (bWeaponImpact && nProfile > 0 && nDealt > 0 && !bNativeAtaru)
         AssignCommand(oAtk, Ov_ResolveWeaponCritical(oVictim, oImpactWeapon, nProfile, nFam, nDealt,
-            nThreat, bIsRanged, bAmbush, bSpectreKillCrit, bSithAssnCrystal, bShien,
+            nThreat, bAmbush, bSpectreKillCrit, bSithAssnCrystal, bShien,
             !bDrdLocked && !bPureUniv, 10 + nLvl + nStat));
 
     if (GetIsDead(oVictim)) return;

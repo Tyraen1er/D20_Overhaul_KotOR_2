@@ -25,6 +25,7 @@
      - `namespaces.ini` (EN par défaut + FR), `changes_en.ini`, `changes_fr.ini`,
      - `append_en.tlk` & `append_fr.tlk` (CSV, fiches individuelles par rang issues de `Force Powers.csv`, textes de la refonte des droïdes, écrans `TLK_DROID_CONF_*` et `EN_TLK_FALLBACK_MAP`),
      - **16 tables `.2da` TSLRCM** (`feat`, `featgain`, `classpowergain`, `baseitems`, `spells`, `itemcreate`, `itemcreatemira`, `forceshields`, `iprp_resistcost`, `autobalance`, `upgrade` [append-only avec `ExclusiveColumn=template`], `classes`, `skills`, `effecticon`, `placeables`, `chemicalcreate`),
+     - `itempropdef.2da`, lorsqu’elle est fournie par le build, est livrée entière via `Replace` dans les deux langues. Les scripts et les UTI utilisent les mêmes numéros de propriétés, dont les marqueurs 355 et 356 des sous-couches D3.
      - dialogues localisés (`kreia.dlg`, `ov_gam_conv.dlg` en `*_fr.dlg` / `*_en.dlg` + `!SaveAs`) et dialogues 100 % TLK (`ov_drd_conv.dlg`, `ov_drd_lvl.dlg` patchés dynamiquement dans `[GFFList]` via `EntryList\*\Text(strref)` / `ReplyList\*\Text(strref)`),
      - résultat du Scanner tactique (`ov_scan_use_en.ncs` en EN avec `!SaveAs=ov_scan_use.ncs`, `ov_scan_use.ncs` directement en FR),
      - patchs `[GFFList]` dynamiques (`2DAMEMORY` sur `baseitems.2da`, `MOD_GAMORREAN_2`, `spells.2da` et `placeables.2da`, et `LocalizedName(strref)` / `DescIdentified(strref)` / `LocName(strref)` sur les `.uti` et `.utp` à StrRef custom),

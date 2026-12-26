@@ -291,6 +291,7 @@ EN_TLK_FALLBACK_MAP: dict[str, str] = {
     # === Refonte portable des critiques (feedback TLK_CRIT_HIT / TLK_CRIT_FAILED) ===
     "[D20-Overhaul] Critique !": "[D20-Overhaul] Critical hit!",
     "[D20-Overhaul] Critique échoué.": "[D20-Overhaul] Critical confirmation failed.",
+    "[D20-Overhaul] Critique non confirmé.": "[D20-Overhaul] Critical confirmation failed.",
 }
 
 # Traductions EN exactes des dialogues ajoutés (kreia.dlg & ov_gam_conv.dlg)
@@ -1113,6 +1114,12 @@ def build_installer() -> None:
             shutil.copy2(f, dst_path)
 
         loose_files.append(f.name)
+
+    # Les UTI et les NCS partagent les indices de propriétés du build.
+    itempropdef = OVR_DIR / "itempropdef.2da"
+    if itempropdef.is_file():
+        shutil.copy2(itempropdef, TSL_DATA_DIR / itempropdef.name)
+        loose_files.append(itempropdef.name)
 
     if SCAN_USE_NCS not in loose_files:
         raise FileNotFoundError(OVR_DIR / SCAN_USE_NCS)

@@ -28,7 +28,7 @@ Formules continues alignées sur `autobalance.2da` (sans cassure de paliers Earl
 
 ## 3. Boucliers ennemis (repères chiffrés)
 
-L'IA ennemie (`GN_ActivateForceField`) active automatiquement tout brassard porté au round 1 (`1×/spawn`, durée `200 s + 2 s/Réparation`). Valeurs vanilla cohérentes avec nos plafonds d'établi : `RD 5–10`, pool `50–100 PV` (`a_shield_01..07` et `d_shield_01..06`, soit ~2–4 coups de blaster absorbés). Contre-mesures : mêlée, sabres, *Disrupteur de bouclier*.
+La [routine générique](../../../_reference/scripts/k_inc_generic.nss#L1843) tente d’activer un bouclier puis pose le drapeau `SW_FLAG_SHIELD_USED`, même si la recherche échoue. Certains styles d’IA lancent une attaque avant cette étape. Deux brassards équipés ne garantissent pas deux activations. Vérifier la réserve et les types absorbés dans `forceshields.2da` du build. Pour les [Soleils Jumeaux](../content/arbitrages_2026-12-26.md#les-soleils-jumeaux), le bouclier de duel échani a 130 points contre blaster et électricité. Leur marqueur Sith invite à les exclure d’une éventuelle modification globale de cette famille.
 
 ## 4. Ajustement conditionnel d’Atris
 

@@ -35,6 +35,7 @@ from pykotor.resource.generics.uti import UTIProperty, read_uti, write_uti
 from pykotor.resource.generics.utp import read_utp, write_utp
 from pykotor.resource.type import ResourceType
 import copy
+from collections import Counter
 
 from paths import (
     CSV_FR_DIR,
@@ -2686,6 +2687,152 @@ def migrate_massive_critical_templates(inst: Installation) -> int:
     return len(manifest)
 
 
+def build_massive_critical_descriptions() -> int:
+    """Append bilingual damage labels to migrated items outside the upgrades CSV."""
+    manifest = json.loads((OUT_DIR / "critical_migration.json").read_text(encoding="utf-8"))
+    costs = json.loads((OUT_DIR / "critical_properties.json").read_text(encoding="utf-8"))["costs"]
+    with CSV_UPGRADES.open(encoding="utf-8-sig", newline="") as stream:
+        csv_items = {row["ResRef"].strip().lower() for row in csv.DictReader(stream)}
+    by_item: dict[str, dict[int, set[int]]] = {}
+    for record in manifest:
+        resref = record["resref"]
+        if resref not in csv_items:
+            by_item.setdefault(resref, {}).setdefault(record["upgrade_type"], set()).add(record["cost_value"])
+
+    fr_path = OUT_DIR / "dialog.tlk"
+    en_path = ROOT / "_reference" / "autres_mods" / "Ultimate Balancing Mod" / "dialog.tlk"
+    locales = (
+        (Language.FRENCH, "Critiques massifs :", " (si composant monté)", fr_path),
+        (Language.ENGLISH, "Massive Criticals:", " (with component installed)", en_path),
+    )
+    talk_tables = {}
+    for resref, by_slot in sorted(by_item.items()):
+        damage_by_slot = {}
+        for slot, ids in sorted(by_slot.items()):
+            dice: Counter[int] = Counter()
+            flat = 0
+            for index in sorted(ids):
+                effect = costs[index]
+                if effect["dice"]:
+                    dice[effect["sides"]] += effect["dice"]
+                else:
+                    flat += effect["flat"]
+            parts = [f"+{count}d{sides}" for sides, count in sorted(dice.items())]
+            if flat:
+                parts.append(f"+{flat}")
+            damage_by_slot[slot] = " ".join(parts) or "+0"
+
+        path = OVR_DIR / f"{resref}.uti"
+        gff = read_gff(path)
+        description = gff.root.get_locstring("DescIdentified")
+        changed = False
+        for language, prefix, condition, tlk_path in locales:
+            existing = description.get(language, Gender.MALE)
+            text = existing or ""
+            if not text and description.stringref >= 0:
+                if language not in talk_tables:
+                    talk_tables[language] = read_tlk(tlk_path)
+                text = talk_tables[language].get(description.stringref).text
+
+            # A normal rebuild can move the existing category block after the old
+            # damage label. Remove only our lines wherever that block now sits.
+            original = []
+            for line in text.split("\n"):
+                if line.startswith(f"{prefix} +"):
+                    while original and not original[-1]:
+                        original.pop()
+                else:
+                    original.append(line)
+            body = "\n".join(original).rstrip("\n")
+            damage = "\n".join(
+                f"{prefix} {amount}{condition if slot != 255 else ''}"
+                for slot, amount in damage_by_slot.items()
+            )
+            damage.encode("cp1252")
+            updated = f"{body}\n\n{damage}" if body else damage
+            if updated != existing:
+                description.set_data(language, Gender.MALE, updated)
+                changed = True
+        if changed:
+            gff.root.set_locstring("DescIdentified", description)
+            write_gff(gff, path)
+    return len(by_item)
+
+
+def build_armor_dex_cap_data() -> None:
+    """Expose the native property 68 amounts to NWScript without replacing its effects."""
+    upgrade = read_2da(OVR_DIR / "upgrade.2da")
+    underlay_resrefs = {row.get_string("template").lower() for row in upgrade
+                       if row.get_string("upgradetype") == "11"}
+    baseitems = read_2da(OVR_DIR / "baseitems.2da")
+    intrinsic = {}
+    underlays = {}
+    for path in sorted(OVR_DIR.glob("*.uti")):
+        uti = read_uti(path)
+        is_underlay = path.stem in underlay_resrefs
+        is_capped = (0 <= uti.base_item < len(baseitems)
+                     and baseitems.get_row(uti.base_item).get_string("dexbonus").isdigit())
+        if not (is_underlay or is_capped):
+            continue
+        props = [prop for prop in uti.properties if prop.property_name == 68]
+        if not props:
+            continue
+        if any(prop.cost_table != 2 or prop.upgrade_type not in (None, 255)
+               or prop.chance_appear != 100 for prop in props):
+            raise ValueError(f"{path.stem}: unsupported maximum DEX property")
+        bonus = sum(prop.cost_value for prop in props)
+        if not bonus:
+            continue
+        if is_underlay:
+            underlays[path.stem] = bonus
+        else:
+            key = (uti.base_item, uti.tag.lower())
+            if intrinsic.setdefault(key, bonus) != bonus:
+                raise ValueError(f"{path.stem}: conflicting maximum DEX bonus for {key}")
+
+    definitions = read_2da(OVR_DIR / "itempropdef.2da")
+    by_label = {row.get_string("label"): index for index, row in enumerate(definitions)}
+    markers = {}
+    for bonus in sorted(set(underlays.values())):
+        label = f"OV_ArmorDexUnderlay_{bonus}"
+        if label not in by_label:
+            index = len(definitions)
+            definitions.add_row(str(index), {"label": label, "cost": "0", "costtableresref": "0"})
+            by_label[label] = index
+        markers[bonus] = by_label[label]
+    write_2da(definitions, OVR_DIR / "itempropdef.2da")
+
+    for resref, bonus in underlays.items():
+        path = OVR_DIR / f"{resref}.uti"
+        gff = read_gff(path)
+        props = gff.root.get_list("PropertiesList")
+        marker_id = markers[bonus]
+        existing = [prop.get_uint16("PropertyName") for prop in props
+                    if prop.get_uint16("PropertyName") in markers.values()]
+        if existing:
+            if existing != [marker_id]:
+                raise ValueError(f"{resref}: inconsistent maximum DEX markers {existing}")
+            continue
+        marker = props.add(0)
+        marker.set_uint16("PropertyName", marker_id)
+        marker.set_uint16("Subtype", 0)
+        marker.set_uint8("CostTable", 0)
+        marker.set_uint16("CostValue", 0)
+        marker.set_uint8("Param1", 255)
+        marker.set_uint8("Param1Value", 0)
+        marker.set_uint8("ChanceAppear", 100)
+        gff.root.set_list("PropertiesList", props)
+        write_gff(gff, path)
+
+    layout = {
+        "intrinsic": [{"base_item": base, "tag": tag, "bonus": bonus}
+                      for (base, tag), bonus in sorted(intrinsic.items())],
+        "underlays": underlays,
+        "markers": markers,
+    }
+    (OUT_DIR / "armor_dex_caps.json").write_text(json.dumps(layout, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     OVR_DIR.mkdir(parents=True, exist_ok=True)
     inst = Installation(GAME_PATH)
@@ -2739,6 +2886,8 @@ def main() -> None:
     print(f"[OK] Objets infinis R2 (Infiltrateur/Sapeur/Émissaire II) : {n_util} fichiers .uti (ov_u_shield, ov_u_gren, ov_u_stim)")
     build_critical_item_properties(inst)
     print(f"[OK] Critiques massifs : {migrate_massive_critical_templates(inst)} propriétés migrées")
+    print(f"[OK] Critiques massifs : {build_massive_critical_descriptions()} descriptions FR/EN hors CSV")
+    build_armor_dex_cap_data()
     total = n_gear + n_unde + n_over + 2 + n_gam + n_gam_it + n_wup + n_wslots + n_basew + n_crys + n_pt + n_ml + n_cat_new + n_acat_new + n_duti + n_smk + n_util
     print(f"=== Jalon 2 BUILD OK ({total} .uti + {n_dlg + n_gam_dlg + n_ddlg} .dlg générés) ===")
 
