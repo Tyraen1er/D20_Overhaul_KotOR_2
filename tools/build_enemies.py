@@ -27,7 +27,11 @@ from pykotor.resource.generics.uti import UTIProperty, read_uti, write_uti
 from pykotor.resource.type import ResourceType
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME_PATH = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II")
+_GAME_CANDIDATES = (
+    Path(r"C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II"),
+    Path(r"D:\SteamLibrary\steamapps\common\Knights of the Old Republic II"),
+)
+GAME_PATH = next((p for p in _GAME_CANDIDATES if p.exists()), _GAME_CANDIDATES[0])
 OUT_DIR = ROOT / "mods" / "overhaul"
 OVR_DIR = OUT_DIR / "Override"
 FEAT_IDS_FILE = OUT_DIR / "feat_ids.json"

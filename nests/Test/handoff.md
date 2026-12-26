@@ -1,8 +1,9 @@
-# Passation — Test (`2026-12-26`, blocage environnement D3)
+# Passation — Test (`2026-12-26`, après validation `85eae85` `BUG-011a` & `D3`)
 
-- **Statut** : Contrôle ciblé en jeu **D3** (`u_a_unde_05` à l'établi) **BLOQUÉ** sur ce poste (environnement de test non disponible). Aucune autre campagne lancée ; aucun commit/push.
-- **Constat environnement** :
-  - Seul le lecteur `C:\` est monté (pas de `D:\`) : `D:\SteamLibrary\steamapps\common\Knights of the Old Republic II\` et `D:\Basalt` sont absents.
-  - Serveur pilote `:8081` injoignable ; `swkotor2.exe` et `basalt.exe` non lancés.
-  - Une installation Steam existe sur `C:\Program Files (x86)\Steam\steamapps\common\Knights of the Old Republic II\` (hors périmètre `intent.md`), mais son `Override\u_a_unde_05.uti` date du `14/12/2026` (pré-D3, sans `itempropdef.2da` ni fichiers de télémétrie `combat_log.txt` / `feedback_log.txt` / `game_state.txt`).
-- **Suite** : Le message D3 reste ouvert dans [`inbox.md`](inbox.md) en attente d'exécution sur le poste équipé de `D:\SteamLibrary\...` + `D:\Basalt` (et du build D3 déployé dans `Override/`).
+- **Statut** : **`BUG-011a`** (`6/6 PASS`) et **`D3`** (`PASS`) **validés sur `85eae85`** (reconstruit et déployé par `Mod-Moteur`).
+- **Rapport** : [`content/2026-12-26_85eae85_bug011a_d3/rapport.md`](content/2026-12-26_85eae85_bug011a_d3/rapport.md) (verdicts postés dans `nests/Mod-Moteur/inbox.md` et `nests/Organisateur/inbox.md`).
+- **Résultats clés** :
+  - **`BUG-011a`** : `a0_base` `0/0`, `a1_ambi1` `+0/+4`, `a2_ambi2` `+2/+6`, `a3_ambi3` `+4/+8`, `a4_ambi2_ech2_negstr` `+9/+13`, `a5_ambi3_ech3_negstr` `+11/+15`.
+  - **`D3`** : `a_medium_07` + Échanis III + `DEX 30 (+10)` → avant montage `+5 / DEF 31`, avec `u_a_unde_05` neuve `+6 / DEF 31`, après retrait `+5 / DEF 31`, **`0` ligne parasite** à l'établi. *(Save/reload non rejoué séparément.)*
+- **État environnement** : `swkotor2.exe` fermé proprement (`window: None`), `000099 - TEST_AUTO` réinitialisé (`avant-combat --solo`), `000000..000008` intactes, `Override/` sur le build normal `85eae85` (`OV_TRACE_CONFIRMATION = FALSE`), aucun `git commit`.
+- **Suite** : **D2** (attend la pose temporaire des 2 wrappers `mods/overhaul/_d2_diagnostics/{k_def_damage01,k_hen_damage01}.ncs` dans `Override/`), **Campagne 4 (`BUG-008`)**, **Campagne 3** (critiques fins), **Campagne 1** (`BLOQUÉ` faute de save niv. 11+).

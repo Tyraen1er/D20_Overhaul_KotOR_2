@@ -19,3 +19,7 @@ docs/*.pdf
 
 # Binaires proprietaires du jeu telecharges localement (Steam macOS/Linux/Windows)
 _binaries/
+
+# Raccourci local Windows pour les tests Mistral
+pré-requis_pour_test_mistral.lnk
+
