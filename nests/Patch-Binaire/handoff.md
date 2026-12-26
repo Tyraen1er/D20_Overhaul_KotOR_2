@@ -1,5 +1,6 @@
 # Handoff — Patch-Binaire
 
-- **D1 clôturée le 26 décembre 2026**, conformément à la décision du 24 décembre « Pas touche au binaire ». Le gameplay de D20-Overhaul reste 100 % portable, via les `.2da`, les objets et NWScript. Aucun correctif binaire n’est requis pour les joueurs. Le nid se consacre à l’analyse du moteur, au diagnostic et aux outils de confort locaux optionnels.
-- Le micro-patch Dodge `+30` reste en réserve et le pont natif des critiques est écarté du périmètre. [Projets en réserve](choices.md#projects-on-hold) · [Audit multi-OS](content/audit_faisabilite_multi_os_2026-12-24.md)
-- Les relevés de la session précédente sont dans la documentation du nid. [Pose Steam locale du journal et de la télémétrie](documentation.md#environnement-local) · [Diagnostic des fonctions NWScript de dégâts](documentation.md#audit-gettotaldamagedealt--getdamagedealtbytype-25-déc-2026)
+- **`telemetry_dev` v3 développé, validé et posé localement (26 déc. 2026)** pour compatibilité `Kotor2-autoplay` (outil local dev-only, aucun `git commit`/`git push`).
+- **Modifications** : `content/telemetry_dev_patches.py` (tampon `GS_BUF_CAPACITY` `1024 -> 4096` o, ajout des groupes `party*` via `CSWPartyTable::GetCreatureByIndex` `0x5FF2C0` et `dlg_*` via `CSWGuiDialog`/`CSWGuiComputer` `CSWGuiManager+0x40/+0x44`), `content/k2_injector.py` (`.ovpatch` `0x4000 -> 0x8000`), `content/emu_telemetry_test.py` (couverture complète v3).
+- **Validation** : `k2_injector.py selftest` (Capstone 26 stubs à 100 %), `emu_telemetry_test.py`, `emu_log_export_test.py` et `emu_hud_test.py` tous verts.
+- **Pose locale Steam** : `swkotor2.exe` (`6 621 184` o), SHA-256 `8773379564F223F433909E5A763BE19C6AAA3E49EDFDD57ABEFD12E90FE2FE35` (`.ovpatch` 16 808 / 32 768 o, backup `swkotor2.exe.bak.20261226_191846`). Rapport déposé dans `nests/Organisateur/inbox.md`.

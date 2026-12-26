@@ -56,15 +56,32 @@ VA_CCREATURE_GET_SERVER = 0x0077D800      # __thiscall CSWCCreature::GetServerCr
 VA_COBJECT_GET_SERVER = 0x007F2540        # __thiscall CSWCObject::GetServerObject() -> CGameObject*
 VA_CGUIMGR_IS_PANEL_OPEN = 0x00410800     # __thiscall CGuiManager::IsPanelOpen(CGuiPanel*) -> int (0|1)
 VA_CREATURE_GET_MAX_FP = 0x0057ECA0       # __thiscall CSWSCreature::GetMaxForcePoints() -> int16
+VA_PARTY_GET_CREATURE = 0x005FF2C0        # __thiscall CSWPartyTable::GetCreatureByIndex(int slot) -> CSWSCreature*
 
+OFF_CLIENTINT_SWGUIMGR = 0x40             # CClientExoAppInternal::m_pGuiManager (CSWGuiManager*)
 OFF_SERVERINT_MODULE = 0x10004            # CServerExoAppInternal::m_pModule (+0x104 CExoString name)
 OFF_SERVERINT_PAUSE_BYTE = 0x10078        # CServerExoAppInternal::m_nPauseState (bit 1 = pause joueur)
+OFF_SERVERINT_PARTY_TABLE = 0x1F0B4       # CServerExoAppInternal::m_PartyTable (CSWPartyTable embarqué)
 OFF_SERVERINT_SOLO = 0x1F2EC              # m_pPartyTable (0x1F0B4) + 0x238 = m_bSoloMode
 OFF_INGAME_OID_TARGET = 0x68              # CSWGuiInGame::m_oidTarget (OID client)
 OFF_INGAME_TARGET_NAME_CSTR = 0x1824      # +0xCC (panel cible) + 0x1668 (LBL_NAME) + 0xF0 (CGuiText CExoString)
 OFF_INGAME_HUD_BAR_PANEL = 0xFFB8         # Sous-panneau HUD actif testé par CSWGuiInGame::Update (0x74C42C)
 
+OFF_SWGUIMGR_GUI_DIALOG = 0x40            # CSWGuiManager::m_pGuiDialog (CSWGuiDialog*, dialog_p)
+OFF_SWGUIMGR_GUI_COMPUTER = 0x44          # CSWGuiManager::m_pGuiComputer (CSWGuiComputer*, computer_p)
+OFF_SWGUIMGR_CUR_ENTRY_IDX = 0xE0         # CSWGuiManager::m_nCurrentEntryIndex (int32)
+OFF_SWGUIMGR_HAS_ENTRIES = 0xE8           # CSWGuiManager::m_bHasEntries (int32)
+OFF_SWGUIMGR_ENTRY_SPEAKERS = 0x140       # CSWGuiManager::m_pEntrySpeakers (uint32* client OIDs)
+OFF_SWGUIMGR_DIALOG_OWNER = 0x190         # CSWGuiManager::m_oidDialogOwner (uint32 client OID)
+
+OFF_GUIDLG_NUM_REPLIES = 0x70             # CSWGuiDialog::m_nNumReplies (int32, <= 30)
+OFF_GUIDLG_REPLY_TEXT_BASE = 0x164        # +0x74 (array CGuiButton[30]) + 0xF0 (CGuiText CExoString)
+OFF_GUIDLG_REPLY_STRIDE = 0x148           # Taille d'un élément de réponse dans CSWGuiDialog
+OFF_GUIDLG_LBREPLIES_FLAGS = 0x27A8       # +0x2760 (LB_REPLIES) + 0x48 (flags; bit 1 = visible)
+OFF_GUIDLG_ENTRY_TEXT_CSTR = 0x2BB0       # CSWGuiDialog::m_sEntryText (CExoString -> char* à +0x2BB0)
+
 OFF_OBJ_TYPE = 0x08                       # CGameObject::m_nObjectType (> 4 => CSWSObject)
+OFF_OBJ_TAG = 0x18                        # CSWSObject::m_sTag (CExoString -> char* à +0x18)
 OFF_OBJ_POS_X = 0x94                      # CSWSObject::m_vPosition.{x, y, z} (3 floats)
 OFF_OBJ_POS_Y = 0x98
 OFF_OBJ_POS_Z = 0x9C
@@ -84,7 +101,10 @@ GAME_STATE_INTERVAL_MS = 200
 FB_FILENAME = b"feedback_log.txt\0"
 GS_FILENAME = b"game_state.txt\0"
 FB_LINE_CAPACITY = 512
-GS_BUF_CAPACITY = 1024
+GS_BUF_CAPACITY = 4096
+DLG_MAX_REPLIES = 9
+DLG_TEXT_MAX_CHARS = 384
+DLG_REPLY_MAX_CHARS = 240
 
 
 def _emit_helpers(arena: PatchArena) -> Dict[str, int]:
@@ -163,15 +183,20 @@ def _emit_helpers(arena: PatchArena) -> Dict[str, int]:
     a.emit(b"\xC6\x07\x0D\xC6\x47\x01\x0A\x83\xC7\x02\xC3")
     fn_kv_u32 = a.alloc_in(arena, "fn_telem_kv_u32")
 
-    # 5. fn_telem_kv_str : esi = "key=", eax = const char* (ou 0), edi = dst -> "key=<str>\r\n"
+    # 5. fn_telem_kv_str_n : esi = "key=", eax = const char* (ou 0), edx = max_chars, edi = dst
     a = X86Builder()
-    a.emit(b"\x50")                              # push eax (val)
+    a.emit(b"\x50\x52")                          # push eax (val) ; push edx (max_chars)
     _mov_r_imm(a, "ecx", 64)
     a.call(fn_append_cstr)
-    a.emit(b"\x5E")                              # pop esi (val)
-    _mov_r_imm(a, "ecx", 63)
+    a.emit(b"\x59\x5E")                          # pop ecx (max_chars) ; pop esi (val)
     a.call(fn_append_cstr)
     a.emit(b"\xC6\x07\x0D\xC6\x47\x01\x0A\x83\xC7\x02\xC3")
+    fn_kv_str_n = a.alloc_in(arena, "fn_telem_kv_str_n")
+
+    # 5b. fn_telem_kv_str : esi = "key=", eax = const char* (ou 0), edi = dst -> "key=<str>\r\n" (max 63)
+    a = X86Builder()
+    _mov_r_imm(a, "edx", 63)
+    a.jmp(fn_kv_str_n)
     fn_kv_str = a.alloc_in(arena, "fn_telem_kv_str")
 
     # 6. fn_telem_f32_to_milli : eax = float32* -> eax = round(*eax * 1000.0f)
@@ -190,6 +215,7 @@ def _emit_helpers(arena: PatchArena) -> Dict[str, int]:
         "kv_i32": fn_kv_i32,
         "kv_u32": fn_kv_u32,
         "kv_str": fn_kv_str,
+        "kv_str_n": fn_kv_str_n,
         "f32_to_milli": fn_f32_to_milli,
     }
 
@@ -376,21 +402,37 @@ def _install_game_state_hook(
     gs_last_tick = arena.alloc_zero("telem_gs_last_tick", 4, align=4)
     gs_buf = arena.alloc_zero("telem_gs_out_buf", GS_BUF_CAPACITY, align=4)
 
-    # Alloue toutes les clés ASCII "key=" une seule fois
+    # Alloue toutes les clés ASCII "key=" une seule fois (v2 + v3 party + v3 dialog)
     key_names = [
         "tick", "ingame", "paused", "pause_mask", "solo", "hud_visible", "hud_bar_active",
         "gui_panels", "module", "leader_valid", "combat", "leader_x_mm", "leader_y_mm",
         "leader_z_mm", "leader_ox_milli", "leader_oy_milli", "leader_hp", "leader_hp_max",
         "leader_fp", "leader_fp_max", "target_valid", "target_x_mm", "target_y_mm",
         "target_hp", "target_hp_max", "target_name",
-    ]
+        "party_count",
+        "party1_valid", "party1_name", "party1_hp", "party1_hp_max", "party1_fp",
+        "party1_fp_max", "party1_x_mm", "party1_y_mm", "party1_combat",
+        "party2_valid", "party2_name", "party2_hp", "party2_hp_max", "party2_fp",
+        "party2_fp_max", "party2_x_mm", "party2_y_mm", "party2_combat",
+        "dlg_active", "dlg_speaker", "dlg_text", "dlg_reply_count",
+    ] + [f"dlg_reply_{i}" for i in range(1, DLG_MAX_REPLIES + 1)]
     keys: Dict[str, int] = {
         k: arena.alloc_cstr(f"telem_k_{k}", f"{k}=") for k in key_names
     }
+    reply_key_table = arena.alloc_bytes(
+        "telem_dlg_reply_keys",
+        struct.pack(
+            f"<{DLG_MAX_REPLIES}I",
+            *(keys[f"dlg_reply_{i}"] for i in range(1, DLG_MAX_REPLIES + 1)),
+        ),
+        align=4,
+    )
 
     # fn_write_game_state(ebx = CSWGuiInGame*, eax = uint32 tick)
     # Locals : -0x04 pInGame, -0x08 tick, -0x0C pClientApp, -0x10 pServerApp,
-    #          -0x14 pServerInt, -0x18 pLeader, -0x1C pTarget, -0x20 written
+    #          -0x14 pServerInt, -0x18 pLeader, -0x1C pTarget, -0x20 written,
+    #          -0x24 pParty1, -0x28 pParty2, -0x2C pSWGuiMgr, -0x30 pActiveDlg,
+    #          -0x34 dlgIdx, -0x38 dlgCnt
     L_INGAME = -0x04
     L_TICK = -0x08
     L_CLAPP = -0x0C
@@ -399,11 +441,20 @@ def _install_game_state_hook(
     L_LEADER = -0x18
     L_TARGET = -0x1C
     L_WRITTEN = -0x20
+    L_PARTY1 = -0x24
+    L_PARTY2 = -0x28
+    L_SWGUIMGR = -0x2C
+    L_ACTIVEDLG = -0x30
+    L_DLG_IDX = -0x34
+    L_DLG_CNT = -0x38
 
     fn = X86Builder()
-    fn.emit(b"\x55\x8B\xEC\x83\xEC\x24\x53\x56\x57")  # prologue
+    fn.emit(b"\x55\x8B\xEC\x83\xEC\x38\x53\x56\x57")  # prologue
     _st_local(fn, "ebx", L_INGAME)
     _st_local(fn, "eax", L_TICK)
+    fn.emit(b"\x31\xD2")                              # xor edx, edx
+    for loc in (L_LEADER, L_TARGET, L_PARTY1, L_PARTY2, L_SWGUIMGR, L_ACTIVEDLG):
+        _st_local(fn, "edx", loc)
     _mov_r_imm(fn, "edi", gs_buf)
 
     # tick=<u32>
@@ -618,12 +669,205 @@ def _install_game_state_hook(
     fn.emit(b"\x8B\x83" + struct.pack("<I", OFF_INGAME_TARGET_NAME_CSTR))
     _mov_r_imm(fn, "esi", keys["target_name"])
     fn.call(helpers["kv_str"])
-    fn.jmp("flush_buf")
+    fn.jmp("check_party")
 
     fn.label("no_target")
     _mov_r_imm(fn, "esi", keys["target_valid"])
     fn.emit(b"\x31\xC0")
     fn.call(helpers["kv_i32"])
+
+    # --- PARTY (compagnons actifs hors leader : slots 1 et 2 via CSWPartyTable::GetCreatureByIndex) ---
+    fn.label("check_party")
+    for slot, loc in ((1, L_PARTY1), (2, L_PARTY2)):
+        _ld_local(fn, "ecx", L_SRVINT)
+        fn.emit(b"\x81\xC1" + struct.pack("<I", OFF_SERVERINT_PARTY_TABLE))  # add ecx, 0x1F0B4
+        fn.push_imm8(slot)
+        fn.call(VA_PARTY_GET_CREATURE)
+        _st_local(fn, "eax", loc)
+
+    # party_count = (pLeader != 0) + (pParty1 != 0) + (pParty2 != 0)
+    fn.emit(b"\x31\xC0")                              # xor eax, eax
+    for loc, lbl in ((L_LEADER, "pc_s0"), (L_PARTY1, "pc_s1"), (L_PARTY2, "pc_s2")):
+        _ld_local(fn, "edx", loc)
+        fn.emit(b"\x85\xD2").je(lbl)
+        fn.emit(b"\x40")                              # inc eax
+        fn.label(lbl)
+    _mov_r_imm(fn, "esi", keys["party_count"])
+    fn.call(helpers["kv_i32"])
+
+    for p_idx, loc in ((1, L_PARTY1), (2, L_PARTY2)):
+        p_pfx = f"party{p_idx}"
+        _ld_local(fn, "ebx", loc)
+        fn.emit(b"\x85\xDB").je(f"no_{p_pfx}")
+
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_valid"])
+        _mov_r_imm(fn, "eax", 1)
+        fn.call(helpers["kv_i32"])
+
+        # partyN_name = [pPartyN + OFF_OBJ_TAG] (CExoString m_sTag)
+        fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_OBJ_TAG))
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_name"])
+        fn.call(helpers["kv_str"])
+
+        # partyN_hp / partyN_hp_max
+        fn.push_imm8(0)
+        fn.emit(b"\x89\xD9\x8B\x13\xFF\x92" + struct.pack("<I", VT_GET_CUR_HP))
+        fn.emit(b"\x0F\xBF\xC0")
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_hp"])
+        fn.call(helpers["kv_i32"])
+
+        fn.push_imm8(1)
+        fn.emit(b"\x89\xD9\x8B\x13\xFF\x92" + struct.pack("<I", VT_GET_MAX_HP))
+        fn.emit(b"\x0F\xBF\xC0")
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_hp_max"])
+        fn.call(helpers["kv_i32"])
+
+        # partyN_fp = int16([pStats+0x130]) + uint16([pStats+0x132])
+        fn.emit(b"\x8B\x8B" + struct.pack("<I", OFF_CREATURE_STATS))
+        fn.emit(b"\x31\xC0")
+        fn.emit(b"\x85\xC9").je(f"emit_{p_pfx}_fp")
+        fn.emit(b"\x0F\xBF\x81" + struct.pack("<I", OFF_STATS_CUR_FP))
+        fn.emit(b"\x0F\xB7\x91" + struct.pack("<I", OFF_STATS_TEMP_FP))
+        fn.emit(b"\x01\xD0")
+        fn.label(f"emit_{p_pfx}_fp")
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_fp"])
+        fn.call(helpers["kv_i32"])
+
+        # partyN_fp_max = CSWSCreature::GetMaxForcePoints()
+        fn.emit(b"\x89\xD9").call(VA_CREATURE_GET_MAX_FP)
+        fn.emit(b"\x0F\xBF\xC0")
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_fp_max"])
+        fn.call(helpers["kv_i32"])
+
+        # partyN_x_mm, partyN_y_mm
+        for suffix, off in (("x_mm", OFF_OBJ_POS_X), ("y_mm", OFF_OBJ_POS_Y)):
+            fn.emit(b"\x8D\x83" + struct.pack("<I", off))
+            fn.call(helpers["f32_to_milli"])
+            _mov_r_imm(fn, "esi", keys[f"{p_pfx}_{suffix}"])
+            fn.call(helpers["kv_i32"])
+
+        # partyN_combat = ([pPartyN + 0x520] != 0)
+        fn.emit(b"\x31\xC0")
+        fn.emit(b"\x83\xBB" + struct.pack("<I", OFF_CREATURE_IN_COMBAT) + b"\x00")
+        fn.emit(b"\x0F\x95\xC0")
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_combat"])
+        fn.call(helpers["kv_i32"])
+        fn.jmp(f"next_{p_pfx}")
+
+        fn.label(f"no_{p_pfx}")
+        _mov_r_imm(fn, "esi", keys[f"{p_pfx}_valid"])
+        fn.emit(b"\x31\xC0")
+        fn.call(helpers["kv_i32"])
+        fn.label(f"next_{p_pfx}")
+
+    # --- DIALOGUE / TERMINAL ACTIF (CSWGuiDialog dialog_p / CSWGuiComputer computer_p) ---
+    fn.label("check_dialog")
+    _ld_local(fn, "eax", L_CLAPP)
+    fn.emit(b"\x8B\x40\x04")                          # mov eax, [eax+4] (CClientExoAppInternal*)
+    fn.emit(b"\x8B\x40" + struct.pack("<b", OFF_CLIENTINT_SWGUIMGR))  # CSWGuiManager*
+    fn.emit(b"\x85\xC0").je("no_dialog")
+    _st_local(fn, "eax", L_SWGUIMGR)
+    fn.emit(b"\x89\xC3")                              # ebx = pSWGuiMgr
+
+    _mov_r_mem(fn, "ecx", VA_G_GUI_MANAGER)
+    fn.emit(b"\x85\xC9").je("no_dialog")
+
+    # Teste pGuiDialog (+0x40), puis pGuiComputer (+0x44) via CGuiManager::IsPanelOpen
+    for off, lbl_next in (
+        (OFF_SWGUIMGR_GUI_DIALOG, "try_computer_dlg"),
+        (OFF_SWGUIMGR_GUI_COMPUTER, "no_dialog"),
+    ):
+        fn.emit(b"\x8B\x43" + struct.pack("<b", off))
+        fn.emit(b"\x85\xC0").je(lbl_next)
+        _st_local(fn, "eax", L_ACTIVEDLG)
+        fn.emit(b"\x50")                              # push pDlg
+        _mov_r_mem(fn, "ecx", VA_G_GUI_MANAGER)
+        fn.call(VA_CGUIMGR_IS_PANEL_OPEN)
+        fn.emit(b"\x85\xC0").jne("has_dialog")
+        if lbl_next != "no_dialog":
+            fn.label(lbl_next)
+
+    fn.label("no_dialog")
+    _mov_r_imm(fn, "esi", keys["dlg_active"])
+    fn.emit(b"\x31\xC0")
+    fn.call(helpers["kv_i32"])
+    fn.jmp("flush_buf")
+
+    fn.label("has_dialog")
+    _mov_r_imm(fn, "esi", keys["dlg_active"])
+    _mov_r_imm(fn, "eax", 1)
+    fn.call(helpers["kv_i32"])
+
+    # dlg_speaker : résout le client OID locuteur (+0x190 ou override [+0x140 + idx*4]) -> CSWSObject::m_sTag
+    _ld_local(fn, "ebx", L_SWGUIMGR)
+    fn.emit(b"\x8B\x83" + struct.pack("<I", OFF_SWGUIMGR_DIALOG_OWNER))
+    fn.emit(b"\x83\xBB" + struct.pack("<I", OFF_SWGUIMGR_HAS_ENTRIES) + b"\x00").je("resolve_dlg_speaker")
+    fn.emit(b"\x8B\x93" + struct.pack("<I", OFF_SWGUIMGR_ENTRY_SPEAKERS))
+    fn.emit(b"\x85\xD2").je("resolve_dlg_speaker")
+    fn.emit(b"\x8B\x8B" + struct.pack("<I", OFF_SWGUIMGR_CUR_ENTRY_IDX))
+    fn.emit(b"\x85\xC9").jl("resolve_dlg_speaker")
+    fn.emit(b"\x8B\x0C\x8A")                          # mov ecx, [edx + ecx*4]
+    fn.emit(b"\x85\xC9").je("resolve_dlg_speaker")
+    fn.emit(b"\x81\xF9" + struct.pack("<I", OID_INVALID)).je("resolve_dlg_speaker")
+    fn.emit(b"\x89\xC8")                              # mov eax, ecx
+
+    fn.label("resolve_dlg_speaker")
+    fn.emit(b"\x85\xC0").je("no_dlg_speaker")
+    fn.emit(b"\x3D" + struct.pack("<I", OID_INVALID)).je("no_dlg_speaker")
+    fn.emit(b"\x50")                                  # push oidSpeaker
+    _ld_local(fn, "ecx", L_CLAPP)
+    fn.call(VA_CLIENT_GET_OBJECT)
+    fn.emit(b"\x85\xC0").je("no_dlg_speaker")
+    fn.emit(b"\x89\xC1").call(VA_COBJECT_GET_SERVER)
+    fn.emit(b"\x85\xC0").je("no_dlg_speaker")
+    fn.emit(b"\x80\x78" + struct.pack("<b", OFF_OBJ_TYPE) + b"\x04").jbe("no_dlg_speaker")
+    fn.emit(b"\x89\xC1\x8B\x10\xFF\x52" + struct.pack("<b", VT_AS_SW_OBJECT))
+    fn.emit(b"\x85\xC0").je("no_dlg_speaker")
+    fn.emit(b"\x8B\x40" + struct.pack("<b", OFF_OBJ_TAG))  # mov eax, [eax + 0x18] (m_sTag)
+    fn.jmp("emit_dlg_speaker")
+
+    fn.label("no_dlg_speaker")
+    fn.emit(b"\x31\xC0")                              # eax = 0 (vide autorisé)
+    fn.label("emit_dlg_speaker")
+    _mov_r_imm(fn, "esi", keys["dlg_speaker"])
+    fn.call(helpers["kv_str"])
+
+    # dlg_text = [pActiveDlg + 0x2BB0] (CExoString m_sEntryText, commun dialog_p / computer_p)
+    _ld_local(fn, "ebx", L_ACTIVEDLG)
+    fn.emit(b"\x8B\x83" + struct.pack("<I", OFF_GUIDLG_ENTRY_TEXT_CSTR))
+    _mov_r_imm(fn, "esi", keys["dlg_text"])
+    _mov_r_imm(fn, "edx", DLG_TEXT_MAX_CHARS)
+    fn.call(helpers["kv_str_n"])
+
+    # dlg_reply_count : 0 si LB_REPLIES caché ([pActiveDlg + 0x27A8] & 2 == 0), sinon clamp([+0x70], 0..9)
+    _ld_local(fn, "ebx", L_ACTIVEDLG)
+    fn.emit(b"\x31\xC0")                              # xor eax, eax
+    fn.emit(b"\xF6\x83" + struct.pack("<I", OFF_GUIDLG_LBREPLIES_FLAGS) + b"\x02").je("emit_dlg_rcnt")
+    fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_GUIDLG_NUM_REPLIES))
+    fn.emit(b"\x85\xC0").jns("dlg_rcnt_nonneg")
+    fn.emit(b"\x31\xC0")
+    fn.label("dlg_rcnt_nonneg")
+    fn.emit(b"\x83\xF8" + struct.pack("<b", DLG_MAX_REPLIES)).jbe("emit_dlg_rcnt")
+    _mov_r_imm(fn, "eax", DLG_MAX_REPLIES)
+    fn.label("emit_dlg_rcnt")
+    _st_local(fn, "eax", L_DLG_CNT)
+    _mov_r_imm(fn, "esi", keys["dlg_reply_count"])
+    fn.call(helpers["kv_i32"])
+
+    # dlg_reply_1 .. dlg_reply_N : [pActiveDlg + 0x164 + i * 0x148]
+    fn.emit(b"\x31\xC0")
+    _st_local(fn, "eax", L_DLG_IDX)
+    fn.label("dlg_reply_loop")
+    _ld_local(fn, "ecx", L_DLG_IDX)
+    fn.emit(b"\x3B\x4D" + struct.pack("<b", L_DLG_CNT)).jae("flush_buf")
+    fn.emit(b"\x8B\x34\x8D" + struct.pack("<I", reply_key_table))  # mov esi, [ecx*4 + reply_key_table]
+    fn.emit(b"\x69\xC1" + struct.pack("<I", OFF_GUIDLG_REPLY_STRIDE))  # imul eax, ecx, 0x148
+    _ld_local(fn, "ebx", L_ACTIVEDLG)
+    fn.emit(b"\x8B\x84\x03" + struct.pack("<I", OFF_GUIDLG_REPLY_TEXT_BASE))  # mov eax, [ebx+eax+0x164]
+    _mov_r_imm(fn, "edx", DLG_REPLY_MAX_CHARS)
+    fn.call(helpers["kv_str_n"])
+    fn.emit(b"\xFF\x45" + struct.pack("<b", L_DLG_IDX))  # inc dword [ebp + L_DLG_IDX]
+    fn.jmp("dlg_reply_loop")
 
     # --- FLUSH game_state.txt depuis offset 0 ---
     fn.label("flush_buf")
@@ -708,7 +952,7 @@ def _apply_telemetry_dev(
     return [
         f"Télémétrie dev : démarrage PE chaîné @ 0x{startup_va:08x} (`feedback_log.txt` + `game_state.txt`).",
         f"Export Feedback temps réel (`feedback_log.txt`, hors chargement save) @ 0x{fb_fn_va:08x} / hook 0x{fb_stub_va:08x}.",
-        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, 26 clés key=value) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
+        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, v3 : 26 clés v2 + party + dialog, buf {GS_BUF_CAPACITY} o) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
     ]
 
 

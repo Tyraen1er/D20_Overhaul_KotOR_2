@@ -82,7 +82,7 @@ class TelemetryHarness:
         self.fail_open = fail_open
         self.pe = K.PE32Image.from_file(orig_exe)
         build = K.KNOWN_BUILDS[K.sha256_bytes(self.pe.data)]
-        sec = self.pe.add_section(".ovpatch", size=0x4000, characteristics=K.SEC_CHAR_RWX)
+        sec = self.pe.add_section(".ovpatch", size=0x8000, characteristics=K.SEC_CHAR_RWX)
         arena = K.PatchArena(self.pe, sec)
         for pid in patch_ids:
             K.PATCH_REGISTRY[pid].apply_fn(self.pe, arena, build)
@@ -92,7 +92,7 @@ class TelemetryHarness:
         self.uc = Uc(UC_ARCH_X86, UC_MODE_32)
         self._map_pe()
         self.uc.mem_map(STUB_PAGE, 0x2000)
-        self.uc.mem_map(HEAP_BASE, 0x40000)
+        self.uc.mem_map(HEAP_BASE, 0x60000)
         self.uc.mem_map(STACK_BASE, STACK_SIZE)
         self.uc.mem_write(STOP_VA, b"\x90\xC3")
 
@@ -155,8 +155,12 @@ class TelemetryHarness:
         self.mock_leader_va = 0
         self.mock_client_target_va = 0
         self.mock_target_va = 0
+        self.mock_party_slots: Dict[int, int] = {}
+        self.mock_client_objects: Dict[int, Tuple[int, int]] = {}  # client_oid -> (cobj_va, srv_obj_va)
         self.mock_leader_hp = (85, 120)
         self.mock_leader_fp_max = 150
+        self.mock_party_hp: Dict[int, Tuple[int, int]] = {}        # creature_va -> (cur, max)
+        self.mock_party_fp_max: Dict[int, int] = {}                # creature_va -> max_fp
         self.mock_target_hp = (42, 60)
         self.open_panels: set[int] = set()
 
@@ -167,14 +171,20 @@ class TelemetryHarness:
             (T.VA_COBJECT_GET_SERVER, "cobject_get_server"),
             (T.VA_CGUIMGR_IS_PANEL_OPEN, "is_panel_open"),
             (T.VA_CREATURE_GET_MAX_FP, "get_max_fp"),
+            (T.VA_PARTY_GET_CREATURE, "party_get_creature"),
         ):
             self.engine_hooks[va] = name
 
-        # Vtable factice pour leader & target en HEAP_BASE + 0x30000
-        self.vt_leader = HEAP_BASE + 0x30000
-        self.vt_target = HEAP_BASE + 0x30200
+        # Vtable factice pour leader, party & target en HEAP_BASE + 0x50000
+        self.vt_leader = HEAP_BASE + 0x50000
+        self.vt_target = HEAP_BASE + 0x50200
+        self.vt_party = HEAP_BASE + 0x50400
         vt_code = STUB_PAGE + 0x800
-        for vt, tag in ((self.vt_leader, "leader"), (self.vt_target, "target")):
+        for vt, tag in (
+            (self.vt_leader, "leader"),
+            (self.vt_target, "target"),
+            (self.vt_party, "party"),
+        ):
             for off, kind, argb in (
                 (T.VT_AS_SW_OBJECT, f"{tag}_as_sw", 0),
                 (T.VT_GET_CUR_HP, f"{tag}_cur_hp", 4),
@@ -215,18 +225,36 @@ class TelemetryHarness:
                 self._ret_stdcall(uc, self.mock_leader_va if ecx == self.mock_client_leader_va else 0, 0)
             elif kind == "client_get_object":
                 oid = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
-                self._ret_stdcall(uc, self.mock_client_target_va if oid == 0x80002002 else 0, 4)
+                if oid == 0x80002002:
+                    self._ret_stdcall(uc, self.mock_client_target_va, 4)
+                elif oid in self.mock_client_objects:
+                    self._ret_stdcall(uc, self.mock_client_objects[oid][0], 4)
+                else:
+                    self._ret_stdcall(uc, 0, 4)
             elif kind == "cobject_get_server":
                 ecx = uc.reg_read(UC_X86_REG_ECX)
-                self._ret_stdcall(uc, self.mock_target_va if ecx == self.mock_client_target_va else 0, 0)
+                if ecx == self.mock_client_target_va and ecx != 0:
+                    self._ret_stdcall(uc, self.mock_target_va, 0)
+                else:
+                    srv = 0
+                    for cva, sva in self.mock_client_objects.values():
+                        if cva == ecx and ecx != 0:
+                            srv = sva
+                            break
+                    self._ret_stdcall(uc, srv, 0)
             elif kind == "is_panel_open":
                 panel = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
                 self._ret_stdcall(uc, 1 if panel in self.open_panels else 0, 4)
             elif kind == "get_max_fp":
-                self._ret_stdcall(uc, self.mock_leader_fp_max, 0)
-            elif kind == "leader_as_sw":
-                self._ret_stdcall(uc, uc.reg_read(UC_X86_REG_ECX), 0)
-            elif kind == "target_as_sw":
+                ecx = uc.reg_read(UC_X86_REG_ECX)
+                if ecx in self.mock_party_fp_max:
+                    self._ret_stdcall(uc, self.mock_party_fp_max[ecx], 0)
+                else:
+                    self._ret_stdcall(uc, self.mock_leader_fp_max, 0)
+            elif kind == "party_get_creature":
+                slot = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
+                self._ret_stdcall(uc, self.mock_party_slots.get(slot, 0), 4)
+            elif kind in ("leader_as_sw", "target_as_sw", "party_as_sw"):
                 self._ret_stdcall(uc, uc.reg_read(UC_X86_REG_ECX), 0)
             elif kind == "leader_cur_hp":
                 self._ret_stdcall(uc, self.mock_leader_hp[0], 4)
@@ -236,6 +264,12 @@ class TelemetryHarness:
                 self._ret_stdcall(uc, self.mock_target_hp[0], 4)
             elif kind == "target_max_hp":
                 self._ret_stdcall(uc, self.mock_target_hp[1], 4)
+            elif kind == "party_cur_hp":
+                ecx = uc.reg_read(UC_X86_REG_ECX)
+                self._ret_stdcall(uc, self.mock_party_hp.get(ecx, (0, 0))[0], 4)
+            elif kind == "party_max_hp":
+                ecx = uc.reg_read(UC_X86_REG_ECX)
+                self._ret_stdcall(uc, self.mock_party_hp.get(ecx, (0, 0))[1], 4)
             return
 
         if address not in self.stub_handlers:
@@ -353,7 +387,7 @@ def parse_kv(text: str) -> Dict[str, str]:
     return out
 
 
-def build_fake_world(h: TelemetryHarness) -> int:
+def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
     uc = h.uc
     p_app = HEAP_BASE + 0x4000
     p_clapp = HEAP_BASE + 0x4100
@@ -363,16 +397,39 @@ def build_fake_world(h: TelemetryHarness) -> int:
     p_mod = HEAP_BASE + 0x4600
     p_mod_str = HEAP_BASE + 0x4800
     p_cguimgr = HEAP_BASE + 0x4900
+    p_swguimgr = HEAP_BASE + 0x4A00    # besoin de +0x194
     p_ingame = HEAP_BASE + 0x5000      # besoin de +0x1824
     p_tgt_name = HEAP_BASE + 0x7000
     p_leader = HEAP_BASE + 0x7200      # besoin de +0x1198
     p_stats = HEAP_BASE + 0x9000
     p_target = HEAP_BASE + 0x9400
 
+    # Compagnons (party1 & party2)
+    p_party1 = HEAP_BASE + 0x30000     # besoin de +0x1198
+    p_p1_stats = HEAP_BASE + 0x31400
+    p_p1_tag = HEAP_BASE + 0x31800
+    p_party2 = HEAP_BASE + 0x32000     # besoin de +0x1198
+    p_p2_stats = HEAP_BASE + 0x33400
+    p_p2_tag = HEAP_BASE + 0x33800
+
+    # Dialog & Computer GUI + Speaker
+    p_guidlg = HEAP_BASE + 0x34000     # besoin de +0x2BB4 -> 0x36BC0
+    p_guicomp = HEAP_BASE + 0x38000    # besoin de +0x2BB4 -> 0x3ABC0
+    p_spk_cobj = HEAP_BASE + 0x3C000
+    p_spk_sobj = HEAP_BASE + 0x3C100
+    p_spk_tag = HEAP_BASE + 0x3C200
+    p_spk_arr = HEAP_BASE + 0x3C300
+    p_str_pool = HEAP_BASE + 0x3D000
+
     uc.mem_write(T.VA_G_APP_MANAGER, struct.pack("<I", p_app))
     uc.mem_write(p_app + 4, struct.pack("<II", p_clapp, p_srvapp))
     uc.mem_write(p_clapp + 4, struct.pack("<I", p_clint))
+    uc.mem_write(p_clint + T.OFF_CLIENTINT_SWGUIMGR, struct.pack("<I", p_swguimgr))
     uc.mem_write(p_srvapp + 4, struct.pack("<I", p_srvint))
+
+    # CSWGuiManager -> pGuiDialog (+0x40), pGuiComputer (+0x44)
+    uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_GUI_DIALOG, struct.pack("<I", p_guidlg))
+    uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_GUI_COMPUTER, struct.pack("<I", p_guicomp))
 
     # Pause (bit 1 = pause joueur, bit 0 = 1 -> mask 3), solo=1
     uc.mem_write(p_srvint + T.OFF_SERVERINT_PAUSE_BYTE, b"\x03")
@@ -410,7 +467,48 @@ def build_fake_world(h: TelemetryHarness) -> int:
     uc.mem_write(p_target + T.OFF_OBJ_POS_X, struct.pack("<ff", 3.25, -8.5))
     h.mock_target_va = p_target
 
-    return p_ingame
+    # Party1 : atton (HP 70/90, FP 20/40, pos (1.5, -2.25), combat=1)
+    uc.mem_write(p_p1_tag, b"atton\x00")
+    uc.mem_write(p_party1, struct.pack("<I", h.vt_party))
+    uc.mem_write(p_party1 + T.OFF_OBJ_TAG, struct.pack("<I", p_p1_tag))
+    uc.mem_write(p_party1 + T.OFF_OBJ_POS_X, struct.pack("<ff", 1.5, -2.25))
+    uc.mem_write(p_party1 + T.OFF_CREATURE_IN_COMBAT, struct.pack("<I", 1))
+    uc.mem_write(p_party1 + T.OFF_CREATURE_STATS, struct.pack("<I", p_p1_stats))
+    uc.mem_write(p_p1_stats + T.OFF_STATS_CUR_FP, struct.pack("<hH", 15, 5))  # 20 FP
+    h.mock_party_hp[p_party1] = (70, 90)
+    h.mock_party_fp_max[p_party1] = 40
+
+    # Party2 : kreia (HP 55/60, FP 180/200, pos (-4.0, 6.125), combat=0)
+    uc.mem_write(p_p2_tag, b"kreia\x00")
+    uc.mem_write(p_party2, struct.pack("<I", h.vt_party))
+    uc.mem_write(p_party2 + T.OFF_OBJ_TAG, struct.pack("<I", p_p2_tag))
+    uc.mem_write(p_party2 + T.OFF_OBJ_POS_X, struct.pack("<ff", -4.0, 6.125))
+    uc.mem_write(p_party2 + T.OFF_CREATURE_IN_COMBAT, struct.pack("<I", 0))
+    uc.mem_write(p_party2 + T.OFF_CREATURE_STATS, struct.pack("<I", p_p2_stats))
+    uc.mem_write(p_p2_stats + T.OFF_STATS_CUR_FP, struct.pack("<hH", 180, 0))
+    h.mock_party_hp[p_party2] = (55, 60)
+    h.mock_party_fp_max[p_party2] = 200
+
+    h.mock_party_slots = {1: p_party1, 2: p_party2}
+
+    # Speaker object pour dialogue (client OID 0x80003003 -> tag "kreia_dlg")
+    uc.mem_write(p_spk_tag, b"kreia_dlg\x00")
+    uc.mem_write(p_spk_sobj, struct.pack("<I", h.vt_target))
+    uc.mem_write(p_spk_sobj + T.OFF_OBJ_TYPE, b"\x05")
+    uc.mem_write(p_spk_sobj + T.OFF_OBJ_TAG, struct.pack("<I", p_spk_tag))
+    h.mock_client_objects[0x80003003] = (p_spk_cobj, p_spk_sobj)
+
+    return {
+        "p_ingame": p_ingame,
+        "p_clint": p_clint,
+        "p_swguimgr": p_swguimgr,
+        "p_guidlg": p_guidlg,
+        "p_guicomp": p_guicomp,
+        "p_party1": p_party1,
+        "p_party2": p_party2,
+        "p_spk_arr": p_spk_arr,
+        "p_str_pool": p_str_pool,
+    }
 
 
 def run_suite(orig_exe: Path) -> None:
@@ -446,14 +544,15 @@ def run_suite(orig_exe: Path) -> None:
             assert kv == {"tick": "5000", "ingame": "0", "leader_valid": "0", "target_valid": "0"}, kv
 
             # Throttling : t + 100 ms -> pas de réécriture
-            p_ingame = build_fake_world(h)
+            w = build_fake_world(h)
+            p_ingame = w["p_ingame"]
             h.tick = 5100
             h.call_frame(p_ingame)
             assert h.chained_to_hud
             kv_throttled = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
             assert kv_throttled["tick"] == "5000", "Throttling 200 ms non respecté !"
 
-            # Snapshot complet à t + 200 ms
+            # Snapshot complet v3 à t + 200 ms (26 clés v2 + 2 compagnons + dlg_active=0)
             h.tick = 5200
             h.call_frame(p_ingame)
             assert h.chained_to_hud
@@ -485,22 +584,128 @@ def run_suite(orig_exe: Path) -> None:
                 "target_hp": "42",
                 "target_hp_max": "60",
                 "target_name": "Droïde assassin (hostile)",
+                "party_count": "3",
+                "party1_valid": "1",
+                "party1_name": "atton",
+                "party1_hp": "70",
+                "party1_hp_max": "90",
+                "party1_fp": "20",
+                "party1_fp_max": "40",
+                "party1_x_mm": "1500",
+                "party1_y_mm": "-2250",
+                "party1_combat": "1",
+                "party2_valid": "1",
+                "party2_name": "kreia",
+                "party2_hp": "55",
+                "party2_hp_max": "60",
+                "party2_fp": "180",
+                "party2_fp_max": "200",
+                "party2_x_mm": "-4000",
+                "party2_y_mm": "6125",
+                "party2_combat": "0",
+                "dlg_active": "0",
             }
             assert kv_full == expected, f"Mismatch:\ngot={kv_full}\nexp={expected}"
 
-            # Réécriture plus courte (sous-écran U/M ouvert, sans cible ni leader) -> pas de résidu
+            # Dialogue actif (dialog_p) en attente vocale : LB_REPLIES masqué (bit 1 = 0) -> dlg_reply_count=0
+            p_guidlg = w["p_guidlg"]
+            p_swguimgr = w["p_swguimgr"]
+            pool = w["p_str_pool"]
+            h.open_panels = {p_ingame, p_guidlg}
+            h.uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_DIALOG_OWNER, struct.pack("<I", 0x7F000000))
+            h.uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_HAS_ENTRIES, struct.pack("<I", 1))
+            h.uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_CUR_ENTRY_IDX, struct.pack("<I", 1))
+            h.uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_ENTRY_SPEAKERS, struct.pack("<I", w["p_spk_arr"]))
+            h.uc.mem_write(w["p_spk_arr"], struct.pack("<II", 0x7F000000, 0x80003003))
+            npc_line = "Écoutez-moi bien.\r\nLa Force vous appelle à Peragus."
+            h.uc.mem_write(pool, npc_line.encode("cp1252") + b"\x00")
+            h.uc.mem_write(p_guidlg + T.OFF_GUIDLG_ENTRY_TEXT_CSTR, struct.pack("<I", pool))
+            h.uc.mem_write(p_guidlg + T.OFF_GUIDLG_NUM_REPLIES, struct.pack("<I", 3))
+            h.uc.mem_write(p_guidlg + T.OFF_GUIDLG_LBREPLIES_FLAGS, struct.pack("<I", 0x00))  # caché
+            h.tick = 5400
+            h.call_frame(p_ingame)
+            kv_dlg_wait = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            assert kv_dlg_wait["dlg_active"] == "1"
+            assert kv_dlg_wait["dlg_speaker"] == "kreia_dlg"
+            assert kv_dlg_wait["dlg_text"] == "Écoutez-moi bien.  La Force vous appelle à Peragus."
+            assert kv_dlg_wait["dlg_reply_count"] == "0"
+            assert "dlg_reply_1" not in kv_dlg_wait
+
+            # Dialogue actif (dialog_p) avec 3 réponses visibles (bit 1 = 1)
+            h.uc.mem_write(p_guidlg + T.OFF_GUIDLG_LBREPLIES_FLAGS, struct.pack("<I", 0x02))  # visible
+            replies = [
+                "1. Qui êtes-vous ?",
+                "2. Où sommes-nous\nexactement ?",
+                "3. [Partir.]",
+            ]
+            cursor = pool + 0x200
+            for idx, rtxt in enumerate(replies):
+                raw = rtxt.encode("cp1252") + b"\x00"
+                h.uc.mem_write(cursor, raw)
+                h.uc.mem_write(
+                    p_guidlg + T.OFF_GUIDLG_REPLY_TEXT_BASE + idx * T.OFF_GUIDLG_REPLY_STRIDE,
+                    struct.pack("<I", cursor),
+                )
+                cursor += len(raw) + 4
+            h.tick = 5600
+            h.call_frame(p_ingame)
+            kv_dlg = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            assert kv_dlg["dlg_active"] == "1"
+            assert kv_dlg["dlg_reply_count"] == "3"
+            assert kv_dlg["dlg_reply_1"] == "1. Qui êtes-vous ?"
+            assert kv_dlg["dlg_reply_2"] == "2. Où sommes-nous exactement ?"
+            assert kv_dlg["dlg_reply_3"] == "3. [Partir.]"
+            assert "dlg_reply_4" not in kv_dlg
+
+            # Terminal ordinateur (computer_p) avec 12 réponses -> borné à 9, speaker vide, long texte sans troncature
+            p_guicomp = w["p_guicomp"]
+            h.open_panels = {p_ingame, p_guicomp}
+            h.uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_HAS_ENTRIES, struct.pack("<I", 0))
+            h.uc.mem_write(p_swguimgr + T.OFF_SWGUIMGR_DIALOG_OWNER, struct.pack("<I", 0x7F000000))
+            long_prompt = "TERMINAL DE SÉCURITÉ PERAGUS — " + ("Diagnostic système actif. " * 10)
+            h.uc.mem_write(pool + 0x500, long_prompt.encode("cp1252") + b"\x00")
+            h.uc.mem_write(p_guicomp + T.OFF_GUIDLG_ENTRY_TEXT_CSTR, struct.pack("<I", pool + 0x500))
+            h.uc.mem_write(p_guicomp + T.OFF_GUIDLG_LBREPLIES_FLAGS, struct.pack("<I", 0x02))
+            h.uc.mem_write(p_guicomp + T.OFF_GUIDLG_NUM_REPLIES, struct.pack("<I", 12))
+            cursor = pool + 0x900
+            for idx in range(9):
+                raw = f"{idx + 1}. Option terminal #{idx + 1}".encode("cp1252") + b"\x00"
+                h.uc.mem_write(cursor, raw)
+                h.uc.mem_write(
+                    p_guicomp + T.OFF_GUIDLG_REPLY_TEXT_BASE + idx * T.OFF_GUIDLG_REPLY_STRIDE,
+                    struct.pack("<I", cursor),
+                )
+                cursor += len(raw) + 4
+            h.tick = 5800
+            h.call_frame(p_ingame)
+            kv_comp = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            assert kv_comp["dlg_active"] == "1"
+            assert kv_comp["dlg_speaker"] == ""
+            assert kv_comp["dlg_text"] == long_prompt
+            assert kv_comp["dlg_reply_count"] == "9"
+            for idx in range(1, 10):
+                assert kv_comp[f"dlg_reply_{idx}"] == f"{idx}. Option terminal #{idx}"
+            assert "dlg_reply_10" not in kv_comp
+
+            # Réécriture plus courte (sous-écran ouvert, sans cible/leader/compagnons, pSWGuiMgr NULL) -> pas de résidu, zéro crash
             h.open_panels = set()
             h.mock_leader_va = 0
             h.mock_target_va = 0
-            h.tick = 5500
+            h.mock_party_slots = {}
+            h.uc.mem_write(w["p_clint"] + T.OFF_CLIENTINT_SWGUIMGR, struct.pack("<I", 0))
+            h.tick = 6000
             h.call_frame(p_ingame)
             raw_short = (gdir / "game_state.txt").read_bytes().decode("cp1252")
             kv_short = parse_kv(raw_short)
-            assert kv_short["tick"] == "5500"
+            assert kv_short["tick"] == "6000"
             assert kv_short["hud_visible"] == "0" and kv_short["hud_bar_active"] == "0"
             assert kv_short["leader_valid"] == "0" and kv_short["combat"] == "0"
             assert kv_short["target_valid"] == "0"
+            assert kv_short["party_count"] == "0"
+            assert kv_short["party1_valid"] == "0" and kv_short["party2_valid"] == "0"
+            assert kv_short["dlg_active"] == "0"
             assert "target_name" not in kv_short, "Résidu d'ancien snapshot après SetEndOfFile !"
+            assert "dlg_text" not in kv_short and "party1_name" not in kv_short
         finally:
             h.close_all()
 

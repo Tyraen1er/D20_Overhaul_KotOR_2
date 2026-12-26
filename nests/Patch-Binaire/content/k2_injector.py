@@ -296,7 +296,7 @@ class PE32Image:
     def add_section(
         self,
         name: str = ".ovpatch",
-        size: int = 0x4000,
+        size: int = 0x8000,
         characteristics: int = SEC_CHAR_RWX,
     ) -> PESection:
         """Ajoute une nouvelle section PE alignée en fin de fichier."""
@@ -593,7 +593,7 @@ def cmd_apply(exe_path: Path, patch_ids: List[str], dry_run: bool) -> int:
             print(f"[REFUS] Le patch {spec.patch_id!r} ne supporte pas le build {build['id']!r}.", file=sys.stderr)
             return 2
 
-    sec = pe.add_section(".ovpatch", size=0x4000, characteristics=SEC_CHAR_RWX)
+    sec = pe.add_section(".ovpatch", size=0x8000, characteristics=SEC_CHAR_RWX)
     arena = PatchArena(pe, sec)
     notes: List[str] = []
     for spec in selected:
@@ -652,7 +652,7 @@ def cmd_selftest(exe_path: Path) -> int:
         # 2. Application complète des 5 modules journal de combat (+ telemetry_dev si présent) sur la copie
         pe_all = PE32Image.from_file(tmp_exe)
         build = KNOWN_BUILDS[orig_digest]
-        sec_all = pe_all.add_section(".ovpatch", size=0x4000)
+        sec_all = pe_all.add_section(".ovpatch", size=0x8000)
         arena_all = PatchArena(pe_all, sec_all)
         selftest_ids = list(COMBAT_LOG_ALL_IDS)
         if "telemetry_dev" in PATCH_REGISTRY:
