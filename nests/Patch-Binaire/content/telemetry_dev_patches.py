@@ -14,8 +14,7 @@ dans `k2_injector.PATCH_REGISTRY` (combinable avec `combat_log_all` ou applicabl
      déréférencement (zéro crash sur écran de chargement ou menu).
 
 Variante optionnelle telemetry_dev_v4 pour le pilote autoplay. Les deux variantes
-sont exclusives. La v4 utilise uniquement les informations déjà lues par la v3.
-Elle ne produit pas de mesures de création de personnage hors HUD.
+sont exclusives. La v4 exporte aussi les observations du gestionnaire de menus.
 
 100 % stdlib Python 3 (aucune dépendance externe pour l'injection).
 """
@@ -42,6 +41,7 @@ from combat_log_patches import (
     _st_local,
 )
 from k2_injector import PE32Error, PE32Image, PatchArena, PatchSpec, register_patch
+from telemetry_menu_patches import MENU_FILENAME, install_menu_state
 
 # ---------------------------------------------------------------------------
 # Adresses & offsets vérifiés sur Steam Aspyr Remaster 1.0.2 (ImageBase 0x400000)
@@ -226,7 +226,8 @@ def _emit_helpers(arena: PatchArena) -> Dict[str, int]:
 
 
 def _install_telemetry_startup(
-    pe: PE32Image, arena: PatchArena, fb_handle_va: int, gs_handle_va: int
+    pe: PE32Image, arena: PatchArena, fb_handle_va: int, gs_handle_va: int,
+    menu_handle_va: int = 0,
 ) -> int:
     """Chaîne l'ouverture initiale de `feedback_log.txt` et `game_state.txt` à l'entrée PE."""
     entry_offset = pe.opt_off + 0x10
@@ -255,6 +256,8 @@ def _install_telemetry_startup(
     path_buf = arena.alloc_zero("telem_path", LOG_PATH_CAPACITY)
     fb_name = arena.alloc_bytes("telem_fb_filename", FB_FILENAME)
     gs_name = arena.alloc_bytes("telem_gs_filename", GS_FILENAME)
+    if menu_handle_va:
+        menu_name = arena.alloc_bytes("telem_menu_filename", MENU_FILENAME)
 
     asm = X86Builder()
     asm.emit(b"\x9C\x60\xFC")                     # pushfd ; pushad ; cld
@@ -273,6 +276,8 @@ def _install_telemetry_startup(
     asm.emit(b"\x80\xB8" + struct.pack("<I", path_buf) + b"\x5C").jne("find_sep")
     asm.emit(b"\x40")                             # conserve le '\\'
     max_name = max(len(FB_FILENAME), len(GS_FILENAME))
+    if menu_handle_va:
+        max_name = max(max_name, len(MENU_FILENAME))
     asm.emit(b"\x3D" + struct.pack("<I", LOG_PATH_CAPACITY - max_name)).ja("resume")
     asm.emit(b"\x89\xC5")                         # ebp = longueur du dossier
 
@@ -298,8 +303,20 @@ def _install_telemetry_startup(
     asm.push_imm8(0).push_imm32(0x80).push_imm8(2).push_imm8(0).push_imm8(3)
     asm.push_imm32(0x40000000).push_imm32(path_buf)
     asm.call_iat(iat["CreateFileA"])
-    asm.emit(b"\x83\xF8\xFF").je("resume")
+    asm.emit(b"\x83\xF8\xFF").je("open_menu" if menu_handle_va else "resume")
     _mov_mem_r(asm, gs_handle_va, "eax")
+
+    if menu_handle_va:
+        asm.label("open_menu")
+        asm.emit(b"\x8D\xBD" + struct.pack("<I", path_buf))
+        _mov_r_imm(asm, "esi", menu_name)
+        _mov_r_imm(asm, "ecx", len(MENU_FILENAME))
+        asm.emit(b"\xF3\xA4")
+        asm.push_imm8(0).push_imm32(0x80).push_imm8(2).push_imm8(0).push_imm8(3)
+        asm.push_imm32(0x40000000).push_imm32(path_buf)
+        asm.call_iat(iat["CreateFileA"])
+        asm.emit(b"\x83\xF8\xFF").je("resume")
+        _mov_mem_r(asm, menu_handle_va, "eax")
 
     asm.label("resume")
     asm.call_iat(iat["SetLastError"])             # consomme le GetLastError() empilé
@@ -426,7 +443,7 @@ def _install_game_state_hook(
         "dlg_active", "dlg_speaker", "dlg_text", "dlg_reply_count",
     ] + [f"dlg_reply_{i}" for i in range(1, DLG_MAX_REPLIES + 1)]
     if v4:
-        key_names.extend(["telemetry_version", "unpaused_samples", "target_id", "dlg_kind", "snapshot_tick"])
+        key_names.extend(["telemetry_version", "unpaused_samples", "target_id", "target_tag", "dlg_kind", "snapshot_tick"])
     keys: Dict[str, int] = {
         k: arena.alloc_cstr(f"telem_k_{k}", f"{k}=") for k in key_names
     }
@@ -680,6 +697,12 @@ def _install_game_state_hook(
         _ld_local(fn, "eax", L_TARGET)
         _mov_r_imm(fn, "esi", keys["target_id"])
         fn.call(helpers["kv_u32"])
+        fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_OBJ_TAG))  # CSWSObject::m_sTag
+        fn.emit(b"\x85\xC0").je("no_target_tag")            # CExoString non initialisée
+        fn.emit(b"\x80\x38\x00").je("no_target_tag")        # tag vide
+        _mov_r_imm(fn, "esi", keys["target_tag"])
+        fn.call(helpers["kv_str"])
+        fn.label("no_target_tag")
 
     for k, off in (("target_x_mm", OFF_OBJ_POS_X), ("target_y_mm", OFF_OBJ_POS_Y)):
         fn.emit(b"\x8D\x83" + struct.pack("<I", off))
@@ -994,16 +1017,20 @@ def _apply_telemetry_dev(
     gs_handle_va = arena.alloc_zero("telem_gs_handle", 4, align=4)
 
     helpers = _emit_helpers(arena)
-    startup_va = _install_telemetry_startup(pe, arena, fb_handle_va, gs_handle_va)
+    menu_handle_va = arena.alloc_zero("telem_menu_handle", 4, align=4) if v4 else 0
+    startup_va = _install_telemetry_startup(pe, arena, fb_handle_va, gs_handle_va, menu_handle_va)
     fb_fn_va, fb_stub_va = _install_feedback_export(pe, arena, fb_handle_va)
     gs_fn_va, gs_stub_va = _install_game_state_hook(pe, arena, gs_handle_va, helpers, v4=v4)
     version = "v4 avec OID, type de dialogue et mesures hors pause" if v4 else "v3 avec groupe et dialogues"
 
-    return [
+    notes = [
         f"Télémétrie dev : démarrage PE chaîné @ 0x{startup_va:08x} (`feedback_log.txt` + `game_state.txt`).",
         f"Export Feedback temps réel (`feedback_log.txt`, hors chargement save) @ 0x{fb_fn_va:08x} / hook 0x{fb_stub_va:08x}.",
         f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, {version}, buf {GS_V4_BUF_CAPACITY if v4 else GS_BUF_CAPACITY} o) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
     ]
+    if v4:
+        notes.append(install_menu_state(pe, arena, menu_handle_va, helpers))
+    return notes
 
 
 def register_telemetry_dev_patches() -> None:
@@ -1023,7 +1050,7 @@ def register_telemetry_dev_patches() -> None:
         PatchSpec(
             patch_id="telemetry_dev_v4",
             name="Télémétrie v4 optionnelle pour Kotor2-autoplay",
-            description="HUD v3 enrichi de target_id, dlg_kind, unpaused_samples et snapshot_tick.",
+            description="État moteur v4 et menu_state.txt (y compris la création du personnage).",
             target_builds=["steam_aspyr_1_0_2"],
             apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, v4=True),
         )

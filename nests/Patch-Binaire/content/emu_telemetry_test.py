@@ -50,6 +50,7 @@ except ImportError as exc:  # pragma: no cover
 import combat_log_patches as C  # noqa: E402
 import k2_injector as K  # noqa: E402
 import telemetry_dev_patches as T  # noqa: E402
+import telemetry_menu_patches as M  # noqa: E402
 
 C.register_all_combat_log_patches()
 T.register_telemetry_dev_patches()
@@ -107,6 +108,7 @@ class TelemetryHarness:
         self.engine_hooks: Dict[int, str] = {}
         self.chained_to_hud = False
         self.chained_to_crt = False
+        self.write_limit: int | None = None
 
         self._wire_iat()
         self._wire_engine_mocks()
@@ -172,6 +174,8 @@ class TelemetryHarness:
             (T.VA_CGUIMGR_IS_PANEL_OPEN, "is_panel_open"),
             (T.VA_CREATURE_GET_MAX_FP, "get_max_fp"),
             (T.VA_PARTY_GET_CREATURE, "party_get_creature"),
+            (M.VA_GET_LEVEL, "menu_get_level"),
+            (M.VA_IS_CLASS_SKILL, "menu_class_skill"),
         ):
             self.engine_hooks[va] = name
 
@@ -254,6 +258,11 @@ class TelemetryHarness:
             elif kind == "party_get_creature":
                 slot = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
                 self._ret_stdcall(uc, self.mock_party_slots.get(slot, 0), 4)
+            elif kind == "menu_get_level":
+                self._ret_stdcall(uc, 1, 0)
+            elif kind == "menu_class_skill":
+                skill = struct.unpack("<I", uc.mem_read(esp + 4, 4))[0]
+                self._ret_stdcall(uc, int(skill in (0, 7)), 4)
             elif kind in ("leader_as_sw", "target_as_sw", "party_as_sw"):
                 self._ret_stdcall(uc, uc.reg_read(UC_X86_REG_ECX), 0)
             elif kind == "leader_cur_hp":
@@ -329,6 +338,8 @@ class TelemetryHarness:
         elif name == "WriteFile":
             fh = self.files[args[0]]
             data = bytes(uc.mem_read(args[1], args[2]))
+            if self.write_limit is not None:
+                data = data[:self.write_limit]
             fh.write(data)
             if args[3]:
                 uc.mem_write(args[3], struct.pack("<I", len(data)))
@@ -377,6 +388,18 @@ class TelemetryHarness:
         self.uc.reg_write(UC_X86_REG_ECX, p_ingame)
         self.uc.emu_start(T.VA_GUIINGAME_FRAME, STOP_VA, count=100000)
 
+    def call_menu_frame(self, manager: int) -> None:
+        # Le stub s'exécute dans l'épilogue natif et rejoue mov fs:[0], ecx.
+        ebp = STACK_BASE + STACK_SIZE - 0x800
+        self.uc.mem_write(ebp - 0x68, struct.pack("<I", manager))
+        self.uc.mem_write(ebp - 0xC, struct.pack("<I", 0x12345678))
+        self.uc.reg_write(UC_X86_REG_EBP, ebp)
+        self.uc.reg_write(UC_X86_REG_ESP, ebp - 0x100)
+        resume = M.MENU_FRAME_HOOK + len(M.MENU_FRAME_BYTES)
+        self.uc.emu_start(M.MENU_FRAME_HOOK, resume, count=100000)
+        assert self.uc.reg_read(UC_X86_REG_EIP) == resume
+        assert self.uc.reg_read(UC_X86_REG_ECX) == 0x12345678
+        assert self.uc.reg_read(UC_X86_REG_ESP) == ebp - 0x100
 
 def parse_kv(text: str) -> Dict[str, str]:
     out: Dict[str, str] = {}
@@ -464,6 +487,8 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
     h.mock_client_target_va = HEAP_BASE + 0x9300
     uc.mem_write(p_target, struct.pack("<I", h.vt_target))
     uc.mem_write(p_target + T.OFF_OBJ_TYPE, b"\x05")
+    uc.mem_write(p_target + T.OFF_OBJ_TAG, struct.pack("<I", p_target + 0x200))
+    uc.mem_write(p_target + 0x200, b"simulated_droid\0")
     uc.mem_write(p_target + T.OFF_OBJ_POS_X, struct.pack("<ff", 3.25, -8.5))
     h.mock_target_va = p_target
 
@@ -515,6 +540,7 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
 def run_suite(orig_exe: Path) -> None:
     for variant in ("telemetry_dev", "telemetry_dev_v4"):
         _run_variant(orig_exe, variant)
+    _run_menu_suite(orig_exe)
 
 
 def _run_variant(orig_exe: Path, variant: str) -> None:
@@ -524,6 +550,7 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
         gdir = Path(td)
         (gdir / "feedback_log.txt").write_bytes(b"OLD FEEDBACK\r\n")
         (gdir / "game_state.txt").write_bytes(b"OLD STATE\r\n")
+        (gdir / "menu_state.txt").write_bytes(b"OLD MENU\r\n")
 
         h = TelemetryHarness(orig_exe, gdir, list(K.COMBAT_LOG_ALL_IDS) + [variant])
         try:
@@ -532,6 +559,7 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
             assert h.last_error == 0x1234, f"GetLastError non préservé : {h.last_error:#x}"
             assert (gdir / "feedback_log.txt").read_bytes() == b"", "feedback_log.txt non vidé au démarrage !"
             assert (gdir / "game_state.txt").read_bytes() == b"", "game_state.txt non vidé au démarrage !"
+            assert (gdir / "menu_state.txt").read_bytes() == (b"" if v4 else b"OLD MENU\r\n")
 
             # Feedback live vs restauré
             h.call_feedback("Verdict critique\r\n[CRIT x2]", ret_addr=0x0082E0AB)
@@ -617,7 +645,7 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
             }
             if v4:
                 expected.update(telemetry_version="4", snapshot_tick="5200", unpaused_samples="0",
-                                target_id=str(0x80002002))
+                                target_id=str(0x80002002), target_tag="simulated_droid")
             assert kv_full == expected, f"Mismatch:\ngot={kv_full}\nexp={expected}"
 
             # Dialogue actif (dialog_p) en attente vocale : LB_REPLIES masqué (bit 1 = 0) -> dlg_reply_count=0
@@ -726,7 +754,7 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
             assert "target_name" not in kv_short, "Résidu d'ancien snapshot après SetEndOfFile !"
             assert "dlg_text" not in kv_short and "party1_name" not in kv_short
             if v4:
-                assert "target_id" not in kv_short and "dlg_kind" not in kv_short
+                assert "target_id" not in kv_short and "target_tag" not in kv_short and "dlg_kind" not in kv_short
                 for tick, mask, count in [(6200, 0, 1), (6400, 2, 1), (6600, 4, 1), (6800, 0, 2)]:
                     h.uc.mem_write(w["p_srvint"] + T.OFF_SERVERINT_PAUSE_BYTE, bytes([mask]))
                     h.tick = tick
@@ -740,6 +768,22 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
     # 2. Test telemetry_dev seul + résilience échec CreateFileA
     with tempfile.TemporaryDirectory(prefix="k2_telem_solo_") as td:
         gdir = Path(td)
+        h2 = TelemetryHarness(orig_exe, gdir, [variant])
+        try:
+            h2.run_startup()
+            assert h2.chained_to_crt
+            h2.call_feedback("Message du patch seul", ret_addr=0x0082E0AB)
+            assert b"Message du patch seul" in (gdir / "feedback_log.txt").read_bytes()
+            h2.call_frame(p_ingame=0)
+            assert b"ingame=0\r\n" in (gdir / "game_state.txt").read_bytes()
+            if v4:
+                h2.uc.mem_map(0, PAGE)
+                h2.call_menu_frame(0)
+                assert b"menu_screen=none\r\n" in (gdir / "menu_state.txt").read_bytes()
+        finally:
+            h2.close_all()
+    with tempfile.TemporaryDirectory(prefix="k2_telem_bad_open_") as td:
+        gdir = Path(td)
         h2 = TelemetryHarness(orig_exe, gdir, [variant], fail_open=True)
         try:
             h2.run_startup()
@@ -749,10 +793,145 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
             h2.call_frame(p_ingame=0)
             assert not (gdir / "feedback_log.txt").exists()
             assert not (gdir / "game_state.txt").exists()
+            assert not (gdir / "menu_state.txt").exists()
         finally:
             h2.close_all()
 
     print(f"{variant} OK (combiné + seul + échec ouverture)")
+
+
+def _run_menu_suite(orig_exe: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix="k2_telem_menu_") as tmp:
+        root = Path(tmp)
+        h = TelemetryHarness(orig_exe, root, list(K.COMBAT_LOG_ALL_IDS) + ["telemetry_dev_v4"])
+        h.uc.mem_map(0, PAGE)
+        menu_heap = 0x01000000
+        h.uc.mem_map(menu_heap, 0x50000)
+        manager, panels, modal, attr, skills, alert, other, creature, stats, ranks, rules, text_base = (
+            menu_heap + off for off in (
+                0x30000, 0x30100, 0x30200, 0x31000, 0x37000, 0x3D000,
+                0x3E000, 0x3F000, 0x40000, 0x41000, 0x42000, 0x43000,
+            )
+        )
+
+        def write(va: int, n: int) -> None:
+            h.uc.mem_write(va, struct.pack("<I", n))
+
+        def put_text(va: int, slot: int, value: str) -> None:
+            address = text_base + slot * 0x400
+            h.uc.mem_write(address, value.encode("cp1252") + b"\0")
+            write(va, address)
+
+        def panel(va: int, vtable: int, flags: int = 0x44) -> None:
+            write(va, vtable)
+            write(va + 0x48, flags)
+
+        def sample(tick: int, mgr: int = manager) -> tuple[dict[str, str], bytes]:
+            h.tick = tick
+            h.call_menu_frame(mgr)
+            raw = (root / "menu_state.txt").read_bytes()
+            return parse_kv(raw.decode("cp1252")), raw
+
+        try:
+            h.run_startup()
+            # Attributs au démarrage, avant la création du module et du HUD.
+            write(T.VA_G_APP_MANAGER, 0)
+            write(manager + 0x88, panels)
+            write(manager + 0x8C, 2)
+            write(manager + 0x94, modal)
+            write(panels, attr)
+            write(panels + 4, other)
+            panel(attr, 0x9AA924)
+            panel(other, 0x9A72AC, 0)
+            write(attr + 0x4848, 3)
+            write(attr + 0x484C, 14)
+            put_text(attr + 0x450, 0, "Attributs")
+            put_text(attr + 0xDA0 + 0xF0, 1, "Force")
+            put_text(attr + 0x2030 + 0x178, 2, "Valider")
+            write(attr + 0x25A0 + 0x48, 2)
+            write(attr + 0x3080 + 0x48, 0x22)
+            write(attr + 0x2030 + 0x48, 2)
+            buf, size = h.allocs["telem_menu_buffer"]
+            h.uc.mem_write(buf, b"\xCC" * size)
+            kv, attr_raw = sample(0)
+            assert kv["menu_screen"] == "abchrgen_p"
+            assert kv["menu_title"] == "Attributs" and kv["menu_focus_index"] == "0"
+            assert kv["menu_points"] == "3" and kv["menu_row_count"] == "6"
+            assert (kv["menu_row_1_id"], kv["menu_row_1_label"], kv["menu_row_1_value"]) == ("str", "Force", "14")
+            assert (kv["menu_row_1_min"], kv["menu_row_1_max"]) == ("8", "18")
+            assert kv["control_STR_PLUS_BTN_enabled"] == "1" and kv["control_STR_MINUS_BTN_enabled"] == "0"
+            assert kv["control_BTN_ACCEPT_label"] == "Valider" and kv["control_BTN_ACCEPT_enabled"] == "1"
+            assert h.uc.mem_read(buf + len(attr_raw), 8) == b"\xCC" * 8
+            assert sample(199)[1] == attr_raw
+
+            # Alerte modale hors HUD, puis fermeture avec suppression du texte.
+            panel(alert, 0x99E6A4)
+            write(modal, alert)
+            write(manager + 0x98, 1)
+            put_text(alert + 0x168, 3, "Il reste des points.\r\n" + "é" * 600)
+            kv, raw = sample(200)
+            assert kv["menu_screen"] == "message_box"
+            assert kv["menu_alert_text"] == ("Il reste des points.  " + "é" * 600)[:512]
+            assert kv["tick"] == kv["snapshot_tick"] == "200"
+            assert raw.endswith(b"snapshot_tick=200\r\n") and "menu_row_count" not in kv
+
+            write(manager + 0x98, 0)
+            write(attr + 0x4880, 1)
+            write(attr + 0x4864, 13)
+            kv, _ = sample(400)
+            assert kv["menu_row_1_min"] == "13" and "menu_row_1_max" not in kv
+            assert "menu_alert_text" not in kv
+
+            # Compétences en cours de partie sous pause, HUD toujours absent.
+            world = build_fake_world(h)
+            h.uc.mem_write(world["p_srvint"] + T.OFF_SERVERINT_PAUSE_BYTE, b"\x02")
+            write(panels, skills)
+            panel(skills, 0x9AA714)
+            write(skills + 0x68, creature)
+            write(creature + 0x310, stats)
+            write(stats + 0x90, ranks)
+            h.uc.mem_write(ranks, bytes((3, 1, 0, 2, 0, 0, 0, 4)))
+            write(M.VA_RULES, rules)
+            write(rules + 0x123, 8)
+            write(rules + 0x124, rules + 0x180)
+            write(skills + 0x4CE8, 2)
+            write(skills + 0x4CEC, 7)
+            write(skills + 0x4CF8, 1)
+            h.uc.mem_write(skills + 0x4CF0, bytes((1, 0, 0, 1, 0, 0, 0, 2)))
+            put_text(skills + 0xEE8 + 0xF0, 4, "Informatique")
+            put_text(skills + 0x17E0 + 0xF0, 5, "Premiers secours")
+            write(skills + 0x2D18 + 0x48, 2)
+            kv, _ = sample(600)
+            assert kv["menu_screen"] == "skchrgen_p" and kv["menu_focus_index"] == "7"
+            assert kv["menu_points"] == "2" and kv["menu_row_count"] == "8"
+            assert (kv["menu_row_1_label"], kv["menu_row_1_value"], kv["menu_row_1_min"]) == ("Informatique", "3", "1")
+            assert kv["menu_row_1_max"] == "4" and kv["menu_row_2_max"] == "2"
+            assert kv["menu_row_8_id"] == "treat_injury" and kv["menu_row_8_value"] == "4"
+            assert kv["control_COM_PLUS_BTN_enabled"] == "1"
+            assert (root / "game_state.txt").read_bytes() == b""
+
+            panel(other, 0x9A5C84)
+            kv, _ = sample(800)
+            assert kv == {"tick": "800", "menu_version": "1", "menu_screen": "loadscreen_p", "snapshot_tick": "800"}
+            write(other, 0x9F1234)
+            assert sample(1000)[0]["menu_screen"] == "unknown"
+            panel(other, 0x9A77E4)
+            write(other + 0x68, 0x80002002)
+            kv, _ = sample(1200)
+            assert kv["menu_screen"] == "container_p" and kv["menu_object_id"] == str(0x80002002)
+            panel(other, 0x99DCC4)
+            kv, _ = sample(1400)
+            assert kv["menu_screen"] == "hud" and "menu_object_id" not in kv
+            write(manager + 0x8C, 0)
+            assert sample(1600)[0]["menu_screen"] == "none"
+            h.write_limit = 10
+            kv, raw = sample(1800)
+            assert len(raw) == 10 and "snapshot_tick" not in kv
+            h.write_limit = None
+            assert sample(2000, 0)[0]["menu_screen"] == "none"
+        finally:
+            h.close_all()
+    print("menu_state OK (création sans HUD, pause, alerte, transition, fermeture et écriture partielle)")
 
 
 def main() -> int:

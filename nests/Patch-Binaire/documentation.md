@@ -52,6 +52,10 @@ Séparé de `combat_log_all`, combinable (`--patch combat_log_all --patch teleme
 - **Test hors jeu** : `content/emu_telemetry_test.py` (Unicorn) couvre le chaînage PE/HUD, `feedback_log.txt` (live + exclusion chargement), `game_state.txt` (écran de chargement, état complet v2+v3 avec 2 compagnons, dialogue `dialog_p` en attente vocale puis avec réponses, terminal `computer_p` borné à 9 réponses, throttling 200 ms, troncature en place, pointeurs nuls) et l’échec d’ouverture de fichier.
 - Le [test d'intégration du pilote](../Test/content/test_telemetry.py) avec `--exe <jeu>\swkotor2.exe.orig` consomme directement les fichiers de l'émulation. Les 25 clés correspondent au cas avec leader et cible. Les groupes absents sont omis et le chargement peut n'émettre que quatre clés.
 
+### Variante v4 et menus hors HUD
+
+`telemetry_dev_v4` est une option exclusive de `telemetry_dev`. La v4 complète `game_state.txt` et produit `menu_state.txt` depuis le gestionnaire commun des menus, accessible pendant la création du personnage. [Construction sur copie, contrat pour le pilote, repères natifs et qualification restante](documentation/telemetrie_autoplay.md)
+
 ### Tests hors jeu
 
 - `emu_hud_test.py --exe "<jeu>\swkotor2.exe.orig"` lit la police et le journal à côté de cet original. Moins de neuf entrées exploitables après un reset du journal déclenchent un complément synthétique en mémoire, annoncé dans la sortie. Le jeu et le journal restent intacts.

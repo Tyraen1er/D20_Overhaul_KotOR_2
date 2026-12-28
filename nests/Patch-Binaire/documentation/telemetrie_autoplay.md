@@ -1,0 +1,104 @@
+# Télémétrie native pour Kotor2-autoplay
+
+## Construire le candidat
+
+`telemetry_dev` sélectionne la v3 et `telemetry_dev_v4` sélectionne la v4 issue de `821c0a0`, avec le relevé des menus de cette session. Utiliser une seule variante. L’injecteur refuse la combinaison avec le code 2 avant toute écriture. Construire depuis l’original reconnu et conserver l’ordre du journal puis de la télémétrie pour chaîner les hooks du point d’entrée et du HUD.
+
+```powershell
+$injecteur = 'nests/Patch-Binaire/content/k2_injector.py'
+$copie = 'nests/Patch-Binaire/content/.local/swkotor2-v4.exe'
+Copy-Item -LiteralPath 'nests/Patch-Binaire/content/.local/swkotor2.exe.orig' -Destination $copie
+.\.venv\Scripts\python.exe -B $injecteur --exe $copie apply --patch combat_log_all --patch telemetry_dev_v4 --dry-run
+.\.venv\Scripts\python.exe -B $injecteur --exe $copie apply --patch combat_log_all --patch telemetry_dev_v4
+```
+
+Le [candidat local](../content/.local/swkotor2-v4.exe) utilise 29 856 des 32 768 octets de `.ovpatch`. SHA-256 `8CFAD5A33707E344744D0AE305E30AF7F2F6D5580DBDEF593709E6BE519D3864` à partir de l’original Steam 817494 `6A522E71631DCEE93467BD2010F3B23D9145326E1E2E89305F13AB104DBBFFEF`. La reconstruction v3 combinée redonne l’empreinte `8773379564F223F433909E5A763BE19C6AAA3E49EDFDD57ABEFD12E90FE2FE35` de la pose documentée sur Fixe-RTX3080.
+
+## Lire les relevés
+
+Les fichiers vivent à côté de l’exécutable qui les produit. Découper chaque ligne au premier signe `=`. Les lignes se terminent par CRLF. Le moteur fournit les textes dans son encodage local, CP1252 sur l’installation française. Les CR et LF internes deviennent des espaces.
+
+En v4, exiger un `snapshot_tick` terminal suivi de CRLF, égal au premier `tick`. Utiliser l’âge de ce tick dans la session courante (`GetTickCount`, entier non signé sur 32 bits). Réessayer une lecture incohérente. L’écriture en place permet au lecteur de se trouver entre deux opérations. Un tick qui cesse d’avancer rend le relevé inutilisable même si sa structure est valide. Les deux fichiers sont échantillonnés indépendamment, environ toutes les 200 ms quand le hook correspondant tourne. Utiliser Vision si le relevé est ancien ou incomplet, si l’écran est inconnu ou si une mesure nécessaire manque.
+
+### `game_state.txt` v4
+
+Les clés v3 et le format du journal Feedback restent disponibles. Le tampon d’état est de 5 120 octets.
+
+| Clé v4 | Sémantique |
+|---|---|
+| `telemetry_version` | `4`, y compris quand `ingame=0`. |
+| `unpaused_samples` | Compteur de relevés en branche `ingame=1` dont le masque natif est exactement zéro. Absent hors de cette branche. Il se cumule durant le processus. Un masque non nul avec `paused=0` ne l’incrémente pas. |
+| `target_id` | OID client non signé lu sur le HUD et résolu jusqu’à un objet serveur, uniquement si `target_valid=1`. |
+| `target_tag` | Tag natif de l’objet serveur courant (`CSWSObject+0x18`), limité à 63 octets. Omis si nul ou vide. |
+| `dlg_kind` | `1` pour `dialog_p`, `2` pour `computer_p`, absent sans dialogue actif. Le compteur de réponses peut rester à zéro pendant la voix. |
+| `snapshot_tick` | Dernière ligne du relevé. Reprend `tick`. |
+
+`target_id` est un identifiant d’instance. `CSWCObject::GetServerObject` (`0x7F2540`) convertit l’OID avant la recherche serveur (`0x51C8B0` → `0x539D30`). Le tag peut servir d’indice sémantique avec le module courant, mais plusieurs objets peuvent partager le même tag. L’identité d’une même instance après chargement ou changement de module reste à établir.
+
+### `menu_state.txt` v1
+
+Export de la v4 indépendant du HUD, sur `CGuiManager::Update` en `0x410FA9`. Les appels du moteur à `0x410AA0` incluent la gestion des ressources de création de personnage. Le stub prend le `this` en `[ebp-0x68]` après la purge des panneaux fermés, puis rejoue les dix octets de l’épilogue. Il sélectionne le dernier panneau éligible (`flags+0x48`, bit 2) de la pile modale `+0x94/+0x98`, puis de la liste générale `+0x88/+0x8C`, selon la priorité lue en `0x411170`. Il identifie le type par la vtable de ce build et relit les objets au moment de l’échantillon.
+
+- `menu_screen` donne le type du panneau. `none` indique l’absence de panneau éligible, `unknown` un panneau qui ne figure pas dans la table ou une liste incohérente. Les fenêtres modales priment sur les données du panneau sous-jacent. Les écrans reconnus comprennent le HUD, la création et la montée de niveau, l’inventaire, l’équipement, les cartes, le journal, les dialogues, les conteneurs et plusieurs écrans de transition. La table complète est dans [telemetry_menu_patches.py](../content/telemetry_menu_patches.py).
+- Pour `skchrgen_p` et `abchrgen_p`, `menu_points` vient du budget natif. `menu_focus_index` est l’indice de la ligne sélectionnée, à partir de zéro, omis si hors plage. `menu_row_count` et `menu_row_N_*` décrivent les lignes, numérotées à partir de 1. Chaque ligne donne l’identifiant, le libellé, la valeur et les bornes établies. La portée du focus est la sélection de ligne. Le survol et le focus clavier des autres contrôles restent à vérifier.
+- `control_<TAG>_enabled` vaut 1 lorsque le contrôle est visible et que son drapeau de désactivation est clair, selon le test natif `0x418D20`. Le `TAG` correspond au nom du contrôle dans la ressource GUI. Les boutons de navigation et de confirmation exposent aussi leur libellé. Les libellés de ligne viennent du `CGuiLabel` à `+0xF0`, ceux des boutons du `CGuiText` à `+0x178`. Les chaînes sont bornées à 64 et 40 octets respectivement.
+- `message_box` expose `menu_alert_text` (512 octets maximum) depuis le `CGuiText` à `+0x168`, alimenté par `0x75BD50`, ainsi que les boutons OK et Annuler. Le même type de panneau peut porter d’autres messages du moteur.
+- `container_p` expose `menu_object_id` quand l’OID client de son contenu est renseigné. `0x7CACD3` initialise le panneau via `0x8B29E0`, qui stocke l’OID en `+0x68` avant de le résoudre côté serveur. La clé disparaît dès que ce panneau cesse d’être sélectionné.
+
+Les compétences utilisent le budget en `+0x4CE8`, l’indice en `+0x4CEC`, et les rangs du personnage en `[panel+0x68]->[+0x310]->[+0x90]`. Le plancher de récupération est en `+0x4CF0` quand le bit 0 de `+0x4CF8` est actif. Le plafond de rang reprend le calcul natif de `0x90FDCA` à `0x90FDFB`, niveau + 3 pour une compétence de classe et moitié entière sinon. Les drapeaux de contrôle portent les restrictions supplémentaires propres à chaque écran. Les lignes sont omises si les données nécessaires aux rangs et aux bornes manquent.
+
+Les attributs utilisent le budget en `+0x4848`, les six valeurs à partir de `+0x484C` et l’indice en `+0x487C`. Les bornes de création sont 8 et 18, d’après les gestionnaires moins/plus `0x912840` et `0x912D40`. Avec `+0x4880` non nul, la borne basse est reprise du tableau à partir de `+0x4864`. La borne haute de ce mode est omise.
+
+### Exemples simulés
+
+Extrait d’un écran d’attributs. Le relevé complet contient les six lignes.
+
+```text
+tick=1000
+menu_version=1
+menu_screen=abchrgen_p
+menu_title=Attributs
+menu_points=3
+menu_focus_index=0
+menu_row_count=6
+control_BTN_ACCEPT_enabled=1
+control_BTN_ACCEPT_label=Valider
+menu_row_1_id=str
+menu_row_1_label=Force
+control_STR_POINTS_BTN_enabled=1
+control_STR_PLUS_BTN_enabled=1
+control_STR_MINUS_BTN_enabled=0
+menu_row_1_value=14
+menu_row_1_min=8
+menu_row_1_max=18
+```
+
+Relevé complet après l’ouverture d’un conteneur.
+
+```text
+tick=1200
+menu_version=1
+menu_screen=container_p
+menu_object_id=2147491842
+snapshot_tick=1200
+```
+
+Relevé complet quand aucun panneau n’est éligible.
+
+```text
+tick=1600
+menu_version=1
+menu_screen=none
+snapshot_tick=1600
+```
+
+## Signaux à qualifier
+
+- `interaction_result` attend une corrélation entre une action, l’objet concerné et une issue moteur. Le panneau de conteneur et les dialogues établissent seulement l’interface observée. Relever les chemins d’ouverture ordinaire, de refus/verrouillage, d’annulation et de changement de cible pendant l’exécution pour trouver une source qui distingue ces issues.
+- `quest_revision` attend un périmètre de révision vérifié. Les chemins client `0x82BC1B` et `0x82C77A` appellent `0x84AC70`, qui cherche le plot par nom (`entrée+0x18`), applique des mises à jour partielles via `0x6D0A40` ou insère une entrée via `0x6D2CF0`. `0x84B190` intervient aussi lors d’une fusion, et `0x84A7E0` réordonne les entrées. Compter l’un de ces appels mélangerait des opérations différentes. Mesurer un changement d’étape, un doublon de paquet, un chargement de sauvegarde et un changement de module avant de choisir la source.
+
+## Qualification
+
+Sur l’original Steam 817494, `selftest`, `emu_log_export_test.py`, `emu_hud_test.py` et `emu_telemetry_test.py` passent. La télémétrie est vérifiée avec le journal et sans journal. L’émulation couvre l’absence de HUD, le masque de pause, les dialogues et terminaux, les changements de panneau, la fenêtre modale, les écritures courtes et la disparition des champs de l’état précédent. Capstone décode les 28 stubs du candidat complet. La restauration d’une copie ramène au SHA-256 d’origine.
+
+Sur Fixe-RTX3080, observer le candidat sur copie lors d’une création complète puis d’une montée de niveau. Vérifier les libellés localisés, les boutons à budget épuisé, les bornes, le focus au clavier et à la manette et le texte de plusieurs alertes. Relever la cadence et l’ordre des écrans sous pause, pendant une transition et au retour au HUD. Valider aussi les ouvertures de conteneur, le journal de combat et la cohérence des OID face aux changements de module et de sauvegarde. Ces contrôles restent à faire en jeu.
