@@ -587,6 +587,9 @@ def cmd_apply(exe_path: Path, patch_ids: List[str], dry_run: bool) -> int:
     seen: set[str] = set()
     ordered_ids = [p for p in expanded if not (p in seen or seen.add(p))]
 
+    if {"telemetry_dev", "telemetry_dev_v4"}.issubset(seen):
+        print("[REFUS] Choisir une seule variante de telemetry_dev.", file=sys.stderr)
+        return 2
     selected = [PATCH_REGISTRY[pid] for pid in ordered_ids]
     for spec in selected:
         if build["id"] not in spec.target_builds:

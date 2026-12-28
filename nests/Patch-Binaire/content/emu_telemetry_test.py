@@ -500,6 +500,7 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
 
     return {
         "p_ingame": p_ingame,
+        "p_srvint": p_srvint,
         "p_clint": p_clint,
         "p_swguimgr": p_swguimgr,
         "p_guidlg": p_guidlg,
@@ -512,13 +513,19 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
 
 
 def run_suite(orig_exe: Path) -> None:
+    for variant in ("telemetry_dev", "telemetry_dev_v4"):
+        _run_variant(orig_exe, variant)
+
+
+def _run_variant(orig_exe: Path, variant: str) -> None:
+    v4 = variant == "telemetry_dev_v4"
     # 1. Test combiné combat_log_all + telemetry_dev
     with tempfile.TemporaryDirectory(prefix="k2_telem_test_") as td:
         gdir = Path(td)
         (gdir / "feedback_log.txt").write_bytes(b"OLD FEEDBACK\r\n")
         (gdir / "game_state.txt").write_bytes(b"OLD STATE\r\n")
 
-        h = TelemetryHarness(orig_exe, gdir, list(K.COMBAT_LOG_ALL_IDS) + ["telemetry_dev"])
+        h = TelemetryHarness(orig_exe, gdir, list(K.COMBAT_LOG_ALL_IDS) + [variant])
         try:
             h.run_startup()
             assert h.chained_to_crt, "Le démarrage PE n'a pas chaîné jusqu'au CRT !"
@@ -541,7 +548,10 @@ def run_suite(orig_exe: Path) -> None:
             h.call_frame(p_ingame=0)
             assert h.chained_to_hud, "Le hook frame n'a pas chaîné vers stub_hud_fade_tick !"
             kv = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
-            assert kv == {"tick": "5000", "ingame": "0", "leader_valid": "0", "target_valid": "0"}, kv
+            loading = {"tick": "5000", "ingame": "0", "leader_valid": "0", "target_valid": "0"}
+            if v4:
+                loading.update(telemetry_version="4", snapshot_tick="5000")
+            assert kv == loading, kv
 
             # Throttling : t + 100 ms -> pas de réécriture
             w = build_fake_world(h)
@@ -605,6 +615,9 @@ def run_suite(orig_exe: Path) -> None:
                 "party2_combat": "0",
                 "dlg_active": "0",
             }
+            if v4:
+                expected.update(telemetry_version="4", snapshot_tick="5200", unpaused_samples="0",
+                                target_id=str(0x80002002))
             assert kv_full == expected, f"Mismatch:\ngot={kv_full}\nexp={expected}"
 
             # Dialogue actif (dialog_p) en attente vocale : LB_REPLIES masqué (bit 1 = 0) -> dlg_reply_count=0
@@ -625,6 +638,9 @@ def run_suite(orig_exe: Path) -> None:
             h.tick = 5400
             h.call_frame(p_ingame)
             kv_dlg_wait = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            if v4:
+                assert kv_dlg_wait["dlg_kind"] == "1"
+                assert kv_dlg_wait["unpaused_samples"] == "0"
             assert kv_dlg_wait["dlg_active"] == "1"
             assert kv_dlg_wait["dlg_speaker"] == "kreia_dlg"
             assert kv_dlg_wait["dlg_text"] == "Écoutez-moi bien.  La Force vous appelle à Peragus."
@@ -679,6 +695,9 @@ def run_suite(orig_exe: Path) -> None:
             h.tick = 5800
             h.call_frame(p_ingame)
             kv_comp = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+            if v4:
+                assert kv_comp["dlg_kind"] == "2"
+                assert kv_comp["snapshot_tick"] == "5800"
             assert kv_comp["dlg_active"] == "1"
             assert kv_comp["dlg_speaker"] == ""
             assert kv_comp["dlg_text"] == long_prompt
@@ -706,13 +725,22 @@ def run_suite(orig_exe: Path) -> None:
             assert kv_short["dlg_active"] == "0"
             assert "target_name" not in kv_short, "Résidu d'ancien snapshot après SetEndOfFile !"
             assert "dlg_text" not in kv_short and "party1_name" not in kv_short
+            if v4:
+                assert "target_id" not in kv_short and "dlg_kind" not in kv_short
+                for tick, mask, count in [(6200, 0, 1), (6400, 2, 1), (6600, 4, 1), (6800, 0, 2)]:
+                    h.uc.mem_write(w["p_srvint"] + T.OFF_SERVERINT_PAUSE_BYTE, bytes([mask]))
+                    h.tick = tick
+                    h.call_frame(p_ingame)
+                    kv = parse_kv((gdir / "game_state.txt").read_bytes().decode("cp1252"))
+                    assert kv["snapshot_tick"] == kv["tick"] == str(tick)
+                    assert kv["unpaused_samples"] == str(count), kv
         finally:
             h.close_all()
 
     # 2. Test telemetry_dev seul + résilience échec CreateFileA
     with tempfile.TemporaryDirectory(prefix="k2_telem_solo_") as td:
         gdir = Path(td)
-        h2 = TelemetryHarness(orig_exe, gdir, ["telemetry_dev"], fail_open=True)
+        h2 = TelemetryHarness(orig_exe, gdir, [variant], fail_open=True)
         try:
             h2.run_startup()
             assert h2.chained_to_crt
@@ -724,7 +752,7 @@ def run_suite(orig_exe: Path) -> None:
         finally:
             h2.close_all()
 
-    print("TOUS LES TESTS D'ÉMULATION TELEMETRY_DEV PASSENT (combiné + seul + échec ouverture)")
+    print(f"{variant} OK (combiné + seul + échec ouverture)")
 
 
 def main() -> int:

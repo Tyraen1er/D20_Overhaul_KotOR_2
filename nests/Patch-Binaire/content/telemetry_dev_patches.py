@@ -13,6 +13,10 @@ dans `k2_injector.PATCH_REGISTRY` (combinable avec `combat_log_all` ou applicabl
      `combat_log_hud` s'il est déjà posé). Vérifie chaque pointeur intermédiaire avant
      déréférencement (zéro crash sur écran de chargement ou menu).
 
+Variante optionnelle telemetry_dev_v4 pour le pilote autoplay. Les deux variantes
+sont exclusives. La v4 utilise uniquement les informations déjà lues par la v3.
+Elle ne produit pas de mesures de création de personnage hors HUD.
+
 100 % stdlib Python 3 (aucune dépendance externe pour l'injection).
 """
 
@@ -102,6 +106,7 @@ FB_FILENAME = b"feedback_log.txt\0"
 GS_FILENAME = b"game_state.txt\0"
 FB_LINE_CAPACITY = 512
 GS_BUF_CAPACITY = 4096
+GS_V4_BUF_CAPACITY = 5120
 DLG_MAX_REPLIES = 9
 DLG_TEXT_MAX_CHARS = 384
 DLG_REPLY_MAX_CHARS = 240
@@ -390,6 +395,7 @@ def _install_game_state_hook(
     arena: PatchArena,
     gs_handle_va: int,
     helpers: Dict[str, int],
+    *, v4: bool = False,
 ) -> tuple[int, int]:
     """Chaîne un snapshot périodique (~200 ms) `game_state.txt` sur `CSWGuiInGame::Update`."""
     names = {"SetFilePointer", "SetEndOfFile"}
@@ -400,7 +406,10 @@ def _install_game_state_hook(
         raise PE32Error("Imports SetFilePointer/SetEndOfFile introuvables.")
 
     gs_last_tick = arena.alloc_zero("telem_gs_last_tick", 4, align=4)
-    gs_buf = arena.alloc_zero("telem_gs_out_buf", GS_BUF_CAPACITY, align=4)
+    capacity = GS_V4_BUF_CAPACITY if v4 else GS_BUF_CAPACITY
+    gs_buf = arena.alloc_zero("telem_gs_out_buf", capacity, align=4)
+    if v4:
+        running_va = arena.alloc_zero("telem_unpaused_samples", 4, align=4)
 
     # Alloue toutes les clés ASCII "key=" une seule fois (v2 + v3 party + v3 dialog)
     key_names = [
@@ -416,6 +425,8 @@ def _install_game_state_hook(
         "party2_fp_max", "party2_x_mm", "party2_y_mm", "party2_combat",
         "dlg_active", "dlg_speaker", "dlg_text", "dlg_reply_count",
     ] + [f"dlg_reply_{i}" for i in range(1, DLG_MAX_REPLIES + 1)]
+    if v4:
+        key_names.extend(["telemetry_version", "unpaused_samples", "target_id", "dlg_kind", "snapshot_tick"])
     keys: Dict[str, int] = {
         k: arena.alloc_cstr(f"telem_k_{k}", f"{k}=") for k in key_names
     }
@@ -461,6 +472,11 @@ def _install_game_state_hook(
     _mov_r_imm(fn, "esi", keys["tick"])
     fn.call(helpers["kv_u32"])
 
+    if v4:
+        _mov_r_imm(fn, "esi", keys["telemetry_version"])
+        _mov_r_imm(fn, "eax", 4)
+        fn.call(helpers["kv_u32"])
+
     # Vérifie toute la chaîne g_pAppManager -> ClientApp/ClientInt & ServerApp/ServerInt
     _mov_r_mem(fn, "eax", VA_G_APP_MANAGER)
     fn.emit(b"\x85\xC0").je("not_ingame")
@@ -497,8 +513,18 @@ def _install_game_state_hook(
     _mov_r_imm(fn, "esi", keys["paused"])
     fn.call(helpers["kv_i32"])
     fn.emit(b"\x58")                                  # restaure pause_mask
+    if v4:
+        # Compter les relevés où le masque effectivement publié est nul.
+        fn.emit(b"\x85\xC0").jne("emit_mask")
+        fn.emit(b"\xFF\x05" + struct.pack("<I", running_va))
+        fn.label("emit_mask")
     _mov_r_imm(fn, "esi", keys["pause_mask"])
     fn.call(helpers["kv_u32"])
+
+    if v4:
+        _mov_r_mem(fn, "eax", running_va)
+        _mov_r_imm(fn, "esi", keys["unpaused_samples"])
+        fn.call(helpers["kv_u32"])
 
     # solo = dword [pServerInt + 0x1F2EC] & 1
     _ld_local(fn, "ebx", L_SRVINT)
@@ -628,6 +654,9 @@ def _install_game_state_hook(
     fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_INGAME_OID_TARGET))
     fn.emit(b"\x85\xC0").je("no_target")
     fn.emit(b"\x3D" + struct.pack("<I", OID_INVALID)).je("no_target")
+    if v4:
+        # Conserver l'identifiant transmis au moteur, jamais le pointeur serveur.
+        _st_local(fn, "eax", L_TARGET)
     fn.emit(b"\x50")                                  # push oidTarget (client OID)
     _ld_local(fn, "ecx", L_CLAPP)
     fn.call(VA_CLIENT_GET_OBJECT)                     # CSWCObject*
@@ -639,12 +668,18 @@ def _install_game_state_hook(
     # pTarget = pObj->AsSWObject() (vtable[+0x10])
     fn.emit(b"\x89\xC1\x8B\x10\xFF\x52" + struct.pack("<b", VT_AS_SW_OBJECT))
     fn.emit(b"\x85\xC0").je("no_target")
-    _st_local(fn, "eax", L_TARGET)
+    if not v4:
+        _st_local(fn, "eax", L_TARGET)
     fn.emit(b"\x89\xC3")                              # ebx = pTarget
 
     _mov_r_imm(fn, "esi", keys["target_valid"])
     _mov_r_imm(fn, "eax", 1)
     fn.call(helpers["kv_i32"])
+
+    if v4:
+        _ld_local(fn, "eax", L_TARGET)
+        _mov_r_imm(fn, "esi", keys["target_id"])
+        fn.call(helpers["kv_u32"])
 
     for k, off in (("target_x_mm", OFF_OBJ_POS_X), ("target_y_mm", OFF_OBJ_POS_Y)):
         fn.emit(b"\x8D\x83" + struct.pack("<I", off))
@@ -783,7 +818,14 @@ def _install_game_state_hook(
         fn.emit(b"\x50")                              # push pDlg
         _mov_r_mem(fn, "ecx", VA_G_GUI_MANAGER)
         fn.call(VA_CGUIMGR_IS_PANEL_OPEN)
-        fn.emit(b"\x85\xC0").jne("has_dialog")
+        if v4:
+            fn.emit(b"\x85\xC0").je(lbl_next)
+            _mov_r_imm(fn, "eax", 1 if off == OFF_SWGUIMGR_GUI_DIALOG else 2)
+            _mov_r_imm(fn, "esi", keys["dlg_kind"])
+            fn.call(helpers["kv_u32"])
+            fn.jmp("has_dialog")
+        else:
+            fn.emit(b"\x85\xC0").jne("has_dialog")
         if lbl_next != "no_dialog":
             fn.label(lbl_next)
 
@@ -871,6 +913,11 @@ def _install_game_state_hook(
 
     # --- FLUSH game_state.txt depuis offset 0 ---
     fn.label("flush_buf")
+    if v4:
+        # Rejeter côté lecteur un export tronqué ou mélangé à l'état précédent.
+        _ld_local(fn, "eax", L_TICK)
+        _mov_r_imm(fn, "esi", keys["snapshot_tick"])
+        fn.call(helpers["kv_u32"])
     _mov_r_mem(fn, "ebx", gs_handle_va)
     fn.emit(b"\x85\xDB").je("done")
     fn.emit(b"\x89\xF8\x2D" + struct.pack("<I", gs_buf))  # eax = len
@@ -939,20 +986,23 @@ def _install_game_state_hook(
 
 
 def _apply_telemetry_dev(
-    pe: PE32Image, arena: PatchArena, build: Dict[str, object]
+    pe: PE32Image, arena: PatchArena, build: Dict[str, object], *, v4: bool = False
 ) -> List[str]:
+    if any(label == "telem_gs_handle" for label, _, _ in arena.allocations):
+        raise PE32Error("Choisir une seule variante de telemetry_dev.")
     fb_handle_va = arena.alloc_zero("telem_fb_handle", 4, align=4)
     gs_handle_va = arena.alloc_zero("telem_gs_handle", 4, align=4)
 
     helpers = _emit_helpers(arena)
     startup_va = _install_telemetry_startup(pe, arena, fb_handle_va, gs_handle_va)
     fb_fn_va, fb_stub_va = _install_feedback_export(pe, arena, fb_handle_va)
-    gs_fn_va, gs_stub_va = _install_game_state_hook(pe, arena, gs_handle_va, helpers)
+    gs_fn_va, gs_stub_va = _install_game_state_hook(pe, arena, gs_handle_va, helpers, v4=v4)
+    version = "v4 avec OID, type de dialogue et mesures hors pause" if v4 else "v3 avec groupe et dialogues"
 
     return [
         f"Télémétrie dev : démarrage PE chaîné @ 0x{startup_va:08x} (`feedback_log.txt` + `game_state.txt`).",
         f"Export Feedback temps réel (`feedback_log.txt`, hors chargement save) @ 0x{fb_fn_va:08x} / hook 0x{fb_stub_va:08x}.",
-        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, v3 : 26 clés v2 + party + dialog, buf {GS_BUF_CAPACITY} o) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
+        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, {version}, buf {GS_V4_BUF_CAPACITY if v4 else GS_BUF_CAPACITY} o) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
     ]
 
 
@@ -967,5 +1017,14 @@ def register_telemetry_dev_patches() -> None:
             ),
             target_builds=["steam_aspyr_1_0_2"],
             apply_fn=_apply_telemetry_dev,
+        )
+    )
+    register_patch(
+        PatchSpec(
+            patch_id="telemetry_dev_v4",
+            name="Télémétrie v4 optionnelle pour Kotor2-autoplay",
+            description="HUD v3 enrichi de target_id, dlg_kind, unpaused_samples et snapshot_tick.",
+            target_builds=["steam_aspyr_1_0_2"],
+            apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, v4=True),
         )
     )
