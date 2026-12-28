@@ -36,7 +36,7 @@
 
 La CA de base de l’armure et la DEX admise sont comptées séparément. Les bonus d’esquive de l’équipement, d’Ambidextrie, d’Armure Tactique et de la compensation d’Échani III s’additionnent dans un solde plafonné à +10 après malus. Deux émetteurs de +4 peuvent donc ne laisser que +2 à Ambidextrie III. La déflexion est une catégorie distincte qui conserve le plus fort effet positif et reste active contre un attaquant non perçu. [Diagnostic moteur](../../Mod-Moteur/documentation/pieges_pykotor_et_odyssey.md#L161).
 
-La colonne mécanique FR d’Échani III décrit la compensation sous le plafond partagé. Le calcul doit employer le plafond effectif de l’armure en intégrant la propriété 68. Le calcul fondé sur la seule base de l’armure peut surcompenser. [Cas chiffrés et vérifications](../content/arbitrages_2026-12-26.md#plafond-réel-de-dex).
+Le correctif d’Échani III intégré au paquet local inclut la propriété 68 intrinsèque et les ajustements des sous-couches portant un marqueur. Une sous-couche déjà présente dans une ancienne sauvegarde peut manquer de ce marqueur. Son retrait et son remontage restent à vérifier en jeu. [Correctif et cas de contrôle](../../Mod-Moteur/content/correctif_d3_2026-12-26.md).
 
 ### Hiérarchie et spécialisations
 

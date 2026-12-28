@@ -2,6 +2,10 @@
 
 ## Projects on hold
 
+### Accès aux pouvoirs de la Force selon l’armure
+
+Étudier des compatibilités propres à chaque catégorie d’armure pour donner à chacune un rôle distinct. Certains pouvoirs pourraient être accessibles en armure lourde ou sans armure, y compris en bure, et bloqués en légère et intermédiaire.
+
 ### Atton et ouvertures des combats Sith
 
 Commencer par le solo d’Atton contre les [Soleils Jumeaux](content/arbitrages_2026-12-26.md#les-soleils-jumeaux). Distinguer dé et bonus fixe, puis vérifier Attaque conjuguée et l’activation des boucliers. Si les deux sœurs touchent déjà au plafond, décaler leur offensive. Pour [Dxun et Korriban](content/arbitrages_2026-12-26.md#tombeau-de-freedon-nadd-et-korriban), examiner une ouverture de contrôle sur un officiant et le premier ordre du Sion de l’Académie. La modification de l’IA globale reste en réserve.
@@ -13,10 +17,6 @@ Le boss `c_stormbeast004` de `902mal` est Set 5. À N29, la sensibilité du buil
 ### Implants à verrou de CON (`12 / 14 / 16 / 18`)
 
 - État des lieux fait le 2026-12-07 (aucun don requis dans KotOR 2, uniquement CON de base ; impact modéré grâce au plafonnement `Implants.csv`). Statu quo conservé pour le moment.
-
-### Périmètre de la prochaine release
-
-Vérifier avec Distribution le périmètre de la release réservée à [BUG-007](../Retours-Utilisateurs/content/bugs.md). Garder le recrutement, les sept bases d’armes et les autres travaux indépendants hors de ce lot.
 
 ### Durée des combats et pression des groupes
 
@@ -38,7 +38,7 @@ Chaque compagnon organique qui peut rester non-Jedi doit avoir un seul don propr
 
 Le [rapport de contrôle du build intégré](../Mod-Moteur/content/controle_recrutement_armes_2026-12-13.md) donne les valeurs attendues.
 
-- Reprendre le contrôle d’installation du lot de travail lorsque sa distribution sera planifiée.
+- Confirmer avec Distribution le lot de livraison du recrutement et des sept bases d’armes, puis reprendre les contrôles d’installation.
 - Relever en jeu les caractéristiques de départ des neuf compagnons au recrutement, depuis des sauvegardes antérieures à leur création. [Protocole de recrutement](../Mod-Moteur/plan.md).
 
 ### Brouillon du CSV de fabrication

@@ -4,7 +4,7 @@ Les probabilités sont calculées par frappe. Les résultats en jeu proviennent 
 
 ## Confirmation des critiques
 
-**Décision validée le 26 décembre.** Le prototype doit confirmer une menace ordinaire si `d20 + Attaque estimée de la frappe + bonus de Juyo ≥ GetAC(cible)`. Le bonus de Juyo vaut +4 avec la forme active et un sabre principal valide. Le prototype doit comparer au journal l’estimation d’Attaque et la CA avant publication, en incluant les armes améliorées. [Diagnostic de Mod-Moteur](../../Mod-Moteur/content/confirmation_critiques_portables_2026-12-26.md).
+**Décision validée le 26 décembre.** Le prototype confirme une menace ordinaire si `d20 + Attaque estimée de la frappe + bonus de Juyo ≥ GetAC(cible)`. Le bonus de Juyo vaut +4 avec la forme active et un sabre principal valide. Le banc compilé couvre 120 faces, notamment les taux de 55 %, 75 % sous Juyo, 0 % et 100 %. La comparaison frappe par frappe avec le journal reste en attente des relevés de Test, en particulier sur les armes améliorées. [Implémentation et écarts attendus](../../Mod-Moteur/content/implementation_d2_2026-12-26.md).
 
 Une menace ordinaire confirme si `d20 + Attaque de la frappe + Juyo ≥ Défense contre cette frappe`. Juyo vaut +4 uniquement si la forme est active avec un sabre principal valide. Pas d’échec ou de réussite automatique sur 1 ou 20. Sur les 20 faces, +24 contre 34 donne 55 %, puis 75 % avec Juyo. +15 contre 36 donne 0 % et +35 contre 36 donne 100 %. À +24 contre 34 avec 10 points ignorés par le contact, ce dernier peut donner 95 % à bonus identique.
 
