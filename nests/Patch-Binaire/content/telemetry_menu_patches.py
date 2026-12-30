@@ -71,8 +71,25 @@ VA_GET_LEVEL = 0x844860
 VA_IS_CLASS_SKILL = 0x9103A0
 
 
+def emit_active_panel_scan(asm: X86Builder, *, found: str, absent: str, unknown: str) -> None:
+    """ecx = gestionnaire non nul, ebx = panneau actif. Modifie edx et esi."""
+    for array, count in PANEL_LISTS:
+        asm.emit(b"\x8B\x91" + struct.pack("<I", count))
+        asm.emit(b"\x81\xFA\x00\x01\x00\x00").ja(unknown)
+        asm.emit(b"\x85\xD2").je(f"end_{array}")
+        asm.emit(b"\x8B\xB1" + struct.pack("<I", array))
+        asm.emit(b"\x85\xF6").je(unknown)
+        asm.label(f"scan_{array}").emit(b"\x4A\x8B\x1C\x96")  # --edx; ebx = panels[edx]
+        asm.emit(b"\x85\xDB").je(f"next_{array}")
+        asm.emit(b"\xF6\x43\x48\x04").jne(found)
+        asm.label(f"next_{array}").emit(b"\x85\xD2").jne(f"scan_{array}")
+        asm.label(f"end_{array}")
+    asm.label(absent)
+
+
 def install_menu_state(
     pe: PE32Image, arena: PatchArena, handle_va: int, helpers: dict[str, int],
+    *, game_state_writer: int = 0, game_state_handle: int = 0,
 ) -> str:
     imports = pe.find_iat_imports({"SetFilePointer", "SetEndOfFile"})
     try:
@@ -126,18 +143,7 @@ def install_menu_state(
     field("menu_version", "kv_u32")
     _ld_local(snapshot, "ecx", -8)
     snapshot.emit(b"\x85\xC9").je("no_panel")  # manager absent
-    for array, count in PANEL_LISTS:
-        snapshot.emit(b"\x8B\x91" + struct.pack("<I", count))
-        snapshot.emit(b"\x81\xFA\x00\x01\x00\x00").ja("unknown_panel")
-        snapshot.emit(b"\x85\xD2").je(f"end_{array}")
-        snapshot.emit(b"\x8B\xB1" + struct.pack("<I", array))
-        snapshot.emit(b"\x85\xF6").je("unknown_panel")
-        snapshot.label(f"scan_{array}").emit(b"\x4A\x8B\x1C\x96")  # --edx; ebx = panels[edx]
-        snapshot.emit(b"\x85\xDB").je(f"next_{array}")
-        snapshot.emit(b"\xF6\x43\x48\x04").jne("identify_panel")
-        snapshot.label(f"next_{array}").emit(b"\x85\xD2").jne(f"scan_{array}")
-        snapshot.label(f"end_{array}")
-    snapshot.label("no_panel")
+    emit_active_panel_scan(snapshot, found="identify_panel", absent="no_panel", unknown="unknown_panel")
     _mov_r_imm(snapshot, "eax", arena.alloc_cstr("menu_none", "none"))
     snapshot.jmp("screen")
 
@@ -272,6 +278,8 @@ def install_menu_state(
     hook = X86Builder()
     hook.emit(b"\x60\x9C")  # pushad; pushfd
     _mov_r_mem(hook, "eax", handle_va)
+    if game_state_writer:
+        hook.emit(b"\x0B\x05" + struct.pack("<I", game_state_handle))  # or eax, [game_state_handle]
     hook.emit(b"\x85\xC0").je("resume")
     hook.call_iat(IAT_GET_TICK_COUNT)
     hook.emit(b"\x83\x3D" + struct.pack("<I", sampled) + b"\x00").je("sample")
@@ -280,6 +288,11 @@ def install_menu_state(
     hook.label("sample")
     _mov_mem_r(hook, last_tick, "eax")
     hook.emit(b"\xC7\x05" + struct.pack("<II", sampled, 1))
+    if game_state_writer:
+        hook.emit(b"\x83\x3D" + struct.pack("<I", game_state_handle) + b"\x00").je("sample_menu")
+        hook.emit(b"\x50").call(game_state_writer).emit(b"\x58")  # même tick pour les deux fichiers
+        hook.label("sample_menu")
+        hook.emit(b"\x83\x3D" + struct.pack("<I", handle_va) + b"\x00").je("resume")
     _ld_local(hook, "ecx", -0x68)
     hook.call(snapshot_va)
     hook.label("resume").emit(b"\x9D\x61").emit(MENU_FRAME_BYTES)

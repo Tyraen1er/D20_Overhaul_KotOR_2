@@ -22,6 +22,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import struct
 import sys
@@ -49,6 +50,7 @@ except ImportError as exc:  # pragma: no cover
 
 import combat_log_patches as C  # noqa: E402
 import k2_injector as K  # noqa: E402
+import telemetry_camera_patches as CAM  # noqa: E402
 import telemetry_dev_patches as T  # noqa: E402
 import telemetry_menu_patches as M  # noqa: E402
 
@@ -527,6 +529,7 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
         "p_ingame": p_ingame,
         "p_srvint": p_srvint,
         "p_clint": p_clint,
+        "p_cguimgr": p_cguimgr,
         "p_swguimgr": p_swguimgr,
         "p_guidlg": p_guidlg,
         "p_guicomp": p_guicomp,
@@ -540,7 +543,10 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
 def run_suite(orig_exe: Path) -> None:
     for variant in ("telemetry_dev", "telemetry_dev_v4"):
         _run_variant(orig_exe, variant)
-    _run_menu_suite(orig_exe)
+    for variant in ("telemetry_dev_v4", "telemetry_dev_v5"):
+        _run_menu_suite(orig_exe, variant)
+    for patches in (list(K.COMBAT_LOG_ALL_IDS) + ["telemetry_dev_v5"], ["telemetry_dev_v5"]):
+        _run_camera_suite(orig_exe, patches)
 
 
 def _run_variant(orig_exe: Path, variant: str) -> None:
@@ -800,10 +806,10 @@ def _run_variant(orig_exe: Path, variant: str) -> None:
     print(f"{variant} OK (combiné + seul + échec ouverture)")
 
 
-def _run_menu_suite(orig_exe: Path) -> None:
+def _run_menu_suite(orig_exe: Path, variant: str) -> None:
     with tempfile.TemporaryDirectory(prefix="k2_telem_menu_") as tmp:
         root = Path(tmp)
-        h = TelemetryHarness(orig_exe, root, list(K.COMBAT_LOG_ALL_IDS) + ["telemetry_dev_v4"])
+        h = TelemetryHarness(orig_exe, root, list(K.COMBAT_LOG_ALL_IDS) + [variant])
         h.uc.mem_map(0, PAGE)
         menu_heap = 0x01000000
         h.uc.mem_map(menu_heap, 0x50000)
@@ -908,7 +914,14 @@ def _run_menu_suite(orig_exe: Path) -> None:
             assert kv["menu_row_1_max"] == "4" and kv["menu_row_2_max"] == "2"
             assert kv["menu_row_8_id"] == "treat_injury" and kv["menu_row_8_value"] == "4"
             assert kv["control_COM_PLUS_BTN_enabled"] == "1"
-            assert (root / "game_state.txt").read_bytes() == b""
+            game = (root / "game_state.txt").read_bytes()
+            if variant == "telemetry_dev_v5":
+                assert parse_kv(game.decode("ascii")) == {
+                    "tick": "600", "telemetry_version": "5", "ingame": "0", "leader_valid": "0",
+                    "target_valid": "0", "camera_valid": "0", "snapshot_tick": "600",
+                }
+            else:
+                assert game == b""
 
             panel(other, 0x9A5C84)
             kv, _ = sample(800)
@@ -932,6 +945,154 @@ def _run_menu_suite(orig_exe: Path) -> None:
         finally:
             h.close_all()
     print("menu_state OK (création sans HUD, pause, alerte, transition, fermeture et écriture partielle)")
+
+
+def _run_camera_suite(orig_exe: Path, patches: list[str]) -> None:
+    with tempfile.TemporaryDirectory(prefix="k2_telem_camera_") as tmp:
+        root = Path(tmp)
+        h = TelemetryHarness(orig_exe, root, patches)
+        uc = h.uc
+        uc.mem_map(0, PAGE)
+        h.run_startup()
+        try:
+            world = build_fake_world(h)
+            hud, gui, client, server = (
+                world[key] for key in ("p_ingame", "p_cguimgr", "p_clint", "p_srvint")
+            )
+            module, camera, behavior, panels, modal, menu, ray = (
+                HEAP_BASE + off for off in (0x4A000, 0x4A200, 0x4A600, 0x4A800, 0x4A900, 0x4AA00, 0x4AC00)
+            )
+
+            def put(va: int, n: int) -> None:
+                uc.mem_write(va, struct.pack("<I", n))
+
+            def sample(expected: int | None, *, ingame: str = "1", screen: str = "hud") -> None:
+                h.tick += 200
+                h.call_menu_frame(gui)
+                raw = (root / "game_state.txt").read_bytes()
+                gs = parse_kv(raw.decode("cp1252"))
+                ms = parse_kv((root / "menu_state.txt").read_bytes().decode("cp1252"))
+                assert gs["telemetry_version"] == "5" and gs["ingame"] == ingame
+                assert ms["menu_version"] == "1" and ms["menu_screen"] == screen
+                assert gs["tick"] == gs["snapshot_tick"] == ms["tick"] == ms["snapshot_tick"] == str(h.tick)
+                assert raw.endswith(f"snapshot_tick={h.tick}\r\n".encode())
+                if expected is None:
+                    assert gs["camera_valid"] == "0" and "camera_yaw_mrad" not in gs, gs
+                else:
+                    assert gs["camera_valid"] == "1" and int(gs["camera_yaw_mrad"]) == expected, gs
+                    assert gs["leader_ox_milli"] == "-707" and gs["leader_oy_milli"] == "707", gs
+
+            def native_yaw() -> int:
+                # Exécute la seconde moitié de MouseDir avec un rayon au centre.
+                # Le préfixe utilise le viewport et calcule les deux offsets, ici nuls.
+                ebp = STACK_BASE + STACK_SIZE - 0x500
+                put(ebp - 0x78, camera)
+                put(ebp - 0x3C, 0)
+                put(ebp - 0x38, 0)
+                put(ebp + 4, STOP_VA)
+                put(ebp + 8, ray)
+                uc.reg_write(UC_X86_REG_EBP, ebp)
+                uc.reg_write(UC_X86_REG_ESP, ebp - 0x7C)
+                uc.emu_start(CAM.VA_CAMERA_MOUSE_DIR + 0xD0, STOP_VA, count=5000)
+                assert uc.reg_read(UC_X86_REG_EIP) == STOP_VA
+                x, y, _ = struct.unpack("<fff", uc.mem_read(ray, 12))
+                return round(1000 * math.atan2(y, x))
+
+            def quaternion(w: float, x: float, y: float, z: float) -> None:
+                uc.mem_write(camera + CAM.OFF_CAMERA_QUATERNION, struct.pack("<ffff", w, x, y, z))
+
+            put(world["p_swguimgr"] + CAM.OFF_SWGUIMGR_INGAME, hud)
+            put(client + CAM.OFF_CLIENTINT_MODULE, module)
+            put(module + CAM.OFF_MODULE_CAMERA, camera)
+            put(camera, CAM.VT_CAMERA)
+            put(camera + 0x98, 1)  # présence de scène
+            put(camera + 0x1B8, behavior)
+            put(behavior, CAM.VT_CHASE_CAMERA)
+            put(hud, CAM.VT_HUD)
+            put(hud + 0x48, 4)
+            put(gui + 0x88, panels)
+            put(gui + 0x8C, 1)
+            put(gui + 0x94, modal)
+            put(panels, hud)
+            put(menu, 0x9A72AC)
+            put(menu + 0x48, 4)
+            put(modal, menu)
+            uc.mem_write(server + T.OFF_SERVERINT_PAUSE_BYTE, b"\x00")
+
+            # Un axe de tangage détermine +X/+Y/-X/-Y avec différents Z.
+            for yaw in (0.0, math.pi / 4, math.pi / 2, math.pi, -math.pi / 2, -2.4):
+                for pitch in (0.5, 1.1):
+                    half = pitch / 2
+                    quaternion(math.cos(half), math.sin(yaw) * math.sin(half),
+                               -math.cos(yaw) * math.sin(half), 0.0)
+                    observed = native_yaw()
+                    assert observed == round(1000 * yaw), (yaw, observed)
+                    sample(observed)
+            quaternion(0.5, 0.5, 0.5, 0.5)  # z du quaternion non nul
+            sample(native_yaw())
+            for w in (1.0, 0.0, float("nan"), float("inf")):
+                quaternion(w, 0.0, 0.0, 0.0)
+                sample(None)
+            quaternion(math.sqrt(0.5), 0.0, -math.sqrt(0.5), 0.0)
+            sample(0)
+
+            put(gui + 0x98, 1)
+            sample(None, screen="inventory_p")
+            put(gui + 0x98, 0)
+            for key, screen, vtable in (("p_guidlg", "dialog_p", 0x9A7C24), ("p_guicomp", "computer_p", 0x9A7F3C)):
+                dlg = world[key]
+                put(dlg, vtable)
+                put(dlg + 0x48, 4)
+                put(modal, dlg)
+                put(gui + 0x98, 1)
+                h.open_panels.add(dlg)
+                sample(None, screen=screen)
+                h.open_panels.remove(dlg)
+                put(gui + 0x98, 0)
+
+            uc.mem_write(server + T.OFF_SERVERINT_PAUSE_BYTE, b"\x01")
+            sample(None)
+            uc.mem_write(server + T.OFF_SERVERINT_PAUSE_BYTE, b"\x00")
+            put(behavior, 0x009A8438)  # caméra de dialogue
+            sample(None)
+            put(behavior, CAM.VT_CHASE_CAMERA)
+            movie_wrapper, movie_inner = HEAP_BASE + 0x4AD00, HEAP_BASE + 0x4AE00
+            put(client + CAM.OFF_CLIENTINT_MOVIE_PLAYER, movie_wrapper)
+            put(movie_wrapper, movie_inner)
+            put(movie_inner + CAM.OFF_MOVIE_PLAYING, 1)
+            sample(None)
+            put(movie_inner + CAM.OFF_MOVIE_PLAYING, 0)
+            sample(0)
+
+            model, model_vt, animation_query = HEAP_BASE + 0x4AF00, HEAP_BASE + 0x4B000, STUB_PAGE + 0x1000
+            put(module + 0x130, model)
+            put(model, model_vt)
+            put(model_vt + 0x1C, animation_query)
+            uc.mem_write(animation_query, b"\xB8\x01\x00\x00\x00\xC2\x0C\x00")
+            sample(None)  # modèle animé, avec le HUD et la caméra de suivi encore présents
+            put(module + 0x130, 0)
+
+            put(camera + 0x98, 0)
+            sample(None)
+            put(camera + 0x98, 1)
+            put(module + CAM.OFF_MODULE_CAMERA, 0)
+            sample(None)
+            put(module + CAM.OFF_MODULE_CAMERA, camera)
+            put(gui + 0x8C, 0)
+            sample(None, screen="none")  # le hook commun récrit sans HUD actif
+            put(gui + 0x8C, 1)
+            sample(0)
+            put(client + CAM.OFF_CLIENTINT_STARTING_MODULE, 1)
+            sample(None, ingame="0")
+            put(client + CAM.OFF_CLIENTINT_STARTING_MODULE, 0)
+            put(client + CAM.OFF_CLIENTINT_MODULE, 0)
+            sample(None, ingame="0")
+            put(client + CAM.OFF_CLIENTINT_MODULE, module)
+            sample(0)
+        finally:
+            h.close_all()
+
+    print(f"telemetry_dev_v5 : cap caméra et invalidation OK ({'avec journal' if len(patches) > 1 else 'seul'}).")
 
 
 def main() -> int:

@@ -13,8 +13,7 @@ dans `k2_injector.PATCH_REGISTRY` (combinable avec `combat_log_all` ou applicabl
      `combat_log_hud` s'il est déjà posé). Vérifie chaque pointeur intermédiaire avant
      déréférencement (zéro crash sur écran de chargement ou menu).
 
-Variante optionnelle telemetry_dev_v4 pour le pilote autoplay. Les deux variantes
-sont exclusives. La v4 exporte aussi les observations du gestionnaire de menus.
+Variantes exclusives pour Kotor2-autoplay : v4 (menus) et v5 (menus et cap caméra).
 
 100 % stdlib Python 3 (aucune dépendance externe pour l'injection).
 """
@@ -36,11 +35,22 @@ from combat_log_patches import (
     _ld_local,
     _mov_mem_imm,
     _mov_mem_r,
+    _mov_local_imm,
     _mov_r_imm,
     _mov_r_mem,
     _st_local,
 )
 from k2_injector import PE32Error, PE32Image, PatchArena, PatchSpec, register_patch
+from telemetry_camera_patches import (
+    INVALID_YAW,
+    OFF_CLIENTINT_MODULE,
+    OFF_CLIENTINT_MOVIE_PLAYER,
+    OFF_CLIENTINT_STARTING_MODULE,
+    OFF_MOVIE_PLAYING,
+    OFF_SWGUIMGR_INGAME,
+    VT_HUD,
+    emit_camera_yaw,
+)
 from telemetry_menu_patches import MENU_FILENAME, install_menu_state
 
 # ---------------------------------------------------------------------------
@@ -412,9 +422,11 @@ def _install_game_state_hook(
     arena: PatchArena,
     gs_handle_va: int,
     helpers: Dict[str, int],
-    *, v4: bool = False,
+    *, version: int = 3,
 ) -> tuple[int, int]:
-    """Chaîne un snapshot périodique (~200 ms) `game_state.txt` sur `CSWGuiInGame::Update`."""
+    """Construit le relevé, appelé depuis le HUD (v3/v4) ou les menus (v5)."""
+    v4 = version >= 4
+    v5 = version == 5
     names = {"SetFilePointer", "SetEndOfFile"}
     imports = pe.find_iat_imports(names)
     iat_set_fp = imports.get("KERNEL32.dll!SetFilePointer", 0)
@@ -444,6 +456,8 @@ def _install_game_state_hook(
     ] + [f"dlg_reply_{i}" for i in range(1, DLG_MAX_REPLIES + 1)]
     if v4:
         key_names.extend(["telemetry_version", "unpaused_samples", "target_id", "target_tag", "dlg_kind", "snapshot_tick"])
+    if v5:
+        key_names.extend(["camera_valid", "camera_yaw_mrad"])
     keys: Dict[str, int] = {
         k: arena.alloc_cstr(f"telem_k_{k}", f"{k}=") for k in key_names
     }
@@ -475,9 +489,13 @@ def _install_game_state_hook(
     L_ACTIVEDLG = -0x30
     L_DLG_IDX = -0x34
     L_DLG_CNT = -0x38
+    L_CAMERA_YAW = -0x3C
 
     fn = X86Builder()
-    fn.emit(b"\x55\x8B\xEC\x83\xEC\x38\x53\x56\x57")  # prologue
+    fn.emit(b"\x55\x8B\xEC\x83\xEC" + bytes([0x3C if v5 else 0x38]) + b"\x53\x56\x57")
+    if v5:
+        fn.emit(b"\x31\xDB")  # le hook commun ne fournit pas de pointeur HUD
+        _mov_local_imm(fn, L_CAMERA_YAW, INVALID_YAW)
     _st_local(fn, "ebx", L_INGAME)
     _st_local(fn, "eax", L_TICK)
     fn.emit(b"\x31\xD2")                              # xor edx, edx
@@ -491,7 +509,7 @@ def _install_game_state_hook(
 
     if v4:
         _mov_r_imm(fn, "esi", keys["telemetry_version"])
-        _mov_r_imm(fn, "eax", 4)
+        _mov_r_imm(fn, "eax", version)
         fn.call(helpers["kv_u32"])
 
     # Vérifie toute la chaîne g_pAppManager -> ClientApp/ClientInt & ServerApp/ServerInt
@@ -502,6 +520,13 @@ def _install_game_state_hook(
     _st_local(fn, "ecx", L_CLAPP)
     fn.emit(b"\x8B\x51\x04")                          # mov edx, [ecx+4] (CClientExoAppInternal*)
     fn.emit(b"\x85\xD2").je("not_ingame")
+    if v5:
+        fn.emit(b"\x83\xBA" + struct.pack("<I", OFF_CLIENTINT_STARTING_MODULE) + b"\x00").jne("not_ingame")
+        fn.emit(b"\x83\x7A" + bytes([OFF_CLIENTINT_MODULE, 0])).je("not_ingame")
+        fn.emit(b"\x8B\x4A" + bytes([OFF_CLIENTINT_SWGUIMGR]) + b"\x85\xC9").je("not_ingame")
+        fn.emit(b"\x8B\x99" + struct.pack("<I", OFF_SWGUIMGR_INGAME) + b"\x85\xDB").je("not_ingame")
+        fn.emit(b"\x81\x3B" + struct.pack("<I", VT_HUD)).jne("not_ingame")
+        _st_local(fn, "ebx", L_INGAME)
     fn.emit(b"\x8B\x48\x08")                          # mov ecx, [eax+8] (CServerExoApp*)
     fn.emit(b"\x85\xC9").je("not_ingame")
     _st_local(fn, "ecx", L_SRVAPP)
@@ -856,6 +881,24 @@ def _install_game_state_hook(
     _mov_r_imm(fn, "esi", keys["dlg_active"])
     fn.emit(b"\x31\xC0")
     fn.call(helpers["kv_i32"])
+    if v5:
+        camera_yaw = emit_camera_yaw(
+            pe, arena, gui_manager=VA_G_GUI_MANAGER, hud_bar_offset=OFF_INGAME_HUD_BAR_PANEL,
+            to_milli=helpers["f32_to_milli"],
+        )
+        _ld_local(fn, "eax", L_LEADER)
+        fn.emit(b"\x85\xC0").je("flush_buf")
+        _ld_local(fn, "eax", L_SRVINT)
+        fn.emit(b"\x80\xB8" + struct.pack("<I", OFF_SERVERINT_PAUSE_BYTE) + b"\x00").jne("flush_buf")
+        _ld_local(fn, "ebx", L_INGAME)
+        _ld_local(fn, "ecx", L_CLAPP)
+        fn.emit(b"\x8B\x49\x04")
+        fn.emit(b"\x8B\x81" + struct.pack("<I", OFF_CLIENTINT_MOVIE_PLAYER) + b"\x85\xC0").je("check_camera_module")
+        fn.emit(b"\x8B\x00\x85\xC0").je("check_camera_module")
+        fn.emit(b"\x83\x78" + bytes([OFF_MOVIE_PLAYING, 0])).jne("flush_buf")
+        fn.label("check_camera_module").emit(b"\x8B\x49" + bytes([OFF_CLIENTINT_MODULE]) + b"\x85\xC9").je("flush_buf")
+        fn.call(camera_yaw)
+        _st_local(fn, "eax", L_CAMERA_YAW)
     fn.jmp("flush_buf")
 
     fn.label("has_dialog")
@@ -936,6 +979,16 @@ def _install_game_state_hook(
 
     # --- FLUSH game_state.txt depuis offset 0 ---
     fn.label("flush_buf")
+    if v5:
+        _ld_local(fn, "eax", L_CAMERA_YAW)
+        fn.emit(b"\x3D" + struct.pack("<I", INVALID_YAW) + b"\x0F\x95\xC0\x0F\xB6\xC0")
+        _mov_r_imm(fn, "esi", keys["camera_valid"])
+        fn.call(helpers["kv_u32"])
+        _ld_local(fn, "eax", L_CAMERA_YAW)
+        fn.emit(b"\x3D" + struct.pack("<I", INVALID_YAW)).je("camera_done")
+        _mov_r_imm(fn, "esi", keys["camera_yaw_mrad"])
+        fn.call(helpers["kv_i32"])
+        fn.label("camera_done")
     if v4:
         # Rejeter côté lecteur un export tronqué ou mélangé à l'état précédent.
         _ld_local(fn, "eax", L_TICK)
@@ -947,6 +1000,8 @@ def _install_game_state_hook(
     fn.emit(b"\x89\xC6")                                  # esi = len
     fn.push_imm8(0).push_imm8(0).push_imm8(0).emit(b"\x53")
     fn.call_iat(iat_set_fp)                               # SetFilePointer(h, 0, NULL, FILE_BEGIN)
+    if v5:
+        fn.emit(b"\x85\xC0").jne("done")
     fn.push_imm8(0)
     fn.emit(b"\x8D\x4D" + struct.pack("<b", L_WRITTEN) + b"\x51")
     fn.emit(b"\x56").push_imm32(gs_buf).emit(b"\x53")
@@ -957,6 +1012,8 @@ def _install_game_state_hook(
     fn.label("done")
     fn.emit(b"\x5F\x5E\x5B\x8B\xE5\x5D\xC3")
     fn_va = fn.alloc_in(arena, "fn_write_game_state")
+    if v5:
+        return fn_va, 0
 
     # Chaînage sur VA_GUIINGAME_FRAME (0x0074C320) : vanilla 9 octets OU déjà hooké par combat_log_hud
     vanilla_prologue = bytes.fromhex("55 8b ec 81 ec f8 00 00 00")
@@ -1009,7 +1066,7 @@ def _install_game_state_hook(
 
 
 def _apply_telemetry_dev(
-    pe: PE32Image, arena: PatchArena, build: Dict[str, object], *, v4: bool = False
+    pe: PE32Image, arena: PatchArena, build: Dict[str, object], *, version: int = 3
 ) -> List[str]:
     if any(label == "telem_gs_handle" for label, _, _ in arena.allocations):
         raise PE32Error("Choisir une seule variante de telemetry_dev.")
@@ -1017,19 +1074,23 @@ def _apply_telemetry_dev(
     gs_handle_va = arena.alloc_zero("telem_gs_handle", 4, align=4)
 
     helpers = _emit_helpers(arena)
-    menu_handle_va = arena.alloc_zero("telem_menu_handle", 4, align=4) if v4 else 0
+    menu_handle_va = arena.alloc_zero("telem_menu_handle", 4, align=4) if version >= 4 else 0
     startup_va = _install_telemetry_startup(pe, arena, fb_handle_va, gs_handle_va, menu_handle_va)
     fb_fn_va, fb_stub_va = _install_feedback_export(pe, arena, fb_handle_va)
-    gs_fn_va, gs_stub_va = _install_game_state_hook(pe, arena, gs_handle_va, helpers, v4=v4)
-    version = "v4 avec OID, type de dialogue et mesures hors pause" if v4 else "v3 avec groupe et dialogues"
+    gs_fn_va, gs_stub_va = _install_game_state_hook(pe, arena, gs_handle_va, helpers, version=version)
+    hook_note = f"0x{gs_stub_va:08x}" if gs_stub_va else "gestionnaire GUI commun"
 
     notes = [
         f"Télémétrie dev : démarrage PE chaîné @ 0x{startup_va:08x} (`feedback_log.txt` + `game_state.txt`).",
         f"Export Feedback temps réel (`feedback_log.txt`, hors chargement save) @ 0x{fb_fn_va:08x} / hook 0x{fb_stub_va:08x}.",
-        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, {version}, buf {GS_V4_BUF_CAPACITY if v4 else GS_BUF_CAPACITY} o) @ 0x{gs_fn_va:08x} / hook 0x{gs_stub_va:08x}.",
+        f"Snapshot état moteur (`game_state.txt`, ~{GAME_STATE_INTERVAL_MS} ms, v{version}) @ 0x{gs_fn_va:08x} / hook {hook_note}.",
     ]
-    if v4:
-        notes.append(install_menu_state(pe, arena, menu_handle_va, helpers))
+    if version >= 4:
+        notes.append(install_menu_state(
+            pe, arena, menu_handle_va, helpers,
+            game_state_writer=gs_fn_va if version == 5 else 0,
+            game_state_handle=gs_handle_va,
+        ))
     return notes
 
 
@@ -1052,6 +1113,15 @@ def register_telemetry_dev_patches() -> None:
             name="Télémétrie v4 optionnelle pour Kotor2-autoplay",
             description="État moteur v4 et menu_state.txt (y compris la création du personnage).",
             target_builds=["steam_aspyr_1_0_2"],
-            apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, v4=True),
+            apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, version=4),
+        )
+    )
+    register_patch(
+        PatchSpec(
+            patch_id="telemetry_dev_v5",
+            name="Télémétrie v5 optionnelle pour Kotor2-autoplay",
+            description="État moteur v5 avec cap caméra et menu_state.txt v1.",
+            target_builds=["steam_aspyr_1_0_2"],
+            apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, version=5),
         )
     )

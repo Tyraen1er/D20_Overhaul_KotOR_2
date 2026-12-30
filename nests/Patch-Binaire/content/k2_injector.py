@@ -563,6 +563,7 @@ COMBAT_LOG_ALL_IDS = [
     "combat_log_enrich",
     "combat_log_hud",
 ]
+TELEMETRY_IDS = {"telemetry_dev", "telemetry_dev_v4", "telemetry_dev_v5"}
 
 
 def cmd_apply(exe_path: Path, patch_ids: List[str], dry_run: bool) -> int:
@@ -587,7 +588,7 @@ def cmd_apply(exe_path: Path, patch_ids: List[str], dry_run: bool) -> int:
     seen: set[str] = set()
     ordered_ids = [p for p in expanded if not (p in seen or seen.add(p))]
 
-    if {"telemetry_dev", "telemetry_dev_v4"}.issubset(seen):
+    if len(TELEMETRY_IDS & seen) > 1:
         print("[REFUS] Choisir une seule variante de telemetry_dev.", file=sys.stderr)
         return 2
     selected = [PATCH_REGISTRY[pid] for pid in ordered_ids]
@@ -652,21 +653,22 @@ def cmd_selftest(exe_path: Path) -> int:
         rel = struct.unpack_from("<i", patched_jump, 1)[0]
         assert hook_va + 5 + rel == stub_va
 
-        # 2. Application complète des 5 modules journal de combat (+ telemetry_dev si présent) sur la copie
-        pe_all = PE32Image.from_file(tmp_exe)
+        # 2. Chaque variante de télémétrie cohabite avec les cinq modules du journal.
         build = KNOWN_BUILDS[orig_digest]
-        sec_all = pe_all.add_section(".ovpatch", size=0x8000)
-        arena_all = PatchArena(pe_all, sec_all)
-        selftest_ids = list(COMBAT_LOG_ALL_IDS)
-        if "telemetry_dev" in PATCH_REGISTRY:
-            selftest_ids.append("telemetry_dev")
-        for pid in selftest_ids:
-            PATCH_REGISTRY[pid].apply_fn(pe_all, arena_all, build)
-
-        # Vérifie que tous les stubs code (fn_* / stub_*) se désassemblent à 100 % avec Capstone
+        variants = sorted(TELEMETRY_IDS & PATCH_REGISTRY.keys()) or [None]
         try:
             import capstone
             md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        except ImportError:
+            md = None
+        for variant in variants:
+            pe_all = PE32Image.from_file(tmp_exe)
+            sec_all = pe_all.add_section(".ovpatch", size=0x8000)
+            arena_all = PatchArena(pe_all, sec_all)
+            for pid in COMBAT_LOG_ALL_IDS + ([variant] if variant else []):
+                PATCH_REGISTRY[pid].apply_fn(pe_all, arena_all, build)
+            if md is None:
+                continue
             checked_stubs = 0
             for label, va, sz in arena_all.allocations:
                 if label.startswith(("fn_", "stub_")):
@@ -674,9 +676,7 @@ def cmd_selftest(exe_path: Path) -> int:
                     decoded = sum(ins.size for ins in md.disasm(raw_code, va))
                     assert decoded == sz, f"Stub {label} @ 0x{va:08x} mal encodé ({decoded}/{sz} o) !"
                     checked_stubs += 1
-            print(f"[SELFTEST] Capstone : {checked_stubs} stubs x86 vérifiés à 100 % (0 octet invalide).")
-        except ImportError:
-            pass
+            print(f"[SELFTEST] Capstone ({variant or 'combat_log_all'}) : {checked_stubs} stubs x86 vérifiés à 100 %.")
 
         # 3. Test rejet signature invalide + backup + save + re-parse + restore
         rejected = False

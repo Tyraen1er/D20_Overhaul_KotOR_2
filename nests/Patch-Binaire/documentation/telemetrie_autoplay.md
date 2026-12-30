@@ -1,5 +1,28 @@
 # Télémétrie native pour Kotor2-autoplay
 
+## Cap caméra v5
+
+Sur une copie de l’original Windows Steam Aspyr 817494, appliquer `--patch combat_log_all --patch telemetry_dev_v5` dans cet ordre. Le module s’applique aussi seul. Choisir une seule variante de télémétrie. Deux constructions sur l’original `6A522E71…` ont produit le même candidat avec journal, SHA-256 `5E4ACFB97EF2F9A6BF773E8BA9746DAB318C99A72FAFAA263479BE91BCF4B34D`. L’injecteur reconstruit toujours le candidat depuis l’original vérifié.
+
+`game_state.txt` annonce `telemetry_version=5`. Il reprend les champs de la v4 et ajoute les deux suivants. Le format de `menu_state.txt` reste `menu_version=1`. Les deux fichiers sont échantillonnés dans le même cycle GUI (~200 ms) et portent le même `tick` lors d’une écriture complète. `feedback_log.txt` conserve son format.
+
+| Clé | Contrat |
+| --- | --- |
+| `camera_valid` | Toujours `0` ou `1` dans un relevé v5 complet. La valeur `1` signale un cap d’exploration exploitable. |
+| `camera_yaw_mrad` | Présente uniquement si `camera_valid=1`. Entier signé issu de `1000 × atan2(Y, X)`, arrondi par le moteur x87, dans `[-3142, 3142]`. `X` et `Y` sont les axes monde utilisés par `leader_ox_milli` et `leader_oy_milli`. `+X` vaut `0`, `+Y` environ `1571`, `−Y` environ `−1571`. `−X` est à la coupure de `±π`. Calculer les différences d’angle modulo `2π`. |
+
+Vérifier que `snapshot_tick` termine le relevé et correspond à `tick`. Écarter un état si son tick ne progresse plus alors qu’une observation fraîche est attendue. Une vidéo qui suspend la boucle GUI peut suspendre les deux fichiers. Un lecteur ayant déjà reçu un cap doit l’oublier au premier relevé invalide ou périmé. Ci-dessous, un extrait simulé d’un relevé valide vers `+Y`.
+
+```ini
+camera_valid=1
+camera_yaw_mrad=1571
+snapshot_tick=4200
+```
+
+**Source native.** Sur Windows, `CClientExoApp::GetModuleCamera` (`0x0073F490` → `0x00781810`) résout `pClientInt+0x18` puis `pModule+0x40`. Le cycle commun `CGuiManager::Update` (`0x00410FA9`) prélève la pose et permet d’émettre un relevé invalide même en l’absence du HUD actif. `Camera::GetOrientation` (`0x0047EF40`) lit le quaternion monde en `Camera+0xB4`, ordre `w,x,y,z`. `Camera::MouseDir` (`0x00480700`) transforme le rayon central local `(0,0,-1)` par ce quaternion. Sa projection horizontale vaut `X = -2(wy+xz)` et `Y = 2(wx-yz)`. Le test compare la mesure à cette routine Windows émulée à partir du bloc de transformation.
+
+**Périmètre de validité.** La caméra doit avoir une scène et un comportement actif `CSWCameraOnAStick`. Le HUD ou sa barre d’action doit être le panneau actif. Le module doit être chargé, le leader présent et le masque de pause nul. Un dialogue, un terminal, un modèle de caméra animé (`CSWCModule::IsCameraAnimated`, `0x007F6C40`) ou une vidéo Bink active (`pClientInt+0x130` → lecteur interne `+0x30`) invalident la mesure. Une pose non finie, un quaternion hors de la tolérance de norme ou une vue quasi verticale produisent `camera_valid=0`. Les raccourcis ±45° et le cap absolu restent à qualifier. Les modes de caméra alternatifs et le comportement en jeu sur cette édition restent à observer.
+
 ## Construire le candidat
 
 `telemetry_dev` sélectionne la v3 et `telemetry_dev_v4` sélectionne la v4 issue de `821c0a0`, avec le relevé des menus de cette session. Utiliser une seule variante. L’injecteur refuse la combinaison avec le code 2 avant toute écriture. Construire depuis l’original reconnu et conserver l’ordre du journal puis de la télémétrie pour chaîner les hooks du point d’entrée et du HUD.

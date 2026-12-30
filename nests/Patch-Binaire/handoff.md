@@ -1,5 +1,5 @@
 # Handoff — Patch-Binaire
 
-- Mission Kotor2-autoplay du 28/12. Candidat v4 construit sur copie de Steam 817494 avec le journal de combat dans `content/.local/`. La v3 combinée est reproduite à l’octet près. Aucune pose en jeu ni opération Git d’écriture.
-- La v4 publie maintenant `menu_state.txt` indépendamment du HUD, avec détails compétences/attributs, modales et identification d’autres écrans. `target_tag` et l’OID du conteneur courant complètent les observations d’objet.
-- Les quatre suites passent. [Empreintes, contrat, exemples simulés, ancres d’interaction et de quêtes](documentation/telemetrie_autoplay.md). Les mesures restantes et la qualification en jeu sont dans [plan.md](plan.md).
+- `telemetry_dev_v5` livre le cap caméra d’exploration aux côtés des relevés v4. L’émulation compare ses caps au rayon central natif et couvre les invalidations. Candidat combiné reproduit à l’octet près sur l’original Windows Steam 817494. [Contrat et empreinte](documentation/telemetrie_autoplay.md#cap-caméra-v5)
+- Les commandes de rotation et de cap restent à qualifier. La v4 combinée est identique à sa référence. Le `selftest` et les suites télémétrie, export combat et HUD passent. Le test HUD utilise une copie de la police Steam vérifiée par empreinte et des événements synthétiques.
+- L’utilisateur gère la copie distante. Aucun lancement du jeu ni installation dans cette session. La qualification en jeu de la télémétrie est suivie dans [plan.md](plan.md).

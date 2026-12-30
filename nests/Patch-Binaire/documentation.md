@@ -56,6 +56,8 @@ Séparé de `combat_log_all`, combinable (`--patch combat_log_all --patch teleme
 
 `telemetry_dev_v4` est une option exclusive de `telemetry_dev`. La v4 complète `game_state.txt` et produit `menu_state.txt` depuis le gestionnaire commun des menus, accessible pendant la création du personnage. [Construction sur copie, contrat pour le pilote, repères natifs et qualification restante](documentation/telemetrie_autoplay.md)
 
+`telemetry_dev_v5` ajoute la mesure du cap caméra d’exploration et publie les deux relevés depuis le cycle GUI commun. [Contrat v5, conventions d’axe et qualification](documentation/telemetrie_autoplay.md#cap-caméra-v5)
+
 ### Tests hors jeu
 
 - `emu_hud_test.py --exe "<jeu>\swkotor2.exe.orig"` lit la police et le journal à côté de cet original. Moins de neuf entrées exploitables après un reset du journal déclenchent un complément synthétique en mémoire, annoncé dans la sortie. Le jeu et le journal restent intacts.
@@ -128,6 +130,15 @@ Chantier clôturé le 14 décembre 2026. Les relevés d’Aspyr sont conservés 
 ## Faisabilité des correctifs Aspyr multi-OS
 
 [Audit sur les exécutables fournis](content/audit_faisabilite_multi_os_2026-12-24.md) pour les empreintes exactes, les deux plafonds de Défense, les ancres de confirmation et les conditions de distribution. Le GOG analysé est Aspyr. Le moteur Steam macOS est `KOTOR2sub`, en deux tranches Intel. Le plafond de Défense est qualifié en émulation isolée sur les cinq images moteur. La pose en jeu et le pont d’impact critique restent à qualifier selon la décision du nid.
+
+## Faisabilité des raccourcis caméra
+
+Relevé statique sur l’original Windows Steam Aspyr 817494, SHA-256 `6A522E71…`.
+
+- **Entrées**. `DirectInput8Create` est importé à `0x00986000`. Le chargement de `Keymapping` référence `ICPC` à `0x0078785C` et `ICFreeLook` à `0x00787B99`. `Ctrl` est déjà associé au regard libre et `U` à l’équipement dans la configuration par défaut. Pour `Ctrl+U`, intercepter l’appui sur `U` avec le modificateur dans le chemin du jeu et consommer cet événement avant l’action ordinaire. Vérifier la priorité avec le regard libre quand `Ctrl` est pressé en premier. [Manuel PC, commandes par défaut](https://cdn.akamai.steamstatic.com/steam/apps/208580/manuals/KOTORII_Manual.pdf#page=4)
+- **Caméra**. La table de la VM associe l’action NWScript 45, `SetCameraFacing`, à `0x00690D70` par l’écriture à `0x006687A0`. Le gestionnaire relaie une orientation absolue par un événement natif `0x16`. Pour un quart de tour relatif, partir de l’orientation de la caméra active. Le cycle `CSWCameraOnAStick` (`0x007DE200`) appelle `0x007E1710` à `0x007DE33D`. Cette routine lit et met à jour des vecteurs via l’objet caméra en `+0x10`, puis remet à zéro ses deux champs d’entrée angulaire `+0x100` et `+0x104`. C’est un point de départ pour retrouver la pose et la rotation natives. Le point d’appel, les unités et la persistance du quart de tour au recalcul de la caméra restent à vérifier.
+
+La lecture de la pose est disponible dans la v5. Pour une future commande, les symboles macOS identifient `CSWCModule::TurnCamera(float, float)` et `CSWCameraOnAStick::CameraFreeStyleControl(float)`. Il reste à qualifier leurs conditions d’appel Windows, la persistance d’un pas de 45° après recalcul et le contexte d’entrée qui peut le déclencher une fois par appui. [Cap caméra v5](documentation/telemetrie_autoplay.md#cap-caméra-v5)
 
 ## Règles d'hygiène binaire
 
