@@ -17,12 +17,17 @@ from combat_log_patches import (
 from k2_injector import PE32Error, PE32Image, PatchArena
 
 MENU_FILENAME = b"menu_state.txt\0"
+# Vue historique v4, émise à la fin du traitement d'une entrée.
 MENU_FRAME_HOOK = 0x00410FA9
 MENU_FRAME_BYTES = bytes.fromhex("8b 4d f4 64 89 0d 00 00 00 00")
+# v5 : fin de l'actualisation des panneaux ordinaires et modaux. L'épilogue
+# complet restaure EBP et retourne directement à l'appelant (ret 4).
+GUI_UPDATE_END = 0x00411A71
+GUI_UPDATE_RETURN = bytes.fromhex("8b e5 5d c2 04 00")
 MENU_INTERVAL_MS = 200
 MENU_CAPACITY = 4096
 
-# CGuiManager::Update. L'épilogue suit la purge des panneaux fermés.
+# L'épilogue suit la purge des panneaux fermés.
 # CGuiManager::RefreshActivePanels (0x411170) parcourt d'abord la pile
 # modale, puis la liste générale, de la fin vers le début.
 PANEL_LISTS = ((0x94, 0x98), (0x88, 0x8C))
@@ -91,6 +96,16 @@ def install_menu_state(
     pe: PE32Image, arena: PatchArena, handle_va: int, helpers: dict[str, int],
     *, game_state_writer: int = 0, game_state_handle: int = 0,
 ) -> str:
+    if game_state_writer:
+        for va, expected in (
+            (0x007836E5, "e8 86 e1 c8 ff"),                 # appel client de Update(float)
+            (0x00411870, "55 8b ec 83 ec 20 89 4d e4"),     # gestionnaire dans [ebp-1c]
+            (0x004118E5, "8b 50 38 ff d2"),                 # panneau ordinaire
+            (0x00411964, "8b 42 38 ff d0"),                 # panneau modal
+        ):
+            signature = bytes.fromhex(expected)
+            if pe.read_va(va, len(signature)) != signature:
+                raise PE32Error(f"Signature de la boucle GUI inattendue à 0x{va:08x}.")
     imports = pe.find_iat_imports({"SetFilePointer", "SetEndOfFile"})
     try:
         seek = imports["KERNEL32.dll!SetFilePointer"]
@@ -293,12 +308,15 @@ def install_menu_state(
         hook.emit(b"\x50").call(game_state_writer).emit(b"\x58")  # même tick pour les deux fichiers
         hook.label("sample_menu")
         hook.emit(b"\x83\x3D" + struct.pack("<I", handle_va) + b"\x00").je("resume")
-    _ld_local(hook, "ecx", -0x68)
+    _ld_local(hook, "ecx", -0x1C if game_state_writer else -0x68)
     hook.call(snapshot_va)
-    hook.label("resume").emit(b"\x9D\x61").emit(MENU_FRAME_BYTES)
-    hook.jmp(MENU_FRAME_HOOK + len(MENU_FRAME_BYTES))
+    site, original = ((GUI_UPDATE_END, GUI_UPDATE_RETURN) if game_state_writer
+                      else (MENU_FRAME_HOOK, MENU_FRAME_BYTES))
+    hook.label("resume").emit(b"\x9D\x61").emit(original)
+    if not game_state_writer:
+        hook.jmp(site + len(original))
     stub_va = hook.alloc_in(arena, "stub_telemetry_menu_frame")
     pe.write_trampoline_jmp(
-        MENU_FRAME_HOOK, stub_va, overwrite_len=len(MENU_FRAME_BYTES), expected=MENU_FRAME_BYTES,
+        site, stub_va, overwrite_len=len(original), expected=original,
     )
     return f"Snapshot GUI hors HUD (menu_state.txt, {MENU_INTERVAL_MS} ms) @ 0x{stub_va:08x}."

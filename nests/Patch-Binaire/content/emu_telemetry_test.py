@@ -82,6 +82,7 @@ def read_cstr(uc: Uc, va: int, limit: int = 512) -> bytes:
 class TelemetryHarness:
     def __init__(self, orig_exe: Path, game_dir: Path, patch_ids: List[str], fail_open: bool = False) -> None:
         self.game_dir = game_dir
+        self.v5 = "telemetry_dev_v5" in patch_ids
         self.fail_open = fail_open
         self.pe = K.PE32Image.from_file(orig_exe)
         build = K.KNOWN_BUILDS[K.sha256_bytes(self.pe.data)]
@@ -209,6 +210,12 @@ class TelemetryHarness:
         uc.reg_write(UC_X86_REG_EIP, ret_va)
 
     def _on_code(self, uc: Uc, address: int, size: int, user_data) -> None:
+        if self.v5 and address in (0x004118E8, 0x00411967):
+            # Update(float) virtuel d'un panneau. Le gestionnaire, ses deux
+            # boucles, le prélèvement et le retour restent intégralement émulés.
+            uc.reg_write(UC_X86_REG_ESP, uc.reg_read(UC_X86_REG_ESP) + 4)
+            uc.reg_write(UC_X86_REG_EIP, address + size)
+            return
         if address == C.LOG_ORIGINAL_ENTRY:
             self.chained_to_crt = True
             uc.emu_stop()
@@ -391,6 +398,20 @@ class TelemetryHarness:
         self.uc.emu_start(T.VA_GUIINGAME_FRAME, STOP_VA, count=100000)
 
     def call_menu_frame(self, manager: int) -> None:
+        if self.v5:
+            # Entrée native depuis la boucle client, sans synthétiser de touche.
+            # Seule la mise à jour propre à chaque panneau est simulée.
+            esp = STACK_BASE + STACK_SIZE - 0x800
+            sentinel = 0x12345678
+            self.uc.mem_write(esp, struct.pack("<If", STOP_VA, 1 / 60))
+            self.uc.reg_write(UC_X86_REG_EBP, sentinel)
+            self.uc.reg_write(UC_X86_REG_ESP, esp)
+            self.uc.reg_write(UC_X86_REG_ECX, manager)
+            self.uc.emu_start(0x00411870, STOP_VA, count=100000)
+            assert self.uc.reg_read(UC_X86_REG_EIP) == STOP_VA
+            assert self.uc.reg_read(UC_X86_REG_ESP) == esp + 8
+            assert self.uc.reg_read(UC_X86_REG_EBP) == sentinel
+            return
         # Le stub s'exécute dans l'épilogue natif et rejoue mov fs:[0], ecx.
         ebp = STACK_BASE + STACK_SIZE - 0x800
         self.uc.mem_write(ebp - 0x68, struct.pack("<I", manager))
@@ -942,6 +963,18 @@ def _run_menu_suite(orig_exe: Path, variant: str) -> None:
             assert len(raw) == 10 and "snapshot_tick" not in kv
             h.write_limit = None
             assert sample(2000, 0)[0]["menu_screen"] == "none"
+            if h.v5:
+                # Menu immobile sans clavier ni souris, puis écran de chargement.
+                write(manager + 0x8C, 1)
+                write(panels, other)
+                panel(other, 0x9A597C)
+                for tick in (2200, 2400, 2600):
+                    menu, _ = sample(tick)
+                    game = parse_kv((root / "game_state.txt").read_text("cp1252"))
+                    assert menu["menu_screen"] == "mainmenu_p"
+                    assert menu["snapshot_tick"] == game["snapshot_tick"] == str(tick)
+                panel(other, 0x9A3FBC)
+                assert sample(2800)[0]["menu_screen"] == "saveload_p"
         finally:
             h.close_all()
     print("menu_state OK (création sans HUD, pause, alerte, transition, fermeture et écriture partielle)")
