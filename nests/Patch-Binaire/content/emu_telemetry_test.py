@@ -1069,6 +1069,24 @@ def _run_camera_suite(orig_exe: Path, patches: list[str]) -> None:
             quaternion(math.sqrt(0.5), 0.0, -math.sqrt(0.5), 0.0)
             sample(0)
 
+            # Overlay fade_p (0x9A044C, flags=0x45) au-dessus du HUD dans la liste générale (cas réel 001ebo).
+            fade = HEAP_BASE + 0x4B200
+            put(fade, M.VT_FADE)
+            put(fade + 0x48, 0x45)
+            put(hud + 0x48, 0x45)
+            put(panels + 4, fade)
+            put(gui + 0x8C, 2)
+            sample(0, screen="hud")
+            # Sous-panneau HUD embarqué (ex. +0xD588) au-dessus du HUD.
+            sub_hud = hud + 0xD588
+            put(sub_hud, 0x0099DC00)
+            put(sub_hud + 0x48, 0x45)
+            put(panels + 4, sub_hud)
+            put(panels + 8, fade)
+            put(gui + 0x8C, 3)
+            sample(0, screen="unknown")
+            put(gui + 0x8C, 1)
+
             put(gui + 0x98, 1)
             sample(None, screen="inventory_p")
             put(gui + 0x98, 0)

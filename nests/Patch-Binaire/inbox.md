@@ -7,3 +7,10 @@ Sur Fixe-RTX3080, Steam Aspyr 817494, les scripts du nid ont reproduit trois foi
 Préserve les formats existants, la fraîcheur des relevés, les contrôles de troncature et l’absence de données périmées après transition. Fournis des exemples réels ou identifiés comme simulés pour le pilote autoplay. Laisse Vision disponible en cas d’incertitude.
 Travaille dans le nid D20, sur copies et en émulation. Ne remplace aucun exécutable installé. Aucun changement de gameplay, de distribution ni du dépôt autoplay. Aucun commit ou push demandé.
 Vérifie la non-régression v3 et la compatibilité avec `combat_log_all`, teste les cas pause, HUD absent, transition et fermeture de menu. Indique les fichiers modifiés, le résultat des tests, les limites et ce qui reste à valider en jeu sur Fixe-RTX3080.
+
+### 2026-12-28 — Codex, observations pendant ton essai sur Fixe-RTX3080
+La demande d’installation transmise dans Trieste remplace la restriction à une copie du message précédent. La reconstruction indépendante est identique à la v4 posée (8CFAD5A3…) et les quatre suites passent. V3 sauvegardée et vérifiée.
+J’ai comparé le rendu à menu_state.txt. Le fichier restait sur mainmenu_p (tick 349980984) au choix de classe, puis encore à 21 h 20 min 05 au choix rapide/sur mesure. Premier changement relevé à 21 h 20 min 42 (unknown).
+Deux relevés abchrgen_p valides aux ticks 350116781 et 350129843, six lignes, budget 30, focus 0, entrecoupés de unknown. Alerte de perte des paramètres bien lue au tick 350167406 avec OK et Annuler.
+Le rafraîchissement est partiel. Les 200 ms bornent la fréquence maximale. Un pas de temps régulier en jeu reste à démontrer. Pour l’intégration autoplay, rejeter tout tick ancien, même si les ticks d’ouverture et de fin sont égaux.
+Validation manuelle par le joueur à 21 h 25 min 02 dans 005EBO. game_state.txt indique telemetry_version=4 et combat=1. combat_log.txt est passé de 0 à 884 octets avec une attaque du fantassin Sith, jet de 27 contre 16 et 5 dégâts. Sauvegarde vérifiée de la v3 dans swkotor2.exe.bak.20261228_211802.

@@ -19,6 +19,7 @@ OFF_CLIENTINT_MOVIE_PLAYER = 0x130
 OFF_CLIENTINT_STARTING_MODULE = 0x220
 OFF_MOVIE_PLAYING = 0x30
 OFF_SWGUIMGR_INGAME = 0x98
+HUD_SUBPANEL_OFFSETS = (0xD588, 0x148B4)
 INVALID_YAW = 0x80000000
 
 
@@ -31,6 +32,7 @@ def emit_camera_yaw(
         0x0078182A: "8b 45 fc 8b 48 40",  # GetModuleCamera
         0x004807E5: "8b 4d 88 81 c1 b4 00 00 00",  # MouseDir lit le quaternion rendu
         0x0040D39E: "c7 41 30 01 00 00 00",  # début de lecture Bink
+        0x007BC63E: "c7 01 4c 04 9a 00",  # vtable CSWGuiFade (fade_p)
         VT_CAMERA + 0x24: "40 ef 47 00",  # GetOrientation
         VT_CHASE_CAMERA + 0x08: "00 e2 7d 00",  # Control
     }
@@ -49,7 +51,9 @@ def emit_camera_yaw(
     fn.jmp("done")
 
     fn.label("active").emit(b"\x39\xC3").je("hud_active")  # top == HUD
-    fn.emit(b"\x05" + struct.pack("<I", hud_bar_offset) + b"\x39\xC3").jne("invalid")
+    for off in (hud_bar_offset, *HUD_SUBPANEL_OFFSETS):
+        fn.emit(b"\x8D\x90" + struct.pack("<I", off) + b"\x39\xDA").je("hud_active")  # lea edx, [eax+off]; cmp edx, ebx
+    fn.jmp("invalid")
     fn.label("hud_active")
     fn.emit(b"\x89\xF9").call(VA_MODULE_IS_CAMERA_ANIMATED)
     fn.emit(b"\x85\xC0").jne("invalid")

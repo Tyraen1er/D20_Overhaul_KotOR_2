@@ -30,6 +30,9 @@ MENU_CAPACITY = 4096
 # L'épilogue suit la purge des panneaux fermés.
 # CGuiManager::RefreshActivePanels (0x411170) parcourt d'abord la pile
 # modale, puis la liste générale, de la fin vers le début.
+# fade_p (CSWGuiFade, vtable 0x9A044C) reste ouvert en permanence dans la liste
+# générale avec flags=0x45 (bit 3 = 0, overlay non bloquant) au-dessus du HUD.
+VT_FADE = 0x009A044C
 PANEL_LISTS = ((0x94, 0x98), (0x88, 0x8C))
 PANELS = {
     0x9AA714: "skchrgen_p",
@@ -86,7 +89,8 @@ def emit_active_panel_scan(asm: X86Builder, *, found: str, absent: str, unknown:
         asm.emit(b"\x85\xF6").je(unknown)
         asm.label(f"scan_{array}").emit(b"\x4A\x8B\x1C\x96")  # --edx; ebx = panels[edx]
         asm.emit(b"\x85\xDB").je(f"next_{array}")
-        asm.emit(b"\xF6\x43\x48\x04").jne(found)
+        asm.emit(b"\xF6\x43\x48\x04").je(f"next_{array}")
+        asm.emit(b"\x81\x3B" + struct.pack("<I", VT_FADE)).jne(found)
         asm.label(f"next_{array}").emit(b"\x85\xD2").jne(f"scan_{array}")
         asm.label(f"end_{array}")
     asm.label(absent)
