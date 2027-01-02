@@ -1,8 +1,35 @@
 # Télémétrie native pour Kotor2-autoplay
 
+## Bulles temporaires
+
+Sur l’original Windows Steam 817494, construire avec `--patch combat_log_all --patch telemetry_dev_v5_bubbles`. Cette variante reprend la v5 installée et en conserve `game_state.txt`, `menu_state.txt` et les messages Feedback ordinaires. L’injecteur refuse de la combiner avec une autre variante de télémétrie.
+
+Chaque passage au rendu natif d’une bulle `CSWGuiBarkBubble` ajoute immédiatement une ligne `[HH:MM:SS] [BULLE] texte` à `feedback_log.txt`. Le fichier garde les octets CP1252 et le séparateur `CRLF`. Un retour chariot ou un saut de ligne dans le contenu devient un espace. Le texte vient du moteur après substitution des jetons et avant mise en page. Les répétitions sont conservées et le relevé ne dépend ni d’une action du pilote ni d’une capture. Le tampon est dimensionné à partir du texte natif pour conserver les longues bulles. Une erreur d’allocation ou d’écriture peut empêcher l’export de l’événement. Le rendu natif continue.
+
+**Ancre Windows**. Dans `CSWGuiBarkBubble::SetBark` (`0x008BDF50`), le `CALL` à `0x008BE0B3` remet le `CExoString` résolu à `CGuiText::SetText` (`0x00416E30`) pour `LBL_BARKTEXT`. Le trampoline préserve registres, drapeaux, `LastError`, argument et retour. Les symboles macOS recoupent les chemins `CGuiInGame::ShowBarkBubble`, `CClientExoAppInternal::BarkString`, `CSWSDialog::BarkOneLine` et `BarkString` côté NWScript. L’origine d’une bulle est indifférente dès qu’elle emprunte ce composant. Les textes rendus dans d’autres composants, dont `CSWGuiFloatyText`, restent hors de cet export.
+
+**Qualification hors jeu**. `pilotdr.dlg` dans `001EBO_dlg.erf` contient une entrée `75005` atteinte par un lien initial conditionnel. Les 235 octets de l’entrée du TLK français ont traversé le point d’appel en émulation et correspondent au contenu exporté, avec la normalisation prévue. Les tests couvrent aussi un texte de plus de 10 000 octets, les répétitions identiques, les écritures courtes et l’échec d’allocation. L’émulation ne confirme pas le déclenchement dans une partie. Le premier relevé en jeu doit comparer la bulle près de la soute et des bulles déclenchées par d’autres événements.
+
+**Reproductibilité**. Depuis l’original `6A522E71…`, la v5 de `11acf23` combinée redonne l’empreinte de la pose précédant les bulles, `734C36F0C6843543A4B0913AD049158A0E54AA7076DEED4D819B1FACA721FC96`. La première pose avec les bulles donne `150B70F3D1B5660F5AECC664A70CD65826DC256552B1A6F7EE5D68F02D1A2F05`. [Reconstruction de la version actuelle](#identité-du-personnage-contrôlé)
+
+## Identité du personnage contrôlé
+
+Dans `game_state.txt`, avec `telemetry_version=5`, les deux modules `telemetry_dev_v5` et `telemetry_dev_v5_bubbles` ajoutent deux clés facultatives au même relevé que `leader_valid`. Les champs sont omis lorsque le leader client ou sa créature serveur ne se résolvent pas, notamment pendant un chargement. Chaque clé a aussi sa propre condition.
+
+| Clé | Contrat |
+| --- | --- |
+| `leader_tag` | Tag moteur non vide de la créature serveur contrôlée, lu à `CSWSObject+0x18` comme `party1_name` et `party2_name`. Même format texte borné à 63 octets que les tags des compagnons. |
+| `leader_id` | OID client non signé en décimal, dans le même espace que `target_id`. Le bit 31 natif est conservé. Un OID dont la valeur sans ce bit est `0` ou `0x7F000000` est omis. L’OID désigne l’objet moteur courant dans le relevé. |
+
+`CClientExoApp::GetPlayerCreature` (`0x0073F450` → `0x0078CEE0`) utilise l’OID en `CClientExoAppInternal+0x20` pour résoudre la créature et vérifier son cache. `GetPlayerCreatureId` (`0x0073F470`) renvoie ce même OID. Le tag provient du résultat serveur de `GetServerCreature`, déjà utilisé par les statistiques du leader.
+
+Le test hors jeu exécute la résolution native du joueur au-dessus d’une table d’objets simulée. Il fait passer le contrôle de `t3m4` à `atton`, vérifie l’OID client en décimal, puis couvre les tags vides, les OID sentinelles, l’absence de créature serveur et un chargement après un relevé valide.
+
+Les quatre variantes d’injection sont reproductibles sur l’original `6A522E71…`. La v3 et la v4 sont identiques à leur reconstruction d’avant ce changement. En combinaison avec `combat_log_all`, la v5 avec ces champs donne `C2DDC2FA8FA21F2E14841A74677547A49BED5944A2A4455AB912D5CE15F16D8F` et la variante avec bulles donne `912FBB6DC0C3661044A9E77A91CA31BA5BFE7E324EBB00437384F37D482DE194`.
+
 ## Cap caméra v5
 
-Sur une copie de l’original Windows Steam Aspyr 817494, appliquer `--patch combat_log_all --patch telemetry_dev_v5` dans cet ordre. Le module s’applique aussi seul. Choisir une seule variante de télémétrie. Deux constructions sur l’original `6A522E71…` ont produit le même candidat avec journal, SHA-256 `F0652A42B30A9AA21F7B4FE3D1F73CCBD305977C772BE998E583B13AF1970420`. L’injecteur reconstruit toujours le candidat depuis l’original vérifié.
+Sur une copie de l’original Windows Steam Aspyr 817494, appliquer `--patch combat_log_all --patch telemetry_dev_v5` dans cet ordre. Le module s’applique aussi seul. Choisir une seule variante de télémétrie. L’injecteur reconstruit le candidat depuis l’original vérifié. [Empreinte de la v5 de référence](#bulles-temporaires)
 
 `game_state.txt` annonce `telemetry_version=5`. Il reprend les champs de la v4 et ajoute les deux suivants. Le format de `menu_state.txt` reste `menu_version=1`. Les deux fichiers sont échantillonnés dans le même cycle GUI (~200 ms) et portent le même `tick` lors d’une écriture complète. `feedback_log.txt` conserve son format.
 

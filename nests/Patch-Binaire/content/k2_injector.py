@@ -563,7 +563,7 @@ COMBAT_LOG_ALL_IDS = [
     "combat_log_enrich",
     "combat_log_hud",
 ]
-TELEMETRY_IDS = {"telemetry_dev", "telemetry_dev_v4", "telemetry_dev_v5"}
+TELEMETRY_IDS = {"telemetry_dev", "telemetry_dev_v4", "telemetry_dev_v5", "telemetry_dev_v5_bubbles"}
 
 
 def cmd_apply(exe_path: Path, patch_ids: List[str], dry_run: bool) -> int:

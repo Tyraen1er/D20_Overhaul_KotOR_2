@@ -60,6 +60,9 @@ T.register_telemetry_dev_patches()
 PAGE = 0x1000
 STUB_PAGE = 0x00D00000
 HEAP_BASE = 0x00E00000
+BUBBLE_HEAP = 0x00D20000
+BUBBLE_HEAP_SIZE = 0x20000
+HEAP_CANARY = b"\xA5" * 16
 STACK_BASE = 0x00F00000
 STACK_SIZE = 0x20000
 STOP_VA = STUB_PAGE + 0xF00
@@ -82,7 +85,7 @@ def read_cstr(uc: Uc, va: int, limit: int = 512) -> bytes:
 class TelemetryHarness:
     def __init__(self, orig_exe: Path, game_dir: Path, patch_ids: List[str], fail_open: bool = False) -> None:
         self.game_dir = game_dir
-        self.v5 = "telemetry_dev_v5" in patch_ids
+        self.v5 = any(p in patch_ids for p in ("telemetry_dev_v5", "telemetry_dev_v5_bubbles"))
         self.fail_open = fail_open
         self.pe = K.PE32Image.from_file(orig_exe)
         build = K.KNOWN_BUILDS[K.sha256_bytes(self.pe.data)]
@@ -97,6 +100,7 @@ class TelemetryHarness:
         self._map_pe()
         self.uc.mem_map(STUB_PAGE, 0x2000)
         self.uc.mem_map(HEAP_BASE, 0x60000)
+        self.uc.mem_map(BUBBLE_HEAP, BUBBLE_HEAP_SIZE)
         self.uc.mem_map(STACK_BASE, STACK_SIZE)
         self.uc.mem_write(STOP_VA, b"\x90\xC3")
 
@@ -112,6 +116,8 @@ class TelemetryHarness:
         self.chained_to_hud = False
         self.chained_to_crt = False
         self.write_limit: int | None = None
+        self.fail_alloc = False
+        self.heap_allocation_size = 0
 
         self._wire_iat()
         self._wire_engine_mocks()
@@ -142,6 +148,9 @@ class TelemetryHarness:
             "FlushFileBuffers": 4,
             "GetLocalTime": 4,
             "GetTickCount": 0,
+            "GetProcessHeap": 0,
+            "HeapAlloc": 12,
+            "HeapFree": 12,
         }
         imports = self.pe.find_iat_imports(set(names.keys()))
         stub_va = STUB_PAGE
@@ -303,6 +312,29 @@ class TelemetryHarness:
             self._ret_stdcall(uc, 0, 4)
         elif name == "GetTickCount":
             self._ret_stdcall(uc, self.tick, 0)
+        elif name == "GetProcessHeap":
+            self._ret_stdcall(uc, BUBBLE_HEAP, 0)
+        elif name == "HeapAlloc":
+            heap, flags, size = args
+            assert (heap, flags) == (BUBBLE_HEAP, 0)
+            assert self.heap_allocation_size == 0
+            if self.fail_alloc:
+                self.last_error = 8
+                self._ret_stdcall(uc, 0, 12)
+                return
+            assert 0 < size <= BUBBLE_HEAP_SIZE - 2 * len(HEAP_CANARY)
+            self.heap_allocation_size = size
+            uc.mem_write(heap, HEAP_CANARY)
+            uc.mem_write(heap + len(HEAP_CANARY) + size, HEAP_CANARY)
+            self._ret_stdcall(uc, heap + len(HEAP_CANARY), 12)
+        elif name == "HeapFree":
+            heap, flags, ptr = args
+            assert (heap, flags, ptr) == (BUBBLE_HEAP, 0, BUBBLE_HEAP + len(HEAP_CANARY))
+            assert self.heap_allocation_size > 0
+            assert uc.mem_read(heap, len(HEAP_CANARY)) == HEAP_CANARY
+            assert uc.mem_read(ptr + self.heap_allocation_size, len(HEAP_CANARY)) == HEAP_CANARY
+            self.heap_allocation_size = 0
+            self._ret_stdcall(uc, 1, 12)
         elif name == "GetCurrentProcessId":
             self._ret_stdcall(uc, 0x1234, 0)
         elif name == "GetSystemTimeAsFileTime":
@@ -396,6 +428,25 @@ class TelemetryHarness:
         self.uc.reg_write(UC_X86_REG_ESP, esp)
         self.uc.reg_write(UC_X86_REG_ECX, p_ingame)
         self.uc.emu_start(T.VA_GUIINGAME_FRAME, STOP_VA, count=100000)
+
+    def call_bubble(self, text: str) -> None:
+        raw = text.encode("cp1252") + b"\x00"
+        data, arg, label = HEAP_BASE + 0x20000, HEAP_BASE + 0x4000, HEAP_BASE + 0x4200
+        self.uc.mem_write(data, raw)
+        self.uc.mem_write(arg, struct.pack("<II", data, len(raw)))
+        esp = STACK_BASE + STACK_SIZE - 0x400
+        self.uc.mem_write(esp, struct.pack("<I", arg))
+        self.uc.reg_write(UC_X86_REG_ESP, esp)
+        self.uc.reg_write(UC_X86_REG_ECX, label)
+        error = self.last_error
+        self.uc.emu_start(T.BARK_SET_TEXT, C.VA_CGUITEXT_SETTEXT, count=500000)
+        assert self.uc.reg_read(UC_X86_REG_EIP) == C.VA_CGUITEXT_SETTEXT
+        assert self.uc.reg_read(UC_X86_REG_ECX) == label
+        assert self.uc.reg_read(UC_X86_REG_ESP) == esp - 4
+        assert self.uc.mem_read(esp - 4, 8) == struct.pack("<II", T.BARK_SET_TEXT + 5, arg)
+        assert self.uc.mem_read(data, len(raw)) == raw
+        assert self.last_error == error
+        assert self.heap_allocation_size == 0
 
     def call_menu_frame(self, manager: int) -> None:
         if self.v5:
@@ -564,10 +615,13 @@ def build_fake_world(h: TelemetryHarness) -> Dict[str, int]:
 def run_suite(orig_exe: Path) -> None:
     for variant in ("telemetry_dev", "telemetry_dev_v4"):
         _run_variant(orig_exe, variant)
-    for variant in ("telemetry_dev_v4", "telemetry_dev_v5"):
+    for variant in ("telemetry_dev_v4", "telemetry_dev_v5", "telemetry_dev_v5_bubbles"):
         _run_menu_suite(orig_exe, variant)
-    for patches in (list(K.COMBAT_LOG_ALL_IDS) + ["telemetry_dev_v5"], ["telemetry_dev_v5"]):
-        _run_camera_suite(orig_exe, patches)
+    for variant in ("telemetry_dev_v5", "telemetry_dev_v5_bubbles"):
+        for patches in (list(K.COMBAT_LOG_ALL_IDS) + [variant], [variant]):
+            _run_camera_suite(orig_exe, patches)
+            if variant == "telemetry_dev_v5_bubbles":
+                _run_bubble_suite(orig_exe, patches)
 
 
 def _run_variant(orig_exe: Path, variant: str) -> None:
@@ -936,7 +990,7 @@ def _run_menu_suite(orig_exe: Path, variant: str) -> None:
             assert kv["menu_row_8_id"] == "treat_injury" and kv["menu_row_8_value"] == "4"
             assert kv["control_COM_PLUS_BTN_enabled"] == "1"
             game = (root / "game_state.txt").read_bytes()
-            if variant == "telemetry_dev_v5":
+            if h.v5:
                 assert parse_kv(game.decode("ascii")) == {
                     "tick": "600", "telemetry_version": "5", "ingame": "0", "leader_valid": "0",
                     "target_valid": "0", "camera_valid": "0", "snapshot_tick": "600",
@@ -999,7 +1053,7 @@ def _run_camera_suite(orig_exe: Path, patches: list[str]) -> None:
             def put(va: int, n: int) -> None:
                 uc.mem_write(va, struct.pack("<I", n))
 
-            def sample(expected: int | None, *, ingame: str = "1", screen: str = "hud") -> None:
+            def snapshot(*, ingame: str = "1", screen: str = "hud") -> dict[str, str]:
                 h.tick += 200
                 h.call_menu_frame(gui)
                 raw = (root / "game_state.txt").read_bytes()
@@ -1009,6 +1063,10 @@ def _run_camera_suite(orig_exe: Path, patches: list[str]) -> None:
                 assert ms["menu_version"] == "1" and ms["menu_screen"] == screen
                 assert gs["tick"] == gs["snapshot_tick"] == ms["tick"] == ms["snapshot_tick"] == str(h.tick)
                 assert raw.endswith(f"snapshot_tick={h.tick}\r\n".encode())
+                return gs
+
+            def sample(expected: int | None, *, ingame: str = "1", screen: str = "hud") -> None:
+                gs = snapshot(ingame=ingame, screen=screen)
                 if expected is None:
                     assert gs["camera_valid"] == "0" and "camera_yaw_mrad" not in gs, gs
                 else:
@@ -1140,10 +1198,102 @@ def _run_camera_suite(orig_exe: Path, patches: list[str]) -> None:
             sample(None, ingame="0")
             put(client + CAM.OFF_CLIENTINT_MODULE, module)
             sample(0)
+
+            # Exécute GetPlayerCreature et son cache natifs, avec la table d'objets simulée.
+            del h.engine_hooks[T.VA_CLIENT_GET_PLAYER]
+            h.engine_hooks[0x0073F550] = "client_get_object"  # GetCreatureByObjectId
+            t3_oid, atton_oid = 0x80000003, 0x80004002
+            atton_client, atton_server = HEAP_BASE + 0x4B400, world["p_party1"]
+            t3_tag = HEAP_BASE + 0x4B440
+            uc.mem_write(t3_tag, b"t3m4\0")
+            put(h.mock_leader_va + T.OFF_OBJ_TAG, t3_tag)
+            h.mock_client_objects[t3_oid] = (h.mock_client_leader_va, h.mock_leader_va)
+            h.mock_client_objects[atton_oid] = (atton_client, atton_server)
+            put(client + 0x20, t3_oid)
+            state = snapshot()
+            assert (state["leader_tag"], state["leader_id"], state["target_id"]) == (
+                "t3m4", str(t3_oid), str(0x80002002),
+            )
+
+            put(client + 0x20, atton_oid)
+            h.mock_client_leader_va, h.mock_leader_va = atton_client, atton_server
+            state = snapshot()
+            assert state["leader_tag"] == state["party1_name"] == "atton"
+            assert state["leader_id"] == str(atton_oid) and state["target_id"] == str(0x80002002)
+            assert snapshot()["leader_id"] == str(atton_oid)  # même OID, cache natif
+
+            tag = struct.unpack("<I", uc.mem_read(atton_server + T.OFF_OBJ_TAG, 4))[0]
+            for empty_tag in (0, t3_tag + len(b"t3m4")):
+                put(atton_server + T.OFF_OBJ_TAG, empty_tag)
+                state = snapshot()
+                assert state["leader_id"] == str(atton_oid) and "leader_tag" not in state
+            put(atton_server + T.OFF_OBJ_TAG, tag)
+
+            for invalid in (0, 0x80000000, T.OID_INVALID, T.OID_INVALID | 0x80000000):
+                # Résolution simulée malgré la sentinelle pour éprouver le garde d'export.
+                h.mock_client_objects[invalid] = (atton_client, atton_server)
+                put(client + 0x20, invalid)
+                state = snapshot()
+                assert state["leader_tag"] == "atton" and "leader_id" not in state
+
+            put(client + 0x20, atton_oid)
+            h.mock_leader_va = 0
+            state = snapshot()
+            assert state["leader_valid"] == "0" and "leader_tag" not in state and "leader_id" not in state
+            h.mock_leader_va = atton_server
+            assert snapshot()["leader_id"] == str(atton_oid)
+            put(client + CAM.OFF_CLIENTINT_STARTING_MODULE, 1)
+            state = snapshot(ingame="0")
+            assert state["leader_valid"] == "0" and "leader_tag" not in state and "leader_id" not in state
         finally:
             h.close_all()
 
-    print(f"telemetry_dev_v5 : cap caméra et invalidation OK ({'avec journal' if len(patches) > 1 else 'seul'}).")
+    print(f"Télémétrie v5 : caméra, identité contrôlée et invalidation OK ({'avec journal' if len(patches) > 1 else 'seul'}).")
+
+
+def _run_bubble_suite(orig_exe: Path, patches: list[str]) -> None:
+    for fail_open in (False, True):
+        with tempfile.TemporaryDirectory(prefix="k2_telem_bubbles_") as tmp:
+            root = Path(tmp)
+            h = TelemetryHarness(orig_exe, root, patches, fail_open=fail_open)
+            path = root / "feedback_log.txt"
+            try:
+                h.run_startup()
+                h.call_bubble("")
+                h.call_bubble("Une brèche !\r\nActionnez le levier.")
+                h.call_feedback("Objet récupéré", 0x0082E0AB)
+                h.call_bubble("Événement autonome.")
+                h.call_bubble("Événement autonome.")
+
+                h.fail_alloc = True
+                h.call_bubble("Cette allocation échoue.")
+                h.fail_alloc = False
+                h.write_limit = 137
+                long_text = "éàœç " * 2048 + "fin"
+                h.call_bubble(long_text)
+                h.write_limit = 0
+                h.call_bubble("Cette écriture ne progresse pas.")
+                h.write_limit = None
+                h.call_bubble("Retour à la normale.")
+
+                if fail_open:
+                    assert not path.exists()
+                else:
+                    prefix = "[19:30:45] [BULLE] "
+                    expected = [
+                        prefix + "Une brèche !  Actionnez le levier.",
+                        "[19:30:45] Objet récupéré",
+                        prefix + "Événement autonome.",
+                        prefix + "Événement autonome.",
+                        prefix + long_text,
+                        prefix + "Retour à la normale.",
+                    ]
+                    assert path.read_bytes() == ("\r\n".join(expected) + "\r\n").encode("cp1252")
+                    feedback_handle = next(k for k, f in h.files.items() if Path(f.name) == path)
+                    assert h.flushes[feedback_handle] == 7  # cinq bulles, un feedback et une écriture sans progrès
+            finally:
+                h.close_all()
+    print("Bulles intégrales, ordre, répétitions, CP1252, échecs récupérables et retour UI validés.")
 
 
 def main() -> int:

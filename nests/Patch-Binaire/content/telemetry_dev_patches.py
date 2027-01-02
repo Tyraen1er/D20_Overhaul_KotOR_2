@@ -31,6 +31,7 @@ from combat_log_patches import (
     LOG_ORIGINAL_ENTRY,
     LOG_PATH_CAPACITY,
     VA_GUIINGAME_FRAME,
+    VA_CGUITEXT_SETTEXT,
     X86Builder,
     _ld_local,
     _mov_mem_imm,
@@ -65,6 +66,7 @@ VA_ADD_FEEDBACK_RESUME = 0x007BE140
 VA_LOAD_FEEDBACK_RET = 0x005FCB8C         # Retour de CALL AddFeedbackMessage dans LoadCombatMsgList
 
 VA_CLIENT_GET_PLAYER = 0x0073F450         # __thiscall CClientExoApp::GetPlayerCreature() -> CSWCCreature*
+VA_CLIENT_GET_PLAYER_ID = 0x0073F470      # __thiscall CClientExoApp::GetPlayerCreatureId() -> OID client
 VA_CLIENT_GET_OBJECT = 0x0073F4D0         # __thiscall CClientExoApp::GetObjectById(uint32 clientOid) -> CSWCObject*
 VA_CCREATURE_GET_SERVER = 0x0077D800      # __thiscall CSWCCreature::GetServerCreature() -> CSWSCreature*
 VA_COBJECT_GET_SERVER = 0x007F2540        # __thiscall CSWCObject::GetServerObject() -> CGameObject*
@@ -115,6 +117,8 @@ GAME_STATE_INTERVAL_MS = 200
 FB_FILENAME = b"feedback_log.txt\0"
 GS_FILENAME = b"game_state.txt\0"
 FB_LINE_CAPACITY = 512
+BARK_SET_TEXT = 0x008BE0B3  # CSWGuiBarkBubble::SetBark -> LBL_BARKTEXT
+BARK_PREFIX = b"[BULLE] "
 GS_BUF_CAPACITY = 4096
 GS_V4_BUF_CAPACITY = 5120
 DLG_MAX_REPLIES = 9
@@ -338,27 +342,45 @@ def _install_telemetry_startup(
     return stub_va
 
 
-def _install_feedback_export(
-    pe: PE32Image, arena: PatchArena, fb_handle_va: int
-) -> tuple[int, int]:
-    """Hook `CSWGuiManager::AddFeedbackMessage` (0x7BE139) -> `feedback_log.txt`."""
-    line_buf = arena.alloc_zero("telem_fb_line_buf", FB_LINE_CAPACITY, align=4)
-
-    # fn_export_feedback_line(eax = CExoString* msg)
+def _emit_feedback_line(
+    arena: PatchArena, fb_handle_va: int, *, bubble_imports: Dict[str, int] | None = None,
+) -> int:
+    """eax = CExoString*. Les bulles allouent une ligne à la taille du texte natif."""
+    if bubble_imports is None:
+        line_buf = arena.alloc_zero("telem_fb_line_buf", FB_LINE_CAPACITY, align=4)
+    L_WRITTEN = -0x14
+    L_TEXT_SIZE = -0x18
+    L_HEAP = -0x1C
+    L_BUFFER = -0x20
     fn = X86Builder()
-    fn.emit(b"\x55\x8B\xEC\x83\xEC\x18\x53\x56\x57")  # local -0x10..0x00 = SYSTEMTIME, -0x14 = written
+    fn.emit(b"\x55\x8B\xEC\x83\xEC" + bytes([0x20 if bubble_imports else 0x18]) + b"\x53\x56\x57")
     fn.emit(b"\x85\xC0").je("done")
     fn.emit(b"\x8B\x30")                              # mov esi, [eax] (const char*)
     fn.emit(b"\x85\xF6").je("done")
     fn.emit(b"\x80\x3E\x00").je("done")               # chaîne vide
     _mov_r_mem(fn, "ebx", fb_handle_va)
     fn.emit(b"\x85\xDB").je("done")
+    if bubble_imports:
+        # Le constructeur natif alimente CExoString+4 avec strlen + 1.
+        fn.emit(b"\x8B\x40\x04\x83\xE8\x01").jbe("done")
+        _st_local(fn, "eax", L_TEXT_SIZE)
+        fn.emit(b"\x83\xC0" + bytes([11 + len(BARK_PREFIX) + 2])).jb("done")
+        fn.emit(b"\x50").call_iat(bubble_imports["KERNEL32.dll!GetProcessHeap"])
+        fn.emit(b"\x59\x85\xC0").je("done")
+        _st_local(fn, "eax", L_HEAP)
+        fn.emit(b"\x51").push_imm8(0).emit(b"\x50")
+        fn.call_iat(bubble_imports["KERNEL32.dll!HeapAlloc"])
+        fn.emit(b"\x85\xC0").je("done")
+        _st_local(fn, "eax", L_BUFFER)
 
     # GetLocalTime([ebp-0x10])
     fn.emit(b"\x8D\x45\xF0\x50").call_iat(IAT_GET_LOCAL_TIME)
 
     # Formate "[HH:MM:SS] " dans line_buf
-    _mov_r_imm(fn, "edi", line_buf)
+    if bubble_imports:
+        _ld_local(fn, "edi", L_BUFFER)
+    else:
+        _mov_r_imm(fn, "edi", line_buf)
     fn.emit(b"\xC6\x07\x5B\x47")                      # '['
     for off, sep in ((0x08, 0x3A), (0x0A, 0x3A), (0x0C, 0x5D)):
         fn.emit(b"\x0F\xB7\x45" + struct.pack("<b", -0x10 + off))  # movzx eax, word [ebp-16+off]
@@ -368,8 +390,12 @@ def _install_feedback_export(
         fn.emit(b"\xC6\x07" + bytes([sep]) + b"\x47") # ':' ou ']'
     fn.emit(b"\xC6\x07\x20\x47")                      # ' '
 
-    # Copie jusqu'à (FB_LINE_CAPACITY - 14) octets de esi (sanitise \r/\n)
-    _mov_r_imm(fn, "ecx", FB_LINE_CAPACITY - 14)
+    if bubble_imports:
+        for ch in BARK_PREFIX:
+            fn.emit(b"\xC6\x07" + bytes([ch]) + b"\x47")
+        _ld_local(fn, "ecx", L_TEXT_SIZE)
+    else:
+        _mov_r_imm(fn, "ecx", FB_LINE_CAPACITY - 14)
     fn.label("copy")
     fn.emit(b"\x8A\x06\x84\xC0").je("end_copy")
     fn.emit(b"\x3C\x0D").je("sp")
@@ -381,19 +407,60 @@ def _install_feedback_export(
     fn.label("end_copy")
     fn.emit(b"\xC6\x07\x0D\xC6\x47\x01\x0A\x83\xC7\x02")  # "\r\n"
 
-    # WriteFile(ebx, line_buf, edi - line_buf, &written, 0) + FlushFileBuffers(ebx)
-    fn.emit(b"\x89\xF8\x2D" + struct.pack("<I", line_buf))  # eax = len
-    fn.push_imm8(0)
-    fn.emit(b"\x8D\x4D\xEC\x51")                      # lea ecx, [ebp-0x14] ; push ecx
-    fn.emit(b"\x50")                                  # push len
-    fn.push_imm32(line_buf)
-    fn.emit(b"\x53")                                  # push ebx (handle)
-    fn.call_iat(IAT_WRITE_FILE)
+    if bubble_imports:
+        _ld_local(fn, "esi", L_BUFFER)
+        fn.emit(b"\x29\xF7")  # edi = octets restants; esi = début restant
+        fn.label("write")
+        _mov_local_imm(fn, L_WRITTEN, 0)
+        fn.push_imm8(0).emit(b"\x8D\x45\xEC\x50\x57\x56\x53").call_iat(IAT_WRITE_FILE)
+        fn.emit(b"\x85\xC0").je("flush")
+        _ld_local(fn, "eax", L_WRITTEN)
+        fn.emit(b"\x85\xC0").je("flush")
+        fn.emit(b"\x39\xF8").jae("flush")
+        fn.emit(b"\x01\xC6\x29\xC7").jmp("write")
+        fn.label("flush")
+    else:
+        fn.emit(b"\x89\xF8\x2D" + struct.pack("<I", line_buf))  # eax = len
+        fn.push_imm8(0).emit(b"\x8D\x4D\xEC\x51\x50").push_imm32(line_buf).emit(b"\x53")
+        fn.call_iat(IAT_WRITE_FILE)
     fn.emit(b"\x53").call_iat(IAT_FLUSH_FILE_BUFFERS)
+    if bubble_imports:
+        _ld_local(fn, "eax", L_BUFFER)
+        fn.emit(b"\x50").push_imm8(0)
+        _ld_local(fn, "eax", L_HEAP)
+        fn.emit(b"\x50").call_iat(bubble_imports["KERNEL32.dll!HeapFree"])
 
     fn.label("done")
     fn.emit(b"\x5F\x5E\x5B\x8B\xE5\x5D\xC3")          # pop edi/esi/ebx ; mov esp, ebp ; pop ebp ; ret
-    fn_va = fn.alloc_in(arena, "fn_export_feedback_line")
+    return fn.alloc_in(arena, "fn_export_bark" if bubble_imports else "fn_export_feedback_line")
+
+
+def _install_bubbles(pe: PE32Image, arena: PatchArena, handle_va: int) -> str:
+    names = {"GetLastError", "SetLastError", "GetProcessHeap", "HeapAlloc", "HeapFree"}
+    imports = pe.find_iat_imports(names)
+    missing = {f"KERNEL32.dll!{name}" for name in names} - imports.keys()
+    if missing:
+        raise PE32Error(f"Imports manquants pour les bulles : {', '.join(sorted(missing))}")
+    writer = _emit_feedback_line(arena, handle_va, bubble_imports=imports)
+    hook = X86Builder()
+    hook.emit(b"\x9C\x60").call_iat(imports["KERNEL32.dll!GetLastError"]).emit(b"\x50")
+    # Le CALL natif a déjà empilé son retour. L'argument est ici à esp+44.
+    hook.emit(b"\x8B\x44\x24\x2C").call(writer)
+    hook.call_iat(imports["KERNEL32.dll!SetLastError"]).emit(b"\x61\x9D").jmp(VA_CGUITEXT_SETTEXT)
+    stub = hook.alloc_in(arena, "stub_bark_export")
+    pe.write_va(
+        BARK_SET_TEXT,
+        b"\xE8" + struct.pack("<i", stub - BARK_SET_TEXT - 5),
+        expected=b"\xE8" + struct.pack("<i", VA_CGUITEXT_SETTEXT - BARK_SET_TEXT - 5),
+    )
+    return f"Bulles CSWGuiBarkBubble dans feedback_log.txt @ 0x{stub:08x}."
+
+
+def _install_feedback_export(
+    pe: PE32Image, arena: PatchArena, fb_handle_va: int
+) -> tuple[int, int]:
+    """Hook `CSWGuiManager::AddFeedbackMessage` (0x7BE139) -> `feedback_log.txt`."""
+    fn_va = _emit_feedback_line(arena, fb_handle_va)
 
     # Trampoline @ 0x007BE139 (7 octets : 8b 55 08 52 8b 45 f0)
     hook = X86Builder()
@@ -427,6 +494,10 @@ def _install_game_state_hook(
     """Construit le relevé, appelé depuis le HUD (v3/v4) ou les menus (v5)."""
     v4 = version >= 4
     v5 = version == 5
+    if v5 and pe.read_va(VA_CLIENT_GET_PLAYER_ID, 28) != bytes.fromhex(
+        "55 8b ec 83 ec 08 89 4d f8 8b 45 f8 8b 48 04 8b 51 20 89 55 fc 8b 45 fc 8b e5 5d c3"
+    ):
+        raise PE32Error("Signature GetPlayerCreatureId inattendue.")
     names = {"SetFilePointer", "SetEndOfFile"}
     imports = pe.find_iat_imports(names)
     iat_set_fp = imports.get("KERNEL32.dll!SetFilePointer", 0)
@@ -457,7 +528,7 @@ def _install_game_state_hook(
     if v4:
         key_names.extend(["telemetry_version", "unpaused_samples", "target_id", "target_tag", "dlg_kind", "snapshot_tick"])
     if v5:
-        key_names.extend(["camera_valid", "camera_yaw_mrad"])
+        key_names.extend(["camera_valid", "camera_yaw_mrad", "leader_tag", "leader_id"])
     keys: Dict[str, int] = {
         k: arena.alloc_cstr(f"telem_k_{k}", f"{k}=") for k in key_names
     }
@@ -631,6 +702,24 @@ def _install_game_state_hook(
     _mov_r_imm(fn, "esi", keys["leader_valid"])
     _mov_r_imm(fn, "eax", 1)
     fn.call(helpers["kv_i32"])
+
+    if v5:
+        # Identifiant utilisé par GetPlayerCreature, dans le même espace client que target_id.
+        _ld_local(fn, "ecx", L_CLAPP)
+        fn.call(VA_CLIENT_GET_PLAYER_ID)
+        fn.emit(b"\x89\xC2\x81\xE2\xFF\xFF\xFF\x7F")  # valide sans le drapeau client, publie eax intact
+        fn.emit(b"\x85\xD2").je("check_leader_tag")
+        fn.emit(b"\x81\xFA" + struct.pack("<I", OID_INVALID)).je("check_leader_tag")
+        _mov_r_imm(fn, "esi", keys["leader_id"])
+        fn.call(helpers["kv_u32"])
+
+        fn.label("check_leader_tag")
+        fn.emit(b"\x8B\x43" + struct.pack("<b", OFF_OBJ_TAG))  # CSWSObject::m_sTag, comme partyN_name
+        fn.emit(b"\x85\xC0").je("leader_combat")
+        fn.emit(b"\x80\x38\x00").je("leader_combat")
+        _mov_r_imm(fn, "esi", keys["leader_tag"])
+        fn.call(helpers["kv_str"])
+        fn.label("leader_combat")
 
     # combat = ([pLeader + 0x520] != 0)
     fn.emit(b"\x31\xC0")
@@ -1066,7 +1155,7 @@ def _install_game_state_hook(
 
 
 def _apply_telemetry_dev(
-    pe: PE32Image, arena: PatchArena, build: Dict[str, object], *, version: int = 3
+    pe: PE32Image, arena: PatchArena, build: Dict[str, object], *, version: int = 3, bubbles: bool = False,
 ) -> List[str]:
     if any(label == "telem_gs_handle" for label, _, _ in arena.allocations):
         raise PE32Error("Choisir une seule variante de telemetry_dev.")
@@ -1091,6 +1180,8 @@ def _apply_telemetry_dev(
             game_state_writer=gs_fn_va if version == 5 else 0,
             game_state_handle=gs_handle_va,
         ))
+    if bubbles:
+        notes.append(_install_bubbles(pe, arena, fb_handle_va))
     return notes
 
 
@@ -1123,5 +1214,14 @@ def register_telemetry_dev_patches() -> None:
             description="État moteur v5 avec cap caméra et menu_state.txt v1.",
             target_builds=["steam_aspyr_1_0_2"],
             apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, version=5),
+        )
+    )
+    register_patch(
+        PatchSpec(
+            patch_id="telemetry_dev_v5_bubbles",
+            name="Télémétrie v5 et messages de bulles",
+            description="Ajoute les bulles horodatées au journal feedback_log.txt.",
+            target_builds=["steam_aspyr_1_0_2"],
+            apply_fn=lambda pe, arena, build: _apply_telemetry_dev(pe, arena, build, version=5, bubbles=True),
         )
     )
