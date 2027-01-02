@@ -1,9 +1,9 @@
-# Passation — Test (`2026-12-26`, fin lot final `Campagne 3` / `BUG-008`)
+# Passation — Test (`2027-01-02`, essai D2 deux armes × ordinaire / Puissance terminé)
 
-- **Statut** : Sur **`85eae85`** : **`BUG-011a` (`6/6`)**, **`D3` + complément**, **`D2` (`[D20-D2]`)**, **`Campagne 3` (poings nus + établi *Critiques massifs*)**, **`BUG-010`**, **reset `combat_log.txt`** et **`Ataru C` (axes 1/2/sabre/60 s)** sont **validés** ; **`BUG-008`** est **`PASS` partiel** (*Tempête de Force* zone + Réflexes + élec. OK).
-- **Rapports** : [`content/2026-12-26_camp3_bug008_final/rapport.md`](content/2026-12-26_camp3_bug008_final/rapport.md) · [`content/2026-12-26_d2_d3c_camp3/rapport.md`](content/2026-12-26_d2_d3c_camp3/rapport.md) · [`content/2026-12-26_85eae85_bug011a_d3/rapport.md`](content/2026-12-26_85eae85_bug011a_d3/rapport.md) (tous postés dans `nests/Mod-Moteur/inbox.md` et `nests/Organisateur/inbox.md`).
-- **Résiduels encore dans `nests/Test/inbox.md`** :
-  1. **Ataru C** : sélecteur HUD de forme (requiert déblocage histoire).
-  2. **`BUG-008`** : cible avec résistance à la Force, repli sous armure, déflecteur.
-  3. **`BUG-007`** : exécution d'une capacité Console Tactique `T3-M4` et partie neuve.
-- **État environnement** : `Override/` sur le build normal `85eae85` (`f62e51974611` / `308a811cfd36`), `swkotor2.exe` fermé proprement, `000099 - TEST_AUTO` réinitialisé (`avant-combat --solo`), `000000..000008` intactes, aucun `git commit`.
+- **Statut** : Essai **D2 « deux armes distinctes × attaque ordinaire / Attaque en puissance »** sur **`651b326`** **TERMINÉ (`4/4` cas capturés et rapprochés)**.
+- **Rapport** : [`content/2027-01-02_d2_dual_weapons/rapport.md`](content/2027-01-02_d2_dual_weapons/rapport.md).
+- **Résultats clés** (`000003 - Game2` `d20-test combat` cloné dans `000099 - TEST_AUTO`, `g_w_lghtsbr01` droite / `w_melee_01` gauche) :
+  - **Distinction de main `main`/`off`** : **exacte** (`g_w_lghtsbr01 | main | Atk 3` vs `w_melee_01 | off | Atk -3`, écart exact `6` pts).
+  - **`GetAC` vs Défense native** : **exact (`11 == 11`, écart `0`)** sur les 4 cas.
+  - **Écarts `Atk` identifiés** : `−6` en ordinaire (bonus contextuel `+6` « corps à corps sur attaque à distance » hors estimation D2), et `−3` en *Maîtrise de l'attaque en puissance* (`−6` mêlée/distance + `+3` malus Puissance III non déduit). `last feat` = `0` au 1er round puis `83` au round suivant.
+- **État environnement** : `swkotor2.exe` fermé proprement (`window: None`), `000099 - TEST_AUTO` nettoyé, `000003 - Game2` intact, `:8081` actif, aucun `git commit`. `Override/` contient encore les 2 wrappers D2 (`683eb20a098f` / `7541256f095d`) en attente de restauration par `Mod-Moteur` via `Organisateur`.
